@@ -114,6 +114,22 @@ class PackDefaultsTest {
 	}
 
 	@Test
+	void anOldPackValueChosenAgainAfterAWriteIsThePlayers() throws Exception {
+		// 2.8.0's Monumenta Addons sidebar: pack false, history [true] (the mod's default everyone had)
+		write("config/sodium-options.json", SODIUM);
+		List<String> problems = new ArrayList<>();
+		PackDefaults d = defaults("{ sodium: { \"quality.weather_quality\": { value: \"FAST\", history: [\"DEFAULT\"] } } }", problems);
+		PackDefaults.Record rec = new PackDefaults.Record();
+		assertEquals(1, apply(d, rec).written);  // never written before: DEFAULT is the old pack value -> FAST
+		// the player switches back to DEFAULT in the mod's own settings: from now on that is theirs
+		write("config/sodium-options.json", read("config/sodium-options.json").replace("\"FAST\"", "\"DEFAULT\""));
+		PackDefaults.Report rep = apply(d, rec);
+		assertEquals(0, rep.written);
+		assertEquals(1, rep.kept);
+		assertTrue(read("config/sodium-options.json").contains("\"DEFAULT\""));
+	}
+
+	@Test
 	void missingKeysAreAddedAndOptionsTxtIsRaw() throws Exception {
 		write("config/sodium-options.json", "{\n  \"quality\": {}\n}\n");
 		write("options.txt", "version:3700\nrenderClouds:\"true\"\n");

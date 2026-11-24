@@ -13,7 +13,7 @@ A value the pack wants for one option of another mod's config, listed in `config
 _Avoid_: Shipped default (that is a whole file yosbr puts in place once), forced setting
 
 **Untouched**:
-An option whose value in the file is missing or equals what CakeConfighub last wrote (the record), the current pack default, or one in its `history`. Any other value is the player's and is kept.
+An option whose value in the file is missing or equals what CakeConfighub last wrote (the record), the current pack default, or one in its `history` (history only while the record has no value for that option). Any other value is the player's and is kept.
 _Avoid_: Default (ambiguous), unchanged
 
 **Record**:

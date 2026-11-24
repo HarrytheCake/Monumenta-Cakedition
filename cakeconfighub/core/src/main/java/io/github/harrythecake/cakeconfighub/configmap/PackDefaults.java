@@ -213,9 +213,12 @@ public final class PackDefaults {
 					rep.problems.add(id + " / " + k.getKey() + ": the file's value can't be read as " + option.kind + "; left alone");
 					continue;
 				}
-				boolean untouched = !present || ConfigDoc.same(current, record.get(id, k.getKey()))
+				// history (old pack values) only speaks for players CakeConfighub never wrote this option for: once the
+				// record holds a value, a different one is the player's own choice, even if it is an old pack value
+				Object recorded = record.get(id, k.getKey());
+				boolean untouched = !present || ConfigDoc.same(current, recorded)
 						|| ConfigDoc.same(current, pack)
-						|| e.history.stream().map(option::typed).anyMatch(h -> h != null && ConfigDoc.same(current, h));
+						|| recorded == null && e.history.stream().map(option::typed).anyMatch(h -> h != null && ConfigDoc.same(current, h));
 				if (!untouched) {
 					rep.kept++;
 					rep.lines.add(id + " / " + k.getKey() + ": kept the player's " + current + " (pack: " + pack + ")");
