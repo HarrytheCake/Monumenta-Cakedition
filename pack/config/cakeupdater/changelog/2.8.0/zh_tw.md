@@ -1,0 +1,11 @@
+**新增**
+- 新增 CakeCosmetic，我們的新模組，附背景畫廊：主選單和載入畫面背後顯示 Paperbox 的圖片，可以固定一張，也可以在你勾選的圖片之間輪換。有些圖片要在你獲得 Monumenta 進度後才會解鎖。點擊主選單右上角的圖片按鈕開啟。
+- 新增 CakeConfighub，我們的新模組，在一個地方修改模組包裡其他模組的設定：Mod Menu → CakeConfighub，或輸入 /cakeconfighub。
+- 在指南的「Cakedition 自製模組」一章新增 CakeCosmetic 和 CakeConfighub 的頁面。
+
+**改動**
+- 關閉了 Monumenta Addons 自己的側邊欄面板以提高幀數，改為顯示普通的計分板。如果你自己改過這個設定，會保持你的設定。想重新開啟：CakeConfighub → Monumenta Addons。
+- 更新 CakeFixes 到 0.4.0：它的設定也可以在 CakeConfighub 裡修改，/cakefixes reload 會重新讀取它的設定檔。
+
+**移除**
+- 移除 Loading Backgrounds：現在由 CakeCosmetic 顯示這些圖片。

@@ -14,7 +14,15 @@ hash = "e005ef766ed71e7e1538e346612b660cbe5c5696b6eac8e339d1d182c986e6cc"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/cake/collector.md"
-hash = "4b8ee8bed23fb45bee163941925e8eeda49166fc5ec1fd6e69b39f8e4d0b451d"
+hash = "84effd4b8ec607e9a70ade9bb8b426dc46455c1c2195d626a66d6c386fa9a390"
+
+[[files]]
+file = "cakebook/books/cakedition/en_us/cake/confighub.md"
+hash = "474aa5c423d3c44ee1ceb0a156316f6210126a36707c9baa7b1cbefe01215006"
+
+[[files]]
+file = "cakebook/books/cakedition/en_us/cake/cosmetic.md"
+hash = "e16d51ebeea75a75ae89dc7cfae79ee923b7da1edbc4b465b258ab5c609a8dc2"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/cake/fixes.md"
@@ -22,11 +30,11 @@ hash = "5a75e30205794c39348bc2b132d30af2ad2355f5950f1239152d877f75fdd038"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/cake/index.md"
-hash = "40aee9725be669ceed0f0f17b2d3882587eb89159e703afc3ec0fb46ec58232e"
+hash = "7d0d9e18cda3bfeeae4b6c0b7264152a6040fafc5b1a8081dd96867fdf2b4421"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/cake/translator.md"
-hash = "9172ee1eea110fee625f165efb33ab2522190ed11da7c7fe06b3bde8e109779f"
+hash = "fd0797d48e8eb037e2a8af15e202b79c8d8d9d4019209ad99b93b28c786ccd61"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/cake/ui.md"
@@ -86,7 +94,7 @@ hash = "62cc126de99ea6ea96e0492ba639c3a8309962cc19594fb4db9d653933e870f6"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/mods/visuals.md"
-hash = "baf15af0ae1fff80c072ce56533617a70c875f0c0f2883c6813be803b252117c"
+hash = "49257d6374afd5d95b5bf1641c513ab2c72e528edf52d0dde43b98ecfb0dae9a"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/performance-tips.md"
@@ -106,7 +114,15 @@ hash = "d1192939879f85102d1d392c6bc01d7b754b313c3e664f303f7aef3178d20734"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/cake/collector.md"
-hash = "b659ce574dcb2e3676b1cf999be6530bbcbdbb7bf1755c98f15be965911e21c9"
+hash = "4eaedd1dd9393a2e0e217f8ada4e0cbc730c4b9dc148569b810cc6a0ca48f2cf"
+
+[[files]]
+file = "cakebook/books/cakedition/zh_cn/cake/confighub.md"
+hash = "99e4ad10260dc36a832fcb77eb1c40d25b6c3d6db7b1ceeb47252d3015443fbc"
+
+[[files]]
+file = "cakebook/books/cakedition/zh_cn/cake/cosmetic.md"
+hash = "00d7d646ac7afe90c7d07b3896021d5f6b817b4b4219968c3ffe7b393dff7e72"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/cake/fixes.md"
@@ -114,11 +130,11 @@ hash = "62a311ec6a79bcc3ee81de06afea5bce4c4ad3c913554fab38b9ea53ea26a851"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/cake/index.md"
-hash = "e6db0c28083b43af03fb1ffe0621456701ab0e53a9a07c948b637bad0a8312e9"
+hash = "b3f1e977bb08c26a176b9d7412c024d4e65c443756c72115ea9b371bb6a72e6b"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/cake/translator.md"
-hash = "e8cd8ba8088544a9539a9caf006572d9d4cea3affd1dd5ed5fc3ddda27baec40"
+hash = "c6258429a0a301988b8e2a61e9476a48bad592d69f0f49de3ae86c95528660ce"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/cake/ui.md"
@@ -178,7 +194,7 @@ hash = "72b73f9db15b2d0635fb33a2e8bac27c5b1202f59a6d0808fb87963ae96b29a7"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/mods/visuals.md"
-hash = "40dcaa758f1495ff383ca204dfc993bba4eb24498e0e6bdd1a550111d65dbb54"
+hash = "9a4293266f6aa634e216da34f7e987b3091c78730fd2ae0e3d6792b0b026298f"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/performance-tips.md"
@@ -198,7 +214,15 @@ hash = "5e736526d28619a2ce11e814770d8db88e6b4588912b3d0c9f6c350d9b32b219"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/cake/collector.md"
-hash = "6f09d2a4566c0d507771d76398334a9b71c3a9c5a6826c2809c80542e612836e"
+hash = "5b9dc97e398ddb5e30e0f4b172f11ae469c56f90d5f930dc8347e7bd69006fe9"
+
+[[files]]
+file = "cakebook/books/cakedition/zh_tw/cake/confighub.md"
+hash = "8c8406cb9e5d7032efefd34a15635a5143bab3116c68e52d569ed2ac4115bb61"
+
+[[files]]
+file = "cakebook/books/cakedition/zh_tw/cake/cosmetic.md"
+hash = "0750ffa359d3ac0695df3c846228645fbc6e596330da961df25dd3712b8064db"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/cake/fixes.md"
@@ -206,11 +230,11 @@ hash = "58e3b04dcacd0f2dda41a3766a2b156ab103cd223ed0c4dc1ca46cc4781e1aba"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/cake/index.md"
-hash = "7218075013778af22a4c13637eece6b749eed200b127b8fb383bdd97fffcdd53"
+hash = "d6d9265b5ea8fae5e16a78fb94c7aa2a38343c1c901a792f6578cad274360209"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/cake/translator.md"
-hash = "c42669ae1584e32976de9d21968654721d4641b3e38bb3621787b277f0c89e9b"
+hash = "ff65f198b38c995f0045691538bcb693bcaf1a4f44be3063b55d169b7657f5f9"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/cake/ui.md"
@@ -270,7 +294,7 @@ hash = "c2375558ce1f60eb5320e9229c6b92ac13a07f74ad29e3dae96b9977375c6afb"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/mods/visuals.md"
-hash = "839e58199d785bec9ba965f3e7278643e9e840eb7e9b97c5e841f03ac049278d"
+hash = "7144dbd930df15e97132620eb4dd8e0d4e3bc991a906c7a541d7bc60671b0fb4"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/performance-tips.md"
@@ -485,6 +509,14 @@ file = "config/c2me.toml"
 hash = "871fac34636be48ff3915b2800f9fdd10867287f76e3f1461369f833478559e9"
 
 [[files]]
+file = "config/cakeconfighub/configmaps/mma.json5"
+hash = "6503d88e25c184b72a561f10d481e960bab8c122d641e979c58a6f87a3d72a58"
+
+[[files]]
+file = "config/cakeconfighub/pack-defaults.json5"
+hash = "b475569bf6f53bd4b8f35184c776e97da3b17a7f125fb8d0420e22b865f633a7"
+
+[[files]]
 file = "config/cakeupdater/changelog/2.2.3/en_us.md"
 hash = "0cd7658ecbfc45d211639f48205ec68c29ecb398bd9dd2f4366c39b059f6dbbe"
 
@@ -593,8 +625,20 @@ file = "config/cakeupdater/changelog/2.7.0/zh_tw.md"
 hash = "518fa977b83776af794ae03e4e5cb6897504766f9384b4c67d66ba2f65acd9b8"
 
 [[files]]
+file = "config/cakeupdater/changelog/2.8.0/en_us.md"
+hash = "096062768ee35ed06a29bd6ab8376f74aba9e6a8d154e24c8b30b748c94d8878"
+
+[[files]]
+file = "config/cakeupdater/changelog/2.8.0/zh_cn.md"
+hash = "aca9e2785a5503eea61e6ea7b4a9e5dc9eabf2c049370ac0cb3b3c9caed93127"
+
+[[files]]
+file = "config/cakeupdater/changelog/2.8.0/zh_tw.md"
+hash = "8b60116085648bd55e92f5d38b24195e4fdd8cf23a6e45d98b1ebad3a1cbaef8"
+
+[[files]]
 file = "config/cakeupdater/pack-version.txt"
-hash = "362148d7721ad4a1bb64981ff8d604ef7f4d22267ea8845042f54f90940f24fd"
+hash = "dceb827995520dae388b7283c5bc7847ef58a16e8013318c3bb436feeb5dc51e"
 
 [[files]]
 file = "config/citresewn-defaults.json"
@@ -1051,11 +1095,6 @@ metafile = true
 [[files]]
 file = "mods/lithium.pw.toml"
 hash = "57fc1c61ba53059ccb27647cf44d4b8671ccf284fcd869ec1b6c04a94eb8335e"
-metafile = true
-
-[[files]]
-file = "mods/loading-backgrounds.pw.toml"
-hash = "4d85182dd5a3fa6ab288e3dcfb60c641283bc06e0b55c7ff5153785cacb936cb"
 metafile = true
 
 [[files]]

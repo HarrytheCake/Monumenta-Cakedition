@@ -1,0 +1,10 @@
+// The pack's defaults for other mods' settings (CakeConfighub, ADR 0011/0013). Applied at startup to options the
+// player never changed: a value equal to CakeConfighub's record, the pack value or one in `history` is replaced.
+{
+  format: 1,
+  // 2.8.0: Monumenta Addons' Custom HUD sidebar off (2-5 % of the render thread in the client-lag bench).
+  // true = the mod's own default, which every player had before.
+  mma: {
+    "features.sidebarToggles.enable": { value: false, history: [true] },
+  },
+}

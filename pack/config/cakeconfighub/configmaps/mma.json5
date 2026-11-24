@@ -1,0 +1,23 @@
+// The pack's config map for Monumenta Addons (mma, "Continuation of Flowey Monumenta Addons"), checked against
+// mma-1.9.2+mc1.20.4. Only its Custom HUD sidebar switches; mma has English text only, so the labels are its own.
+{
+  "format": 1,
+  "mod": "mma",
+  "versions": ">=1.9 <1.10",
+  "file": "config/mma.json",
+  "type": "json",
+  "title": "Monumenta Addons",
+  "sections": [
+    {
+      "title": "text.autoconfig.mma.option.features.sidebarToggles",
+      "options": [
+        { "key": "features.sidebarToggles.enable", "type": "bool", "label": "text.autoconfig.mma.option.features.sidebarToggles.enable", "default": true },
+        { "key": "features.sidebarToggles.enableProxy", "type": "bool", "label": "text.autoconfig.mma.option.features.sidebarToggles.enableProxy", "default": true },
+        { "key": "features.sidebarToggles.enableShard", "type": "bool", "label": "text.autoconfig.mma.option.features.sidebarToggles.enableShard", "default": true },
+        { "key": "features.sidebarToggles.enableIp", "type": "bool", "label": "text.autoconfig.mma.option.features.sidebarToggles.enableIp", "default": true },
+        { "key": "features.sidebarToggles.enableIpElision", "type": "bool", "label": "text.autoconfig.mma.option.features.sidebarToggles.enableIpElision", "default": true },
+        { "key": "features.sidebarToggles.situationals", "type": "bool", "label": "text.autoconfig.mma.option.features.sidebarToggles.situationals", "default": true }
+      ]
+    }
+  ]
+}
