@@ -51,6 +51,8 @@ public final class WorldMapScreen extends Screen {
 	@Nullable
 	private List<Waypoint> crowd;
 	private int crowdScroll;
+	/** Icons count as crowded when their centres are closer than this many icon widths (user, 2026-11-23: 1 was too tight). */
+	private static final double CROWD_RADIUS = 1.5;
 	private static final int CROWD_ROW = 20;
 	private static final int CROWD_TOP = 22;
 
@@ -373,7 +375,7 @@ public final class WorldMapScreen extends Screen {
 		}
 	}
 
-	/** The shown waypoints whose icons overlap {@code w}'s (centres closer than one icon): {@code w} first, then nearest. */
+	/** The shown waypoints whose icons overlap {@code w}'s (centres closer than 1.5 icons): {@code w} first, then nearest. */
 	private List<Waypoint> crowdNear(Waypoint w) {
 		MapSession s = CakeMap.session();
 		List<Waypoint> out = new ArrayList<>();
@@ -381,7 +383,7 @@ public final class WorldMapScreen extends Screen {
 			return out;
 		}
 		double[] c = view.toScreen(w.x + 0.5, w.z + 0.5);
-		double r = iconSize();
+		double r = iconSize() * CROWD_RADIUS;
 		java.util.Map<Waypoint, Double> dist = new java.util.IdentityHashMap<>();
 		for (Waypoint o : s.shownWaypoints(dim)) {
 			double[] p = view.toScreen(o.x + 0.5, o.z + 0.5);
