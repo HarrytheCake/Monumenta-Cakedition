@@ -59,6 +59,9 @@ TARGETS = [
         ("cakemonu", "https://github.com/HarrytheCake/CakeMonu.git")]),
     ("CakeConfighub source", "cakeconfighub", "main", [
         ("cakeconfighub", "https://github.com/HarrytheCake/CakeConfighub.git")]),
+    # CakeDisplay: enable once the user has created HarrytheCake/CakeDisplay and `git remote add cakedisplay` exists
+    # ("CakeDisplay source", "cakedisplay", "main", [
+    #     ("cakedisplay", "https://github.com/HarrytheCake/CakeDisplay.git")]),
 ]
 NOREPLY = re.compile(r"@(users\.noreply\.github\.com|anthropic\.com)$")
 

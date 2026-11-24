@@ -1,0 +1,95 @@
+# CakeDisplay: agent reference
+
+Client-only mod (`cakedisplay`, package `io.github.harrythecake.cakedisplay`, MIT) for **Fabric 1.20.4** only (new
+work is Fabric 1.20.4 only, ADR 0009 as amended 2026-11-24; the Cake multiloader kit layout is kept for later ports).
+Started 2026-11-24 at the user's request ("make the replacement of asteorbar … call it CakeDisplay").
+
+## What and why (user's answers, 2026-11-24)
+
+- **Replaces AsteorBar's mob health bars only.** The pack ships AsteorBar with its own HUD overlay off
+  (`overlayLayoutStyle: 0`), so players only see its bars over mobs and players. The player's own bars stay vanilla
+  (CakeUI's HUD editor presets cover restyling them).
+- **Same look and behaviour as the pack's AsteorBar settings** (`pack/config/yosbr/config/asteorbar.json5`, entity
+  section): bar + "health/max" text, colour from green (full) to red (empty), absorption as a yellow frame + number,
+  32 blocks, players and bosses on, armor stands off, full-health mobs shown, hidden behind walls and for invisible
+  mobs. The `Config` defaults carry those values.
+- **Cheaper:** AsteorBar cost 3–6 % of the render thread in the bench's mob scenes (`docs/benchmarks/2026-11-24-profile-ours.md`,
+  Cakedition repo): a line-of-sight raycast per mob per frame, `String.format` per mob per frame, its own draw calls.
+  CakeDisplay: wall check every `SIGHT_TICKS` = 5 ticks per mob (spread by entity id), text built only when health
+  changes (`HealthText`), bars recorded during entity rendering and drawn after all entities in two batches
+  (`HealthBars.flush`: all quads in one `RenderType.textBackground()` buffer, then all texts).
+- **Joins the pack only after the user's game test on Monumenta** (whichever release is next); AsteorBar stays until then.
+- **AsteorBar is All-Rights-Reserved: none of its code is used**, not even from its decompiled classes. Its look was
+  matched from screenshots (see "Matching the look").
+
+## Layout
+
+```
+core/src/main/java/…/cakedisplay/   no Minecraft classes (unit-tested)
+  CakeDisplay        MOD_ID, LOGGER, live Config
+  Config             config/cakedisplay/config.json5 (Gson lenient read; write() with comments; needsRewrite adds new keys)
+  BarRules           who gets a bar (Target record → show), health/absorption fractions
+  HealthText         per-entity text cache ("15/20", absorption number apart), forget(olderThan)
+  BarColors          "#AARRGGBB" parsing, alpha override (health + absorption colours only), lerp, shade
+  ConfigReload       "cakeconfighub:reload" hook
+  platform/          Platform (loader, configDir, isModLoaded) + Services (META-INF/services)
+core/src/main/resources/assets/cakedisplay/  lang en_us/zh_cn/zh_tw (same keys), icon.png, configmaps/cakedisplay.json5
+1.20.4/common/…   HealthBars (record + flush + wall-check cache + Iris shadow-pass check), SettingsScreen,
+                  SelfTestAccess, mixin/LivingEntityRendererMixin (TAIL of render(T, float, float, PoseStack, MultiBufferSource, int))
+1.20.4/fabric/…   CakeDisplayFabric (config, WorldRenderEvents.AFTER_ENTITIES → flush, /cakedisplay [reload]),
+                  FabricPlatform, ModMenuEntry, SelfTest; fabric.mod.json (depends fabric-api)
+```
+
+Build: `JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build` → `build/libs/cakedisplay-<v>.jar` (= the Fabric
+1.20.4 jar under the short name) and `cakedisplay-fabric-1.20.4-<v>.jar`. CI (`.github/workflows/build.yml`) releases
+`v<mod_version>` on a push to `main` once the mirror exists (repo `HarrytheCake/CakeDisplay`, not created yet; the
+`push_all` TARGETS entry is commented out until it is).
+
+## Drawing
+
+- Recorded per entity (`HealthBars.render`, from the mixin): skipped when `BarRules.show` says no (disabled, you,
+  invisible to you, dead, armor stand / player / boss switches, beyond `maxDistance` from the camera, full-health
+  switches) or the cached wall check says hidden; else a `Pending` (reused objects, max 4096 per frame) gets the full
+  matrix: entity origin → `translate(0, bbHeight + offsetY, 0)` → camera orientation → `scale(-s, -s, s)` (as vanilla's
+  name tags: x mirrored, y down; units = bar pixels).
+- `flush` (Fabric `AFTER_ENTITIES`, the event's consumers or the main buffer source): per bar, back to front one bar
+  pixel apart in z (positive z = away from the camera; steps of 0.01 fell below depth precision and hid the text):
+  frame (half of `borderWidth`, own alpha), absorption frame (all of `borderWidth`, yellow, as long as the absorption
+  share), empty part (own alpha), health fill (colour by fraction, top ×0.85 / bottom ×1.15 shading). The bar sits
+  `BAR_RAISE` = 1 bar pixel above the text line. Then the texts: "health/max" centred, absorption number yellow at the
+  left, `textScale` 0.8 at `textOffsetY` −2.75. Full-bright light (readable in dark dungeons).
+- Iris: no bars in its shadow pass (`IrisApi.isRenderingShadowPass` by reflection).
+- Fire on burning mobs is drawn after the entity, so it covers the bar (vanilla order; AsteorBar the same).
+- **Absorption of mobs is never sent to clients** (only players'). On a server only players can show it. In single
+  player AsteorBar's own server mixin syncs it, which is why the dev run with AsteorBar's jar shows mob absorption.
+
+## Matching the look (2026-11-24)
+
+Same scene twice in the dev client (`-Dcakedisplay.selftest=reference` = CakeDisplay off, AsteorBar 1.5.3's jar in
+`1.20.4/fabric/run/mods/` with the pack's `asteorbar.json5` in `run/config/`; then `=world` with AsteorBar's
+`enableHealthBar` false), screenshots compared pixel by pixel: same text rows and columns, same health colour on the
+damaged bar (44, 87, 22), position within one screen row, mean difference 6.35 of 765 per pixel over the bar area.
+What that found: `alpha` replaces only the health and absorption colours' alpha; the frame is about 1 bar pixel; the
+health fill is shaded top to bottom; absorption is a frame + number, not a fill.
+
+## Tests
+
+- Unit (core): `CoreTest`, 6 tests (rules, fractions, number format incl. Monumenta's big numbers, text cache,
+  colours, config round trip and upgrade).
+- **Self-test** (dev client, Fabric 1.20.4), from the Cakedition repo root:
+  `python tools/multiloader/smoke.py cakedisplay 1.20.4 fabric --world=docs/multiloader/smoke-world "--jvm=-Dcakedisplay.selftest=world" "--done=CakeDisplay self-test done"`.
+  Builds a platform at y 200 with commands (made-up mobs: damaged husk, full husk, husk with absorption, invisible husk,
+  skeleton behind a wall, armor stand; husks because zombies burn and their health changes), checks which got a bar,
+  that no text was built in 20 unchanged ticks, the wall-check count, the time per bar, and shoots
+  `run/screenshots/cakedisplay-selftest.png`. **2026-11-24: all PASS**, 16 wall checks in 20 ticks for 6 mobs,
+  ~40 µs per bar in the dev client with 3 bars (includes the one type switch per frame, so it falls with more mobs;
+  the bench's 300-mob scene is the real measure).
+
+## Status and next
+
+- 0.1.0 built 2026-11-24, self-test PASS. **Next: the user's game test on Monumenta** (bars on mobs and players,
+  dungeons, bosses, dark places, Iris on/off), and a bench run against AsteorBar (set `tools/bench/sets/cakedisplay.json`
+  in the Cakedition repo; needs the laptop idle).
+- Pack, after the game test: `packwiz_sync github mods HarrytheCake/CakeDisplay v0.1.0 cakedisplay`; remove AsteorBar
+  from the dev instance (Prism) and `from-instance`; its yosbr `asteorbar.json5` and CakeConfighub's bundled AsteorBar
+  map become unused; `config/cakedisplay/` not shipped (the mod writes its defaults); a changelog line.

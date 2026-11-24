@@ -1,0 +1,18 @@
+{
+ "measureSeconds": 30,
+ "interleave": true,
+ "sets": [
+  {
+   "name": "baseline",
+   "why": "our pack (pack/ on main) as shipped, AsteorBar's mob health bars",
+   "repeats": 3
+  },
+  {
+   "name": "cakedisplay",
+   "why": "AsteorBar removed, CakeDisplay (local build) drawing the bars with its defaults (= the pack's AsteorBar look)",
+   "remove": ["asteorbar"],
+   "jars": ["cakedisplay/build/libs/cakedisplay-0.1.0.jar"],
+   "repeats": 3
+  }
+ ]
+}

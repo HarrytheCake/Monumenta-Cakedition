@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "cakedisplay",
+	"version": "${version}",
+	"name": "CakeDisplay",
+	"description": "Health bars over mobs and players: a bar with the health in numbers, coloured by how much is left, absorption on top. Hidden behind walls and for invisible mobs; cheap enough for crowded dungeons (the wall check runs a few times a second, the text only changes with the health).",
+	"authors": [
+		"HarrytheCake"
+	],
+	"license": "MIT",
+	"icon": "assets/cakedisplay/icon.png",
+	"contact": {
+		"sources": "https://github.com/HarrytheCake/CakeDisplay"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.harrythecake.cakedisplay.fabric.CakeDisplayFabric"
+		],
+		"modmenu": [
+			"io.github.harrythecake.cakedisplay.fabric.ModMenuEntry"
+		]
+	},
+	"mixins": [
+		"cakedisplay.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.15.0",
+		"fabric-api": "*",
+		"minecraft": "${fabric_mc_dep}",
+		"java": ">=${java_version}"
+	},
+	"custom": {
+		"cakeconfighub:reload": "io.github.harrythecake.cakedisplay.ConfigReload"
+	}
+}
