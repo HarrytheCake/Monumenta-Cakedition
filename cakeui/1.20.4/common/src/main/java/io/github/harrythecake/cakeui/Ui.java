@@ -89,6 +89,7 @@ public final class Ui {
 			swap(null);
 			stopWatcher();
 			reinitScreen();
+			io.github.harrythecake.cakeui.api.CakeUIApi.afterReload();
 			return;
 		}
 		Loader loader = Loader.load(folder);
@@ -116,6 +117,7 @@ public final class Ui {
 		}
 		reinitScreen();
 		WindowPart.apply();
+		io.github.harrythecake.cakeui.api.CakeUIApi.afterReload();
 	}
 
 	private static void swap(Renderer next) {

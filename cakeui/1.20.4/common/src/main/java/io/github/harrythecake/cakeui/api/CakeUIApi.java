@@ -22,9 +22,11 @@ public final class CakeUIApi {
 	/**
 	 * Changes when the API changes in a way plugins must know about. 2: {@link #fillPort}, {@link #addHudPiece} (CakeUI
 	 * 0.2.0). 3: {@link #addMovables}, {@link #openHudEditor} (0.3.0). 4: container screens: {@link #registerMenuValue},
-	 * {@link #addContainerLayouts}, {@link ElementContext#menu()}, {@link ElementType#tooltip}.
+	 * {@link #addContainerLayouts}, {@link ElementContext#menu()}, {@link ElementType#tooltip}. 5 (0.5.0, 1.20.4 only):
+	 * {@link #compileExpression}, {@link #compileText}, {@link #layoutFolder}, {@link #devMode}, {@link #onReload},
+	 * {@link #addEditorLink} (for CakeDisplay's health bar designs).
 	 */
-	public static final int VERSION = 4;
+	public static final int VERSION = 5;
 	private static final CakeUIApi INSTANCE = new CakeUIApi();
 	private static final Pattern VALUE_NAME = Pattern.compile("[a-z0-9_]+(\\.[a-zA-Z0-9_]+)+");
 	private static final Pattern NAMESPACED = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_/.-]+");
@@ -32,6 +34,14 @@ public final class CakeUIApi {
 	private static final Map<String, ButtonAction> ACTIONS = new ConcurrentHashMap<>();
 	private static Runnable reloader = () -> {
 	};
+	private static final java.util.List<Runnable> RELOAD_LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static final java.util.List<EditorLink> EDITOR_LINKS = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static final io.github.harrythecake.cakeui.expr.Env ENV = new io.github.harrythecake.cakeui.expr.Env();
+
+	/** A button in the HUD editor's toolbar that opens a mod's own editor ({@link #addEditorLink}). */
+	public record EditorLink(String owner, Supplier<net.minecraft.network.chat.Component> label,
+			java.util.function.Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> open) {
+	}
 
 	private CakeUIApi() {
 	}
@@ -157,6 +167,103 @@ public final class CakeUIApi {
 		return io.github.harrythecake.cakeui.HudEditorScreen.open(parent);
 	}
 
+	/**
+	 * Compiles an expression in CakeUI's language (API version 5), e.g. {@code "mob.health / mob.maxHealth"} or
+	 * {@code "mix(#800000aa, #008000aa, mob.healthFraction)"}. {@code locals} gives your own names (null = not yours);
+	 * every other name is one of CakeUI's game values. Lengths with units come back as plain numbers (r = px = 1).
+	 * Throws IllegalArgumentException with a message (and the column) when it doesn't compile.
+	 */
+	public Expression compileExpression(String src, java.util.function.Function<String, Supplier<?>> locals) {
+		return compile(src, locals, false);
+	}
+
+	/** A text with expressions in braces, like {@code "{mob.health}/{mob.maxHealth}"} (API version 5); see {@link #compileExpression}. */
+	public Expression compileText(String template, java.util.function.Function<String, Supplier<?>> locals) {
+		return compile(template, locals, true);
+	}
+
+	private static Expression compile(String src, java.util.function.Function<String, Supplier<?>> locals, boolean template) {
+		Objects.requireNonNull(src, "src");
+		boolean[] game = {false};
+		io.github.harrythecake.cakeui.expr.Parser.Resolver resolver = name -> {
+			Supplier<?> local = locals == null ? null : locals.apply(name);
+			if (local != null) {
+				return env -> {
+					Object v = local.get();
+					if (v instanceof Number n && !(v instanceof Double)) {
+						return n.doubleValue();
+					}
+					return v == null ? "" : v;
+				};
+			}
+			io.github.harrythecake.cakeui.expr.Expr g = GameValues.resolve(name);
+			if (g != null) {
+				game[0] = true;
+			}
+			return g;
+		};
+		io.github.harrythecake.cakeui.expr.Expr e;
+		try {
+			e = template ? io.github.harrythecake.cakeui.expr.Template.compile(src, resolver)
+					: io.github.harrythecake.cakeui.expr.Parser.compile(src, resolver);
+		} catch (io.github.harrythecake.cakeui.expr.ExprException ex) {
+			throw new IllegalArgumentException(ex.getMessage() + " (column " + ex.column + ")");
+		}
+		io.github.harrythecake.cakeui.expr.Expr compiled = e;
+		boolean constant = e.isConstant();
+		boolean usesGame = game[0];
+		return new Expression() {
+			@Override
+			public Object eval() {
+				try {
+					Object v = compiled.eval(ENV);
+					return v instanceof io.github.harrythecake.cakeui.expr.Px px ? (Object) px.value() : v;
+				} catch (RuntimeException ex) {
+					return 0.0;
+				}
+			}
+
+			@Override
+			public boolean constant() {
+				return constant;
+			}
+
+			@Override
+			public boolean usesGameValues() {
+				return usesGame;
+			}
+		};
+	}
+
+	/** The active layout's folder (API version 5), or null when no layout is chosen. Mods may keep their own files in it. */
+	@Nullable
+	public java.nio.file.Path layoutFolder() {
+		return io.github.harrythecake.cakeui.Ui.config().layoutFolder();
+	}
+
+	/** CakeUI's dev mode is on (API version 5): layout makers, who may save into the layout. */
+	public boolean devMode() {
+		return io.github.harrythecake.cakeui.Ui.devMode();
+	}
+
+	/** Runs after every layout (re)load, also when no layout is chosen (API version 5; render thread). */
+	public CakeUIApi onReload(Runnable listener) {
+		RELOAD_LISTENERS.add(Objects.requireNonNull(listener, "listener"));
+		return this;
+	}
+
+	/**
+	 * A button in the HUD editor's toolbar (API version 5) that opens your own editor, e.g. CakeDisplay's health bar
+	 * design. {@code open} gets the HUD editor as parent and returns your screen; the HUD editor stays open underneath
+	 * with its unsaved edits.
+	 */
+	public CakeUIApi addEditorLink(String owner, Supplier<net.minecraft.network.chat.Component> label,
+			java.util.function.Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> open) {
+		EDITOR_LINKS.add(new EditorLink(Objects.requireNonNull(owner, "owner"), Objects.requireNonNull(label, "label"),
+				Objects.requireNonNull(open, "open")));
+		return this;
+	}
+
 	/** Loads the active layout again (render thread), e.g. after registering something late. */
 	public void reload() {
 		reloader.run();
@@ -180,5 +287,20 @@ public final class CakeUIApi {
 
 	public static void setReloader(Runnable r) {
 		reloader = r;
+	}
+
+	public static java.util.List<EditorLink> editorLinks() {
+		return EDITOR_LINKS;
+	}
+
+	/** After a layout (re)load: tells the mods that asked ({@link #onReload}); one that throws is logged. */
+	public static void afterReload() {
+		for (Runnable r : RELOAD_LISTENERS) {
+			try {
+				r.run();
+			} catch (RuntimeException e) {
+				io.github.harrythecake.cakeui.CakeUI.LOGGER.warn("CakeUI: a mod's reload listener failed", e);
+			}
+		}
 	}
 }

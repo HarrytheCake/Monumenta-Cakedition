@@ -143,6 +143,10 @@ public final class HudEditorScreen extends Screen {
 	/** H hides the toolbar and the help (to reach pieces under them) and shows them again. */
 	private boolean barHidden;
 
+	private int linkCount() {
+		return ports == null ? io.github.harrythecake.cakeui.api.CakeUIApi.editorLinks().size() : 0;
+	}
+
 	private int barTop() {
 		return barY;
 	}
@@ -151,7 +155,7 @@ public final class HudEditorScreen extends Screen {
 	private void placeBar() {
 		int above = HudEditor.layoutTargetPossible() ? 22 : 0;
 		int helpH = font.split(Component.translatable("cakeui.editor.help"), BAR_W).size() * 9 + 3;
-		int colH = above + 82 + helpH;
+		int colH = above + 82 + linkCount() * 20 + helpH;
 		int[] tops = {height / 2 - 50, 4 + above, height - 4 - colH + above};
 		int[] xs = {4, width - 4 - BAR_W};
 		double best = Double.MAX_VALUE;
@@ -203,6 +207,17 @@ public final class HudEditorScreen extends Screen {
 		}).bounds(barX, y + 40, BAR_W, 18).build());
 		addRenderableWidget(CycleButton.onOffBuilder(previews)
 				.create(barX, y + 60, BAR_W, 18, Component.translatable("cakeui.editor.previews"), (b, v) -> previews = v));
+		if (ports == null) {
+			// other mods' editors (API 5), HUD only: e.g. CakeDisplay's health bars; this editor stays open underneath
+			int ly = y + 80;
+			for (var link : io.github.harrythecake.cakeui.api.CakeUIApi.editorLinks()) {
+				addRenderableWidget(Button.builder(link.label().get(), b -> {
+					childOpen = true;
+					minecraft.setScreen(link.open().apply(this));
+				}).bounds(barX, ly, BAR_W, 18).build());
+				ly += 20;
+			}
+		}
 		if (HudEditor.layoutTargetPossible()) {
 			// dev mode: save into the layout (what every player of it sees) or as my own edits
 			addRenderableWidget(CycleButton.<HudEditor.Target>builder(t -> Component.translatable("cakeui.editor.target." + t.name().toLowerCase(java.util.Locale.ROOT)))
@@ -517,7 +532,7 @@ public final class HudEditorScreen extends Screen {
 		if (!barHidden) {
 			Component help = Component.translatable(discard ? "cakeui.editor.discard" : "cakeui.editor.help");
 			List<net.minecraft.util.FormattedCharSequence> lines = font.split(help, BAR_W);
-			int helpY = barTop() + 82;
+			int helpY = barTop() + 82 + linkCount() * 20;
 			g.fill(barX - 2, helpY - 2, barX + BAR_W + 2, helpY + lines.size() * 9 + 1, 0xA0000000);
 			for (int i = 0; i < lines.size(); i++) {
 				g.drawString(font, lines.get(i), barX, helpY + i * 9, discard ? 0xFFFFD000 : 0xFFE0E0E0);
