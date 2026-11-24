@@ -761,6 +761,10 @@ file = "config/yosbr/config/languagereload.json"
 hash = "45917b0566815b02c6b25db24ad9091e0a2d944ff38c8f9d5d6802a7331215e7"
 
 [[files]]
+file = "config/yosbr/config/mma.json"
+hash = "b69738efcbf2a8e3201135ec2e72623c2b18c5da92736e4d73e4241591800d57"
+
+[[files]]
 file = "config/yosbr/config/modmenu.json"
 hash = "503f96151dab202359895d267084c5ca81604cf9a3455446c20a5c0c69ec7cdb"
 
