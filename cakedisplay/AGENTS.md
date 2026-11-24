@@ -79,6 +79,43 @@ Build: `JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build` → `build
 - To add a template: one block in `Look`'s static init + its id in `STYLES`, lang keys `cakedisplay.style.<id>` and
   `.tooltip` (3 languages), the map's enum values.
 
+## Designs with CakeUI (user's request 2026-11-25; answers: layout + visual editor, CakeUI optional, rules by kind, same batching)
+
+- **Needs CakeUI 0.5+ (API version 5) at runtime, optional.** `design/CakeUILink.ready()` reads `CakeUIApi.VERSION` by
+  reflection (the constant would be inlined), so CakeDisplay runs alone and next to the pack's CakeUI 0.4.0 as if CakeUI
+  weren't there. Only `CakeUIDesigns`, `CakeDisplayCakeUIPlugin` (the `cakeui` entrypoint) and the self-test's
+  `DesignTest` touch CakeUI classes. Build: `-Pcakeui_dir=../cakeui/build/libs` (0.5.0 not released; `gradle/cakedisplay.gradle`
+  compiles against it, dev runs include it unless `-Pcakedisplay_without_cakeui=true`).
+- **Style `cakeui`** ("CakeUI design", offered only when ready): the player's `config/cakedisplay/design.json5`, else the
+  active CakeUI layout's `cakedisplay/bar.json5`, else Classic as a design (`ActiveDesign`). Without CakeUI the style
+  falls back to Classic (`Look.of`).
+- **Format** (core `design/Design`, unit-tested; CakeUI's vocabulary): `{ format: 1, scale: 0.015, elements: [ … ] }`,
+  element types `rect` (color, colorBottom), `bar` (value 0–1, color, colorBottom, background, segments), `text`
+  (text template, color, scale, align left/center/right of x, background box), `image` (src = PNG next to the design
+  file, color tint); all have name, x, y, width, height, visible ("show when"). Every property except name/src/align is
+  an expression in CakeUI's language (colours `#RRGGBBAA`, `mix()`, `?:`); text is a template (`{mob.healthText}`,
+  `= expr`, `§` codes work). Units = bar pixels, (0, 0) above the head, y down. Draw order: elements in list order
+  (later over earlier) for rects/bars/text backgrounds, then images, then texts (always on top). JSON5 trailing
+  commas are stripped before Gson.
+- **Names** (core `design/MobValues`, also the editor's list): mob.health, maxHealth, absorption, healthFraction,
+  absorptionFraction, healthText, absorptionText, isPlayer, isBoss, isHostile, hasName, name, nameColor, type, distance,
+  hurt; every other name is one of CakeUI's game values.
+- **Cost (same batching):** `HealthBars.design` keeps a `Built` (quads, images, texts in bar pixels) per entity and
+  builds it again only when health/max/absorption/hurt/custom name/showText or the program changes; a design that uses
+  mob.distance or any CakeUI game value is built every frame (the editor says so). Drawing: all mobs' quads through
+  `RenderType.gui()` (translucent, not re-sorted, so the list order holds), images (`RenderType.text(texture)`), then
+  texts; mobs sorted far to near. `RenderType.create` isn't reachable from a subclass in 1.20.4, hence gui().
+- **`Designs.fromLook`** turns each built-in style into a design (frame rect, absorption bar, health bar with the empty
+  part as its background and shaded top/bottom colours via `mix`, texts), so the editor starts from any style.
+- **Editor** (`DesignEditorScreen`): opened from CakeUI's HUD editor toolbar ("Health bars…", `CakeUIApi.addEditorLink`),
+  CakeDisplay's settings ("Edit design…") or `/cakedisplay edit`. Left: parts (top = drawn last), + Box/Bar/Text/Image,
+  ↑ ↓ copy delete. Middle: the sample mob's bar zoomed (same `DesignRenderer` as the world, z flipped), a head shape
+  and the origin; click picks, drag moves (half bar pixels), the corner resizes, arrows nudge (Shift 5); only plain
+  numbers can be dragged. Right: the part's properties (bad ones red, the problem as tooltip). Top: start from a
+  style/the layout's/my saved + Load, sample (hurt, full, absorption, player, named), "Names" list (click inserts into
+  the focused field), in CakeUI dev mode "Saving: layout / my design". Bottom: Done (saves, switches the style to
+  `cakeui`), Cancel, Undo (Ctrl+Z), Delete mine. CakeUI reloads re-read the design (`CakeUIApi.onReload`).
+
 ## Matching the look (2026-11-24)
 
 Same scene twice in the dev client (`-Dcakedisplay.selftest=reference` = CakeDisplay off, AsteorBar 1.5.3's jar in
@@ -99,7 +136,11 @@ health fill is shaded top to bottom; absorption is a frame + number, not a fill.
   that no text was built in 20 unchanged ticks, the wall-check count, the time per bar, and shoots
   `run/screenshots/cakedisplay-selftest.png`; then every style in the scene (`cakedisplay-style-<id>.png`), the classic
   bar at height 0.8 (`cakedisplay-offset.png`) and the settings screen per style (`cakedisplay-settings-<id>.png`).
-  The self-test turns off pause-on-lost-focus (a background window stopped it at the pause menu). **2026-11-24: all PASS**, 16 wall checks in 20 ticks for 6 mobs,
+  The self-test turns off pause-on-lost-focus (a background window stopped it at the pause menu). With CakeUI 0.5 in
+  the dev run (`ORG_GRADLE_PROJECT_cakeui_dir=../cakeui/build/libs` before smoke.py) `DesignTest` adds: Classic as a
+  design (`cakedisplay-design-classic.png`, compare with `-style-classic`), a made-up design with rules
+  (`-design-custom`), no builds for unchanged mobs, the editor (`-editor`, a drag, `-editor-moved`, Done saves),
+  CakeUI's HUD editor with the "Health bars…" button (`-hudeditor`) which opens the editor. **2026-11-24: all PASS**, 16 wall checks in 20 ticks for 6 mobs,
   ~40 µs per bar in the dev client with 3 bars (includes the one type switch per frame, so it falls with more mobs;
   the bench's 300-mob scene is the real measure).
 

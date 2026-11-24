@@ -12,6 +12,10 @@ import java.util.Map;
 public final class Look {
 	public static final String CUSTOM = "custom";
 	public static final String CLASSIC = "classic";
+	/** The style that draws a CakeUI design (only offered with CakeUI 0.5+). */
+	public static final String CAKEUI = "cakeui";
+	/** The bar sits this many bar pixels above the text's line (measured against AsteorBar's look, 2026-11-24). */
+	public static final float BAR_RAISE = 1;
 
 	/** No bar, only the health text (style "numbers"). */
 	public boolean bar = true;
@@ -107,6 +111,9 @@ public final class Look {
 
 	/** The look the config asks for: its template, or the file's own settings with style "custom" (or an unknown one). */
 	public static Look of(Config c) {
+		if (CAKEUI.equals(c.style)) {
+			return TEMPLATES.get(CLASSIC);  // a CakeUI design draws itself; without CakeUI it falls back to Classic
+		}
 		Look t = TEMPLATES.get(c.style);
 		if (t != null) {
 			return t;

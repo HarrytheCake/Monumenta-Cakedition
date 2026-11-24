@@ -1,6 +1,11 @@
 package io.github.harrythecake.cakedisplay;
 
+import io.github.harrythecake.cakedisplay.design.Design;
+import io.github.harrythecake.cakedisplay.design.Designs;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -154,5 +159,54 @@ class CoreTest {
 		assertEquals(0xFF55FF55, Look.textColor(1));
 		assertEquals(0xFFFFFF55, Look.textColor(0.5f));
 		assertEquals(0xFFFF5555, Look.textColor(0));
+	}
+
+	@Test
+	void designFileRoundTrip() {
+		Design d = Designs.fromLook(Look.TEMPLATES.get("classic"));
+		String text = d.write();
+		List<String> problems = new ArrayList<>();
+		Design back = Design.parse(text, problems);
+		assertEquals(List.of(), problems);
+		assertEquals(d.elements.size(), back.elements.size());
+		for (int i = 0; i < d.elements.size(); i++) {
+			assertEquals(d.elements.get(i).type, back.elements.get(i).type);
+			assertEquals(d.elements.get(i).props, back.elements.get(i).props);
+		}
+		assertEquals(text, back.write());
+		assertEquals(0.015, back.scale, 1e-9);
+	}
+
+	@Test
+	void designFromClassicMatchesTheBuiltInLook() {
+		Design d = Designs.fromLook(Look.TEMPLATES.get("classic"));
+		// frame, absorption, health (with the empty part as its background), health text, absorption text
+		assertEquals(List.of("rect", "bar", "bar", "text", "text"), d.elements.stream().map(e -> e.type).toList());
+		Design.Element frame = d.elements.get(0);
+		assertEquals("-51", frame.get("x"));
+		assertEquals("-5", frame.get("y"));  // half height 3 + frame 1 + the bar's 1-pixel raise
+		assertEquals("102", frame.get("width"));
+		assertEquals("#60606055", frame.get("color"));  // AARRGGBB 55606060 as CakeUI's RRGGBBAA
+		Design.Element health = d.elements.get(2);
+		assertEquals("mob.healthFraction", health.get("value"));
+		assertEquals("mix(#6d0000b4, #006d00b4, mob.healthFraction)", health.get("color"));  // shaded 0.85 at the top
+		assertEquals("#40404033", health.get("background"));
+		assertEquals("mob.absorption > 0", d.elements.get(4).get("visible"));
+		assertEquals("10", Designs.fromLook(Look.TEMPLATES.get("segmented")).elements.get(2).get("segments"));
+		Design numbers = Designs.fromLook(Look.TEMPLATES.get("numbers"));
+		assertEquals(1, numbers.elements.size());
+		assertEquals("#00000055", numbers.elements.get(0).get("background"));
+	}
+
+	@Test
+	void designProblems() {
+		List<String> problems = new ArrayList<>();
+		Design d = Design.parse("// mine\n{ elements: [ { type: 'rect', x: 1, colour: '#fff' }, { type: 'circle' }, 5 ] }", problems);
+		assertEquals(1, d.elements.size());
+		assertEquals(3, problems.size(), problems.toString());
+		assertEquals("1", d.elements.get(0).get("x"));
+		assertEquals("12.5", Design.num(12.5));
+		assertEquals("0.015", Design.num(0.015));
+		assertEquals("-2.75", Design.num(-2.75f));
 	}
 }

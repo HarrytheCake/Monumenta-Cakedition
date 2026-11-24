@@ -17,6 +17,11 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import io.github.harrythecake.cakedisplay.design.ActiveDesign;
+import io.github.harrythecake.cakedisplay.design.Built;
+import io.github.harrythecake.cakedisplay.design.DesignProgram;
+import io.github.harrythecake.cakedisplay.design.DesignRenderer;
+import io.github.harrythecake.cakedisplay.design.MobValues;
 
 /**
  * Health bars. While a living entity is drawn ({@code LivingEntityRendererMixin}) its bar is only recorded; after all
@@ -26,15 +31,19 @@ import org.joml.Matrix4f;
 public final class HealthBars {
 	/** How often the wall check runs per entity (AsteorBar checked every frame). */
 	static final int SIGHT_TICKS = 5;
-	/** The bar sits this many bar pixels above the text's line (measured against AsteorBar's look, 2026-11-24). */
-	static final float BAR_RAISE = 1;
+	static final float BAR_RAISE = Look.BAR_RAISE;
 
 	private static final HealthText TEXT = new HealthText();
 	private static final Map<Integer, long[]> SIGHT = new HashMap<>();  // id -> {checked at tick, visible 0/1}
 	private static final Map<Integer, Long> DRAWN = new HashMap<>();  // id -> tick last drawn (for the self-test)
+	/** Designs (style "cakeui"), built per mob only when its values change. */
+	private static final Map<Integer, Built> DESIGNS = new HashMap<>();
+	private static final java.util.Comparator<Pending> FAR_FIRST = (a, b) -> Double.compare(b.distance, a.distance);
+	static long designBuilds;
 	private static final Pending[] PENDING = new Pending[4096];
 	private static int PENDING_COUNT;
 	private static final Matrix4f TEXT_MATRIX = new Matrix4f();
+	private static final Built PREVIEW_BUILT = new Built();
 	private static final HealthText PREVIEW_TEXT = new HealthText();  // one entry, rebuilt per sample (screen only)
 	private static Config lookFor;
 	private static Look look;
@@ -77,6 +86,7 @@ public final class HealthBars {
 			TEXT.forget(tick - 100);
 			SIGHT.values().removeIf(v -> v[0] < tick - 100);
 			DRAWN.values().removeIf(v -> v < tick - 100);
+			DESIGNS.values().removeIf(v -> v.seen < tick - 100);
 		}
 		long start = timing ? System.nanoTime() : 0;
 		DRAWN.put(entity.getId(), tick);
@@ -91,16 +101,98 @@ public final class HealthBars {
 		pose.pushPose();
 		pose.translate(0, entity.getBbHeight() + c.offsetY, 0);
 		pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-		float s = look(c).scale;
+		DesignProgram program = ActiveDesign.program(c);
+		float s = program != null ? (float) program.scale() : look(c).scale;
 		pose.scale(-s, -s, s);  // as vanilla's name tags: x mirrored, y down
 		p.matrix.set(pose.last().pose());
 		pose.popPose();
+		p.distance = t.distanceSq();
+		p.built = program == null ? null : design(entity, program, c, health, max, absorption, tick);
+		if (p.built != null) {
+			p.text = null;
+			if (timing) {
+				nanos += System.nanoTime() - start;
+				bars++;
+			}
+			return;
+		}
 		p.health = BarRules.healthFraction(health, max);
 		p.absorption = BarRules.absorptionFraction(absorption, max);
 		p.text = c.showText || !look(c).bar ? TEXT.text(entity.getId(), health, max, absorption, tick) : null;
 		if (timing) {
 			nanos += System.nanoTime() - start;
 			bars++;
+		}
+	}
+
+	/** The mob's built design: the cached one while its values are the same, else built again. */
+	private static Built design(LivingEntity entity, DesignProgram program, Config c, float health, float max,
+			float absorption, long tick) {
+		Built b = DESIGNS.computeIfAbsent(entity.getId(), id -> new Built());
+		b.seen = tick;
+		boolean hurt = entity.hurtTime > 0;
+		Object name = entity.getCustomName();
+		if (!program.dynamic() && !b.changed(program, health, max, absorption, hurt, name, c.showText)) {
+			return b;
+		}
+		MobValues v = ActiveDesign.values();
+		fill(v, entity, health, max, absorption, hurt);
+		program.build(v, c.showText, b);
+		b.remember(program, health, max, absorption, hurt, name, c.showText);
+		designBuilds++;
+		return b;
+	}
+
+	/** The mob's values for a design. */
+	static void fill(MobValues v, LivingEntity entity, float health, float max, float absorption, boolean hurt) {
+		Minecraft mc = Minecraft.getInstance();
+		v.health = health;
+		v.maxHealth = max;
+		v.absorption = absorption;
+		v.texts();
+		v.isPlayer = entity instanceof Player;
+		v.isBoss = entity instanceof EnderDragon || entity instanceof WitherBoss;
+		v.isHostile = entity instanceof net.minecraft.world.entity.monster.Enemy;
+		net.minecraft.network.chat.Component name = entity.getCustomName();
+		v.hasName = name != null;
+		v.name = name == null ? "" : name.getString();
+		v.nameColor = name == null ? 0xFFFFFF : nameColor(name);
+		v.type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+		v.distance = Math.sqrt(entity.distanceToSqr(mc.gameRenderer.getMainCamera().getPosition()));
+		v.hurt = hurt;
+	}
+
+	/** The first colour in a name (its own style or a part's), as 0xRRGGBB; white without one. */
+	private static int nameColor(net.minecraft.network.chat.Component name) {
+		int[] found = {-1};
+		name.visit((style, text) -> {
+			if (style.getColor() != null && !text.isEmpty()) {
+				found[0] = style.getColor().getValue();
+				return java.util.Optional.of(Boolean.TRUE);
+			}
+			return java.util.Optional.empty();
+		}, net.minecraft.network.chat.Style.EMPTY);
+		return found[0] < 0 ? 0xFFFFFF : found[0];
+	}
+
+	/** The designs recorded this frame, far to near (the design render type keeps the order it is given). */
+	private static void flushDesigns(MultiBufferSource buffers, Font font, int light) {
+		java.util.Arrays.sort(PENDING, 0, PENDING_COUNT, FAR_FIRST);
+		for (int i = 0; i < PENDING_COUNT; i++) {
+			if (PENDING[i].built != null) {
+				DesignRenderer.quads(buffers, PENDING[i].matrix, PENDING[i].built, light);
+			}
+		}
+		for (int i = 0; i < PENDING_COUNT; i++) {
+			if (PENDING[i].built != null) {
+				DesignRenderer.images(buffers, PENDING[i].matrix, PENDING[i].built, light);
+			}
+		}
+		for (int i = 0; i < PENDING_COUNT; i++) {
+			if (PENDING[i].built != null) {
+				DesignRenderer.texts(buffers, PENDING[i].matrix, PENDING[i].built, font, light);
+				PENDING[i].built = null;
+			}
 		}
 	}
 
@@ -114,6 +206,14 @@ public final class HealthBars {
 		}
 		long start = timing ? System.nanoTime() : 0;
 		Font font = Minecraft.getInstance().font;
+		if (PENDING[0].built != null) {  // one style for all: designs or the built-in looks
+			flushDesigns(buffers, font, LightTexture.FULL_BRIGHT);
+			PENDING_COUNT = 0;
+			if (timing) {
+				nanos += System.nanoTime() - start;
+			}
+			return;
+		}
 		Look look = look(CakeDisplay.config());
 		int light = LightTexture.FULL_BRIGHT;
 		VertexConsumer v = buffers.getBuffer(RenderType.textBackground());
@@ -226,6 +326,23 @@ public final class HealthBars {
 	 */
 	public static void drawPreview(MultiBufferSource buffers, Matrix4f pose, Config c, float health, float max,
 			float absorption) {
+		DesignProgram program = ActiveDesign.program(c);
+		if (program != null) {
+			MobValues v = ActiveDesign.values();
+			v.set(new MobValues());
+			v.health = health;
+			v.maxHealth = max;
+			v.absorption = absorption;
+			v.isHostile = true;
+			v.texts();
+			program.build(v, c.showText, PREVIEW_BUILT);
+			Matrix4f m = new Matrix4f(pose).scale(1, 1, -1);
+			Font font = Minecraft.getInstance().font;
+			DesignRenderer.quads(buffers, m, PREVIEW_BUILT, LightTexture.FULL_BRIGHT);
+			DesignRenderer.images(buffers, m, PREVIEW_BUILT, LightTexture.FULL_BRIGHT);
+			DesignRenderer.texts(buffers, m, PREVIEW_BUILT, font, LightTexture.FULL_BRIGHT);
+			return;
+		}
 		Look l = Look.of(c);
 		BarColors cols = new BarColors(l);
 		Font font = Minecraft.getInstance().font;
@@ -244,6 +361,8 @@ public final class HealthBars {
 		float health;
 		float absorption;
 		HealthText.Texts text;
+		Built built;
+		double distance;
 	}
 
 	/** Bottom-left, bottom-right, top-right, top-left (y grows downwards), the order vanilla's text effects use. */
@@ -294,6 +413,15 @@ public final class HealthBars {
 	static boolean drawnSince(int id, long tick) {
 		Long t = DRAWN.get(id);
 		return t != null && t >= tick;
+	}
+
+	static long designBuilds() {
+		return designBuilds;
+	}
+
+	/** Drops the built designs (the config or the design changed). */
+	public static void forgetDesigns() {
+		DESIGNS.clear();
 	}
 
 	static long textsBuilt() {

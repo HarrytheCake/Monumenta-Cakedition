@@ -60,6 +60,11 @@ public final class HealthText {
 		return sb.toString();
 	}
 
+	/** One number as the bar shows it ("12.5", "1234"). */
+	public static String number(float v) {
+		return number(new StringBuilder(8), v).toString();
+	}
+
 	static StringBuilder number(StringBuilder sb, float v) {
 		if (v >= 100 || v == Math.rint(v)) {
 			return sb.append(Math.round(v));

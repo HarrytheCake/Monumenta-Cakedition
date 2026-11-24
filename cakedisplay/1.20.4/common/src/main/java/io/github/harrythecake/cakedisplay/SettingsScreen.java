@@ -66,16 +66,33 @@ public final class SettingsScreen extends Screen {
 					.create(x, y, WIDTH, 20, Component.translatable("cakedisplay.config." + sw.name()),
 							(button, on) -> sw.set().accept(config, on)));
 		}
-		addRenderableWidget(distanceButton(left, switchesTop + (SWITCHES.size() + 1) / 2 * 24));
+		int distanceY = switchesTop + (SWITCHES.size() + 1) / 2 * 24;
+		if (io.github.harrythecake.cakedisplay.design.CakeUILink.ready()) {
+			// with CakeUI 0.5+: the distance gets half the row, the design editor the other half
+			CycleButton<Integer> distance = distanceButton(left, distanceY);
+			distance.setWidth(WIDTH);
+			addRenderableWidget(distance);
+			addRenderableWidget(Button.builder(Component.translatable("cakedisplay.config.editDesign"), b -> {
+						Config.saveAndApply(config);
+						minecraft.setScreen(new io.github.harrythecake.cakedisplay.design.DesignEditorScreen(this));
+					}).bounds(left + WIDTH + GAP, distanceY, WIDTH, 20)
+					.tooltip(Tooltip.create(Component.translatable("cakedisplay.config.editDesign.tooltip"))).build());
+		} else {
+			addRenderableWidget(distanceButton(left, distanceY));
+		}
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
 				.bounds((width - 200) / 2, height - 28, 200, 20).build());
 	}
 
 	/** The templates in order, then "custom" (the file's own size and colours); an unknown hand-edited id shows as custom. */
 	private CycleButton<String> styleButton(int x, int y) {
-		String current = Look.STYLES.contains(config.style) ? config.style : Look.CUSTOM;
+		List<String> styles = new ArrayList<>(Look.STYLES);
+		if (io.github.harrythecake.cakedisplay.design.CakeUILink.ready()) {
+			styles.add(Look.CAKEUI);  // the CakeUI design (the player's own, the layout's, or Classic)
+		}
+		String current = styles.contains(config.style) ? config.style : Look.CUSTOM;
 		return CycleButton.<String>builder(id -> Component.translatable("cakedisplay.style." + id))
-				.withValues(Look.STYLES)
+				.withValues(styles)
 				.withInitialValue(current)
 				.withTooltip(id -> Tooltip.create(Component.translatable("cakedisplay.style." + id + ".tooltip")))
 				.create(x, y, WIDTH, 20, Component.translatable("cakedisplay.config.style"),
@@ -150,7 +167,7 @@ public final class SettingsScreen extends Screen {
 		float[][] samples = {{7, 20, 0}, {20, 20, 0}, {20, 20, 8}};
 		float slot = (2 * WIDTH + GAP) / 3f;
 		Look look = Look.of(config);
-		// a slot is ~103 GUI pixels: bars shrink to leave a gap between the samples
+		// a slot is ~103 GUI pixels: bars shrink to leave a gap between the samples (a design: Classic's size)
 		float fit = Math.min(1, (slot - 14) / Math.max(1, 2 * (look.halfWidth + look.borderWidth)));
 		for (int i = 0; i < samples.length; i++) {
 			context.pose().pushPose();

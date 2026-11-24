@@ -19,6 +19,9 @@
 		],
 		"modmenu": [
 			"io.github.harrythecake.cakedisplay.fabric.ModMenuEntry"
+		],
+		"cakeui": [
+			"io.github.harrythecake.cakedisplay.design.CakeDisplayCakeUIPlugin"
 		]
 	},
 	"mixins": [
@@ -29,6 +32,9 @@
 		"fabric-api": "*",
 		"minecraft": "${fabric_mc_dep}",
 		"java": ">=${java_version}"
+	},
+	"suggests": {
+		"cakeui": ">=0.5.0"
 	},
 	"custom": {
 		"cakeconfighub:reload": "io.github.harrythecake.cakedisplay.ConfigReload"

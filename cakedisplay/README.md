@@ -17,6 +17,15 @@ Five looks to pick from, with a live preview in the settings: **Classic** (green
 **Numbers only** (no bar, coloured numbers). **Custom** uses your own size and colours from the config file.
 The **Height** slider moves the bars up or down, with every style.
 
+## Your own design (with CakeUI)
+
+With [CakeUI](https://github.com/HarrytheCake/CakeUI) 0.5 or newer, the style **CakeUI design** and an editor appear
+(Mod Menu → CakeDisplay → Edit design…, CakeUI's HUD editor → Health bars…, or `/cakedisplay edit`): start from any
+style, drag and resize the parts on a sample mob, add boxes, bars, texts and images, and give each part a colour and a
+"show when" rule in CakeUI's expression language (`mob.isPlayer`, `mob.absorption > 0`,
+`mix(#800000, #008000, mob.healthFraction)`). Your design is saved in `config/cakedisplay/design.json5`; a CakeUI layout
+can ship one as `cakedisplay/bar.json5`. Designs are worked out only when a mob's health changes, so they stay cheap.
+
 ## Settings
 
 Mod Menu → CakeDisplay, or `/cakedisplay`. `/cakedisplay reload` reads `config/cakedisplay/config.json5` again.

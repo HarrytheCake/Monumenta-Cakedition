@@ -26,8 +26,18 @@ public final class CakeDisplayFabric implements ClientModInitializer {
 							mc.tell(() -> mc.setScreen(new SettingsScreen(null)));  // after the chat screen closed
 							return 1;
 						})
+						.then(ClientCommandManager.literal("edit").executes(ctx -> {
+							Minecraft mc = Minecraft.getInstance();
+							if (!io.github.harrythecake.cakedisplay.design.CakeUILink.ready()) {
+								ctx.getSource().sendError(Component.translatable("cakedisplay.command.needsCakeUI"));
+								return 0;
+							}
+							mc.tell(() -> mc.setScreen(new io.github.harrythecake.cakedisplay.design.DesignEditorScreen(null)));
+							return 1;
+						}))
 						.then(ClientCommandManager.literal("reload").executes(ctx -> {
 							CakeDisplay.reloadConfig();
+							io.github.harrythecake.cakedisplay.design.ActiveDesign.invalidate();
 							ctx.getSource().sendFeedback(Component.translatable("cakedisplay.command.reloaded"));
 							return 1;
 						}))));

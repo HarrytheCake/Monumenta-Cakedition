@@ -13,6 +13,11 @@ public final class SelfTestAccess {
 		return HealthBars.textsBuilt();
 	}
 
+	/** Designs built so far (the self-test checks that unchanged mobs build none). */
+	public static long designBuilds() {
+		return HealthBars.designBuilds();
+	}
+
 	public static long sightChecks() {
 		return HealthBars.sightChecks();
 	}

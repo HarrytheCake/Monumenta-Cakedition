@@ -38,7 +38,9 @@ final class SelfTest {
 	private static final int STYLES_AT = 90;
 	private static final int OFFSET_AT = STYLES_AT + 10 * 6;
 	private static final int SCREENS_AT = OFFSET_AT + 10;
-	private static final int DONE_AT = SCREENS_AT + 10 * 6 + 5;
+	/** With CakeUI 0.5+: Classic as a design, a made-up design with rules, the editor, CakeUI's HUD editor. */
+	private static final int DESIGN_AT = SCREENS_AT + 10 * 6 + 5;
+	private static final int DONE_AT = DESIGN_AT + 100;
 
 	private SelfTest() {
 	}
@@ -74,8 +76,14 @@ final class SelfTest {
 			report("time per bar", true, SelfTestAccess.microsPerBar() + " us over 20 ticks (render thread, dev client)");
 		} else if (ticks == 85) {
 			shot(mc, MODE.equals("reference") ? "cakedisplay-reference.png" : "cakedisplay-selftest.png");
-		} else if (!MODE.equals("reference") && ticks >= STYLES_AT && ticks < DONE_AT) {
+		} else if (!MODE.equals("reference") && ticks >= STYLES_AT && ticks < DESIGN_AT) {
 			moreShots(mc);
+		} else if (!MODE.equals("reference") && ticks >= DESIGN_AT && ticks < DONE_AT) {
+			if (io.github.harrythecake.cakedisplay.design.CakeUILink.ready()) {
+				DesignTest.tick(mc, ticks - DESIGN_AT);
+			} else if (ticks == DESIGN_AT) {
+				report("designs", true, "CakeUI 0.5+ not installed: skipped (CakeDisplay alone)");
+			}
 		} else if (ticks == (MODE.equals("reference") ? 95 : DONE_AT)) {
 			mc.options.hideGui = false;
 			CakeDisplay.LOGGER.info("CakeDisplay self-test done ({} problems)", problems);
@@ -181,6 +189,14 @@ final class SelfTest {
 			return;
 		}
 		report(what + (bar ? " has a bar" : " has no bar"), drawn == bar, "drawn=" + drawn);
+	}
+
+	static void reportFrom(String what, boolean ok, String detail) {
+		report(what, ok, detail);
+	}
+
+	static void shotFrom(Minecraft mc, String name) {
+		shot(mc, name);
 	}
 
 	private static void report(String what, boolean ok, String detail) {
