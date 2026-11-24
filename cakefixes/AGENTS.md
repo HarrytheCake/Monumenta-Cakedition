@@ -2,6 +2,8 @@
 
 Client-only mod (`cakefixes`, package `io.github.harrythecake.cakefixes`) for **Fabric and NeoForge** on Minecraft **1.20.4, 1.21.1 and 26.1.2** (Cake multiloader kit, `tools/multiloader/README.md` in the Cakedition repo; the pack ships the Fabric 1.20.4 jar). It's a home for small fixes to vanilla (or mod) bugs that hurt on Monumenta. Each fix has its own switch, on by default. **Options** trade something you can see for FPS, so they're off by default (client-lag rule: cosmetic costs may be off by default or optional). Started 2026-11-02. License MIT. **Ships in the Cakedition pack since 2.5.0 (2026-11-02), on by default** (`pack/mods/cakefixes.pw.toml` → the GitHub release jar).
 
+**Releases:** 0.3.0 (one Fabric 1.20.4 jar, in the pack since 2.5.0); **0.4.0** (2026-11-24, for pack 2.8.0): no new fix, the multiloader port (all six jars), the CakeConfighub map + reload hook (`cakeconfighub:reload`) and `/cakefixes reload` (Fabric, with Fabric API). Fabric 1.20.4 smoke PASS in the test world; other targets build + unit tests only.
+
 ## Fixes
 
 | Switch (`config.json5`) | Since | What it fixes |
