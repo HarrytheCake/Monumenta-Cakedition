@@ -78,7 +78,7 @@ class CoreTest {
 		assertEquals(7, BarColors.parse("nope", 7));
 		assertEquals(0xB4008000, BarColors.withAlpha(0xAA008000, 180));
 		assertEquals(0xAA008000, BarColors.withAlpha(0xAA008000, 0));
-		BarColors c = new BarColors(new Config());
+		BarColors c = new BarColors(Look.of(new Config()));
 		assertEquals(0xB4008000, c.health(1));  // full: green, alpha 180 as the pack's AsteorBar had
 		assertEquals(0xB4800000, c.health(0));  // empty: red
 		assertEquals(0xB4404000, c.health(0.5f));
@@ -105,5 +105,54 @@ class CoreTest {
 		Config partial = Config.parse("// old file\n{ \"enabled\": false }");
 		assertFalse(partial.enabled);
 		assertEquals(32, partial.maxDistance);
+	}
+
+	@Test
+	void styles() {
+		Config c = new Config();
+		assertEquals("classic", c.style);
+		assertSame(Look.TEMPLATES.get("classic"), Look.of(c));
+		// classic = the custom style's defaults: a new file looks the same either way
+		Look classic = Look.of(c);
+		c.style = "custom";
+		Look custom = Look.of(c);
+		assertEquals(classic.halfWidth, custom.halfWidth);
+		assertEquals(classic.textOffsetY, custom.textOffsetY);
+		assertEquals(classic.healthColorFull, custom.healthColorFull);
+		assertEquals(classic.alpha, custom.alpha);
+		// custom follows the file, templates don't
+		c.barHalfWidth = 80;
+		assertEquals(80, Look.of(c).halfWidth);
+		c.style = "slim";
+		assertEquals(30, Look.of(c).halfWidth);
+		c.style = "nonsense";  // unknown: the file's own look
+		assertEquals(80, Look.of(c).halfWidth);
+		// every listed style but custom is a template, and every template is listed
+		for (String id : Look.STYLES) {
+			assertEquals(!id.equals(Look.CUSTOM), Look.TEMPLATES.containsKey(id), id);
+		}
+		assertEquals(Look.STYLES.size() - 1, Look.TEMPLATES.size());
+		assertFalse(Look.TEMPLATES.get("numbers").bar);
+		assertEquals(10, Look.TEMPLATES.get("segmented").segments);
+	}
+
+	@Test
+	void styleAndHeightAreSaved() {
+		Config c = new Config();
+		c.style = "bold";
+		c.offsetY = -0.35;
+		Config back = Config.parse(Config.write(c));
+		assertEquals("bold", back.style);
+		assertEquals(-0.35, back.offsetY);
+		c.style = "bad\"id";  // a hand-edited odd value never breaks the file
+		assertEquals("custom", Config.parse(Config.write(c)).style);
+		assertTrue(Config.needsRewrite("{ \"enabled\": true, \"offsetY\": 0.2 }"));  // an 0.1.0 file gets "style" added
+	}
+
+	@Test
+	void textColourByHealth() {
+		assertEquals(0xFF55FF55, Look.textColor(1));
+		assertEquals(0xFFFFFF55, Look.textColor(0.5f));
+		assertEquals(0xFFFF5555, Look.textColor(0));
 	}
 }

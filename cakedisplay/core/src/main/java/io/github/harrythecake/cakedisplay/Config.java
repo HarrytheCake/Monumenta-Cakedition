@@ -30,12 +30,14 @@ public final class Config {
 	public boolean hideBehindWalls = true;
 	/** The "health/max" text on the bar. */
 	public boolean showText = true;
+	/** The bar's template ({@link Look#STYLES}); "custom" draws with the size and colour settings below. */
+	public String style = Look.CLASSIC;
 
 	// Size and place, in the bar's own pixels (one pixel = scale blocks)
 	public int barHalfWidth = 50;
 	public int barHalfHeight = 3;
 	public int borderWidth = 2;
-	/** Blocks above the mob's head. */
+	/** Blocks above the mob's head (negative = lower); used with every style. */
 	public double offsetY = 0.2;
 	public double scale = 0.015;
 	public double textScale = 0.8;
@@ -112,13 +114,16 @@ public final class Config {
 				  "hideBehindWalls": %s,
 				  // The "health/max" text on the bar.
 				  "showText": %s,
+				  // Blocks above the head (negative = lower), with every style.
+				  "offsetY": %s,
+				  // The bar's look: "classic", "slim", "bold", "segmented", "numbers", or "custom" for the size and
+				  // colour settings below (they are used only with "custom").
+				  "style": "%s",
 				  // Size and place, in the bar's own pixels (one pixel = "scale" blocks). The frame is half of
 				  // borderWidth thick, the absorption frame all of it.
 				  "barHalfWidth": %d,
 				  "barHalfHeight": %d,
 				  "borderWidth": %d,
-				  // Blocks above the head.
-				  "offsetY": %s,
 				  "scale": %s,
 				  "textScale": %s,
 				  // Text height relative to the bar, in bar pixels (negative = up).
@@ -135,10 +140,15 @@ public final class Config {
 				  "alpha": %d
 				}
 				""".formatted(c.enabled, num(c.maxDistance), c.showOnPlayers, c.showOnBosses, c.showOnArmorStands,
-				c.showOnFullHealth, c.showOnFullHealthWithAbsorption, c.hideBehindWalls, c.showText, c.barHalfWidth,
-				c.barHalfHeight, c.borderWidth, num(c.offsetY), num(c.scale), num(c.textScale), num(c.textOffsetY),
+				c.showOnFullHealth, c.showOnFullHealthWithAbsorption, c.hideBehindWalls, c.showText, num(c.offsetY),
+				styleId(c.style), c.barHalfWidth, c.barHalfHeight, c.borderWidth, num(c.scale), num(c.textScale), num(c.textOffsetY),
 				c.healthColorFull, c.healthColorEmpty, c.dynamicColor, c.healthColor, c.absorptionColor, c.borderColor,
 				c.emptyColor, c.alpha);
+	}
+
+	/** A style id safe to write between quotes (a hand-edited odd value becomes "custom"). */
+	private static String styleId(String s) {
+		return s != null && s.matches("[a-z0-9_-]{1,32}") ? s : Look.CUSTOM;
 	}
 
 	/** Plain decimal without a locale (formatted() would use the system's decimal comma). */

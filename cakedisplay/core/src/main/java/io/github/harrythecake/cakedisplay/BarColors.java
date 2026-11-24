@@ -1,6 +1,6 @@
 package io.github.harrythecake.cakedisplay;
 
-/** The bar's colours as ARGB ints, read once per config (not per frame). */
+/** The bar's colours as ARGB ints, read once per look (not per frame). */
 public final class BarColors {
 	public final int full;
 	public final int empty;
@@ -10,7 +10,7 @@ public final class BarColors {
 	public final int background;
 	public final boolean dynamic;
 
-	public BarColors(Config c) {
+	public BarColors(Look c) {
 		full = withAlpha(parse(c.healthColorFull, 0xAA008000), c.alpha);
 		empty = withAlpha(parse(c.healthColorEmpty, 0xAA800000), c.alpha);
 		fixed = withAlpha(parse(c.healthColor, 0xAA008000), c.alpha);

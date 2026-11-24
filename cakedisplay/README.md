@@ -10,10 +10,17 @@ Health bars over mobs and players, for Minecraft 1.20.4 (Fabric). Made for the
 - Cheap in crowded places: the wall check runs every 5 ticks per mob instead of every frame, the text is rebuilt only
   when the health changes, and all bars are drawn together after the mobs (two batches per frame).
 
+## Styles
+
+Five looks to pick from, with a live preview in the settings: **Classic** (green to red, numbers on the bar),
+**Slim** (thin line, small number above), **Bold** (solid red in a black frame), **Segmented** (ten parts),
+**Numbers only** (no bar, coloured numbers). **Custom** uses your own size and colours from the config file.
+The **Height** slider moves the bars up or down, with every style.
+
 ## Settings
 
 Mod Menu → CakeDisplay, or `/cakedisplay`. `/cakedisplay reload` reads `config/cakedisplay/config.json5` again.
-Size, place and colours are in that file. With [CakeConfighub](https://github.com/HarrytheCake/CakeConfighub)
+The custom style's size and colours are in that file. With [CakeConfighub](https://github.com/HarrytheCake/CakeConfighub)
 installed, its switches are there too.
 
 Needs Fabric API. Running it next to another mob health bar mod draws two bars.

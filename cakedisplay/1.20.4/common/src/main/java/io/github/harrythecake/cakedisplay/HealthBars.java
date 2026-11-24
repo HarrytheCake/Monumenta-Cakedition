@@ -35,7 +35,9 @@ public final class HealthBars {
 	private static final Pending[] PENDING = new Pending[4096];
 	private static int PENDING_COUNT;
 	private static final Matrix4f TEXT_MATRIX = new Matrix4f();
-	private static Config colorsFor;
+	private static final HealthText PREVIEW_TEXT = new HealthText();  // one entry, rebuilt per sample (screen only)
+	private static Config lookFor;
+	private static Look look;
 	private static BarColors colors;
 	private static long lastForget;
 	private static long sightChecks;
@@ -89,13 +91,13 @@ public final class HealthBars {
 		pose.pushPose();
 		pose.translate(0, entity.getBbHeight() + c.offsetY, 0);
 		pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-		float s = (float) c.scale;
+		float s = look(c).scale;
 		pose.scale(-s, -s, s);  // as vanilla's name tags: x mirrored, y down
 		p.matrix.set(pose.last().pose());
 		pose.popPose();
 		p.health = BarRules.healthFraction(health, max);
 		p.absorption = BarRules.absorptionFraction(absorption, max);
-		p.text = c.showText ? TEXT.text(entity.getId(), health, max, absorption, tick) : null;
+		p.text = c.showText || !look(c).bar ? TEXT.text(entity.getId(), health, max, absorption, tick) : null;
 		if (timing) {
 			nanos += System.nanoTime() - start;
 			bars++;
@@ -111,58 +113,129 @@ public final class HealthBars {
 			return;
 		}
 		long start = timing ? System.nanoTime() : 0;
-		Minecraft mc = Minecraft.getInstance();
-		Config c = CakeDisplay.config();
-		if (colorsFor != c) {
-			colorsFor = c;
-			colors = new BarColors(c);
-		}
+		Font font = Minecraft.getInstance().font;
+		Look look = look(CakeDisplay.config());
 		int light = LightTexture.FULL_BRIGHT;
-		float hw = c.barHalfWidth;
-		float hh = c.barHalfHeight;
-		float b = c.borderWidth;
-		float up = BAR_RAISE;
 		VertexConsumer v = buffers.getBuffer(RenderType.textBackground());
-		float frame = b / 2;  // the frame is half of borderWidth thick, the absorption frame all of it
 		for (int i = 0; i < PENDING_COUNT; i++) {
 			Pending p = PENDING[i];
-			Matrix4f m = p.matrix;
-			// back to front, one bar pixel apart (positive z is away from the camera here); smaller steps fall below the
-			// depth buffer's precision a few blocks away and the bar covered the text
-			if (frame > 0) {
-				quad(v, m, -hw - frame, -hh - frame - up, hw + frame, hh + frame - up, 3f, colors.border, colors.border, light);
-			}
-			if (p.absorption > 0) {
-				float x1 = -hw - b + (2 * hw + 2 * b) * p.absorption;
-				quad(v, m, -hw - b, -hh - b - up, x1, hh + b - up, 2.5f, colors.absorption, colors.absorption, light);
-			}
-			quad(v, m, -hw, -hh - up, hw, hh - up, 2f, colors.background, colors.background, light);
-			if (p.health > 0) {
-				int col = colors.health(p.health);
-				// darker at the top, brighter at the bottom
-				quad(v, m, -hw, -hh - up, -hw + 2 * hw * p.health, hh - up, 1f, BarColors.shade(col, 0.85f), BarColors.shade(col, 1.15f), light);
-			}
+			drawQuads(v, p.matrix, look, colors, font, p.health, p.absorption, p.text, light);
 		}
-		Font font = mc.font;
-		float ts = (float) c.textScale;
 		for (int i = 0; i < PENDING_COUNT; i++) {
 			Pending p = PENDING[i];
-			if (p.text != null) {
-				TEXT_MATRIX.set(p.matrix).translate(0, (float) c.textOffsetY, 0).scale(ts, ts, 1);
-				String h = p.text.health();
-				font.drawInBatch(h, -font.width(h) / 2f, 0, 0xFFFFFFFF, false, TEXT_MATRIX, buffers,
-						Font.DisplayMode.NORMAL, 0, light);
-				if (p.text.absorption() != null) {
-					font.drawInBatch(p.text.absorption(), (-hw + 1) / ts, 0, 0xFFFFFF00, false, TEXT_MATRIX, buffers,
-							Font.DisplayMode.NORMAL, 0, light);
-				}
-			}
+			drawTexts(buffers, p.matrix, look, font, p.health, p.text, light);
 			p.text = null;
 		}
 		PENDING_COUNT = 0;
 		if (timing) {
 			nanos += System.nanoTime() - start;
 		}
+	}
+
+	/** The look for this config, and its colours, worked out again only when the config changes. */
+	static Look look(Config c) {
+		if (lookFor != c) {
+			lookFor = c;
+			look = Look.of(c);
+			colors = new BarColors(look);
+		}
+		return look;
+	}
+
+	/**
+	 * One bar's quads, back to front one bar pixel apart (positive z is away from the camera; smaller steps fall below
+	 * the depth buffer's precision a few blocks away and the bar covered the text). Units are bar pixels, y down.
+	 */
+	static void drawQuads(VertexConsumer v, Matrix4f m, Look look, BarColors colors, Font font, float health,
+			float absorption, HealthText.Texts text, int light) {
+		if (!look.bar) {
+			if (look.textBox && text != null) {
+				float ts = look.textScale;
+				float w = font.width(text.health()) + (text.absorption() == null ? 0 : font.width("+") + font.width(text.absorption()) + 3);
+				float x0 = -w / 2 * ts - 2;
+				float y0 = look.textOffsetY - 1;
+				quad(v, m, x0, y0, -x0, y0 + (font.lineHeight + 1) * ts, 1f, 0x55000000, 0x55000000, light);
+			}
+			return;
+		}
+		float hw = look.halfWidth;
+		float hh = look.halfHeight;
+		float b = look.borderWidth;
+		float up = BAR_RAISE;
+		float frame = b / 2;  // the frame is half of borderWidth thick, the absorption frame all of it
+		if (frame > 0) {
+			quad(v, m, -hw - frame, -hh - frame - up, hw + frame, hh + frame - up, 3f, colors.border, colors.border, light);
+		}
+		if (absorption > 0) {
+			float x1 = -hw - b + (2 * hw + 2 * b) * absorption;
+			quad(v, m, -hw - b, -hh - b - up, x1, hh + b - up, 2.5f, colors.absorption, colors.absorption, light);
+		}
+		quad(v, m, -hw, -hh - up, hw, hh - up, 2f, colors.background, colors.background, light);
+		if (health > 0) {
+			int col = colors.health(health);
+			int top = BarColors.shade(col, look.shadeTop);
+			int bottom = BarColors.shade(col, look.shadeBottom);
+			float end = -hw + 2 * hw * health;
+			if (look.segments > 1) {
+				// the fill in pieces with a 1-pixel gap between them (the empty part shows through); notches drawn on top
+				// let the absorption frame through, since translucent quads are re-sorted
+				float step = 2 * hw / look.segments;
+				for (int i = 0; i < look.segments; i++) {
+					float x0 = -hw + i * step + (i > 0 ? 0.5f : 0);
+					float x1 = Math.min(end, -hw + (i + 1) * step - (i < look.segments - 1 ? 0.5f : 0));
+					if (x1 > x0) {
+						quad(v, m, x0, -hh - up, x1, hh - up, 1f, top, bottom, light);
+					}
+				}
+			} else {
+				quad(v, m, -hw, -hh - up, end, hh - up, 1f, top, bottom, light);
+			}
+		}
+	}
+
+	/** One bar's texts: "health/max" centred, the absorption number yellow (left on the bar, else after the text). */
+	static void drawTexts(MultiBufferSource buffers, Matrix4f m, Look look, Font font, float health,
+			HealthText.Texts text, int light) {
+		if (text == null) {
+			return;
+		}
+		float ts = look.textScale;
+		TEXT_MATRIX.set(m).translate(0, look.textOffsetY, 0).scale(ts, ts, 1);
+		String h = text.health();
+		int color = look.textByHealth ? Look.textColor(health) : 0xFFFFFFFF;
+		String abs = text.absorption();
+		float extra = !look.bar && abs != null ? font.width("+") + font.width(abs) + 3 : 0;
+		float x = -(font.width(h) + extra) / 2f;
+		font.drawInBatch(h, x, 0, color, false, TEXT_MATRIX, buffers, Font.DisplayMode.NORMAL, 0, light);
+		if (abs != null) {
+			if (look.bar) {
+				font.drawInBatch(abs, (-look.halfWidth + 1) / ts, 0, 0xFFFFFF00, false, TEXT_MATRIX, buffers,
+						Font.DisplayMode.NORMAL, 0, light);
+			} else {
+				float ax = x + font.width(h) + 3;
+				font.drawInBatch("+", ax, 0, 0xFFFFFF00, false, TEXT_MATRIX, buffers, Font.DisplayMode.NORMAL, 0, light);
+				font.drawInBatch(abs, ax + font.width("+"), 0, 0xFFFFFF00, false, TEXT_MATRIX, buffers,
+						Font.DisplayMode.NORMAL, 0, light);
+			}
+		}
+	}
+
+	/**
+	 * Draws a sample bar on a screen (the settings preview): same code as in the world, z flipped because on screens
+	 * larger z is nearer. {@code pose} is the screen's pose with the bar's centre already translated in.
+	 */
+	public static void drawPreview(MultiBufferSource buffers, Matrix4f pose, Config c, float health, float max,
+			float absorption) {
+		Look l = Look.of(c);
+		BarColors cols = new BarColors(l);
+		Font font = Minecraft.getInstance().font;
+		Matrix4f m = new Matrix4f(pose).scale(1, 1, -1);
+		HealthText.Texts text = c.showText || !l.bar ? PREVIEW_TEXT.text(0, health, max, absorption, 0) : null;
+		int light = LightTexture.FULL_BRIGHT;
+		float f = BarRules.healthFraction(health, max);
+		drawQuads(buffers.getBuffer(RenderType.textBackground()), m, l, cols, font, f,
+				BarRules.absorptionFraction(absorption, max), text, light);
+		drawTexts(buffers, new Matrix4f(m).translate(0, 0, -0.01f), l, font, f, text, light);
 	}
 
 	/** One recorded bar: where (the full matrix) and what. Reused frame after frame. */

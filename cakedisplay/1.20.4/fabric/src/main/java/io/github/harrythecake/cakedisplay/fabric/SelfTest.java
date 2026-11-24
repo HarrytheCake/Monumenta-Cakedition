@@ -1,7 +1,10 @@
 package io.github.harrythecake.cakedisplay.fabric;
 
 import io.github.harrythecake.cakedisplay.CakeDisplay;
+import io.github.harrythecake.cakedisplay.Config;
+import io.github.harrythecake.cakedisplay.Look;
 import io.github.harrythecake.cakedisplay.SelfTestAccess;
+import io.github.harrythecake.cakedisplay.SettingsScreen;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -16,7 +19,9 @@ import net.minecraft.world.entity.EntityType;
  * with commands (made-up mobs on a platform at y 200), checks which mobs got a bar, that the text was not rebuilt while
  * health stayed the same and how often the wall check ran, takes screenshots and logs "CakeDisplay self-test done".
  * "=reference" builds the same scene with CakeDisplay's bars off and only takes a screenshot (to compare with another
- * health bar mod in run/mods).
+ * health bar mod in run/mods). After the checks "=world" shoots every style in the scene (cakedisplay-style-<id>.png),
+ * the classic style raised (cakedisplay-offset.png) and the settings screen with each style's preview
+ * (cakedisplay-settings-<id>.png); the config file is not touched.
  */
 final class SelfTest {
 	static final String MODE = System.getProperty("cakedisplay.selftest", "");
@@ -28,6 +33,12 @@ final class SelfTest {
 	private static long builtBefore;
 	private static long sightBefore;
 	private static final List<String> lines = new ArrayList<>();
+	private static Config original;
+	/** Ticks after the first screenshot: styles in the world, the raised bar, then the settings screen per style. */
+	private static final int STYLES_AT = 90;
+	private static final int OFFSET_AT = STYLES_AT + 10 * 6;
+	private static final int SCREENS_AT = OFFSET_AT + 10;
+	private static final int DONE_AT = SCREENS_AT + 10 * 6 + 5;
 
 	private SelfTest() {
 	}
@@ -37,6 +48,10 @@ final class SelfTest {
 			return;
 		}
 		if (ticks == -1) {
+			mc.options.pauseOnLostFocus = false;  // a window in the background must not stop the test at the pause menu
+			if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+				mc.setScreen(null);
+			}
 			if (mc.screen == null && ++waited >= 60) {
 				ticks = 0;
 				start(mc);
@@ -59,12 +74,55 @@ final class SelfTest {
 			report("time per bar", true, SelfTestAccess.microsPerBar() + " us over 20 ticks (render thread, dev client)");
 		} else if (ticks == 85) {
 			shot(mc, MODE.equals("reference") ? "cakedisplay-reference.png" : "cakedisplay-selftest.png");
-		} else if (ticks == 95) {
+		} else if (!MODE.equals("reference") && ticks >= STYLES_AT && ticks < DONE_AT) {
+			moreShots(mc);
+		} else if (ticks == (MODE.equals("reference") ? 95 : DONE_AT)) {
 			mc.options.hideGui = false;
 			CakeDisplay.LOGGER.info("CakeDisplay self-test done ({} problems)", problems);
 			lines.forEach(l -> CakeDisplay.LOGGER.info("  {}", l));
 			ticks = -2;
 		}
+	}
+
+	/** Every style in the world, the raised bar, and the settings screen per style (10 ticks apart, shot at +5). */
+	private static void moreShots(Minecraft mc) {
+		int t = ticks;
+		if (t == STYLES_AT) {
+			original = CakeDisplay.config();
+		}
+		if (t < OFFSET_AT) {
+			String id = Look.STYLES.get((t - STYLES_AT) / 10);
+			if ((t - STYLES_AT) % 10 == 0) {
+				use(id, original.offsetY);
+			} else if ((t - STYLES_AT) % 10 == 5) {
+				shot(mc, "cakedisplay-style-" + id + ".png");
+			}
+		} else if (t < SCREENS_AT) {
+			if (t == OFFSET_AT) {
+				use(Look.CLASSIC, 0.8);
+			} else if (t == OFFSET_AT + 5) {
+				shot(mc, "cakedisplay-offset.png");
+			}
+		} else if (t < SCREENS_AT + 60) {
+			String id = Look.STYLES.get((t - SCREENS_AT) / 10);
+			if ((t - SCREENS_AT) % 10 == 0) {
+				use(id, original.offsetY);
+				mc.setScreen(new SettingsScreen(null));
+			} else if ((t - SCREENS_AT) % 10 == 5) {
+				shot(mc, "cakedisplay-settings-" + id + ".png");
+			}
+		} else if (t == SCREENS_AT + 60) {
+			mc.setScreen(null);  // not onClose: that would save the screen's copy to the file
+			CakeDisplay.setConfig(original);
+			report("styles and settings screens shot", true, Look.STYLES.size() + " styles");
+		}
+	}
+
+	private static void use(String style, double offsetY) {
+		Config c = original.copy();
+		c.style = style;
+		c.offsetY = offsetY;
+		CakeDisplay.setConfig(c);
 	}
 
 	private static void start(Minecraft mc) {

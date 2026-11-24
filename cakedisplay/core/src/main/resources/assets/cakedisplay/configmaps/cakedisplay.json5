@@ -1,9 +1,15 @@
-// CakeDisplay's settings on CakeConfighub (ADR 0013). Shipped in CakeDisplay's jar. Size and colours stay in the file.
+// CakeDisplay's settings on CakeConfighub (ADR 0013). Shipped in CakeDisplay's jar. The custom style's size and colours
+// stay in the file.
 {
   format: 1, mod: "cakedisplay", versions: "*", file: "config/cakedisplay/config.json5", type: "json5",
   title: "cakedisplay.config.title",
   options: [
     { key: "enabled", type: "bool", label: "cakedisplay.config.enabled", default: true },
+    { key: "style", type: "enum", label: "cakedisplay.config.style", default: "classic",
+      values: [ { value: "classic", label: "cakedisplay.style.classic" }, { value: "slim", label: "cakedisplay.style.slim" },
+        { value: "bold", label: "cakedisplay.style.bold" }, { value: "segmented", label: "cakedisplay.style.segmented" },
+        { value: "numbers", label: "cakedisplay.style.numbers" }, { value: "custom", label: "cakedisplay.style.custom" } ] },
+    { key: "offsetY", type: "float", label: "cakedisplay.config.offsetY", default: 0.2, min: -1, max: 2, step: 0.05 },
     { key: "showText", type: "bool", label: "cakedisplay.config.showText", default: true },
     { key: "showOnPlayers", type: "bool", label: "cakedisplay.config.showOnPlayers", default: true },
     { key: "showOnBosses", type: "bool", label: "cakedisplay.config.showOnBosses", default: true },

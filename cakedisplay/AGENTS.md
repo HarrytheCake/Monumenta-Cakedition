@@ -28,6 +28,7 @@ Started 2026-11-24 at the user's request ("make the replacement of asteorbar …
 core/src/main/java/…/cakedisplay/   no Minecraft classes (unit-tested)
   CakeDisplay        MOD_ID, LOGGER, live Config
   Config             config/cakedisplay/config.json5 (Gson lenient read; write() with comments; needsRewrite adds new keys)
+  Look               the bar's look: TEMPLATES (classic, slim, bold, segmented, numbers) or "custom" = the file's size/colours
   BarRules           who gets a bar (Target record → show), health/absorption fractions
   HealthText         per-entity text cache ("15/20", absorption number apart), forget(olderThan)
   BarColors          "#AARRGGBB" parsing, alpha override (health + absorption colours only), lerp, shade
@@ -63,6 +64,21 @@ Build: `JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build` → `build
 - **Absorption of mobs is never sent to clients** (only players'). On a server only players can show it. In single
   player AsteorBar's own server mixin syncs it, which is why the dev run with AsteorBar's jar shows mob absorption.
 
+## Styles and height (user's request after the first look, 2026-11-24; still 0.1.0, never released)
+
+- `style` picks a template from `Look.TEMPLATES`; `custom` (or an unknown id) draws with the file's size and colour
+  settings, whose defaults equal `classic`, so a new file looks the same either way. Templates ignore those settings.
+  - **classic**: the pack's AsteorBar look (below). **slim**: 60 × 2 px line, opaque colours, small number above.
+  - **bold**: boss-bar-like, solid red on dark red in a black frame, lighter at the top. **segmented**: classic cut into
+    ten parts (the fill in pieces with 1-pixel gaps; notches drawn on top let the absorption frame through, since translucent quads are re-sorted), number above. **numbers**: no bar, the text coloured by health (green →
+    yellow → red, `Look.textColor`) on a name-tag-like box, absorption as yellow "+N" after it; always shows its text.
+- `offsetY` (blocks above the head, −1 to 2 in 0.05 steps on the slider) is the player's with every style.
+- Settings screen: style button + height slider, a preview strip with three samples (hurt, full, absorption) drawn by
+  the same `HealthBars.drawQuads`/`drawTexts` as in the world (`drawPreview`: z flipped, since larger z is nearer on
+  screens), then the switches. CakeConfighub map: `style` (enum with labels) and `offsetY` (float) added.
+- To add a template: one block in `Look`'s static init + its id in `STYLES`, lang keys `cakedisplay.style.<id>` and
+  `.tooltip` (3 languages), the map's enum values.
+
 ## Matching the look (2026-11-24)
 
 Same scene twice in the dev client (`-Dcakedisplay.selftest=reference` = CakeDisplay off, AsteorBar 1.5.3's jar in
@@ -81,7 +97,9 @@ health fill is shaded top to bottom; absorption is a frame + number, not a fill.
   Builds a platform at y 200 with commands (made-up mobs: damaged husk, full husk, husk with absorption, invisible husk,
   skeleton behind a wall, armor stand; husks because zombies burn and their health changes), checks which got a bar,
   that no text was built in 20 unchanged ticks, the wall-check count, the time per bar, and shoots
-  `run/screenshots/cakedisplay-selftest.png`. **2026-11-24: all PASS**, 16 wall checks in 20 ticks for 6 mobs,
+  `run/screenshots/cakedisplay-selftest.png`; then every style in the scene (`cakedisplay-style-<id>.png`), the classic
+  bar at height 0.8 (`cakedisplay-offset.png`) and the settings screen per style (`cakedisplay-settings-<id>.png`).
+  The self-test turns off pause-on-lost-focus (a background window stopped it at the pause menu). **2026-11-24: all PASS**, 16 wall checks in 20 ticks for 6 mobs,
   ~40 µs per bar in the dev client with 3 bars (includes the one type switch per frame, so it falls with more mobs;
   the bench's 300-mob scene is the real measure).
 
