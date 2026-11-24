@@ -34,17 +34,28 @@ core/src/main/java/…/cakedisplay/   no Minecraft classes (unit-tested)
   BarColors          "#AARRGGBB" parsing, alpha override (health + absorption colours only), lerp, shade
   ConfigReload       "cakeconfighub:reload" hook
   platform/          Platform (loader, configDir, isModLoaded) + Services (META-INF/services)
+  design/            Design (the design file: parse/write, JSON5 trailing commas), Designs (fromLook: styles as designs),
+                     MobValues (the mob.* names, sample mobs for the editor)
 core/src/main/resources/assets/cakedisplay/  lang en_us/zh_cn/zh_tw (same keys), icon.png, configmaps/cakedisplay.json5
-1.20.4/common/…   HealthBars (record + flush + wall-check cache + Iris shadow-pass check), SettingsScreen,
-                  SelfTestAccess, mixin/LivingEntityRendererMixin (TAIL of render(T, float, float, PoseStack, MultiBufferSource, int))
-1.20.4/fabric/…   CakeDisplayFabric (config, WorldRenderEvents.AFTER_ENTITIES → flush, /cakedisplay [reload]),
-                  FabricPlatform, ModMenuEntry, SelfTest; fabric.mod.json (depends fabric-api)
+1.20.4/common/…   HealthBars (record + flush + wall-check cache + Iris shadow-pass check + per-mob design cache),
+                  SettingsScreen, SelfTestAccess, mixin/LivingEntityRendererMixin (TAIL of render(T, float, float,
+                  PoseStack, MultiBufferSource, int))
+  design/          CakeUILink (CakeUI 0.5+ there? by reflection), ActiveDesign (which file, load, save), Built (one mob's
+                   quads/images/texts), DesignProgram (interface), DesignRenderer, DesignImages (PNG → texture),
+                   DesignEditorScreen; only CakeUIDesigns (compiler + hooks) and CakeDisplayCakeUIPlugin touch CakeUI
+1.20.4/fabric/…   CakeDisplayFabric (config, WorldRenderEvents.AFTER_ENTITIES → flush, /cakedisplay [edit|reload]),
+                  FabricPlatform, ModMenuEntry, SelfTest, DesignTest; fabric.mod.json (depends fabric-api; "cakeui"
+                  entrypoint; suggests cakeui >=0.5.0)
+gradle/cakedisplay.gradle   CakeUI compile-only (+ in dev runs), from its GitHub release or -Pcakeui_dir
 ```
 
-Build: `JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build` → `build/libs/cakedisplay-<v>.jar` (= the Fabric
-1.20.4 jar under the short name) and `cakedisplay-fabric-1.20.4-<v>.jar`. CI (`.github/workflows/build.yml`) releases
-`v<mod_version>` on a push to `main` once the mirror exists (repo `HarrytheCake/CakeDisplay`, not created yet; the
-`push_all` TARGETS entry is commented out until it is).
+Build: `JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build -Pcakeui_dir=../cakeui/build/libs` →
+`build/libs/cakedisplay-<v>.jar` (= the Fabric 1.20.4 jar under the short name) and `cakedisplay-fabric-1.20.4-<v>.jar`.
+**`-Pcakeui_dir` is needed until CakeUI 0.5.0 is released** (`cakeui_version=0.5.0` in `gradle.properties`; without the
+property Gradle fetches `cakeui-<loader>-1.20.4-0.5.0.jar` from CakeUI's GitHub releases, which don't have it yet). So
+the mirror's CI (`.github/workflows/build.yml`, releases `v<mod_version>` on a push to `main`) **fails until CakeUI
+v0.5.0 is out**: release CakeUI first. The repo `HarrytheCake/CakeDisplay` doesn't exist yet; the `push_all` TARGETS
+entry is commented out until it does.
 
 ## Drawing
 
@@ -127,8 +138,9 @@ health fill is shaded top to bottom; absorption is a frame + number, not a fill.
 
 ## Tests
 
-- Unit (core): `CoreTest`, 6 tests (rules, fractions, number format incl. Monumenta's big numbers, text cache,
-  colours, config round trip and upgrade).
+- Unit (core): `CoreTest`, 12 tests (rules, fractions, number format incl. Monumenta's big numbers, text cache,
+  colours, config round trip and upgrade, styles and height saved, text colour by health, design file round trip,
+  Classic as a design, design problems).
 - **Self-test** (dev client, Fabric 1.20.4), from the Cakedition repo root:
   `python tools/multiloader/smoke.py cakedisplay 1.20.4 fabric --world=docs/multiloader/smoke-world "--jvm=-Dcakedisplay.selftest=world" "--done=CakeDisplay self-test done"`.
   Builds a platform at y 200 with commands (made-up mobs: damaged husk, full husk, husk with absorption, invisible husk,
@@ -137,18 +149,29 @@ health fill is shaded top to bottom; absorption is a frame + number, not a fill.
   `run/screenshots/cakedisplay-selftest.png`; then every style in the scene (`cakedisplay-style-<id>.png`), the classic
   bar at height 0.8 (`cakedisplay-offset.png`) and the settings screen per style (`cakedisplay-settings-<id>.png`).
   The self-test turns off pause-on-lost-focus (a background window stopped it at the pause menu). With CakeUI 0.5 in
-  the dev run (`ORG_GRADLE_PROJECT_cakeui_dir=../cakeui/build/libs` before smoke.py) `DesignTest` adds: Classic as a
+  the dev run `DesignTest` adds: Classic as a
   design (`cakedisplay-design-classic.png`, compare with `-style-classic`), a made-up design with rules
   (`-design-custom`), no builds for unchanged mobs, the editor (`-editor`, a drag, `-editor-moved`, Done saves),
-  CakeUI's HUD editor with the "Health bars…" button (`-hudeditor`) which opens the editor. **2026-11-24: all PASS**, 16 wall checks in 20 ticks for 6 mobs,
-  ~40 µs per bar in the dev client with 3 bars (includes the one type switch per frame, so it falls with more mobs;
-  the bench's 300-mob scene is the real measure).
+  CakeUI's HUD editor with the "Health bars…" button (`-hudeditor`) which opens the editor. smoke.py can't pass Gradle
+  properties, so give them through `GRADLE_OPTS` (an `ORG_GRADLE_PROJECT_cakeui_dir` environment variable doesn't work
+  here: Python on Windows upper-cases environment names):
+  `GRADLE_OPTS="-Dorg.gradle.project.cakeui_dir=../cakeui/build/libs" python tools/multiloader/smoke.py cakedisplay …`;
+  add `-Dorg.gradle.project.cakedisplay_without_cakeui=true` to run without CakeUI (designs reported as skipped).
+  **2026-11-25: 36 checks PASS with CakeUI 0.5, 22 PASS without CakeUI**; 16 wall checks in 20 ticks for 6 mobs,
+  ~30–40 µs per bar in the dev client with 3 bars (includes the type switches per frame, so it falls with more mobs;
+  the bench's 300-mob scene is the real measure). Classic as a design vs the built-in Classic: the same picture (the
+  scene moved slightly between the shots).
 
 ## Status and next
 
-- 0.1.0 built 2026-11-24, self-test PASS. **Next: the user's game test on Monumenta** (bars on mobs and players,
-  dungeons, bosses, dark places, Iris on/off), and a bench run against AsteorBar (set `tools/bench/sets/cakedisplay.json`
-  in the Cakedition repo; needs the laptop idle).
+- 0.1.0 (never released; commits `a26ae7a` bars, `29fee43` styles + height, `2c33146` CakeUI designs + editor), all
+  self-tests PASS. **In the test instance since 2026-11-25** with `cakeui-0.5.0.jar` (the old `cakeui-0.4.0.jar` and the
+  styles-only CakeDisplay jar are in that session's scratchpad `testinstance-old-jars-2026-11-25/`); AsteorBar's own
+  mob bars are off there (`enableHealthBar` false). **Next: the user's game test on Monumenta** (bars on mobs and
+  players, dungeons, bosses, dark places, Iris on/off, the six styles, the height slider, the editor and a design of
+  their own, Iris with a design: designs draw through `RenderType.gui()`), and a bench run against AsteorBar (set
+  `tools/bench/sets/cakedisplay.json`; needs the laptop idle).
+- Releasing with designs needs CakeUI v0.5.0 released first (see Build).
 - Pack, after the game test: `packwiz_sync github mods HarrytheCake/CakeDisplay v0.1.0 cakedisplay`; remove AsteorBar
   from the dev instance (Prism) and `from-instance`; its yosbr `asteorbar.json5` and CakeConfighub's bundled AsteorBar
   map become unused; `config/cakedisplay/` not shipped (the mod writes its defaults); a changelog line.

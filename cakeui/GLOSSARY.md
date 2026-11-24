@@ -24,6 +24,10 @@ _Avoid_: Panel, widget, container (that is a container screen)
 A vanilla or modded screen with slots (a furnace, a chest, a mod's machine), laid out in the `container` part by its menu type id: `container/<namespace>/<path>/` for `<namespace>:<path>`. The screen stays the real screen; a layout restyles its background, panel, title lines, slots and buttons and adds elements. The player's own inventory is not one (it is the HUD's built-in subwindow).
 _Avoid_: GUI, chest screen (chests are only one kind), handled screen (Yarn's name)
 
+**Editor link**:
+A button another mod adds to the HUD editor's toolbar (API version 5) that opens that mod's own editor over the HUD editor, like CakeDisplay's "Health bars…".
+_Avoid_: Plugin page, tab (it is a separate screen, not a part of the HUD editor)
+
 **Menu type id**:
 The registry id of a container screen's menu (`minecraft:furnace`, `pigtech:treadmill`); it names the screen's folder in `container/`.
 _Avoid_: Screen id, GUI id, container id (that is the number of an open menu)

@@ -56,7 +56,9 @@ On first launch the mod writes `config/cakeupdater/config.json5` with comments. 
   "chatPrefix": "MyPack",            // chat prefix and updater window title
   "packwiz": {
     "enabled": true,
-    "packUrl": "https://raw.githubusercontent.com/you/your-pack/main/pack.toml"
+    "packUrl": "https://raw.githubusercontent.com/you/your-pack/main/pack.toml",
+    "fallbackUrls": ["https://gitlab.com/you/your-pack/-/raw/main/pack.toml"],  // tried in order when packUrl fails
+    "github": "first"                // GitHub's place: "first", "last" (after the others) or "never" (1.9.0+)
   },
   "resourcePacks": [                 // [] turns resource pack updates off
     {
@@ -71,6 +73,8 @@ On first launch the mod writes `config/cakeupdater/config.json5` with comments. 
 ```
 
 Comments are allowed; trailing commas are not. On Windows, `packUrl` and `chatPrefix` must not contain `& ^ | < >`.
+
+`"github": "never"` is for players who can't reach GitHub: the pack's GitHub addresses are skipped, and the large files a Modrinth update links from raw.githubusercontent.com are taken from the GitLab copy at the same commit. Mod jars the pack itself downloads from GitHub releases still come from there. Players can change it on CakeConfighub too.
 
 ## Platform status
 

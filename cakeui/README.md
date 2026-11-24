@@ -4,7 +4,7 @@ A client-only mod for **Fabric and NeoForge on Minecraft 1.20.4, 1.21.1 and 26.1
 
 With no layout chosen (the default), CakeUI changes nothing. It also leaves alone any piece of vanilla that the active layout doesn't mention, so other mods' buttons and screens keep working.
 
-**Status:** 0.3.0. The window, the game launching screen, the main menu, the loading screens, the pause menu, the player's inventory and the HUD work, with a settings screen (Mod Menu on Fabric, the mod list's Config button on NeoForge) and an API for other mods (milestones 1–5 of 5) and an in-game HUD and screen editor ([Moving your HUD](#moving-your-hud-hud-editor)). **Container screens** (any screen with slots: furnaces, chests, modded machines, see [Container screens](#container-screens)) are new after 0.3.0 (API version 4) and work on 1.20.4 and 1.21.1, not yet on 26.1.2. What differs between Minecraft versions and loaders is listed under [Versions](#versions).
+**Status:** 0.4.0 is the newest release (in the Monumenta Cakedition pack since 2.7.0); 0.5.0 (not released yet) adds API version 5 on 1.20.4 ([below](#api-version-5-other-mods-editors-and-expressions)). The window, the game launching screen, the main menu, the loading screens, the pause menu, the player's inventory and the HUD work, with a settings screen (Mod Menu on Fabric, the mod list's Config button on NeoForge) and an API for other mods (milestones 1–5 of 5) and an in-game HUD and screen editor ([Moving your HUD](#moving-your-hud-hud-editor)). **Container screens** (any screen with slots: furnaces, chests, modded machines, see [Container screens](#container-screens)) are new after 0.3.0 (API version 4) and work on 1.20.4 and 1.21.1, not yet on 26.1.2. What differs between Minecraft versions and loaders is listed under [Versions](#versions).
 
 ## Using a layout
 
@@ -399,6 +399,16 @@ public class PigTechCakeUI implements CakeUIPlugin {
 - `addContainerLayouts(owner, folder)`: an extra folder laid out like `assets/<modid>/cakeui/` (generated, or kept elsewhere); read at the next reload.
 - **Server buttons** need no client code: the layout's `{ "menuButton": n }` calls your menu's `clickMenuButton(player, n)` on the server (override it in your menu; return true when it did something, and check the player may do it, as for any packet). Keep your own screen's buttons sending the same numbers, so both looks do the same.
 - Register your plugin as usual (the NeoForge service file above), and mark CakeUI optional in `neoforge.mods.toml`: `type = "optional"`. The layout files in your jar are only read by CakeUI, so they need no guard.
+
+### API version 5: other mods' editors and expressions
+
+CakeUI 0.5.0, Minecraft 1.20.4 (other versions stay at 4 or 3). First user: CakeDisplay's health bar designs.
+
+- `compileExpression(src, locals)` / `compileText(template, locals)` → `Expression` (`eval()`, `number()`, `truth()`, `text()`, `color()`, `constant()`, `usesGameValues()`): CakeUI's expression language for your own data. `locals` gives your names (`name -> Supplier`, null for names that aren't yours); every other name is one of CakeUI's game values. A bad expression throws `IllegalArgumentException` with the column. Evaluate on the render thread.
+- `layoutFolder()`: the active layout's folder (null without one), where your mod may keep its own files (CakeDisplay: `cakedisplay/bar.json5`). `devMode()`: whether CakeUI's dev mode is on.
+- `onReload(runnable)`: runs after every layout load, also when no layout is chosen.
+- `addEditorLink(owner, label, open)`: a button in the HUD editor's toolbar that opens your own editor over it (`open` gets the HUD editor as parent).
+- `CakeUIApi.VERSION` is a compile-time constant, so a mod that must run with older CakeUI versions reads it by reflection: `CakeUIApi.class.getField("VERSION").getInt(null) >= 5`.
 
 ## Versions
 
