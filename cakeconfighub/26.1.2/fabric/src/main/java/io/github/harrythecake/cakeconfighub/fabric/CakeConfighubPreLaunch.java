@@ -13,7 +13,7 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 public final class CakeConfighubPreLaunch implements PreLaunchEntrypoint {
 	@Override
 	public void onPreLaunch() {
-		if (CakeConfighub.SELF_TEST) {
+		if (CakeConfighub.SELF_TEST_FILES) {
 			try {
 				// the self-test's made-up map, file and pack defaults, so it can check this run and the hub screen
 				HubSelfTestFiles.write(FabricLoader.getInstance().getConfigDir());

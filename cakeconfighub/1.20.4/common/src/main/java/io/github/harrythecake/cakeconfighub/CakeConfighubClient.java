@@ -20,6 +20,7 @@ public final class CakeConfighubClient {
 	public static final KeyMapping OPEN_KEY = new KeyMapping("key.cakeconfighub.open", InputConstants.Type.KEYSYM,
 			GLFW.GLFW_KEY_UNKNOWN, "key.categories.cakeconfighub");
 	private static boolean openNextTick;
+	private static int reloads;
 
 	private CakeConfighubClient() {
 	}
@@ -37,7 +38,13 @@ public final class CakeConfighubClient {
 	/** {@code /cakeconfighub reload}: reads the config maps again (pack defaults stay a startup thing). */
 	public static Component reloadMaps() {
 		ConfigMaps.Loaded maps = ConfigHub.reloadMaps();
+		reloads++;
 		return Component.translatable("cakeconfighub.command.reloaded", maps.maps().size(), maps.problems().size());
+	}
+
+	/** How many times {@code /cakeconfighub reload} ran (the self-test checks it). */
+	static int reloads() {
+		return reloads;
 	}
 
 	public static void endClientTick(Minecraft client) {

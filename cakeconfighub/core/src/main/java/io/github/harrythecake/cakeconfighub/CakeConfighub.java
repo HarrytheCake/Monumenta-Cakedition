@@ -11,8 +11,15 @@ import org.slf4j.LoggerFactory;
 public final class CakeConfighub {
 	public static final String MOD_ID = "cakeconfighub";
 	public static final Logger LOGGER = LoggerFactory.getLogger("CakeConfighub");
-	/** -Dcakeconfighub.selftest=1: the dev client's self-test (made-up map, file and pack defaults; see ConfigHubSelfTest). */
-	public static final boolean SELF_TEST = !System.getProperty("cakeconfighub.selftest", "").isEmpty();
+	/**
+	 * -Dcakeconfighub.selftest=…: the self-test (see ConfigHubSelfTest). "1": the dev client's run with a made-up map, file
+	 * and pack defaults (title screen), plus the key and commands when it starts in a world; "world": only the key and
+	 * commands; "list": read-only look at the real hub (writes nothing, so it can run in a real instance).
+	 */
+	public static final String SELF_TEST_MODE = System.getProperty("cakeconfighub.selftest", "");
+	public static final boolean SELF_TEST = !SELF_TEST_MODE.isEmpty();
+	/** Only the "1" mode writes (and later removes) its made-up files, which replace config/cakeconfighub/pack-defaults.json5. */
+	public static final boolean SELF_TEST_FILES = SELF_TEST && !SELF_TEST_MODE.equals("list") && !SELF_TEST_MODE.equals("world");
 
 	private CakeConfighub() {
 	}
