@@ -1,0 +1,11 @@
+{
+ "measureSeconds": 30,
+ "sets": [
+  {
+   "name": "deepa-three",
+   "why": "ours (2.7.0) + Deepa Lite 1.2.1's ThreadTweak 0.1.2, MemoryLeakFix 1.1.5, AsyncLogger 2.2.1 together; baseline = 2026-11-24-deepa-igpu's baseline runs (user's choice)",
+   "add": ["pc1QuN32", "5xvCCRjJ", "2HCbK9wC"],
+   "repeats": 3
+  }
+ ]
+}
