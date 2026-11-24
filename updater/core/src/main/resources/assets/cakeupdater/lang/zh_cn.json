@@ -112,5 +112,10 @@
   "cakeupdater.hub.backups.keep": "保留的备份数",
   "cakeupdater.hub.backups.autoMinutes": "自动备份间隔（分钟，0 = 关闭）",
   "cakeupdater.hub.backups.keepAuto": "保留的自动备份数",
-  "cakeupdater.hub.memory.enabled": "内存设置提醒"
+  "cakeupdater.hub.memory.enabled": "内存设置提醒",
+  "cakeupdater.hub.updates": "整合包更新",
+  "cakeupdater.hub.github": "从 GitHub 下载",
+  "cakeupdater.hub.github.first": "优先（默认）",
+  "cakeupdater.hub.github.last": "在 GitLab 之后",
+  "cakeupdater.hub.github.never": "从不（只用 GitLab）"
 }

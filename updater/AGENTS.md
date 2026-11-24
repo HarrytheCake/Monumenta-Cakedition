@@ -111,6 +111,16 @@ Helper.main
     no console → JOptionPane dialog instead
 ```
 
+### GitHub's place (1.9.0, `packwiz.github`)
+`Config.Packwiz.packUrls()` orders the addresses through `MrpackPack.orderByGitHub` (GitHub = github.com, *.github.com,
+*githubusercontent.com, read from the text since linked file names may hold spaces). The helper gets `--github last|never`
+(nothing for `first`), which `MrpackPack.rebuild` uses for `url:` lines: a raw.githubusercontent.com link
+`/OWNER/REPO/REF/PATH` also has its copy at `gitlab.com/OWNER/REPO/-/raw/REF/PATH` (the pack is pushed to both, same
+commits); each address is tried in order until one gives the right sha256. **What "never" can't avoid yet:** mod jars a
+pack's metafiles link from GitHub releases (our own mods: until they're on Modrinth or another host, packwiz-installer
+downloads them from GitHub), and packwiz-installer itself when `packwiz-installer.jar` is missing (the bootstrap fetches
+it from GitHub). Unit tests: `GitHubPreferenceTest`. Not tried end to end yet (needs a pack release with linked files).
+
 ### Updating from the `.mrpack` (1.6.0+, `MrpackPack`)
 `tools/mrpack.py` puts the packwiz pack in the `.mrpack` at `overrides/config/cakeupdater/packwiz/`: `pack.toml`, `index.toml`, every `*.pw.toml` at its pack path, and `files.tsv` = one line per other pack file: `<path>	<sha256>	mrpack:<zip entry>` (bundled override; preserve=true files are at their `config/cakeupdater/defaults/` entry) or `	url:<url>` (files over 1 MB, i.e. the Paperbox zips, linked from raw.githubusercontent.com at the commit that last changed them). `rebuild` writes the metadata and every file into the work folder, checking each against its sha256; a `url:` file the install already has with the right hash is copied from the game folder, so only changed ones are downloaded. Paths that would land outside the work folder are refused. packwiz-installer reads a local `pack.toml` path (checked 2026-10-29: plain path and `file:` URL both install fully). A `.mrpack` without `files.tsv` (built before 1.6.0) fails the Modrinth source, and the helper goes on to GitHub.
 
@@ -259,6 +269,7 @@ The mod writes it with comments on first launch (`Config.TEMPLATE`). Gson reads 
 | `packwiz.modrinthProject` | absent → Cakedition's `Yx4XUCFJ` when `packUrl` is Cakedition's, else none | Modrinth project to update from first (`""` = don't) |
 | `packwiz.packUrl` | Cakedition `packwiz` branch `pack.toml` | Published pack.toml URL (after Modrinth) |
 | `packwiz.fallbackUrls` | absent → Cakedition's GitLab copy when `packUrl` is Cakedition's, else none | More pack.toml addresses, in order |
+| `packwiz.github` | `"first"` | GitHub's place among the pack addresses: `"first"` (as listed), `"last"` (GitLab and other hosts first), `"never"` (no GitHub address; the `.mrpack`'s linked large files come from the GitLab copy of the same commit). Modrinth stays first. Unknown values = `"first"`. (1.9.0, roadmap "GitLab") |
 | `resourcePacks[]` | one entry for MonumentaRP | Modrinth packs to keep updated (`[]` = off) |
 | `resourcePacks[].enabled` | `true` | |
 | `resourcePacks[].modrinthProject` | `"Yj53Rs56"` | Project ID or slug |

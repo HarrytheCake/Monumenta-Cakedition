@@ -206,7 +206,7 @@ public final class CakeUpdater {
 			}
 			try {
 				HelperLauncher.launch(gameDir(), latest != null ? latest.mrpack() : null, packUrlsFirst(latest),
-						client.options.languageCode, config.chatPrefix);
+						client.options.languageCode, config.chatPrefix, config.packwiz.githubMode());
 			} catch (Exception e) {
 				LOGGER.error("Could not start the updater", e);
 			}

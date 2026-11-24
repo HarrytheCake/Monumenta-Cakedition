@@ -45,6 +45,12 @@ final class HelperLauncher {
 	 */
 	static void launch(Path gameDir, UpdateCheck.Mrpack mrpack, List<String> packUrls, String language, String name)
 			throws IOException {
+		launch(gameDir, mrpack, packUrls, language, name, "first");
+	}
+
+	/** {@code github}: Config.Packwiz.github, passed on for the .mrpack's linked files. */
+	static void launch(Path gameDir, UpdateCheck.Mrpack mrpack, List<String> packUrls, String language, String name,
+			String github) throws IOException {
 		List<String> urls = packUrls.stream().filter(HelperLauncher::safe).toList();
 		if (urls.isEmpty()) {
 			throw new IOException("no usable pack.toml address in " + packUrls);
@@ -63,6 +69,9 @@ final class HelperLauncher {
 		}
 		for (String url : urls.subList(1, urls.size())) {
 			helper.addAll(List.of("--fallback", url));
+		}
+		if (!"first".equals(github)) {
+			helper.addAll(List.of("--github", github));
 		}
 		List<String> command = new ArrayList<>();
 		if (WINDOWS) {

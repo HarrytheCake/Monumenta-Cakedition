@@ -64,13 +64,15 @@ public final class Helper {
 					"enter", "按 Enter 關閉此視窗。"));
 
 	private static Map<String, String> messages = MESSAGES.get("en_us");
+	/** Config.Packwiz.github, for the .mrpack's linked files (the pack.toml addresses come already ordered). */
+	private static String github = "first";
 
 	private Helper() {}
 
 	public static void main(String[] args) {
 		if (args.length < 3) {
 			System.err.println("Usage: Helper <game pid> <.minecraft dir> <pack.toml url> [language] [name]"
-					+ " [--mrpack <url> <sha512>] [--fallback <url>]...");
+					+ " [--mrpack <url> <sha512>] [--fallback <url>]... [--github first|last|never]");
 			System.exit(2);
 		}
 		long pid = Long.parseLong(args[0]);
@@ -79,7 +81,9 @@ public final class Helper {
 		String[] mrpack = null;
 		List<String> packUrls = new ArrayList<>(List.of(args[2]));
 		for (int i = 3; i < args.length; i++) {
-			if (args[i].equals("--mrpack") && i + 2 < args.length) {
+			if (args[i].equals("--github") && i + 1 < args.length) {
+				github = args[++i];
+			} else if (args[i].equals("--mrpack") && i + 2 < args.length) {
 				mrpack = new String[] {args[++i], args[++i]};
 			} else if (args[i].equals("--fallback") && i + 1 < args.length) {
 				packUrls.add(args[++i]);
@@ -152,7 +156,7 @@ public final class Helper {
 					say(text("modrinth"));
 					work = Files.createTempDirectory("cakeupdater-pack-");
 					pack = MrpackPack.download(mrpack[0], mrpack[1], gameDir, work,
-							"HarrytheCake/cakeupdater (github.com/HarrytheCake/Monumenta-Cakedition; " + name + " updater)")
+							"HarrytheCake/cakeupdater (github.com/HarrytheCake/Monumenta-Cakedition; " + name + " updater)", github)
 							.toString();
 				} else {
 					say(text("from", host(source)));

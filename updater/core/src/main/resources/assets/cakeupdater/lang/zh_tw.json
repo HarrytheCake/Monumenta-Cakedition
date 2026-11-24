@@ -112,5 +112,10 @@
   "cakeupdater.hub.backups.keep": "保留的備份數",
   "cakeupdater.hub.backups.autoMinutes": "自動備份間隔（分鐘，0 = 關閉）",
   "cakeupdater.hub.backups.keepAuto": "保留的自動備份數",
-  "cakeupdater.hub.memory.enabled": "記憶體設定提醒"
+  "cakeupdater.hub.memory.enabled": "記憶體設定提醒",
+  "cakeupdater.hub.updates": "模組包更新",
+  "cakeupdater.hub.github": "從 GitHub 下載",
+  "cakeupdater.hub.github.first": "優先（預設）",
+  "cakeupdater.hub.github.last": "在 GitLab 之後",
+  "cakeupdater.hub.github.never": "從不（只用 GitLab）"
 }

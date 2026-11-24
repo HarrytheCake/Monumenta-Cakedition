@@ -33,6 +33,21 @@ final class Config {
 		String modrinthProject;
 		/** pack.toml addresses tried after packUrl. null: Cakedition's GitLab copy when packUrl is Cakedition's, else none. */
 		List<String> fallbackUrls;
+		/**
+		 * GitHub's place among the pack addresses: "first" (as listed), "last" (every other address first: GitLab before
+		 * GitHub), "never" (no GitHub address at all; the .mrpack's large files come from the GitLab copy too). Modrinth
+		 * stays first either way. Mod jars a pack links from GitHub releases still come from there.
+		 */
+		String github = GITHUB_FIRST;
+
+		static final String GITHUB_FIRST = "first";
+		static final String GITHUB_LAST = "last";
+		static final String GITHUB_NEVER = "never";
+
+		/** The github setting, "first" for anything unknown. */
+		String githubMode() {
+			return GITHUB_LAST.equals(github) || GITHUB_NEVER.equals(github) ? github : GITHUB_FIRST;
+		}
 
 		boolean cakedition() {
 			return CAKEDITION_PACK_URL.equals(packUrl);
@@ -43,7 +58,7 @@ final class Config {
 			return project.trim();
 		}
 
-		/** packUrl, then the fallbacks, without blanks or repeats. */
+		/** packUrl, then the fallbacks, without blanks or repeats, with GitHub's addresses where {@link #github} puts them. */
 		List<String> packUrls() {
 			List<String> urls = new ArrayList<>();
 			List<String> fallbacks = fallbackUrls != null ? fallbackUrls : cakedition() ? List.of(CAKEDITION_GITLAB_URL) : List.of();
@@ -52,7 +67,7 @@ final class Config {
 					urls.add(url.trim());
 				}
 			}
-			return urls;
+			return MrpackPack.orderByGitHub(urls, githubMode());
 		}
 	}
 
@@ -96,7 +111,11 @@ final class Config {
 			    // On Windows these and chatPrefix must not contain & ^ | < > % (they pass through cmd).
 			    "packUrl": "https://raw.githubusercontent.com/HarrytheCake/Monumenta-Cakedition/packwiz/pack/pack.toml",
 			    // Copies of the same pack.toml, tried in order when packUrl fails.
-			    "fallbackUrls": ["https://gitlab.com/HarrytheCake/Monumenta-Cakedition/-/raw/packwiz/pack/pack.toml"]
+			    "fallbackUrls": ["https://gitlab.com/HarrytheCake/Monumenta-Cakedition/-/raw/packwiz/pack/pack.toml"],
+			    // GitHub's place among these addresses: "first" (as listed), "last" (GitLab and the others first),
+			    // "never" (no GitHub at all; the large files of a Modrinth update come from the GitLab copy too).
+			    // Modrinth stays first. Mods the pack downloads from GitHub releases still come from GitHub.
+			    "github": "first"
 			  },
 
 			  // Resource packs to keep up to date from Modrinth. Only packs the player has turned on are checked.

@@ -112,5 +112,10 @@
   "cakeupdater.hub.backups.keep": "Backups kept",
   "cakeupdater.hub.backups.autoMinutes": "Auto backup every (minutes, 0 = off)",
   "cakeupdater.hub.backups.keepAuto": "Auto backups kept",
-  "cakeupdater.hub.memory.enabled": "Warn about the memory setting"
+  "cakeupdater.hub.memory.enabled": "Warn about the memory setting",
+  "cakeupdater.hub.updates": "Pack updates",
+  "cakeupdater.hub.github": "Download from GitHub",
+  "cakeupdater.hub.github.first": "first (default)",
+  "cakeupdater.hub.github.last": "after GitLab",
+  "cakeupdater.hub.github.never": "never (GitLab only)"
 }
