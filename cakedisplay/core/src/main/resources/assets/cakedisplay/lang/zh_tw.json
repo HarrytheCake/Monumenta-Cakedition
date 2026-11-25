@@ -122,5 +122,10 @@
   "cakedisplay.editor.prop.align": "相對 X 的 left（左）、center（中）或 right（右）。",
   "cakedisplay.editor.prop.align.label": "對齊",
   "cakedisplay.editor.prop.src": "設計檔案旁邊的 PNG（config/cakedisplay/，或介面佈局的 cakedisplay/ 資料夾）。",
-  "cakedisplay.editor.prop.src.label": "檔案"
+  "cakedisplay.editor.prop.src.label": "檔案",
+  "cakedisplay.command.help.title": "CakeDisplay 指令：",
+  "cakedisplay.command.help.open": "開啟設定",
+  "cakedisplay.command.help.edit": "血條外觀編輯器（需要 CakeUI 0.5 或更新版本）",
+  "cakedisplay.command.help.reload": "重新讀取設定",
+  "cakedisplay.command.help.help": "顯示這個列表"
 }

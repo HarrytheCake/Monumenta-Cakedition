@@ -43,7 +43,7 @@ core/src/main/resources/assets/cakedisplay/  lang en_us/zh_cn/zh_tw (same keys),
   design/          CakeUILink (CakeUI 0.5+ there? by reflection), ActiveDesign (which file, load, save), Built (one mob's
                    quads/images/texts), DesignProgram (interface), DesignRenderer, DesignImages (PNG → texture),
                    DesignEditorScreen; only CakeUIDesigns (compiler + hooks) and CakeDisplayCakeUIPlugin touch CakeUI
-1.20.4/fabric/…   CakeDisplayFabric (config, WorldRenderEvents.AFTER_ENTITIES → flush, /cakedisplay [edit|reload]),
+1.20.4/fabric/…   CakeDisplayFabric (config, WorldRenderEvents.AFTER_ENTITIES → flush, /cakedisplay [edit|reload|help]),
                   FabricPlatform, ModMenuEntry, SelfTest, DesignTest; fabric.mod.json (depends fabric-api; "cakeui"
                   entrypoint; suggests cakeui >=0.5.0)
 gradle/cakedisplay.gradle   CakeUI compile-only (+ in dev runs), from its GitHub release or -Pcakeui_dir
@@ -143,6 +143,7 @@ health fill is shaded top to bottom; absorption is a frame + number, not a fill.
   Classic as a design, design problems).
 - **Self-test** (dev client, Fabric 1.20.4), from the Cakedition repo root:
   `python tools/multiloader/smoke.py cakedisplay 1.20.4 fabric --world=docs/multiloader/smoke-world "--jvm=-Dcakedisplay.selftest=world" "--done=CakeDisplay self-test done"`.
+- **Command** (the Cake command standard, Cakedition ADR 0015, 2026-11-26): `/cakedisplay` (settings), `edit` (design editor, CakeUI 0.5+), `reload`, `help` (core `CommandHelp` = usage + lang key per line, common `HelpLines`, `cakedisplay.command.help.*` in all three languages, `CommandHelpTest`). Command self-test `-Dcakedisplay.selftest=commands` (`fabric/CommandSelfTest`; `SelfTest` stays off), with `GRADLE_OPTS="-Dorg.gradle.project.cakeui_dir=../cakeui/build/libs"` and `"--done=cakedisplay command self-test done"`: root registered, help 5 lines + every text translated, `reload` answers, bare opens the settings. **PASS 2026-11-26.**
   Builds a platform at y 200 with commands (made-up mobs: damaged husk, full husk, husk with absorption, invisible husk,
   skeleton behind a wall, armor stand; husks because zombies burn and their health changes), checks which got a bar,
   that no text was built in 20 unchanged ticks, the wall-check count, the time per bar, and shoots

@@ -122,5 +122,10 @@
   "cakedisplay.editor.prop.align": "left, center or right of X.",
   "cakedisplay.editor.prop.align.label": "Align",
   "cakedisplay.editor.prop.src": "A PNG next to the design file (config/cakedisplay/, or the layout's cakedisplay/ folder).",
-  "cakedisplay.editor.prop.src.label": "File"
+  "cakedisplay.editor.prop.src.label": "File",
+  "cakedisplay.command.help.title": "CakeDisplay commands:",
+  "cakedisplay.command.help.open": "open the settings",
+  "cakedisplay.command.help.edit": "the health bar design editor (needs CakeUI 0.5 or newer)",
+  "cakedisplay.command.help.reload": "read the settings again",
+  "cakedisplay.command.help.help": "this list"
 }

@@ -25,7 +25,7 @@ import net.minecraft.world.entity.EntityType;
  */
 final class SelfTest {
 	static final String MODE = System.getProperty("cakedisplay.selftest", "");
-	static final boolean ENABLED = !MODE.isEmpty();
+	static final boolean ENABLED = !MODE.isEmpty() && !MODE.equals("commands"); // "commands": CommandSelfTest
 
 	private static int ticks = -1;
 	private static int waited;

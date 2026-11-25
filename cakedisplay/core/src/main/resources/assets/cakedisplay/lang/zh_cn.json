@@ -122,5 +122,10 @@
   "cakedisplay.editor.prop.align": "相对 X 的 left（左）、center（中）或 right（右）。",
   "cakedisplay.editor.prop.align.label": "对齐",
   "cakedisplay.editor.prop.src": "设计文件旁边的 PNG（config/cakedisplay/，或界面布局的 cakedisplay/ 文件夹）。",
-  "cakedisplay.editor.prop.src.label": "文件"
+  "cakedisplay.editor.prop.src.label": "文件",
+  "cakedisplay.command.help.title": "CakeDisplay 命令：",
+  "cakedisplay.command.help.open": "打开设置",
+  "cakedisplay.command.help.edit": "血条外观编辑器（需要 CakeUI 0.5 或更新版本）",
+  "cakedisplay.command.help.reload": "重新读取设置",
+  "cakedisplay.command.help.help": "显示这个列表"
 }

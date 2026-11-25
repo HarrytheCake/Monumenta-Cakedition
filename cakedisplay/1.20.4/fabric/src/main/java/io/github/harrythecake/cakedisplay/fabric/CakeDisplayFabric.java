@@ -20,7 +20,7 @@ public final class CakeDisplayFabric implements ClientModInitializer {
 		WorldRenderEvents.AFTER_ENTITIES.register(context -> HealthBars.flush(context.consumers() != null
 				? context.consumers() : Minecraft.getInstance().renderBuffers().bufferSource()));
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-				ClientCommandManager.literal("cakedisplay")
+				ClientCommandManager.literal(io.github.harrythecake.cakedisplay.CommandHelp.ROOT)
 						.executes(ctx -> {
 							Minecraft mc = Minecraft.getInstance();
 							mc.tell(() -> mc.setScreen(new SettingsScreen(null)));  // after the chat screen closed
@@ -40,9 +40,15 @@ public final class CakeDisplayFabric implements ClientModInitializer {
 							io.github.harrythecake.cakedisplay.design.ActiveDesign.invalidate();
 							ctx.getSource().sendFeedback(Component.translatable("cakedisplay.command.reloaded"));
 							return 1;
+						}))
+						.then(ClientCommandManager.literal("help").executes(ctx -> {
+							java.util.List<Component> lines = io.github.harrythecake.cakedisplay.HelpLines.get();
+							lines.forEach(ctx.getSource()::sendFeedback);
+							return lines.size();
 						}))));
 		if (SelfTest.ENABLED) {
 			ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tick);
 		}
+		CommandSelfTest.registerIfAsked();
 	}
 }

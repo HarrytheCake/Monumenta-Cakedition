@@ -28,7 +28,7 @@ can ship one as `cakedisplay/bar.json5`. Designs are worked out only when a mob'
 
 ## Settings
 
-Mod Menu → CakeDisplay, or `/cakedisplay`. `/cakedisplay reload` reads `config/cakedisplay/config.json5` again.
+Mod Menu → CakeDisplay, or `/cakedisplay`. `/cakedisplay reload` reads `config/cakedisplay/config.json5` again; `/cakedisplay help` lists the commands (all client-side, never sent to the server).
 The custom style's size and colours are in that file. With [CakeConfighub](https://github.com/HarrytheCake/CakeConfighub)
 installed, its switches are there too.
 
