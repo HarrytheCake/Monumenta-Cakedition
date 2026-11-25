@@ -43,5 +43,12 @@
 	"cakewiki.blocked.mcefModernNote": "MCEF Modern is an optional Fabric mod you install yourself: a web browser inside Minecraft that can pass the check. The first time you verify, it downloads Chromium (100+ MB). Check that your server allows it.",
 	"cakewiki.mcef.failed": "MCEF couldn't set up its browser (see the game log).",
 	"cakewiki.mcef.working": "MCEF is downloading and setting up Chromium (%s%%). The in-game browser opens by itself when it's ready.",
-	"cakewiki.mcef.downloadFailed": "MCEF couldn't reach %s when the game started, so it has no browser until you restart. It needs that site at every start, and that site is behind Cloudflare too: let %s bypass the VPN or game accelerator as well (a \"direct\" rule) or switch node, then restart the game."
+	"cakewiki.mcef.downloadFailed": "MCEF couldn't reach %s when the game started, so it has no browser until you restart. It needs that site at every start, and that site is behind Cloudflare too: let %s bypass the VPN or game accelerator as well (a \"direct\" rule) or switch node, then restart the game.",
+	"cakewiki.command.help.title": "CakeWiki commands:",
+	"cakewiki.command.help.open": "open the reader where you left off",
+	"cakewiki.command.help.page": "open a wiki page (suggestions as you type)",
+	"cakewiki.command.help.site_page": "a page of another wiki in sites.json (<site>: alone opens its main page)",
+	"cakewiki.command.help.reload": "read config/cakewiki/sites.json again",
+	"cakewiki.command.help.help": "this list",
+	"cakewiki.command.reloaded": "CakeWiki: %s site(s) read from sites.json, %s problem(s) (details in the log)."
 }

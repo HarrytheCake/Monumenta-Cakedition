@@ -22,6 +22,6 @@ public final class CakeWikiNeoForge {
 		modBus.addListener(RegisterKeyMappingsEvent.class, event -> event.register(CakeWiki.openKey));
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> CakeWiki.onClientTick(Minecraft.getInstance()));
 		NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class,
-				event -> event.getDispatcher().register(CakeWiki.<CommandSourceStack>command()));
+				event -> event.getDispatcher().register(CakeWiki.<CommandSourceStack>command((s, c) -> s.sendSuccess(() -> c, false))));
 	}
 }

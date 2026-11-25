@@ -1,13 +1,13 @@
 {
   // CakeWiki's site list. CakeWiki writes this file once, on first launch, and never changes it afterwards:
-  // edit it freely, then restart the game. Delete it to get this default back.
+  // edit it freely, then type /cakewiki reload (or restart the game). Delete it to get this default back.
   //
   // The first site offered is the default (the first opening, the open key over an item).
-  // Switch sites with the ⇄ button in the reader, or /wiki <id>:<page> (/wiki <id>: opens its main page).
+  // Switch sites with the ⇄ button in the reader, or /cakewiki page <id>:<page> (/cakewiki page <id>: opens its main page).
   //
   // "servers": the server addresses a site belongs to (each also covers its subdomains; the port doesn't matter).
   // On such a server only its sites, plus sites without "servers", are offered; anywhere else (single-player,
-  // menus, other servers) every site is. A typed /wiki <id>:<page> always works.
+  // menus, other servers) every site is. A typed /cakewiki page <id>:<page> always works.
   //
   // Other fields: "type" mediawiki (default) or vuepress; "mainPage"; "license" + "licenseUrl" (shown on every page).
   "sites": [

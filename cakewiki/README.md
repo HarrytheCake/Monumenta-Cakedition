@@ -7,7 +7,12 @@ A client-only mod that reads the [Monumenta Wiki](https://monumenta.wiki.gg/) an
 ## Use
 
 - **Y** opens the reader (where you left off); **Y** over an item in your inventory or a container opens that item's page. Change the key in Controls.
-- `/wiki <page>` opens a page, with suggestions as you type.
+- Commands (client-side, never sent to the server):
+  - `/cakewiki` opens the reader where you left off.
+  - `/cakewiki page <page>` opens a page, with suggestions as you type; `/cakewiki page <site>:<page>` opens a page of another site in `sites.json` (`/cakewiki page <site>:` = its main page). Pages go under `page` so a page named "Help" or "Reload" can't clash with the commands below.
+  - `/cakewiki reload` reads `config/cakewiki/sites.json` again.
+  - `/cakewiki help` lists these commands.
+  - Before 0.4.0 the command was `/wiki <page>`; that name is gone (no alias).
 - In the reader: search box, back/forward, bookmarks (☆, Ctrl+D), contents panel on sites that have one, links open in the reader or (outside links) in your browser after asking.
 
 ## Sites
@@ -17,9 +22,9 @@ On first launch CakeWiki writes `config/cakewiki/sites.json` with two sites:
 - the **Monumenta Wiki** (monumenta.wiki.gg), offered on Monumenta's servers (`playmonumenta.com`);
 - **Wynncraft中文攻略** (wynncraft.cn, by EternityTQ, shown with the author's permission), offered on Wynncraft (`play.wynncraft.com`).
 
-On a server that some site belongs to, the reader offers only that server's sites (plus sites with no `servers`); in single-player, menus and other servers it offers every site. With more than one site offered, the ⇄ button switches between them; `/wiki <id>:<page>` opens a page of any site.
+On a server that some site belongs to, the reader offers only that server's sites (plus sites with no `servers`); in single-player, menus and other servers it offers every site. With more than one site offered, the ⇄ button switches between them; `/cakewiki page <id>:<page>` opens a page of any site.
 
-Edit the file to add, remove or re-tie sites (MediaWiki sites, or static sites built with VuePress 2), then restart the game. CakeWiki never changes the file once it exists; delete it to get the default back. Each site's name and license are shown on its pages; only add sites whose content you may read this way.
+Edit the file to add, remove or re-tie sites (MediaWiki sites, or static sites built with VuePress 2), then type `/cakewiki reload` (or restart the game). CakeWiki never changes the file once it exists; delete it to get the default back. Each site's name and license are shown on its pages; only add sites whose content you may read this way.
 
 ```json
 {

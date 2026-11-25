@@ -28,10 +28,10 @@ import java.util.Deque;
  * (smoke.py {@code --world}), with the steps that need a player too. Ends with "cakewiki self-test done" and leaves
  * the game running.</li>
  * </ul>
- * Steps: a page ({@code <site id>:<page>} like /wiki; {@code <site id>:} = its main page); {@code item:Name} looks a
+ * Steps: a page ({@code <site id>:<page>} like /cakewiki page; {@code <site id>:} = its main page); {@code item:Name} looks a
  * name up like the item key does; {@code @y} scrolls; {@code !open} opens every collapsible; {@code !marks} bookmarks
  * the page and opens the bookmarks list. In a world: {@code inv:Name} presses the open key over an item called Name
- * in the inventory screen (the mixin's way); {@code cmd:args} runs {@code /wiki args} as if typed; {@code key}
+ * in the inventory screen (the mixin's way); {@code cmd:args} runs {@code /cakewiki page args} as if typed; {@code key}
  * presses the open key in the world.
  */
 final class DevShots {
@@ -60,7 +60,7 @@ final class DevShots {
 		String test = System.getProperty("cakewiki.selftest", "");
 		if (!spec.isBlank()) active = new DevShots(spec.replace('_', ' '), false, false);
 		else if (test.equals("world")) active = new DevShots(WORLD_TOUR, true, true);
-		else if (!test.isBlank()) active = new DevShots(TITLE_TOUR, true, false);
+		else if (!test.isBlank() && !test.equals("commands")) active = new DevShots(TITLE_TOUR, true, false); // "commands": fabric/CommandSelfTest
 	}
 
 	static void tick(Minecraft mc) {
@@ -155,7 +155,7 @@ final class DevShots {
 		}
 		if (step.startsWith("cmd:") && mc.player != null) { // as if typed in chat: the loader runs client commands
 			mc.setScreen(null);
-			mc.player.connection.sendCommand("wiki " + step.substring(4));
+			mc.player.connection.sendCommand("cakewiki page " + step.substring(4));
 			awaitScreen = 100;
 			return;
 		}
@@ -168,7 +168,7 @@ final class DevShots {
 		screen = new WikiScreen(CakeWiki.reader(), () -> mc.setScreen(null));
 		mc.setScreen(screen);
 		if (step.startsWith("item:")) screen.lookup(step.substring(5));
-		else { // "<site id>:<page>" like /wiki; "<site id>:" is its main page
+		else { // "<site id>:<page>" like /cakewiki page; "<site id>:" is its main page
 			CakeWiki.Target t = CakeWiki.target(step);
 			Reader.Source site = t.site() != null ? t.site() : CakeWiki.reader().home();
 			screen.reopen(new Reader.Visit(site.id(), t.page().isEmpty() ? site.info().mainPage() : t.page(), scroll));

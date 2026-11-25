@@ -42,7 +42,7 @@ public final class Reader {
 	public record Visit(String site, String title, int scroll) {}
 
 	/** In the order of the site list, every site; {@link #offered()} is the part offered on the current server. */
-	public final List<Source> sources;
+	public List<Source> sources;
 	/** The host of the server the player is on (no port, lower case), or null when not on a server. */
 	private final Supplier<String> server;
 	public final WikiImages images;
@@ -57,6 +57,10 @@ public final class Reader {
 	int contentsScroll;
 	/** The site the reader is showing. */
 	private Source current;
+	/** Where pages and pictures are cached, and where sites.json is ({@link #reloadSites}). */
+	private final Path cacheDir, configDir;
+	/** What the last read of sites.json skipped and why. */
+	private List<String> lastProblems = List.of();
 
 	/** Every request goes through it: direct, or through MCEF's browser for a host whose check the player passed. */
 	final HostRouter router;
@@ -83,9 +87,19 @@ public final class Reader {
 			CakeWiki.LOG.warn("CakeWiki: -Dcakewiki.forceBlocked={}: that host answers as Cloudflare's check (development)", forced);
 		}
 		this.router = new HostRouter(direct);
+		this.cacheDir = cacheDir;
+		this.configDir = configDir;
+		this.sources = readSites();
+		this.current = sources.get(0);
+		this.images = new WikiImages(router, cacheDir.resolve("images"));
+	}
+
+	/** Reads {@code config/cakewiki/sites.json} (writing the default list the first time) and builds one source per site. */
+	private List<Source> readSites() {
 		WikiClient.Transport http = router;
 		SiteConfig.Loaded config = SiteConfig.load(configDir.resolve("sites.json"));
 		config.problems().forEach(p -> CakeWiki.LOG.warn("config/cakewiki/sites.json: {}", p));
+		lastProblems = config.problems();
 		List<Source> list = new ArrayList<>();
 		for (SiteConfig.Entry e : config.sites()) {
 			// the Monumenta Wiki keeps the cache folder it had before there were several sites
@@ -98,10 +112,19 @@ public final class Reader {
 					err -> CakeWiki.LOG.warn("Couldn't save a wiki page to the cache: {}", err.toString()));
 			list.add(new Source(site, pages, new HtmlConverter(site.base(), site::link)));
 		}
-		this.sources = List.copyOf(list);
-		this.current = sources.get(0);
-		this.images = new WikiImages(http, cacheDir.resolve("images"));
-		if (sources.size() > 1) CakeWiki.LOG.info("CakeWiki sites: {}", sources.stream().map(Source::id).toList());
+		if (list.size() > 1) CakeWiki.LOG.info("CakeWiki sites: {}", list.stream().map(Source::id).toList());
+		return List.copyOf(list);
+	}
+
+	/**
+	 * {@code /cakewiki reload}: reads sites.json again (after a hand edit). History, bookmarks and cached pages stay; the
+	 * reader keeps showing the same site when the new list still has it, else the first. Returns the list's problems.
+	 */
+	public List<String> reloadSites() {
+		sources = readSites();
+		Source same = source(current.id());
+		current = same != null ? same : sources.get(0);
+		return lastProblems;
 	}
 
 	public Source source() {
@@ -121,8 +144,8 @@ public final class Reader {
 
 	/**
 	 * The sites offered on the server the player is on now (sites.json {@code servers}): when some site is tied to it,
-	 * those plus the untied ones; otherwise all. The ⇄ button, {@code /wiki} suggestions, the first opening and item
-	 * lookups use these; a typed {@code /wiki <id>:<page>} still reaches any site.
+	 * those plus the untied ones; otherwise all. The ⇄ button, {@code /cakewiki page} suggestions, the first opening and item
+	 * lookups use these; a typed {@code /cakewiki page <id>:<page>} still reaches any site.
 	 */
 	public List<Source> offered() {
 		List<SiteConfig.Entry> entries = SiteConfig.offered(sources.stream().map(Source::info).toList(), server.get());

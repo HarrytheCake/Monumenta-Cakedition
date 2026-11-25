@@ -29,7 +29,7 @@ public final class SiteConfig {
 	public static final String MEDIAWIKI = "mediawiki", VUEPRESS = "vuepress";
 
 	/**
-	 * One site. {@code id}: short name for {@code /wiki <id>:<page>} and bookmarks; {@code mainPage}: the page it opens on;
+	 * One site. {@code id}: short name for {@code /cakewiki page <id>:<page>} and bookmarks; {@code mainPage}: the page it opens on;
 	 * {@code license}/{@code licenseUrl}: shown on every page (empty = not shown); {@code content}: (VuePress) the CSS
 	 * selector of the page text; {@code servers}: server addresses the site belongs to (lower case, no port; each also
 	 * covers its subdomains), empty = every server.

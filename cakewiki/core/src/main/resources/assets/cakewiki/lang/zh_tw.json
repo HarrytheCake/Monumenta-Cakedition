@@ -43,5 +43,12 @@
 	"cakewiki.blocked.mcefModernNote": "MCEF Modern 是需要你自行安裝的選用 Fabric 模組：Minecraft 裡的網頁瀏覽器，可以通過這項驗證。第一次驗證時會下載 Chromium（100 MB 以上）。請先確認你的伺服器允許使用。",
 	"cakewiki.mcef.failed": "MCEF 無法準備瀏覽器（詳見遊戲日誌）。",
 	"cakewiki.mcef.working": "MCEF 正在下載並準備 Chromium（%s%%）。準備好後會自動開啟遊戲內瀏覽器。",
-	"cakewiki.mcef.downloadFailed": "MCEF 在遊戲啟動時無法連線 %s，所以重新啟動遊戲前都沒有瀏覽器。它每次啟動都需要這個網站，而這個網站也在 Cloudflare 後面：請讓 %s 也繞過 VPN 或遊戲加速器（「直連」規則）或換一個節點，然後重新啟動遊戲。"
+	"cakewiki.mcef.downloadFailed": "MCEF 在遊戲啟動時無法連線 %s，所以重新啟動遊戲前都沒有瀏覽器。它每次啟動都需要這個網站，而這個網站也在 Cloudflare 後面：請讓 %s 也繞過 VPN 或遊戲加速器（「直連」規則）或換一個節點，然後重新啟動遊戲。",
+	"cakewiki.command.help.title": "CakeWiki 指令：",
+	"cakewiki.command.help.open": "開啟閱讀器（回到上次看的頁面）",
+	"cakewiki.command.help.page": "開啟一個 Wiki 頁面（輸入時有提示）",
+	"cakewiki.command.help.site_page": "sites.json 裡另一個 Wiki 的頁面（只寫 <site>: 開啟它的首頁）",
+	"cakewiki.command.help.reload": "重新讀取 config/cakewiki/sites.json",
+	"cakewiki.command.help.help": "顯示這個列表",
+	"cakewiki.command.reloaded": "CakeWiki：從 sites.json 讀取了 %s 個站點，%s 個問題（詳情見日誌）。"
 }

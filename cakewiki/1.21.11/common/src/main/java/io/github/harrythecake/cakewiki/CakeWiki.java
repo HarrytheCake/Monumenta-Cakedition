@@ -6,11 +6,13 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import io.github.harrythecake.cakewiki.net.SiteConfig;
 import io.github.harrythecake.cakewiki.platform.Services;
+import java.util.function.BiConsumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
@@ -18,7 +20,7 @@ import org.slf4j.Logger;
 
 /**
  * The mod, shared by both loaders: the loader entry ({@code fabric/CakeWikiFabric}, {@code neoforge/CakeWikiNeoForge})
- * calls {@link #init()}, registers {@link #openKey} and {@link #command()}, and calls {@link #onClientTick} at the end
+ * calls {@link #init()}, registers {@link #openKey} and {@link #command}, and calls {@link #onClientTick} at the end
  * of every client tick.
  */
 public final class CakeWiki {
@@ -59,38 +61,55 @@ public final class CakeWiki {
 		McefTest.tick(client);
 	}
 
-	/** {@code /wiki [page]} with live suggestions, for the loader's client-command dispatcher (source type {@code S}). */
-	public static <S> LiteralArgumentBuilder<S> command() {
-		return LiteralArgumentBuilder.<S>literal("wiki")
+	/**
+	 * {@code /cakewiki} (the reader where the player left off), {@code /cakewiki page <page>} with live suggestions
+	 * ({@code <site id>:<page>} for another site, {@code <site id>:} = its main page), {@code /cakewiki reload}
+	 * (sites.json again) and {@code /cakewiki help}, for the loader's client-command dispatcher (source type
+	 * {@code S}; {@code feedback} = how a chat line reaches the player). Pages go under {@code page} so a wiki page
+	 * called "Help" or "Reload" can't clash with a subcommand. {@code /wiki} (before 0.4.0) is gone.
+	 */
+	public static <S> LiteralArgumentBuilder<S> command(BiConsumer<S, Component> feedback) {
+		return LiteralArgumentBuilder.<S>literal(CommandHelp.ROOT)
 				.executes(ctx -> {
 					later(() -> open(null));
 					return 1;
 				})
-				.then(RequiredArgumentBuilder.<S, String>argument("page", StringArgumentType.greedyString())
-						.suggests((ctx, builder) -> {
-							String typed = builder.getRemaining();
-							Target t = target(typed);
-							String prefix = t.site() == null ? "" : t.site().id() + ":";
-							Reader.Source site = t.site() != null ? t.site() : reader.source();
-							java.util.List<Reader.Source> offered = reader.offered();
-							if (t.site() == null && offered.size() > 1) { // offer the other sites' prefixes (those offered here)
-								for (Reader.Source s : offered) {
-									if (!typed.isEmpty() && s.id().startsWith(typed.toLowerCase(java.util.Locale.ROOT))) builder.suggest(s.id() + ":");
-								}
-							}
-							return site.site().suggest(t.page(), 10)
-									.handle((titles, error) -> {
-										if (titles != null) titles.forEach(title -> builder.suggest(prefix + title));
-										return builder.build();
-									})
-									// the chat box reads suggestions on the game thread
-									.thenApplyAsync(s -> s, Minecraft.getInstance());
-						})
-						.executes(ctx -> {
-							String page = StringArgumentType.getString(ctx, "page");
-							later(() -> open(page));
-							return 1;
-						}));
+				.then(LiteralArgumentBuilder.<S>literal("page")
+						.then(RequiredArgumentBuilder.<S, String>argument("page", StringArgumentType.greedyString())
+								.suggests((ctx, builder) -> {
+									String typed = builder.getRemaining();
+									Target t = target(typed);
+									String prefix = t.site() == null ? "" : t.site().id() + ":";
+									Reader.Source site = t.site() != null ? t.site() : reader.source();
+									java.util.List<Reader.Source> offered = reader.offered();
+									if (t.site() == null && offered.size() > 1) { // offer the other sites' prefixes (those offered here)
+										for (Reader.Source s : offered) {
+											if (!typed.isEmpty() && s.id().startsWith(typed.toLowerCase(java.util.Locale.ROOT))) builder.suggest(s.id() + ":");
+										}
+									}
+									return site.site().suggest(t.page(), 10)
+											.handle((titles, error) -> {
+												if (titles != null) titles.forEach(title -> builder.suggest(prefix + title));
+												return builder.build();
+											})
+											// the chat box reads suggestions on the game thread
+											.thenApplyAsync(s -> s, Minecraft.getInstance());
+								})
+								.executes(ctx -> {
+									String page = StringArgumentType.getString(ctx, "page");
+									later(() -> open(page));
+									return 1;
+								})))
+				.then(LiteralArgumentBuilder.<S>literal("reload").executes(ctx -> {
+					java.util.List<String> problems = reader.reloadSites();
+					feedback.accept(ctx.getSource(), Component.translatable("cakewiki.command.reloaded", reader.sources.size(), problems.size()));
+					return 1;
+				}))
+				.then(LiteralArgumentBuilder.<S>literal("help").executes(ctx -> {
+					java.util.List<Component> lines = HelpLines.get();
+					lines.forEach(line -> feedback.accept(ctx.getSource(), line));
+					return lines.size();
+				}));
 	}
 
 	static Reader reader() {
@@ -112,7 +131,7 @@ public final class CakeWiki {
 		Minecraft.getInstance().execute(() -> nextTick.add(r));
 	}
 
-	/** {@code /wiki <site id>:<page>}: the site named before the first colon, when the site list has it; else the current site. */
+	/** {@code /cakewiki page <site id>:<page>}: the site named before the first colon, when the site list has it; else the current site. */
 	record Target(Reader.Source site, String page) {}
 
 	static Target target(String typed) {

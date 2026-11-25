@@ -28,6 +28,6 @@ public final class CakeWikiNeoForge {
 			if (event.phase == TickEvent.Phase.END) CakeWiki.onClientTick(Minecraft.getInstance());
 		});
 		NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class,
-				event -> event.getDispatcher().register(CakeWiki.<CommandSourceStack>command()));
+				event -> event.getDispatcher().register(CakeWiki.<CommandSourceStack>command((s, c) -> s.sendSuccess(() -> c, false))));
 	}
 }

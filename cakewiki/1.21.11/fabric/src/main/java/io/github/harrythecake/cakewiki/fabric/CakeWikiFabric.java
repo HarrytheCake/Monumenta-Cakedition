@@ -15,6 +15,6 @@ public final class CakeWikiFabric implements ClientModInitializer {
 		KeyBindingHelper.registerKeyBinding(CakeWiki.openKey);
 		ClientTickEvents.END_CLIENT_TICK.register(CakeWiki::onClientTick);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-				dispatcher.register(CakeWiki.<FabricClientCommandSource>command()));
+				dispatcher.register(CakeWiki.<FabricClientCommandSource>command(FabricClientCommandSource::sendFeedback)));
 	}
 }
