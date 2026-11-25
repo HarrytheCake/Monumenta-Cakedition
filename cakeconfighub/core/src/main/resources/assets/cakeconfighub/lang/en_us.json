@@ -40,5 +40,9 @@
 	"cakeconfighub.map.highlighter.position.lowerright": "Bottom right",
 	"cakeconfighub.map.tes.hud": "Target HUD",
 	"cakeconfighub.map.tes.inWorld": "Bars above mobs",
-	"cakeconfighub.map.tes.particles": "Damage numbers"
+	"cakeconfighub.map.tes.particles": "Damage numbers",
+	"cakeconfighub.command.help.title": "CakeConfighub commands:",
+	"cakeconfighub.command.help.open": "open the config hub",
+	"cakeconfighub.command.help.reload": "read the config maps again (pack defaults stay a startup thing)",
+	"cakeconfighub.command.help.help": "this list"
 }

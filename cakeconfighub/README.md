@@ -11,7 +11,7 @@ Open it from:
 - **Mod Menu** (Fabric): CakeConfighub → Configure.
 - **The mod list** (NeoForge): CakeConfighub → Config.
 - **A key**: "Open CakeConfighub" in Controls (not bound by default).
-- **`/cakeconfighub`** in chat (Fabric with Fabric API; NeoForge 1.21.1 and 26.1.2). It runs on your side and is never sent to the server.
+- **`/cakeconfighub`** in chat (Fabric with Fabric API; NeoForge 1.21.1 and 26.1.2). It runs on your side and is never sent to the server. `/cakeconfighub reload` reads the config maps again, `/cakeconfighub help` lists the commands.
 
 The first screen lists every installed mod CakeConfighub knows. A greyed-out mod has a version CakeConfighub doesn't know yet, or hasn't written its config file yet (start the game once, or save that mod's own settings once). On a mod's page:
 

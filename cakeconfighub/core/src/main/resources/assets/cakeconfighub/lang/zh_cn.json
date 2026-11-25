@@ -40,5 +40,9 @@
 	"cakeconfighub.map.highlighter.position.lowerright": "右下",
 	"cakeconfighub.map.tes.hud": "目标信息 HUD",
 	"cakeconfighub.map.tes.inWorld": "生物头顶血条",
-	"cakeconfighub.map.tes.particles": "伤害数字"
+	"cakeconfighub.map.tes.particles": "伤害数字",
+	"cakeconfighub.command.help.title": "CakeConfighub 命令：",
+	"cakeconfighub.command.help.open": "打开配置中心",
+	"cakeconfighub.command.help.reload": "重新读取配置映射（整合包默认值仍只在启动时应用）",
+	"cakeconfighub.command.help.help": "显示这个列表"
 }

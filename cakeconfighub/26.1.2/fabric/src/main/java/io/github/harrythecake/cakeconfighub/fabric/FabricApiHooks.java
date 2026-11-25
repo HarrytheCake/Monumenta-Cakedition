@@ -1,7 +1,7 @@
 package io.github.harrythecake.cakeconfighub.fabric;
 
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.harrythecake.cakeconfighub.CakeConfighubClient;
+import io.github.harrythecake.cakeconfighub.CakeConfighubCommand;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -23,15 +23,9 @@ final class FabricApiHooks {
 		KeyMappingHelper.registerKeyMapping(CakeConfighubClient.createOpenKey(KeyMapping.Category.register(CakeConfighubClient.KEY_CATEGORY)));
 	}
 
-	/** /cakeconfighub opens the hub, /cakeconfighub reload re-reads the maps. Client-side, never sent to the server. */
+	/** /cakeconfighub [reload | help] ({@link CakeConfighubCommand}). Client-side, never sent to the server. */
 	static void command() {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-				LiteralArgumentBuilder.<FabricClientCommandSource>literal("cakeconfighub").executes(ctx -> {
-					CakeConfighubClient.openNextTick();
-					return 1;
-				}).then(LiteralArgumentBuilder.<FabricClientCommandSource>literal("reload").executes(ctx -> {
-					ctx.getSource().sendFeedback(CakeConfighubClient.reloadMaps());
-					return 1;
-				}))));
+				CakeConfighubCommand.<FabricClientCommandSource>build(FabricClientCommandSource::sendFeedback)));
 	}
 }

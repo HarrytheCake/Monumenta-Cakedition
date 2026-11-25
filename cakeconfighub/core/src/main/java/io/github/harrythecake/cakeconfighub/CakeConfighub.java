@@ -17,7 +17,7 @@ public final class CakeConfighub {
 	 * commands; "list": read-only look at the real hub (writes nothing, so it can run in a real instance).
 	 */
 	public static final String SELF_TEST_MODE = System.getProperty("cakeconfighub.selftest", "");
-	public static final boolean SELF_TEST = !SELF_TEST_MODE.isEmpty();
+	public static final boolean SELF_TEST = !SELF_TEST_MODE.isEmpty() && !SELF_TEST_MODE.equals("commands"); // "commands": fabric/CommandSelfTest
 	/** Only the "1" mode writes (and later removes) its made-up files, which replace config/cakeconfighub/pack-defaults.json5. */
 	public static final boolean SELF_TEST_FILES = SELF_TEST && !SELF_TEST_MODE.equals("list") && !SELF_TEST_MODE.equals("world");
 

@@ -2,9 +2,9 @@ package io.github.harrythecake.cakeconfighub.neoforge;
 
 import io.github.harrythecake.cakeconfighub.CakeConfighub;
 import io.github.harrythecake.cakeconfighub.CakeConfighubClient;
+import io.github.harrythecake.cakeconfighub.CakeConfighubCommand;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
+import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -17,7 +17,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * NeoForge entry (client only): the mod list's Config button, the key and /cakeconfighub open the hub;
- * /cakeconfighub reload re-reads the maps. No pack defaults yet (no early hook on NeoForge).
+ * /cakeconfighub reload re-reads the maps, /cakeconfighub help lists the subcommands. No pack defaults yet (no early hook on NeoForge).
  */
 @Mod(value = CakeConfighub.MOD_ID, dist = Dist.CLIENT)
 public final class CakeConfighubNeoForge {
@@ -27,13 +27,6 @@ public final class CakeConfighubNeoForge {
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> CakeConfighubClient.endClientTick(Minecraft.getInstance()));
 		// client-side commands (never sent to the server)
 		NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> e.getDispatcher().register(
-				Commands.literal("cakeconfighub").executes(ctx -> {
-					CakeConfighubClient.openNextTick();
-					return 1;
-				}).then(Commands.literal("reload").executes(ctx -> {
-					Component message = CakeConfighubClient.reloadMaps();
-					ctx.getSource().sendSuccess(() -> message, false);
-					return 1;
-				}))));
+				CakeConfighubCommand.<CommandSourceStack>build((source, line) -> source.sendSuccess(() -> line, false))));
 	}
 }
