@@ -151,5 +151,15 @@
 	"cakemap.settings.move.value": "open the HUD editor…",
 	"cakemap.settings.move.tip": "Drag the minimap anywhere in CakeUI's HUD editor; its corner handle (or scrolling) sets its size.",
 	"cakemap.reloaded": "CakeMap: settings read again.",
-	"cakemap.hub.waypoints": "Waypoints"
+	"cakemap.hub.waypoints": "Waypoints",
+	"cakemap.command.help.title": "CakeMap commands:",
+	"cakemap.command.help.open": "open the settings",
+	"cakemap.command.help.map": "open the world map",
+	"cakemap.command.help.waypoints": "the waypoint list",
+	"cakemap.command.help.settings": "open the settings",
+	"cakemap.command.help.import": "import from Xaero's Minimap and World Map",
+	"cakemap.command.help.temp": "add a temporary waypoint (what the chat [+] buttons do)",
+	"cakemap.command.help.reload": "read the settings file again",
+	"cakemap.command.help.export": "write a static map pack from the explored map (dev mode only)",
+	"cakemap.command.help.help": "this list"
 }

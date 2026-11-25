@@ -151,5 +151,15 @@
 	"cakemap.settings.move.value": "打开 HUD 编辑器…",
 	"cakemap.settings.move.tip": "在 CakeUI 的 HUD 编辑器中把小地图拖到任意位置；拖动角落的控制点（或滚动滚轮）可调整大小。",
 	"cakemap.reloaded": "CakeMap：已重新读取设置。",
-	"cakemap.hub.waypoints": "路径点"
+	"cakemap.hub.waypoints": "路径点",
+	"cakemap.command.help.title": "CakeMap 命令：",
+	"cakemap.command.help.open": "打开设置",
+	"cakemap.command.help.map": "打开世界地图",
+	"cakemap.command.help.waypoints": "路径点列表",
+	"cakemap.command.help.settings": "打开设置",
+	"cakemap.command.help.import": "从 Xaero 小地图和世界地图导入",
+	"cakemap.command.help.temp": "添加一个临时路径点（聊天里的 [+] 按钮就是这个）",
+	"cakemap.command.help.reload": "重新读取设置文件",
+	"cakemap.command.help.export": "用已探索的地图生成静态地图包（仅开发模式）",
+	"cakemap.command.help.help": "显示这个列表"
 }

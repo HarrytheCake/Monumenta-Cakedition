@@ -30,6 +30,22 @@ A minimap and world map with waypoints, made for [Monumenta](https://www.playmon
 | Numpad + | Temporary waypoint where you stand |
 | (unbound) | Cave mode on/off, minimap zoom in/out, show/hide minimap |
 
+## Commands
+
+Client-side only, never sent to the server. `/cakemap help` lists them in chat.
+
+| Command | Does |
+|---|---|
+| `/cakemap` | opens the settings |
+| `/cakemap map` | opens the world map |
+| `/cakemap waypoints` | opens the waypoint list |
+| `/cakemap settings` | opens the settings |
+| `/cakemap import` | imports from Xaero's Minimap and World Map |
+| `/cakemap temp <x> <y> <z> [name]` | adds a temporary waypoint (what the chat **[+]** does) |
+| `/cakemap reload` | reads `config/cakemap/config.json` again |
+| `/cakemap export [server]` | writes a static map pack from the explored map (dev mode only) |
+| `/cakemap help` | lists these commands |
+
 ## With CakeUI layouts
 
 CakeMap adds two HUD pieces, `minimap` and `waypoints` (the markers in the world view). A layout's `hud` part can name them as ports like vanilla's pieces:

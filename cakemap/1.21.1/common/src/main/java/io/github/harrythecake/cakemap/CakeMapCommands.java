@@ -14,9 +14,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * The client-only {@code /cakemap} command (never sent to the server): temp, map, waypoints,
- * settings, import, export. Built for any command source; the loader registers it with its own
- * client-command event and says how feedback and errors reach the player.
+ * The client-only {@code /cakemap} command (never sent to the server): bare = settings, temp, map,
+ * waypoints, settings, import, reload, export, help (core {@link CommandHelp}). Built for any command source; the
+ * loader registers it with its own client-command event and says how feedback and errors reach the player.
  */
 public final class CakeMapCommands {
 	private CakeMapCommands() {
@@ -28,7 +28,13 @@ public final class CakeMapCommands {
 	}
 
 	public static <S> LiteralArgumentBuilder<S> build(BiConsumer<S, Component> feedback, BiConsumer<S, Component> error) {
-		return LiteralArgumentBuilder.<S>literal("cakemap")
+		return LiteralArgumentBuilder.<S>literal(CommandHelp.ROOT)
+				.executes(c -> openLater(new SettingsScreen(null)))
+				.then(LiteralArgumentBuilder.<S>literal("help").executes(c -> {
+					java.util.List<Component> lines = HelpLines.get();
+					lines.forEach(line -> feedback.accept(c.getSource(), line));
+					return lines.size();
+				}))
 				.then(LiteralArgumentBuilder.<S>literal("temp")
 						.then(RequiredArgumentBuilder.<S, Integer>argument("x", IntegerArgumentType.integer())
 								.then(RequiredArgumentBuilder.<S, Integer>argument("y", IntegerArgumentType.integer())

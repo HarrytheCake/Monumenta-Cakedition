@@ -151,5 +151,15 @@
 	"cakemap.settings.move.value": "開啟 HUD 編輯器…",
 	"cakemap.settings.move.tip": "在 CakeUI 的 HUD 編輯器中把小地圖拖到任意位置；拖曳角落的控制點（或捲動滾輪）可調整大小。",
 	"cakemap.reloaded": "CakeMap：已重新讀取設定。",
-	"cakemap.hub.waypoints": "路徑點"
+	"cakemap.hub.waypoints": "路徑點",
+	"cakemap.command.help.title": "CakeMap 指令：",
+	"cakemap.command.help.open": "開啟設定",
+	"cakemap.command.help.map": "開啟世界地圖",
+	"cakemap.command.help.waypoints": "路徑點列表",
+	"cakemap.command.help.settings": "開啟設定",
+	"cakemap.command.help.import": "從 Xaero 小地圖和世界地圖匯入",
+	"cakemap.command.help.temp": "新增一個臨時路徑點（聊天裡的 [+] 按鈕就是這個）",
+	"cakemap.command.help.reload": "重新讀取設定檔",
+	"cakemap.command.help.export": "用已探索的地圖產生靜態地圖包（僅開發模式）",
+	"cakemap.command.help.help": "顯示這個列表"
 }

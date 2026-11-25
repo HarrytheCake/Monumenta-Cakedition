@@ -36,6 +36,7 @@ public final class CakeMapFabric implements ClientModInitializer {
 		ClientReceiveMessageEvents.MODIFY_GAME.register(ChatLinks::modify);
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
 				CakeMapCommands.<FabricClientCommandSource>build(FabricClientCommandSource::sendFeedback, FabricClientCommandSource::sendError)));
+		CommandSelfTest.registerIfAsked();
 	}
 
 	/** Fabric wants an id on its reload listeners. */

@@ -46,6 +46,9 @@ final class SelfTest {
 
 	static void init() {
 		mode = System.getProperty("cakemap.selftest", "");
+		if (mode.equals("commands")) { // fabric/CommandSelfTest (1.20.4)
+			mode = "";
+		}
 		if (mode.isEmpty()) {
 			return;
 		}
