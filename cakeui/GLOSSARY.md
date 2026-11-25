@@ -5,8 +5,20 @@ CakeUI lets a pack developer redraw Minecraft's window, menus, loading screens, 
 ## Language
 
 **Layout**:
-One complete look, kept as a folder `window_<name>/` with every part below it; exactly one layout is active at a time.
+One complete look, kept as a folder `window_<name>/` with every part below it; exactly one layout is active at a time (or none: vanilla).
 _Avoid_: Theme (in code and files), skin (that is a button's look)
+
+**Layout list**:
+The list at the top of CakeUI's settings screen: "Vanilla (no layout)" and every layout folder in `cakeui/layouts/` with its preview, name, author and description; clicking a row makes that layout the active one (the config's `layoutPath`).
+_Avoid_: Layout picker, theme selector, gallery (that is CakeCosmetic's)
+
+**Layout info**:
+A layout's optional `name`, `description` and `author` in its `window.json5` (text, or one text per language), shown only in the layout list; without them the list shows the folder's name.
+_Avoid_: Metadata, manifest, layout-info file (there is no separate file)
+
+**Preview**:
+A layout's `preview.png` at the root of its folder: the picture the layout list shows for it, shrunk to fit.
+_Avoid_: Thumbnail (that is the shrunk copy the list draws), icon (that is the window icon), screenshot
 
 **Part**:
 One of the screens a layout can redraw: window, game launching screen, main menu, loading screen, HUD, container screens. Each is a folder of the layout.

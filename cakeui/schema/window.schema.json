@@ -3,6 +3,23 @@
   "title": "CakeUI window.json5",
   "type": "object",
   "additionalProperties": false,
+  "definitions": {
+    "infoText": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "description": "One text per language code, e.g. { \"en_us\": \"Clean\", \"zh_cn\": \"简洁\" }; en_us is used when the player's language has none.",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "minProperties": 1
+        }
+      ]
+    }
+  },
   "required": [
     "format"
   ],
@@ -13,6 +30,18 @@
     "format": {
       "const": 1,
       "description": "Layout format version."
+    },
+    "name": {
+      "$ref": "#/definitions/infoText",
+      "description": "The layout's name in CakeUI's layout list (default: the folder's name). Text, or one text per language."
+    },
+    "description": {
+      "$ref": "#/definitions/infoText",
+      "description": "One or two short lines under the name in CakeUI's layout list. Text, or one text per language."
+    },
+    "author": {
+      "$ref": "#/definitions/infoText",
+      "description": "Who made the layout, shown after its name in CakeUI's layout list."
     },
     "design": {
       "type": "array",

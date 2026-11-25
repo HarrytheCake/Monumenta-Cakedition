@@ -4,7 +4,7 @@ A client-only mod for **Fabric and NeoForge on Minecraft 1.20.4, 1.21.1 and 26.1
 
 With no layout chosen (the default), CakeUI changes nothing. It also leaves alone any piece of vanilla that the active layout doesn't mention, so other mods' buttons and screens keep working.
 
-**Status:** 0.4.0 is the newest release (in the Monumenta Cakedition pack since 2.7.0); 0.5.0 (not released yet) adds API version 5 on 1.20.4 ([below](#api-version-5-other-mods-editors-and-expressions)). The window, the game launching screen, the main menu, the loading screens, the pause menu, the player's inventory and the HUD work, with a settings screen (Mod Menu on Fabric, the mod list's Config button on NeoForge) and an API for other mods (milestones 1–5 of 5) and an in-game HUD and screen editor ([Moving your HUD](#moving-your-hud-hud-editor)). **Container screens** (any screen with slots: furnaces, chests, modded machines, see [Container screens](#container-screens)) are new after 0.3.0 (API version 4) and work on 1.20.4 and 1.21.1, not yet on 26.1.2. What differs between Minecraft versions and loaders is listed under [Versions](#versions).
+**Status:** 0.4.0 is the newest release (in the Monumenta Cakedition pack since 2.7.0); 0.5.0 (not released yet) adds API version 5 on 1.20.4 ([below](#api-version-5-other-mods-editors-and-expressions)) and, on 1.20.4, the layout list with previews in the settings. The window, the game launching screen, the main menu, the loading screens, the pause menu, the player's inventory and the HUD work, with a settings screen (Mod Menu on Fabric, the mod list's Config button on NeoForge) and an API for other mods (milestones 1–5 of 5) and an in-game HUD and screen editor ([Moving your HUD](#moving-your-hud-hud-editor)). **Container screens** (any screen with slots: furnaces, chests, modded machines, see [Container screens](#container-screens)) are new after 0.3.0 (API version 4) and work on 1.20.4 and 1.21.1, not yet on 26.1.2. What differs between Minecraft versions and loaders is listed under [Versions](#versions).
 
 ## Using a layout
 
@@ -20,13 +20,16 @@ With no layout chosen (the default), CakeUI changes nothing. It also leaves alon
 
 With [Mod Menu](https://modrinth.com/mod/modmenu) on Fabric, or the Config button in NeoForge's mod list, CakeUI opens its settings: pick a layout from `cakeui/layouts/`, turn dev mode and button ids on or off, reload, or open the layouts folder. Every change applies at once.
 
+On Minecraft 1.20.4 the settings start with the **layout list**: **Vanilla (no layout)** first, then every folder in `cakeui/layouts/` with its preview picture, name, author and description (see [Name, description and preview](#name-description-and-preview)). Click a row (or select it and press Enter) to use that layout; the one in use is marked "In use". A folder that can't be a layout says why in red (no `window.json5`, a broken one, or one made for a newer CakeUI). **Reload layout** also looks for new folders. (On 1.21.1 and 26.1.2 the settings still pick the layout with a button that cycles through the folders.)
+
 Controls → CakeUI has two unbound keys: **Reload layout**, and **Show button ids** (dev mode).
 
 ## A layout folder
 
 ```
 window_<name>/
-├── window.json5          # format, design resolution, fonts
+├── window.json5          # format, design resolution, fonts; name, description, author for the layout list
+├── preview.png           # optional: the picture the layout list shows (a screenshot works well)
 ├── declaration.json5     # constants and variables for the whole layout
 ├── assets/               # PNG images, fonts/*.ttf
 ├── lang/en_us.json5      # layout strings: {t:key}; zh_cn.json5, zh_tw.json5, …
@@ -65,6 +68,25 @@ Files are JSON5: comments, trailing commas and unquoted keys are fine. For autoc
 
 `border` is the Windows title bar: `dark` needs Windows 10 2004 or newer, the colours Windows 11; other systems ignore it. Anything left out stays as the system draws it, and switching to a layout without it puts the default back. The title can use any value and follows it (for example `{server.name}`).
 
+### Name, description and preview
+
+What the settings screen's layout list shows about a layout. All optional: a layout without them is listed by its folder's name, with a cake for a picture.
+
+```json5
+// window.json5
+{
+  "format": 1,
+  "name": "Cake Dark",                                   // default: the folder's name
+  "description": { "en_us": "Dark panels, yellow accents.", "zh_cn": "深色面板，黄色点缀。" },
+  "author": "Harry_BC",
+  // … design, fonts, title, …
+}
+```
+
+- `name`, `description` and `author` are plain text, or one text per language code (`en_us`, `zh_cn`, `zh_tw`, …): the player's language is used, else `en_us`, else the first. The list shows one line of name and author and up to two lines of description (longer text is cut with "…"). They describe the layout only; nothing else reads them.
+- `preview.png` at the root of the folder is the layout's picture. Any size works (it is shrunk to fit a 16:9 box; a 640×360 screenshot is plenty), up to 32 MB. A missing or broken file just shows the cake.
+- The layout's own name for personal HUD edits (`config/cakeui/hud.json5`) is still the folder's name, so renaming a layout in `window.json5` keeps the players' edits.
+
 ### Declarations: constants and variables
 
 ```json5
@@ -95,7 +117,7 @@ A folder sees its own names and its parents' names, never a sibling's. A child's
 
 Operators: `+ - * /`, `== != < <= > >=`, `&& || !`, `a ? b : c`. Functions: `sin cos tan rad deg abs sign sqrt pow floor ceil round mod min max clamp lerp smoothstep if fmt str num len upper lower contains rgb rgba alpha mix t`. There's no `%` operator, because `%` is the unit; use `mod(a, b)`.
 
-Game values include `time`, `mouse.x`/`mouse.y` (−1…1 from the centre), `screen.width`, `screen.height`, `fps`, `lang`, `mc.version`, `pack.version`, `inWorld`, `server.name`, `server.address`, `world.time`, `world.day`, `player.*` (`health`, `maxHealth`, `food`, `armor`, `level`, `xp`, `x`, `y`, `z`, …), `menu.splash`, `menu.version`, `menu.fade`, and on container screens `menu.*` and `slot.*` (see [Container screens](#container-screens)). Inside an element: `self.hovered`, `self.pressed`, `self.active`, `self.width`, `self.height`, `self.text`, `self.id`.
+Game values include `time`, `mouse.x`/`mouse.y` (−1…1 from the centre), `screen.width`, `screen.height`, `fps`, `lang`, `mc.version`, `pack.version`, `inWorld`, `server.name`, `server.address`, `world.time`, `world.day`, `player.*` (`health`, `maxHealth`, `food`, `armor`, `level`, `xp`, `x`, `y`, `z`, `yaw`, …; on 1.20.4 also `ping`, your own latency in ms as the tab list's bars show it), `menu.splash`, `menu.version`, `menu.fade`, and on container screens `menu.*` and `slot.*` (see [Container screens](#container-screens)). Inside an element: `self.hovered`, `self.pressed`, `self.active`, `self.width`, `self.height`, `self.text`, `self.id`.
 
 ### Elements
 

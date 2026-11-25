@@ -45,9 +45,11 @@ public final class Loader {
 	private static final Set<String> SPLASH_STYLE_KEYS = Set.of("anchor", "origin", "color", "size", "font", "transform", "shadow", "text", "parallax");
 	private static final Set<String> BUTTON_KEYS = Set.of("anchor", "origin", "x", "y", "width", "height", "visible", "text",
 			"skin", "states", "transition", "sounds", "opacity");
-	private static final Set<String> WINDOW_KEYS = Set.of("format", "design", "scale", "fonts", "perspective", "icon", "title", "border", "$schema");
+	private static final Set<String> WINDOW_KEYS = Set.of("format", "design", "scale", "fonts", "perspective", "icon", "title", "border", "$schema",
+			"name", "description", "author");
 	/** What a mod's layout may set in its window.json5 (it never owns the game window). */
-	private static final Set<String> MOD_WINDOW_KEYS = Set.of("format", "design", "scale", "fonts", "perspective", "$schema");
+	private static final Set<String> MOD_WINDOW_KEYS = Set.of("format", "design", "scale", "fonts", "perspective", "$schema",
+			"name", "description", "author");
 	private static final Set<String> SLOT_KEYS = Set.of("x", "y", "skin", "highlight");
 	private static final java.util.regex.Pattern ID_PART = java.util.regex.Pattern.compile("[a-z0-9_.-]+");
 
@@ -148,7 +150,7 @@ public final class Loader {
 					} else if (!n.equals("assets") && !n.equals("lang") && !n.startsWith(".")) {
 						problem(n + "/", 0, "unknown folder (parts are " + String.join(", ", Layout.PARTS) + ")" + PropKinds.suggest(n, Layout.PARTS));
 					}
-				} else if (!n.endsWith(".json5") && !n.endsWith(".txt") && !n.endsWith(".md") && !n.startsWith(".")) {
+				} else if (!n.endsWith(".json5") && !n.endsWith(".txt") && !n.endsWith(".md") && !n.startsWith(".") && !n.equals(LayoutInfo.PREVIEW)) {
 					problem(n, 0, "unexpected file in the layout folder");
 				} else if (n.endsWith(".json5") && !n.equals("window.json5") && !n.equals("declaration.json5")) {
 					problem(n, 0, "unknown file (expected window.json5 and declaration.json5 here)");
@@ -203,6 +205,13 @@ public final class Loader {
 				problem(file, w.keyLine(e.getKey()), "'" + e.getKey() + "' is the game window's: a mod's layout can't set it");
 			} else if (!WINDOW_KEYS.contains(e.getKey())) {
 				problem(file, w.keyLine(e.getKey()), "unknown key '" + e.getKey() + "'" + PropKinds.suggest(e.getKey(), WINDOW_KEYS));
+			}
+		}
+		for (String key : LayoutInfo.KEYS) {
+			// name, description, author: shown in the settings screen's layout list (LayoutInfo), nothing else reads them
+			JValue info = w.get(key);
+			if (info != null && !LayoutInfo.validText(info)) {
+				problem(file, info.line, "'" + key + "' must be text, or one text per language: { en_us: \"…\", zh_cn: \"…\" }");
 			}
 		}
 		JValue design = w.get("design");

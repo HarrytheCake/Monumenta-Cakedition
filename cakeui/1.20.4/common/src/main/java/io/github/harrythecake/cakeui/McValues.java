@@ -106,6 +106,12 @@ final class McValues {
 		player("player.sprinting", p -> p.isSprinting(), false);
 		player("player.sneaking", p -> p.isShiftKeyDown(), false);
 		player("player.onFire", p -> p.isOnFire(), false);
+		// the player's own latency in ms as the server reports it (vanilla's tab list shows it as bars); 0 until the first report
+		player("player.ping", p -> {
+			var connection = mc().getConnection();
+			var info = connection == null ? null : connection.getPlayerInfo(p.getUUID());
+			return info == null ? 0 : info.getLatency();
+		}, 0);
 		// for the HUD editor's style presets (E4): what vanilla's own pieces show
 		player("player.exhaustion", p -> p.getFoodData().getExhaustionLevel(), 0.0); // the client's estimate: servers don't send it
 		reg("player.survival", () -> mc().player != null && mc().gameMode != null && mc().gameMode.canHurtPlayer());

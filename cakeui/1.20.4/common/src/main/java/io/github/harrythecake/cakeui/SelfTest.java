@@ -64,6 +64,11 @@ final class SelfTest {
 	private static boolean pauseOnLostFocus = true;
 	private static double[] hudOn = {0, 0};
 	private static boolean worldStarted;
+	/** -Dcakeui.selftest=look: only pictures of the layout (see lookTick). */
+	private static boolean lookMode;
+	private static int lookTicks;
+	/** The layoutPath the settings screen started with (its list test switches away and back). */
+	private static String configOriginal = "";
 
 	private SelfTest() {
 	}
@@ -83,6 +88,7 @@ final class SelfTest {
 			return;
 		}
 		worldMode = mode.equals("world");
+		lookMode = mode.equals("look");
 		enabled = true;
 		if (worldMode) {
 			ContainerSelfTest.init(Minecraft.getInstance()); // a stand-in mod's default container layout (API 4)
@@ -161,20 +167,149 @@ final class SelfTest {
 		if (!enabled) {
 			return;
 		}
-		if (client.screen instanceof ConfigScreen) {
-			// the settings screen (Mod Menu's button opens it): one shot, then back to the title screen
-			if (++configTicks == 40) {
-				Screenshot.grab(client.gameDirectory, "cakeui-selftest-config.png", client.getMainRenderTarget(),
-						text -> CakeUI.LOGGER.info("CakeUI self-test: {}", text.getString()));
-			} else if (configTicks == 50) {
-				client.screen.onClose();
-			}
+		if (lookMode) {
+			lookTick(client);
+			return;
+		}
+		if (client.screen instanceof ConfigScreen cs) {
+			configTick(client, cs);
 			return;
 		}
 		if (client.screen instanceof TitleScreen && !worldStarted) {
 			titleTick(client);
 		} else if (worldStarted && client.level != null && client.player != null) {
 			worldTick(client);
+		}
+	}
+
+	/**
+	 * The settings screen (Mod Menu's button opens it): a shot of the layout list, then a click on "Vanilla (no
+	 * layout)" and one back on the layout that was active, each checked in the config and the loaded layout.
+	 */
+	private static void configTick(Minecraft client, ConfigScreen cs) {
+		configTicks++;
+		if (configTicks == 40) {
+			Screenshot.grab(client.gameDirectory, "cakeui-selftest-config.png", client.getMainRenderTarget(),
+					text -> CakeUI.LOGGER.info("CakeUI self-test: {}", text.getString()));
+			java.util.List<String> rows = cs.rowsForTest();
+			CakeUI.LOGGER.info("CakeUI self-test: layout list rows {}, previews loaded {} ({})", rows, cs.previewsLoadedForTest(),
+					!rows.isEmpty() && rows.get(0).isEmpty() ? "PASS" : "FAIL");
+			configOriginal = Ui.config().layoutPath;
+			if (!configOriginal.isEmpty()) {
+				CakeUI.LOGGER.info("CakeUI self-test: layout list: click on Vanilla taken {}", cs.clickRowForTest(""));
+			}
+		} else if (configTicks == 46 && !configOriginal.isEmpty()) {
+			boolean ok = Ui.config().layoutPath.isEmpty() && Ui.renderer() == null;
+			CakeUI.LOGGER.info("CakeUI self-test: layout list: Vanilla chosen, layoutPath '{}', layout loaded {} ({})", Ui.config().layoutPath,
+					Ui.renderer() != null, ok ? "PASS" : "FAIL");
+			Screenshot.grab(client.gameDirectory, "cakeui-selftest-config-vanilla.png", client.getMainRenderTarget(), text -> { });
+			java.nio.file.Path game = io.github.harrythecake.cakeui.platform.Services.PLATFORM.gameDir();
+			java.nio.file.Path want = io.github.harrythecake.cakeui.model.LayoutInfo.resolve(game, configOriginal);
+			String row = cs.rowsForTest().stream()
+					.filter(p -> !p.isEmpty() && io.github.harrythecake.cakeui.model.LayoutInfo.resolve(game, p).equals(want)).findFirst().orElse(null);
+			CakeUI.LOGGER.info("CakeUI self-test: layout list: click back on {} taken {}", row, row != null && cs.clickRowForTest(row));
+		} else if (configTicks == 52 && !configOriginal.isEmpty()) {
+			java.nio.file.Path game = io.github.harrythecake.cakeui.platform.Services.PLATFORM.gameDir();
+			boolean ok = io.github.harrythecake.cakeui.model.LayoutInfo.resolve(game, Ui.config().layoutPath)
+					.equals(io.github.harrythecake.cakeui.model.LayoutInfo.resolve(game, configOriginal)) && Ui.renderer() != null;
+			CakeUI.LOGGER.info("CakeUI self-test: layout list: back on '{}', layout loaded {} ({})", Ui.config().layoutPath, Ui.renderer() != null,
+					ok ? "PASS" : "FAIL");
+			if (!ok) {
+				// never leave the dev run on another layout than it started with
+				Ui.config().layoutPath = configOriginal;
+				Ui.config().save();
+				Ui.reload();
+			}
+		} else if (configTicks == 58) {
+			cs.onClose();
+		}
+	}
+
+	/**
+	 * -Dcakeui.selftest=look: pictures of a layout's look (for layout makers and the mockups): the title screen,
+	 * the settings screen's layout list, then in the test world at noon the HUD, the pause menu, and the pause
+	 * menu with the mouse on "Back to Game". Shots: run/screenshots/cakeui-look-*.png. Checks nothing.
+	 */
+	private static void lookTick(Minecraft client) {
+		if (client.screen instanceof ConfigScreen cs) {
+			if (++configTicks == 10) {
+				// the mouse on the title: no tooltip or hover in the shot
+				var w = client.getWindow();
+				((MouseInvoker) client.mouseHandler).cakeui$onCursorPos(w.getWindow(), w.getScreenWidth() * 0.5, w.getScreenHeight() * 0.01);
+			} else if (configTicks == 30) {
+				SHOT.accept(client, "cakeui-look-config.png");
+			} else if (configTicks == 34) {
+				cs.onClose();
+			}
+			return;
+		}
+		if (!worldStarted) {
+			if (!(client.screen instanceof TitleScreen) || client.getOverlay() != null) {
+				return;
+			}
+			ticks++;
+			double seconds = ticks / 20.0;
+			if (step == 0 && shoot(client, new double[] {4.0, 0.5, 0.85}, seconds, "cakeui-look-title.png")) {
+				step = 1;
+			} else if (step == 1 && configTicks == 0) {
+				client.setScreen(new ConfigScreen(client.screen));
+			} else if (step == 1) {
+				worldStarted = true;
+				openWorld(client);
+			}
+			return;
+		}
+		if (client.level == null || client.player == null) {
+			return;
+		}
+		lookTicks++;
+		var w = client.getWindow();
+		if (lookTicks == 1) {
+			pauseOnLostFocus = client.options.pauseOnLostFocus;
+			client.options.pauseOnLostFocus = false;
+			if (client.screen != null) {
+				client.setScreen(null);
+			}
+			var server = client.getSingleplayerServer();
+			var id = client.player.getUUID();
+			if (server != null) {
+				server.execute(() -> {
+					var level = server.overworld();
+					level.setDayTime(6000);
+					level.setWeatherParameters(6000, 0, false, false);
+					var p = server.getPlayerList().getPlayer(id);
+					if (p != null && p.getInventory().isEmpty()) {
+						p.getInventory().add(new ItemStack(Items.DIAMOND_SWORD));
+						p.getInventory().add(new ItemStack(Items.BREAD, 12));
+						p.getInventory().add(new ItemStack(Items.TORCH, 64));
+					}
+					if (p != null) {
+						p.setXRot(8);
+						p.connection.teleport(p.getX(), p.getY(), p.getZ(), 135, 8);
+					}
+				});
+			}
+		} else if (lookTicks == 80) {
+			((MouseInvoker) client.mouseHandler).cakeui$onCursorPos(w.getWindow(), w.getScreenWidth() * 0.5, w.getScreenHeight() * 0.5);
+			SHOT.accept(client, "cakeui-look-hud.png");
+		} else if (lookTicks == 90) {
+			client.setScreen(new PauseScreen(true));
+		} else if (lookTicks == 100) {
+			((MouseInvoker) client.mouseHandler).cakeui$onCursorPos(w.getWindow(), w.getScreenWidth() * 0.98, w.getScreenHeight() * 0.98);
+		} else if (lookTicks == 130) {
+			SHOT.accept(client, "cakeui-look-pause.png");
+			// hover "Back to Game", wherever the layout put it
+			for (var b : ScreenPorts.buttons(client.screen)) {
+				if (ScreenPorts.id(b).equals("menu.returnToGame")) {
+					double s = w.getGuiScale();
+					((MouseInvoker) client.mouseHandler).cakeui$onCursorPos(w.getWindow(), (b.getX() + b.getWidth() / 2.0) * s, (b.getY() + b.getHeight() / 2.0) * s);
+				}
+			}
+		} else if (lookTicks == 150) {
+			SHOT.accept(client, "cakeui-look-pause-hover.png");
+		} else if (lookTicks == 155) {
+			client.options.pauseOnLostFocus = pauseOnLostFocus;
+			done(client);
 		}
 	}
 
