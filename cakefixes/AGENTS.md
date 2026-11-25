@@ -2,7 +2,7 @@
 
 Client-only mod (`cakefixes`, package `io.github.harrythecake.cakefixes`) for **Fabric and NeoForge** on Minecraft **1.20.4, 1.21.1 and 26.1.2** (Cake multiloader kit, `tools/multiloader/README.md` in the Cakedition repo; the pack ships the Fabric 1.20.4 jar). It's a home for small fixes to vanilla (or mod) bugs that hurt on Monumenta. Each fix has its own switch, on by default. **Options** trade something you can see for FPS, so they're off by default (client-lag rule: cosmetic costs may be off by default or optional). Started 2026-11-02. License MIT. **Ships in the Cakedition pack since 2.5.0 (2026-11-02), on by default** (`pack/mods/cakefixes.pw.toml` → the GitHub release jar).
 
-**Releases:** 0.3.0 (one Fabric 1.20.4 jar, in the pack since 2.5.0); **0.4.0** (2026-11-24, for pack 2.8.0): no new fix, the multiloader port (all six jars), the CakeConfighub map + reload hook (`cakeconfighub:reload`) and `/cakefixes reload` (Fabric, with Fabric API). Fabric 1.20.4 smoke PASS in the test world; other targets build + unit tests only.
+**Releases:** 0.3.0 (one Fabric 1.20.4 jar, in the pack since 2.5.0); **0.4.0** (2026-11-24, for pack 2.8.0): no new fix, the multiloader port (all six jars), the CakeConfighub map + reload hook (`cakeconfighub:reload`) and `/cakefixes reload` (Fabric, with Fabric API). Fabric 1.20.4 smoke PASS in the test world; other targets build + unit tests only. **Command standard (2026-11-26, still 0.4.0, Cakedition ADR 0015):** common `CakeFixesCommand` (every version): bare `/cakefixes` = the settings screen (next tick), `reload` (`ConfigReload`), `help` (core `CommandHelp` = usage + lang key per line, common `HelpLines`, `cakefixes.command.help.*` in all three languages, `CommandHelpTest`). Registered by Fabric (`fabric/FabricCommand`, only with `fabric-command-api-v2`) and NeoForge 1.21.1 / 26.1.2 (`RegisterClientCommandsEvent`); **NeoForge 1.20.4 has no client command** (as before: its mod class registers none). The 1.20.4 Fabric dev client now has Fabric API runtime-only (`modRuntimeOnlyDep`, not in the jar) so the command self-test runs: `python tools/multiloader/smoke.py cakefixes 1.20.4 fabric --world=docs/multiloader/smoke-world "--jvm=-Dcakefixes.selftest=commands" "--done=cakefixes command self-test done"` (`fabric/CommandSelfTest`: root registered, help 4 lines + every text translated, `reload` answers, bare opens `ConfigScreen`); **PASS 2026-11-26**.
 
 ## Fixes
 
@@ -52,10 +52,10 @@ cakefixes/
 │   ├── src/main/resources/assets/cakefixes/   # lang/{en_us,zh_cn,zh_tw}.json (same keys, tested), icon.png
 │   └── src/test/java/…/CakeFixesTest.java
 └── <mc>/ = 1.20.4, 1.21.1, 26.1.2   # version.properties from the kit
-    ├── common/src/main/java/…/      # ConfigScreen, CakeFixesHooks, TrackedBlend, mixin/{ClientPlayNetworkHandler,
+    ├── common/src/main/java/…/      # ConfigScreen, CakeFixesCommand, HelpLines, CakeFixesHooks, TrackedBlend, mixin/{ClientPlayNetworkHandler,
     │   │                            #   AppleSkinHudOverlay,BannerBlockEntityRenderer}Mixin
     │   └── src/main/resources/cakefixes.mixins.json   # no refmap (Loom remaps inside the classes)
-    ├── fabric/   …/fabric/FabricPlatform.java, ModMenuEntry.java; fabric.mod.json; META-INF/services/…Platform
+    ├── fabric/   …/fabric/CakeFixesClient.java, FabricCommand.java, CommandSelfTest.java (1.20.4), FabricPlatform.java, ModMenuEntry.java; fabric.mod.json; META-INF/services/…Platform
     └── neoforge/ …/neoforge/CakeFixesNeoForge.java (@Mod, config screen extension point), NeoForgePlatform.java;
                   META-INF/mods.toml (1.20.4) or neoforge.mods.toml (1.21.1+); META-INF/services/…Platform
 ```

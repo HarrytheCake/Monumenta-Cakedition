@@ -19,7 +19,7 @@ Measured with CakeBench in a Monumenta dungeon (RTX 4060 laptop, same spot): the
 
 ## Settings
 
-In Mod Menu (CakeFixes → configure), or in `config/cakefixes/config.json5`:
+In Mod Menu (CakeFixes → configure), `/cakefixes`, or in `config/cakefixes/config.json5`:
 
 ```json5
 {
@@ -28,6 +28,14 @@ In Mod Menu (CakeFixes → configure), or in `config/cakefixes/config.json5`:
   "bannerDrawDistance": 0   // 0 = off; 16, 24, 32 or 48 blocks
 }
 ```
+
+Commands (client-side only, with Fabric API on Fabric; NeoForge 1.21.1 and newer; none on NeoForge 1.20.4):
+
+| Command | Does |
+|---|---|
+| `/cakefixes` | opens the settings |
+| `/cakefixes reload` | reads `config/cakefixes/config.json5` again |
+| `/cakefixes help` | lists these commands in chat |
 
 The Mod Menu screen also shows what each fix did this session. A config file from an older version gets the new settings added on the next start; your values are kept.
 
