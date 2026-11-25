@@ -80,7 +80,24 @@ public final class Play {
 								.executes(c -> start(StringArgumentType.getString(c, "name")))))
 				.then(LiteralArgumentBuilder.<S>literal("stop").executes(c -> stop(Minecraft.getInstance())))
 				.then(LiteralArgumentBuilder.<S>literal("cancel").executes(c -> cancel()))
-				.then(LiteralArgumentBuilder.<S>literal("status").executes(c -> status())));
+				.then(LiteralArgumentBuilder.<S>literal("status").executes(c -> status()))
+				.then(LiteralArgumentBuilder.<S>literal("help").executes(c -> help())));
+	}
+
+	/** {@code /cakebench help}: one line per subcommand (a dev tool: English, like its other messages). */
+	private static int help() {
+		String[][] lines = {
+				{"/cakebench start [name]", "record frame times, GPU timers and a spark profile until stop"},
+				{"/cakebench stop", "stop and save the recording"},
+				{"/cakebench cancel", "throw the recording away"},
+				{"/cakebench status", "what is recording now"},
+				{"/cakebench help", "this list"}};
+		feedback(Component.literal("CakeBench commands:").withStyle(ChatFormatting.GOLD));
+		for (String[] line : lines) {
+			feedback(Component.literal(line[0]).withStyle(ChatFormatting.YELLOW)
+					.append(Component.literal(" – " + line[1]).withStyle(ChatFormatting.GRAY)));
+		}
+		return lines.length + 1;
 	}
 
 	/** A client command's feedback: a line in the local chat window (and the narrator), like Fabric's. */

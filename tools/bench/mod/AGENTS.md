@@ -10,7 +10,7 @@ Client-lag benchmark mod used by `tools/bench/bench.py` (see the docstring there
   needs none), then per scene: `/tp` there, turns the camera slowly through warm-up and measurement, records every
   frame's time, writes `<out>/<run>/<scene>.csv` and `summary.json`, and quits. `live` = a real server
   (Monumenta): **sends no chat and no commands**, never moves, declines the server resource pack. No plan → nothing.
-- **Play recordings** without a plan: `/cakebench start [name]`, `stop`, `cancel`, `status` (a *client* command:
+- **Play recordings** without a plan: `/cakebench start [name]`, `stop`, `cancel`, `status`, `help` (2026-11-26: one English line per subcommand) (a *client* command:
   never reaches the server). Writes `cakebench-results/play/<date>-<name>/` (`play.csv`, `summary.json`, spark
   profile if spark is installed) and sums it up in local chat. Leaving the server saves a running recording.
 - **GPU timers** (`GpuTimer`, plan `gpuTimers` or every play recording): wraps the frame profiler returned by
