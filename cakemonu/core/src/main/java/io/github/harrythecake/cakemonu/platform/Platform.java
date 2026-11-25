@@ -10,5 +10,8 @@ public interface Platform {
 	/** The game's config folder (config/). */
 	Path configDir();
 
+	/** The game folder (.minecraft). */
+	Path gameDir();
+
 	boolean isModLoaded(String modId);
 }

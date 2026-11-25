@@ -2,18 +2,13 @@ package io.github.harrythecake.cakemonu.fabric;
 
 import io.github.harrythecake.cakemonu.AbilitySource;
 import io.github.harrythecake.cakemonu.CakeMonu;
-import io.github.harrythecake.cakemonu.ConfigReload;
-import io.github.harrythecake.cakemonu.SettingsScreen;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 
-/** Fabric client entrypoint: the icon places, the UMM bridge (when a supported UMM is installed), {@code /cakemonu}. */
+/** Fabric client entrypoint: the icon places, the UMM bridge (when a supported UMM is installed), {@code /cakemonu} ({@link CakeMonuCommands}). */
 public final class CakeMonuFabric implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
@@ -24,21 +19,12 @@ public final class CakeMonuFabric implements ClientModInitializer {
 		} else {
 			CakeMonu.setSource(new Missing(UmmSupport.version()));
 		}
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-				ClientCommandManager.literal("cakemonu")
-						.executes(ctx -> {
-							// after the chat screen has closed
-							Minecraft mc = Minecraft.getInstance();
-							mc.tell(() -> mc.setScreen(new SettingsScreen(null)));
-							return 1;
-						})
-						.then(ClientCommandManager.literal("reload").executes(ctx -> {
-							ConfigReload.cakeconfighubReloadConfig();
-							ctx.getSource().sendFeedback(Component.translatable("cakemonu.command.reloaded"));
-							return 1;
-						}))));
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> CakeMonuCommands.register(dispatcher));
 		if (SelfTest.ENABLED) {
 			ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tick);
+		}
+		if (QuestSelfTest.ENABLED) {
+			ClientTickEvents.END_CLIENT_TICK.register(QuestSelfTest::tick);
 		}
 	}
 

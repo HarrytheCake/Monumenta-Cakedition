@@ -13,5 +13,9 @@
 	"cakemonu.settings.noUmm": "未安装 Unofficial Monumenta Mod。",
 	"cakemonu.settings.unsupported": "暂不支持这个版本的 Unofficial Monumenta Mod（%s）：CakeMonu 不会改动它的技能栏。",
 	"cakemonu.movable.ability": "技能：%s",
-	"cakemonu.command.reloaded": "CakeMonu：已重新读取技能图标位置。"
+	"cakemonu.command.reloaded": "CakeMonu：已重新读取技能图标位置。",
+	"cakemonu.advancements.written": "CakeMonu：已将 %s 个进度（已完成 %s 个）写入 %s",
+	"cakemonu.advancements.none": "CakeMonu：还不知道任何进度。请先进入服务器或世界。",
+	"cakemonu.advancements.failed": "CakeMonu：无法写入文件（%s）。",
+	"cakemonu.openFolder": "点击打开文件夹"
 }

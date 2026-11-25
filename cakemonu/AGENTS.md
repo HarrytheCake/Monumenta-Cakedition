@@ -19,6 +19,10 @@ How it works:
 
 Not done / ideas: tooltip (ability name) on a placed icon while the chat is open (UMM's tooltip only covers its bar); UMM's own drag-to-reorder in the chat screen indexes the unfiltered list (UMM's bug, present before CakeMonu); CakeConfighub map not needed (the file is per-player state, no settings).
 
+## Feature 2: Monumenta quest helper (0.2.0, started 2026-11-25)
+
+**`/cakemonu advancements`** (client command, `CakeMonuCommands`): every advancement the client knows (`ClientAdvancementsReader`: the tree the server sent + the player's progress through `mixin/ClientAdvancementsAccessor`; id, title, description, parent, done, criteria done/total, hidden, frame) → `<game>/cakemonu/advancements-<yyyy-MM-dd_HH-mm-ss>.json` (core `quest/AdvancementDump`, sorted by id), chat line with the count and a click that opens the folder. Local file only. The author runs it on Monumenta to learn which advancements mark quests. `mixin/ClientAdvancementsMixin` (`update` TAIL) counts advancement packets (`ClientAdvancementsReader.revision`). `UmmMixinPlugin` now gates only the `Abilities*` mixins. `ClientCommands.run(modId, command)`: runs a client command straight through Fabric's client dispatcher, only when that mod is loaded and the command's root is registered (never through chat / `sendCommand`).
+
 ## Tests
 
 - Unit: `core/src/test/.../IconPlacementTest` (11: anchors, resizing, clamping, `nextTo`, file round trip, junk/broken/newer files).

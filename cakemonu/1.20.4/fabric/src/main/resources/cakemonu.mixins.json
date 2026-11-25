@@ -6,7 +6,9 @@
 	"compatibilityLevel": "JAVA_17",
 	"client": [
 		"AbilitiesHudInvoker",
-		"AbilitiesHudMixin"
+		"AbilitiesHudMixin",
+		"ClientAdvancementsAccessor",
+		"ClientAdvancementsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

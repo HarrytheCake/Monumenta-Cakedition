@@ -6,7 +6,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
-/** Applies CakeMonu's UMM mixins only when a supported UMM is installed ({@link UmmSupport}). */
+/** Applies CakeMonu's UMM mixins ({@code Abilities*}) only when a supported UMM is installed ({@link UmmSupport}); the others always. */
 public final class UmmMixinPlugin implements IMixinConfigPlugin {
 	private boolean apply;
 
@@ -22,7 +22,7 @@ public final class UmmMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		return apply;
+		return apply || !mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1).startsWith("Abilities");
 	}
 
 	@Override

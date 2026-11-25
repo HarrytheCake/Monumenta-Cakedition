@@ -23,7 +23,7 @@ import net.minecraft.client.Screenshot;
  * screen, then puts everything back. Ends with the log line "cakemonu self-test done: PASS|FAIL".
  */
 final class SelfTest {
-	static final boolean ENABLED = System.getProperty("cakemonu.selftest") != null;
+	static final boolean ENABLED = "world".equals(System.getProperty("cakemonu.selftest"));
 	private static final String CLASS = "selftest";
 	private static final String PLACED = CLASS + "/self-test 1";
 
