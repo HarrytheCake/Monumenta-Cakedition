@@ -38,5 +38,13 @@
   "cakebook.command.folder_failed": "无法创建书籍文件夹：%s",
   "cakebook.hub.title": "CakeBook",
   "cakebook.hub.pauseMenuButton": "暂停菜单中的书本按钮",
-  "cakebook.hub.inventoryButton": "物品栏旁的书本按钮"
+  "cakebook.hub.inventoryButton": "物品栏旁的书本按钮",
+  "cakebook.command.help.title": "CakeBook 命令：",
+  "cakebook.command.help.open": "打开书（回到上次看的页面）",
+  "cakebook.command.help.open_page": "打开一个页面（书/页面，或 note:<id>）",
+  "cakebook.command.help.search": "搜索书和你的笔记",
+  "cakebook.command.help.note": "写一条新笔记",
+  "cakebook.command.help.reload": "重新读取设置和书",
+  "cakebook.command.help.folder": "打开 cakebook/books 文件夹",
+  "cakebook.command.help.help": "显示这个列表"
 }

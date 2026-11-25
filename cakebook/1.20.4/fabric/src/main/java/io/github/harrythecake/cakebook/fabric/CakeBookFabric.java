@@ -47,5 +47,6 @@ public final class CakeBookFabric implements ClientModInitializer {
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
 				CakeBookClient.command(FabricClientCommandSource::sendError, FabricClientCommandSource::sendFeedback)));
+		CommandSelfTest.registerIfAsked();
 	}
 }

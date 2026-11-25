@@ -94,7 +94,13 @@ public final class CakeBookClient {
 				.then(LiteralArgumentBuilder.<S>literal("note").then(RequiredArgumentBuilder.<S, String>argument("title", StringArgumentType.greedyString())
 						.executes(ctx -> newNote(ctx.getSource(), error, StringArgumentType.getString(ctx, "title")))))
 				.then(LiteralArgumentBuilder.<S>literal("reload").executes(ctx -> reload(ctx.getSource(), feedback)))
-				.then(LiteralArgumentBuilder.<S>literal("folder").executes(ctx -> openFolder(ctx.getSource(), error)));
+				.then(LiteralArgumentBuilder.<S>literal("folder").executes(ctx -> openFolder(ctx.getSource(), error)))
+				.then(LiteralArgumentBuilder.<S>literal("help").executes(ctx -> {
+					// one line per subcommand (core CommandHelp), in the player's own chat
+					java.util.List<Component> lines = HelpLines.get();
+					lines.forEach(line -> feedback.accept(ctx.getSource(), line));
+					return lines.size();
+				}));
 	}
 
 	/** Opens the book after the chat screen that ran the command has closed. */

@@ -38,5 +38,13 @@
   "cakebook.command.folder_failed": "Could not create the books folder: %s",
   "cakebook.hub.title": "CakeBook",
   "cakebook.hub.pauseMenuButton": "Book button in the pause menu",
-  "cakebook.hub.inventoryButton": "Book button next to the inventory"
+  "cakebook.hub.inventoryButton": "Book button next to the inventory",
+  "cakebook.command.help.title": "CakeBook commands:",
+  "cakebook.command.help.open": "open the book where you left off",
+  "cakebook.command.help.open_page": "open a page (book/page, or note:<id>)",
+  "cakebook.command.help.search": "search the books and your notes",
+  "cakebook.command.help.note": "write a new note",
+  "cakebook.command.help.reload": "read the settings and the books again",
+  "cakebook.command.help.folder": "open the cakebook/books folder",
+  "cakebook.command.help.help": "this list"
 }

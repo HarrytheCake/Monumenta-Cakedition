@@ -38,5 +38,13 @@
   "cakebook.command.folder_failed": "無法建立書籍資料夾：%s",
   "cakebook.hub.title": "CakeBook",
   "cakebook.hub.pauseMenuButton": "暫停選單中的書本按鈕",
-  "cakebook.hub.inventoryButton": "物品欄旁的書本按鈕"
+  "cakebook.hub.inventoryButton": "物品欄旁的書本按鈕",
+  "cakebook.command.help.title": "CakeBook 指令：",
+  "cakebook.command.help.open": "開啟書（回到上次看的頁面）",
+  "cakebook.command.help.open_page": "開啟一個頁面（書/頁面，或 note:<id>）",
+  "cakebook.command.help.search": "搜尋書和你的筆記",
+  "cakebook.command.help.note": "寫一則新筆記",
+  "cakebook.command.help.reload": "重新讀取設定和書",
+  "cakebook.command.help.folder": "開啟 cakebook/books 資料夾",
+  "cakebook.command.help.help": "顯示這個列表"
 }

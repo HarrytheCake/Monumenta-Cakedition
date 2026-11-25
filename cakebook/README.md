@@ -26,6 +26,7 @@ All of them run on your side only and are never sent to the server.
 | `/cakebook note <title>` | Start a new note |
 | `/cakebook reload` | Read the books again |
 | `/cakebook folder` | Open the folder for your own books |
+| `/cakebook help` | List these commands in chat |
 
 ## Writing a book
 

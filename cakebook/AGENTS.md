@@ -5,6 +5,7 @@ Client-only mod (`cakebook`, package `io.github.harrythecake.cakebook`) for **Fa
 Decisions made with the user (2026-10-28):
 - Content: a pack guide, a Monumenta gameplay guide (both written by the pack, not by the mod) and player notes. Not copied wiki pages.
 - Opened from the pause menu button, an inventory button, a key binding (B by default), `/cakebook` and Mod Menu.
+- **Command** (the Cake command standard, Cakedition ADR 0015; `help` added 2026-11-26 in 0.2.0): `/cakebook` (the book), `open <page>`, `search <text>`, `note <title>`, `reload` (config + books), `folder`, `help` (core `CommandHelp` = usage + lang key per line, common `HelpLines`, `cakebook.command.help.*` in all three languages, `CommandHelpTest`). Free text always follows a subcommand, so it can't clash with one. Client-side only.
 - Pages are Markdown files per language, read from resource packs **and** from `<game folder>/cakebook/books/`. The jar is a reusable engine plus a short help book; the Cakedition pages ship with the pack, so text changes need only a pack update. The books folder exists because a resource pack in the pack would have to be turned on in each player's `options.txt`, which existing installs never get (yosbr only copies missing files).
 - Notes: write/edit, insert location (UMM area + shard + coordinates), links between notes and pages, search.
 - License MIT. **Ships in the Cakedition pack since 2.3.0 (2026-10-29), on by default** (`pack/mods/cakebook.pw.toml` → the v0.1.0 GitHub release).
@@ -109,6 +110,8 @@ The classes in `core` use no Minecraft classes (Gson in `Library`/`Config` is fi
 ## Tests
 
 `JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build` builds all six jars into `build/libs/` (`cakebook-<fabric|neoforge>-<mc>-<version>.jar`, plus `cakebook-<version>.jar` = the Fabric 1.20.4 jar under its old name) and runs 28 JUnit tests in `core` (27 pass, 1 skipped: the opt-in `checkBooks`): `MarkdownTest`, `LinksTest`, `LibraryTest`, `SearchAndNotesTest`, `BundledHelpTest` (every help page in all three languages, every link and image resolves). One version only: `-Pcake.versions=1.21.1`.
+
+**Command self-test (dev client, Fabric 1.20.4, `fabric/CommandSelfTest`):** `python tools/multiloader/smoke.py cakebook 1.20.4 fabric --world=docs/multiloader/smoke-world "--jvm=-Dcakebook.selftest=commands" "--done=cakebook command self-test done"` (`commands` is not a page: `SelfTest` stays off): through Fabric's client dispatcher, `/cakebook` registered, help 8 lines + every text translated, `reload` answers, bare and `search wiki` open `BookScreen`. **PASS 2026-11-26.**
 
 **Self-test (dev client):** `-Dcakebook.selftest=<page>` (e.g. `help`), with a world: `python tools/multiloader/smoke.py cakebook <mc> <loader> --world=<world> --jvm=-Dcakebook.selftest=help --done="CakeBook self-test done"`. Once the player is in the world it opens the book at that page, the note editor (inserts the location), the inventory (checks the book button is left of it) and the pause menu (button next to Back to Game), ~5 s each, logs `CakeBook self-test done (<n> problems)`; problems are logged as errors. The window title names the step (`CakeBook self-test book|note|inventory|pause`) so `winshot.py` can capture each one.
 

@@ -19,7 +19,8 @@ import io.github.harrythecake.cakebook.mixin.HandledScreenAccessor;
  * "CakeBook self-test done". The window title names the step, so a screenshot tool can find this window.
  */
 final class SelfTest {
-	private static final String PAGE = System.getProperty("cakebook.selftest", "");
+	private static final String PAGE = "commands".equals(System.getProperty("cakebook.selftest")) ? "" // fabric/CommandSelfTest
+			: System.getProperty("cakebook.selftest", "");
 	private static final int STEP = 100;
 	private static int ticks = -1;
 	private static final List<String> PROBLEMS = new ArrayList<>();
