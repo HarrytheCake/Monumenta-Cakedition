@@ -17,6 +17,7 @@
 	"cakemonu.advancements.written": "CakeMonu: wrote %s advancements (%s done) to %s",
 	"cakemonu.advancements.none": "CakeMonu: no advancements known yet. Join a server or a world first.",
 	"cakemonu.advancements.failed": "CakeMonu: couldn't write the file (%s).",
+	"cakemonu.advancements.matched": "CakeMonu: %s of %s quests match an advancement already; suggestions for the rest in %s",
 	"cakemonu.openFolder": "Click to open the folder",
 	"cakemonu.quests.match.written": "CakeMonu: quest match suggestions written to %s",
 	"cakemonu.quests.match.noFile": "CakeMonu: no file %s in the cakemonu folder.",

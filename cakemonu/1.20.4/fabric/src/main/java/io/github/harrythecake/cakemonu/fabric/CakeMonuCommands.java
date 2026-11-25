@@ -104,7 +104,10 @@ final class CakeMonuCommands {
 		}
 	}
 
-	/** {@code /cakemonu advancements}: every advancement the client knows into {@code cakemonu/advancements-<date>.json}. */
+	/**
+	 * {@code /cakemonu advancements}: every advancement the client knows into {@code cakemonu/advancements-<date>.json},
+	 * then at once the quest match suggestions from it (as {@code quests match} would), so one command does both.
+	 */
 	static int dumpAdvancements(FabricClientCommandSource source) {
 		List<AdvancementInfo> list = ClientAdvancementsReader.read(Minecraft.getInstance());
 		if (list.isEmpty()) {
@@ -122,6 +125,14 @@ final class CakeMonuCommands {
 		}
 		long done = list.stream().filter(AdvancementInfo::done).count();
 		source.sendFeedback(Component.translatable("cakemonu.advancements.written", list.size(), done, folderLink(file)));
+		try {
+			Path matches = Quests.writeMatches(file.getFileName().toString());
+			source.sendFeedback(Component.translatable("cakemonu.advancements.matched", Quests.matchedIn(list), Quests.data().size(),
+					folderLink(matches)));
+		} catch (IOException | RuntimeException e) {
+			CakeMonu.LOG.warn("CakeMonu: quest match from {} failed: {}", file, e.toString());
+			source.sendError(Component.translatable("cakemonu.quests.match.failed", e.toString()));
+		}
 		return 1;
 	}
 

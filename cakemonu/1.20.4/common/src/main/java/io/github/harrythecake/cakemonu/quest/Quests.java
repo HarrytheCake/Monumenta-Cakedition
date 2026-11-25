@@ -65,6 +65,11 @@ public final class Quests {
 		return matched;
 	}
 
+	/** How many quests these advancements match (override or title), e.g. in a fresh advancement dump. */
+	public static int matchedIn(List<AdvancementInfo> advancements) {
+		return (int) matcher.match(data, advancements).values().stream().filter(m -> !m.advancements().isEmpty()).count();
+	}
+
 	/** The client knows advancements (on a server that sends them), so statuses can mean something. */
 	public static boolean knowsAdvancements() {
 		return known;

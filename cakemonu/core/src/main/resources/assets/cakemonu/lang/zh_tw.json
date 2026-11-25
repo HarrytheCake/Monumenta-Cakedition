@@ -17,6 +17,7 @@
 	"cakemonu.advancements.written": "CakeMonu：已將 %s 個進度（已完成 %s 個）寫入 %s",
 	"cakemonu.advancements.none": "CakeMonu：還不知道任何進度。請先進入伺服器或世界。",
 	"cakemonu.advancements.failed": "CakeMonu：無法寫入檔案（%s）。",
+	"cakemonu.advancements.matched": "CakeMonu：%s / %s 個任務已配對到進度；其餘任務的建議已寫入 %s",
 	"cakemonu.openFolder": "點擊開啟資料夾",
 	"cakemonu.quests.match.written": "CakeMonu：任務配對建議已寫入 %s",
 	"cakemonu.quests.match.noFile": "CakeMonu：cakemonu 資料夾中沒有檔案 %s。",

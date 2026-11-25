@@ -24,7 +24,7 @@ Every Monumenta quest from the [Monumenta Wiki](https://monumenta.wiki.gg/) (180
 - Each quest shows ✔ done, ○ available (everything it needs is done), ✖ locked (something it needs isn't done) or ? unknown (CakeMonu can't tell yet).
 - One press on a quest: **Track on the map** makes the giver (or a step's place) [CakeMap](https://github.com/HarrytheCake/CakeMap)'s tracked waypoint; without CakeMap it writes the coordinates into your chat. **Track in HUD** (with [CakeUI](https://github.com/HarrytheCake/CakeUI)) shows a small tracker with the quest, the place, the distance and an arrow; move it in CakeUI's HUD editor. **Wiki page** opens the quest in [CakeWiki](https://github.com/HarrytheCake/CakeWiki).
 - Layout makers: the tracker's state is in CakeUI game values `cakemonu.quest.tracked`, `.name`, `.target`, `.region`, `.status`, `.step`, `.x`, `.y`, `.z`, `.sameWorld`, `.distance`, `.direction`.
-- `/cakemonu advancements` writes every advancement your client knows to `cakemonu/advancements-<date>.json` in the game folder (to find which advancements mark quests); `/cakemonu quests match <file>` suggests quest ↔ advancement pairs from it.
+- `/cakemonu advancements` writes every advancement your client knows to `cakemonu/advancements-<date>.json` in the game folder (to find which advancements mark quests) and, from it, suggested quest ↔ advancement pairs to `cakemonu/quest-matches-<date>.json`; `/cakemonu quests match <file>` does the second part again for an older file.
 
 Quest names, steps and rewards are from the Monumenta Wiki under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); every quest page links its wiki page. Everything is shown, like on the wiki (spoilers included).
 

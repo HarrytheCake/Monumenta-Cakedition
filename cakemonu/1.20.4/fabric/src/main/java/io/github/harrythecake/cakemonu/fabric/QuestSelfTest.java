@@ -66,10 +66,15 @@ final class QuestSelfTest {
 				}
 				Path folder = Services.PLATFORM.gameDir().resolve(CakeMonu.MOD_ID);
 				List<Path> before = files(folder, "advancements-");
+				List<Path> autoBefore = files(folder, "quest-matches-");
 				check(ClientCommands.run(CakeMonu.MOD_ID, "cakemonu advancements"), "/cakemonu advancements ran on the client");
 				List<Path> after = files(folder, "advancements-");
 				after.removeAll(before);
 				check(after.size() == 1, "one new advancement file (" + after + ")");
+				List<Path> auto = files(folder, "quest-matches-");
+				auto.removeAll(autoBefore);
+				check(auto.size() == 1, "/cakemonu advancements also wrote the match suggestions (" + auto + ")");
+				Thread.sleep(1100); // the suggestion file name has seconds: quests match below must make a new one
 				if (after.size() == 1) {
 					List<AdvancementInfo> list = AdvancementDump.read(after.get(0));
 					check(!list.isEmpty(), "the file lists advancements (" + list.size() + ", "
