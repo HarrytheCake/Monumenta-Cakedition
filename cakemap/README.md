@@ -48,6 +48,10 @@ and place a minimap of its own with the element type `cakemap:minimap` (`shape`:
 A static map pack holds, per shard, `assets/<namespace>/cakemap/static/<dimension namespace>/<dimension path>/`:
 `meta.json` (`server`: the server key, e.g. `monumenta`; `title`), `<rx>_<rz>.png` (512 x 512, one pixel per block, transparent where unknown) and `samples.bin` (heights for the match check). Pack makers can export one from their own explored map with `devMode: true` in `config/cakemap/config.json` and `/cakemap export`.
 
+## For mod developers
+
+Since 0.2.0: `io.github.harrythecake.cakemap.CakeMapApi.track(dimension, x, y, z, name, builtinId)` (version 1; only JDK types, call it by reflection) makes a place CakeMap's tracked waypoint: the built-in waypoint `builtinId` when this server has it, else one temporary quest-objective waypoint (a new call replaces it). Returns `"builtin"`, `"temporary"`, or `""` outside a world. Used by [CakeMonu](https://github.com/HarrytheCake/CakeMonu)'s quest helper.
+
 ## Files
 
 - `config/cakemap/config.json`: settings.

@@ -51,6 +51,7 @@ public final class CakeMap {
 	public static void init() {
 		CakeMapCore.renderThread = r -> Minecraft.getInstance().execute(r);
 		settings = MapSettings.load(configFile());
+		CakeMapApi.connect(() -> session == null ? null : session.waypoints); // other mods' tracking (CakeMapApi)
 		key("world_map", GLFW.GLFW_KEY_M);
 		key("waypoints", GLFW.GLFW_KEY_U);
 		key("new_waypoint", GLFW.GLFW_KEY_J); // Xaero's default is B, but the pack ships it on J: B opens CakeBook
