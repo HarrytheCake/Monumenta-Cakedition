@@ -46,6 +46,8 @@ final class BookScreen extends Screen {
 
 	private final @Nullable Screen parent;
 	private Links.Target current;
+	/** {@link CakeBook#version()} when the page was laid out: a newer one (a mod refreshed its book) shows it again. */
+	private int shownVersion;
 	private String query;
 	private List<Notes.Note> notes = List.of();
 
@@ -138,10 +140,24 @@ final class BookScreen extends Screen {
 		show(current, false);
 	}
 
+	@Override
+	public void tick() {
+		super.tick();
+		if (shownVersion != CakeBook.version()) {
+			double keep = scroll;
+			show(current, false);
+			scroll = Math.max(0, Math.min(keep, maxScroll()));
+		}
+	}
+
 	// ---------------------------------------------------------------- navigation
 
 	/** Shows a page or note, putting the current one on the back stack. Web links ask before opening. */
 	void open(Links.Target target) {
+		if (target.kind() == Links.Kind.ACTION) {
+			CakeBookApi.run(target); // a mod's action (CakeBookApi); the page stays
+			return;
+		}
 		if (target.kind() == Links.Kind.URL) {
 			ConfirmLinkScreen.confirmLinkNow(this, target.path());
 			return;
@@ -171,6 +187,7 @@ final class BookScreen extends Screen {
 	}
 
 	private void show(Links.Target target, boolean reveal) {
+		shownVersion = CakeBook.version();
 		current = target;
 		notes = CakeBook.notes().list();
 		page = null;

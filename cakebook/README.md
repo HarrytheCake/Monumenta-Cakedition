@@ -41,6 +41,17 @@ A book is a folder of Markdown files, one per page and language:
 
 Put it in `cakebook/books/` in the game folder (best for modpacks: pack updates replace the pages) or in a resource pack at `assets/<namespace>/cakebook/`. Links work like links between Markdown files on GitHub. The built-in **CakeBook help** book explains the format in full.
 
+## For mod developers
+
+Since 0.2.0 other mods can add a book made in code, with links that run their own actions (`io.github.harrythecake.cakebook.CakeBookApi`, version 1; only JDK types, so you can call it by reflection without depending on CakeBook):
+
+- `registerBook(id, () -> files)`: `files` maps book-relative names to text, exactly like a books folder (`book.json`, `en_us/index.md`, `en_us/things/one.md`, …). CakeBook asks for them when it next needs the books after a resource reload, a language change or `refresh(id)`, so the pages can show the player's current state. A provided book replaces a resource-pack or folder book with the same id.
+- `refresh(id)`: make the pages again; an open book shows the new page in place.
+- `registerAction(scheme, rest -> …)`: a page link `scheme:rest` runs your action on a click (CakeBook itself runs no commands for it).
+- `open(link)`: shows the book at `book:<id>/<path>` or `note:<id>`.
+
+Example user: [CakeMonu](https://github.com/HarrytheCake/CakeMonu)'s "Monumenta quests" book.
+
 ## Outside the game
 
 CakeBook downloads nothing and sends nothing. It reads books from resource packs and the `cakebook/books` folder, saves notes in `config/cakebook/notes/`, opens web links in your browser only after you confirm, and `/cakebook folder` opens a folder in your file manager.

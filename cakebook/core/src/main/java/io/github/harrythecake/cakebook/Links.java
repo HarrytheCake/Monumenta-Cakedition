@@ -16,12 +16,16 @@ import org.jetbrains.annotations.Nullable;
  *   <li>{@code mods/sodium}, {@code ../index.md}, {@code /keys}: a page in the same book</li>
  *   <li>{@code book:cakedition} or {@code book:cakedition/mods/sodium}: a page in another book</li>
  *   <li>{@code note:my-route}: one of the player's notes</li>
+ *   <li>{@code <scheme>:<rest>} for a scheme a mod registered ({@link CakeBookApi#registerAction}): that mod's action</li>
  * </ul>
  */
 final class Links {
-	enum Kind { PAGE, NOTE, URL }
+	enum Kind { PAGE, NOTE, URL, ACTION }
 
-	/** {@code book} is the book id for PAGE, null for the others; {@code path} the page path, note id or URL. */
+	/**
+	 * {@code book} is the book id for PAGE, the scheme for ACTION, null for the others; {@code path} the page path,
+	 * note id, URL, or what follows the action's scheme.
+	 */
 	record Target(Kind kind, @Nullable String book, String path) {
 		static Target page(String book, String path) {
 			return new Target(Kind.PAGE, book, path);
@@ -33,6 +37,7 @@ final class Links {
 				case PAGE -> "book:" + book + (path.equals(Book.HOME) ? "" : "/" + path);
 				case NOTE -> "note:" + path;
 				case URL -> path;
+				case ACTION -> book + ":" + path;
 			};
 		}
 	}
@@ -63,6 +68,11 @@ final class Links {
 			String path = slash < 0 ? "" : rest.substring(slash + 1);
 			String normalized = normalize("", path);
 			return book.isEmpty() || normalized == null ? null : Target.page(book, normalized);
+		}
+		int colon = target.indexOf(':');
+		if (colon > 0 && CakeBookApi.action(target.substring(0, colon)) != null) {
+			// a mod's action (CakeBookApi.registerAction): run on click, never opened as a page
+			return new Target(Kind.ACTION, target.substring(0, colon).toLowerCase(Locale.ROOT), target.substring(colon + 1));
 		}
 		if (target.contains(":")) {
 			return null; // some other scheme (mailto:, file:, …): not opened

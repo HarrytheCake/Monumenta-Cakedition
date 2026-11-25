@@ -36,6 +36,27 @@ final class Library {
 		return books.get(id);
 	}
 
+	/** {@code base}'s books plus {@code extra}'s; a book in both comes from {@code extra}. Sorted as {@link Builder#build}. */
+	static Library merge(Library base, Library extra) {
+		if (extra.books.isEmpty()) {
+			return base;
+		}
+		Map<String, Book> all = new HashMap<>(base.books);
+		all.putAll(extra.books);
+		return new Library(sorted(all.values()));
+	}
+
+	private static Map<String, Book> sorted(Iterable<Book> books) {
+		List<Book> list = new ArrayList<>();
+		books.forEach(list::add);
+		list.sort(Comparator.comparingInt((Book b) -> b.order).thenComparing(b -> b.id));
+		Map<String, Book> out = new LinkedHashMap<>();
+		for (Book b : list) {
+			out.put(b.id, b);
+		}
+		return out;
+	}
+
 	/**
 	 * Collects a book's files under book-relative names ({@code book.json}, {@code en_us/mods/sodium.md},
 	 * {@code images/map.png}). A later file with the same name replaces an earlier one, so add the sources lowest
@@ -132,11 +153,7 @@ final class Library {
 				}
 				built.put(id, new Book(id, titles, order, icon, pages, files.getOrDefault(id, Map.of())));
 			}
-			Map<String, Book> sorted = new LinkedHashMap<>();
-			built.values().stream()
-					.sorted(Comparator.comparingInt((Book b) -> b.order).thenComparing(b -> b.id))
-					.forEach(b -> sorted.put(b.id, b));
-			return new Library(sorted);
+			return new Library(sorted(built.values()));
 		}
 	}
 

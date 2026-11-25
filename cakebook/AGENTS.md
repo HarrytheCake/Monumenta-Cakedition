@@ -74,6 +74,15 @@ The classes in `core` use no Minecraft classes (Gson in `Library`/`Config` is fi
 - Links (`Links.resolve`): `https://` → confirm screen; relative paths from the page's folder, `.md` optional, `/` = book root, folder → its `index`, `#fragment` ignored; `book:<id>[/<path>]`; `note:<id>`; other schemes are dropped. Inside a note, a bare name is a note id.
 - Images (`Links.image`): relative to the page **file** (so `en_us/mods/x.md` uses `../../images/a.png`), or `namespace:path` for any resource. Web images are never fetched. Width defaults to the PNG's pixel size, capped at the page width.
 
+## API for other mods (0.2.0, 2026-11-25; first user CakeMonu's quest book)
+
+`core/…/CakeBookApi` (public, `VERSION = 1`, JDK types only so callers can use reflection; MIT, holds no caller code):
+- `registerBook(id, Supplier<Map<String,String>>)` / `unregisterBook(id)`: a **provided book**; the map holds the files of a books-folder book by book-relative name (`book.json`, `<lang>/…md`; other files ignored). `CakeBook.library()` now merges lazily: `loaded` (resource packs + folder, set by the reload) plus the provided books, made by running their suppliers on first use after `invalidate()` (reload, language change, `refresh`), on the game thread; a supplier that throws is logged and its book left out; a provided book wins over a loaded one with the same id (`Library.merge`).
+- `refresh(id)` → `CakeBook.invalidate()` → `CakeBook.version()` counts up; `BookScreen.tick()` (all three versions) re-shows the current page (scroll kept) when the version changed.
+- `registerAction(scheme, Consumer<String>)`: `Links.resolve` returns `Kind.ACTION` (book = scheme, path = the rest) for a registered scheme (reserved: http, https, book, note, file, mailto, ftp, data, javascript); `BookScreen.open` runs it (`CakeBookApi.run`: exceptions logged) and stays on the page. Unregistered schemes stay dead links. `/cakebook open` refuses action links.
+- `open(link)`: `CakeBookClient.init` sets `CakeBookApi.opener` (all three versions): page/note links open the book there (next tick).
+- Tests: `ApiTest` (provided book made on demand + again after refresh, searchable, wins over a loaded book, broken supplier left out, bad ids/schemes refused, action links run).
+
 ## Notes
 
 - `config/cakebook/notes/<id>.md`, front matter `title: "…"`, body after it. The id comes from the title on creation (`Notes.slug`: a-z0-9 and dashes, max 40, "note" for titles with no Latin letters, `-2`, `-3`… when taken) and never changes, so `note:` links survive renames. Files without front matter load with the id as title.

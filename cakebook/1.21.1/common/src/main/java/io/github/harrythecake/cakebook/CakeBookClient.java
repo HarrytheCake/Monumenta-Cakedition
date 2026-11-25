@@ -40,6 +40,13 @@ public final class CakeBookClient {
 	/** Reads the config and notes folder. Call once when the client starts. */
 	public static void init() {
 		CakeBook.init();
+		// CakeBookApi.open: a page or note link from another mod opens the book there
+		CakeBookApi.opener = link -> {
+			Links.Target target = Links.resolve(null, "", link);
+			if (target != null && (target.kind() == Links.Kind.PAGE || target.kind() == Links.Kind.NOTE)) {
+				show(target, null);
+			}
+		};
 	}
 
 	static KeyMapping openKey() {
@@ -104,7 +111,7 @@ public final class CakeBookClient {
 			link = "book:" + link;
 		}
 		Links.Target target = Links.resolve(null, "", link);
-		if (target == null || target.kind() == Links.Kind.URL) {
+		if (target == null || target.kind() == Links.Kind.URL || target.kind() == Links.Kind.ACTION) {
 			error.accept(source, Component.translatable("cakebook.command.bad_page", page));
 			return 0;
 		}
