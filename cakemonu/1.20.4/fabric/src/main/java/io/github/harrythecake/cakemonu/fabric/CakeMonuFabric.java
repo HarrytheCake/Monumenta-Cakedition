@@ -36,6 +36,7 @@ public final class CakeMonuFabric implements ClientModInitializer {
 		if (QuestSelfTest.ENABLED) {
 			ClientTickEvents.END_CLIENT_TICK.register(QuestSelfTest::tick);
 		}
+		CommandSelfTest.registerIfAsked();
 	}
 
 	/** No UMM, or a UMM version CakeMonu wasn't checked against: nothing to place. */

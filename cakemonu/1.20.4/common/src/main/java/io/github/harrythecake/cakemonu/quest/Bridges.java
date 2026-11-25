@@ -11,7 +11,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * CakeBook, CakeMap and CakeWiki are optional and MIT; CakeMonu (GPL) reaches their small public APIs only by
  * reflection (no build dependency, no code of theirs in this jar), and only when the mod is loaded. CakeWiki has no
- * API: its own client command {@code /wiki <site>:<page>} runs through the client dispatcher (never the server).
+ * API: its own client command {@code /cakewiki page <site>:<page>} (CakeWiki 0.3.0 and older: {@code /wiki <site>:<page>})
+ * runs through the client dispatcher (never the server).
  */
 public final class Bridges {
 	private static @Nullable Method bookRegister;
@@ -122,9 +123,14 @@ public final class Bridges {
 		return Services.PLATFORM.isModLoaded("cakewiki");
 	}
 
-	/** {@code /wiki monumenta:<page>} through the client dispatcher; false when CakeWiki isn't there. */
+	/**
+	 * {@code /cakewiki page monumenta:<page>} through the client dispatcher; false when CakeWiki isn't there. CakeWiki
+	 * 0.3.0 and older only know {@code /wiki monumenta:<page>}: used only when {@code cakewiki} isn't a registered
+	 * client command (so a newer CakeWiki never gets the old name, and a CakeWiki that has neither gets nothing).
+	 */
 	static boolean openWiki(String page) {
-		return Services.PLATFORM.runClientCommand("cakewiki", "wiki monumenta:" + page);
+		String command = Services.PLATFORM.hasClientCommand("cakewiki") ? "cakewiki page" : "wiki";
+		return Services.PLATFORM.runClientCommand("cakewiki", command + " monumenta:" + page);
 	}
 
 	// ---------------------------------------------------------------- CakeUI

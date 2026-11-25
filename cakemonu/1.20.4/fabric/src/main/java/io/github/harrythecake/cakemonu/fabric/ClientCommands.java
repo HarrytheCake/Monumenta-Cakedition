@@ -21,6 +21,12 @@ public final class ClientCommands {
 	 * Runs {@code command} (without the slash) when the mod {@code modId} is loaded and its first word is a
 	 * registered client command; false otherwise (nothing happens then).
 	 */
+	/** Is {@code root} a registered client command (in a world; false in menus)? */
+	public static boolean registered(String root) {
+		CommandDispatcher<FabricClientCommandSource> dispatcher = ClientCommandManager.getActiveDispatcher();
+		return Minecraft.getInstance().getConnection() != null && dispatcher != null && dispatcher.getRoot().getChild(root) != null;
+	}
+
 	public static boolean run(String modId, String command) {
 		Minecraft mc = Minecraft.getInstance();
 		if (!FabricLoader.getInstance().isModLoaded(modId) || mc.getConnection() == null) {

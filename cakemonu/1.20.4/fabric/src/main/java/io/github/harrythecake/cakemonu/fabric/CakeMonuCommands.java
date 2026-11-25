@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.harrythecake.cakemonu.CakeMonu;
 import io.github.harrythecake.cakemonu.ConfigReload;
+import io.github.harrythecake.cakemonu.HelpLines;
 import io.github.harrythecake.cakemonu.SettingsScreen;
 import io.github.harrythecake.cakemonu.platform.Services;
 import io.github.harrythecake.cakemonu.quest.AdvancementDump;
@@ -29,7 +30,7 @@ import net.minecraft.network.chat.Style;
 
 /**
  * The client-only {@code /cakemonu} command (Fabric's client commands never reach the server): the ability icon
- * settings, {@code reload}, {@code advancements}, {@code quests …}.
+ * settings, {@code reload}, {@code help} (core {@code CommandHelp}), {@code advancements}, {@code quests …}.
  */
 final class CakeMonuCommands {
 	private CakeMonuCommands() {
@@ -47,6 +48,11 @@ final class CakeMonuCommands {
 					ConfigReload.cakeconfighubReloadConfig();
 					ctx.getSource().sendFeedback(Component.translatable("cakemonu.command.reloaded"));
 					return 1;
+				}))
+				.then(ClientCommandManager.literal("help").executes(ctx -> {
+					List<Component> lines = HelpLines.get();
+					lines.forEach(ctx.getSource()::sendFeedback);
+					return lines.size();
 				}))
 				.then(ClientCommandManager.literal("advancements").executes(ctx -> dumpAdvancements(ctx.getSource())))
 				.then(ClientCommandManager.literal("quests")

@@ -92,5 +92,14 @@
 	"cakemonu.quests.tip.browser": "Opens the quest's wiki page in your browser.",
 	"cakemonu.quests.pick": "Pick a quest on the left.",
 	"cakemonu.quests.empty": "No quest matches.",
-	"cakemonu.settings.quests": "Quests…"
+	"cakemonu.settings.quests": "Quests…",
+	"cakemonu.command.help.title": "CakeMonu commands:",
+	"cakemonu.command.help.open": "UMM ability icon settings",
+	"cakemonu.command.help.reload": "read the ability icon places again",
+	"cakemonu.command.help.quests": "the quest book (CakeBook), else the quest list",
+	"cakemonu.command.help.quests_list": "the quest list",
+	"cakemonu.command.help.quests_untrack": "stop the HUD quest tracker",
+	"cakemonu.command.help.quests_match": "quest match suggestions from an older advancement file",
+	"cakemonu.command.help.advancements": "save every advancement the game knows to a file (local only), with quest match suggestions",
+	"cakemonu.command.help.help": "this list"
 }

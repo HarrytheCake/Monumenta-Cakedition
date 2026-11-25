@@ -28,4 +28,10 @@ public interface Platform {
 	 * on the client; false otherwise. Never sends anything to the server.
 	 */
 	boolean runClientCommand(String modId, String command);
+
+	/**
+	 * Is {@code root} a registered client-side command right now? Lets a caller pick between a mod's new and old command
+	 * name (another mod may be an older version), without ever sending anything to the server.
+	 */
+	boolean hasClientCommand(String root);
 }

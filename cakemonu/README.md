@@ -26,6 +26,23 @@ Every Monumenta quest from the [Monumenta Wiki](https://monumenta.wiki.gg/) (180
 - Layout makers: the tracker's state is in CakeUI game values `cakemonu.quest.tracked`, `.name`, `.target`, `.region`, `.status`, `.step`, `.x`, `.y`, `.z`, `.sameWorld`, `.distance`, `.direction`.
 - `/cakemonu advancements` writes every advancement your client knows to `cakemonu/advancements-<date>.json` in the game folder (to find which advancements mark quests) and, from it, suggested quest ↔ advancement pairs to `cakemonu/quest-matches-<date>.json`; `/cakemonu quests match <file>` does the second part again for an older file.
 
+## Commands
+
+Client-side only (never sent to the server). `/cakemonu help` lists them in chat.
+
+| Command | Does |
+|---|---|
+| `/cakemonu` | UMM ability icon settings |
+| `/cakemonu reload` | reads the ability icon places again |
+| `/cakemonu quests` | the quest book (CakeBook), else the quest list |
+| `/cakemonu quests list` | the quest list |
+| `/cakemonu quests untrack` | stops the HUD quest tracker |
+| `/cakemonu quests match <file>` | quest match suggestions from an older advancement file |
+| `/cakemonu advancements` | every advancement your client knows to a file, plus quest match suggestions |
+| `/cakemonu help` | this list |
+
+**Wiki page** runs CakeWiki's own command: `/cakewiki page monumenta:<page>` (CakeWiki 0.4.0+), or `/wiki monumenta:<page>` with an older CakeWiki.
+
 Quest names, steps and rewards are from the Monumenta Wiki under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); every quest page links its wiki page. Everything is shown, like on the wiki (spoilers included).
 
 ## Files

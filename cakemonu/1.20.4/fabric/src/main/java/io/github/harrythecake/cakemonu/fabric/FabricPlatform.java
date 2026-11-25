@@ -42,4 +42,9 @@ public final class FabricPlatform implements Platform {
 	public boolean runClientCommand(String modId, String command) {
 		return ClientCommands.run(modId, command);
 	}
+
+	@Override
+	public boolean hasClientCommand(String root) {
+		return ClientCommands.registered(root);
+	}
 }

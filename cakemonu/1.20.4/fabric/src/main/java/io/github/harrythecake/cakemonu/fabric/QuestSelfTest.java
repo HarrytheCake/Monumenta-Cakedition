@@ -158,7 +158,7 @@ final class QuestSelfTest {
 				check("temporary".equals(Bridges.mapTrack("minecraft:overworld", 10, 70, 10, "Made-up place", crew.cakemapId())),
 						"CakeMap tracked a temporary waypoint");
 				QuestActions.track(crew, -1);
-				check(QuestActions.openWiki(crew), "/wiki ran on the client");
+				check(QuestActions.openWiki(crew), (ClientCommands.registered("cakewiki") ? "/cakewiki page" : "/wiki (CakeWiki 0.3.0 or older)") + " ran on the client");
 				next();
 			}
 			case 4 -> {

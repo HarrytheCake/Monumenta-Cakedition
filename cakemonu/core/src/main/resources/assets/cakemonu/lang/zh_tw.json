@@ -92,5 +92,14 @@
 	"cakemonu.quests.tip.browser": "在瀏覽器中開啟這個任務的 Wiki 頁面。",
 	"cakemonu.quests.pick": "在左邊選擇一個任務。",
 	"cakemonu.quests.empty": "沒有符合的任務。",
-	"cakemonu.settings.quests": "任務…"
+	"cakemonu.settings.quests": "任務…",
+	"cakemonu.command.help.title": "CakeMonu 指令：",
+	"cakemonu.command.help.open": "UMM 技能圖示設定",
+	"cakemonu.command.help.reload": "重新讀取技能圖示的位置",
+	"cakemonu.command.help.quests": "任務書（CakeBook），沒有時開啟任務列表",
+	"cakemonu.command.help.quests_list": "任務列表",
+	"cakemonu.command.help.quests_untrack": "停止 HUD 任務追蹤",
+	"cakemonu.command.help.quests_match": "從較早的進度檔案產生任務配對建議",
+	"cakemonu.command.help.advancements": "把遊戲已知的所有進度存成檔案（只在本機），並產生任務配對建議",
+	"cakemonu.command.help.help": "顯示這個列表"
 }
