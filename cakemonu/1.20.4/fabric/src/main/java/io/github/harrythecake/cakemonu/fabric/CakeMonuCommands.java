@@ -8,6 +8,8 @@ import io.github.harrythecake.cakemonu.SettingsScreen;
 import io.github.harrythecake.cakemonu.platform.Services;
 import io.github.harrythecake.cakemonu.quest.AdvancementDump;
 import io.github.harrythecake.cakemonu.quest.AdvancementInfo;
+import io.github.harrythecake.cakemonu.quest.QuestActions;
+import io.github.harrythecake.cakemonu.quest.QuestListScreen;
 import io.github.harrythecake.cakemonu.quest.Quests;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -48,6 +50,19 @@ final class CakeMonuCommands {
 				}))
 				.then(ClientCommandManager.literal("advancements").executes(ctx -> dumpAdvancements(ctx.getSource())))
 				.then(ClientCommandManager.literal("quests")
+						.executes(ctx -> {
+							QuestActions.openBook(null); // CakeBook's quest book, else CakeMonu's own list (next tick)
+							return 1;
+						})
+						.then(ClientCommandManager.literal("list").executes(ctx -> {
+							Minecraft mc = Minecraft.getInstance();
+							mc.tell(() -> mc.setScreen(new QuestListScreen(null, null)));
+							return 1;
+						}))
+						.then(ClientCommandManager.literal("untrack").executes(ctx -> {
+							QuestActions.untrack();
+							return 1;
+						}))
 						.then(ClientCommandManager.literal("match")
 								.then(ClientCommandManager.argument("dump", StringArgumentType.greedyString())
 										.suggests((ctx, builder) -> {

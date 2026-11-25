@@ -1,5 +1,6 @@
 package io.github.harrythecake.cakemonu;
 
+import io.github.harrythecake.cakemonu.quest.QuestActions;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -73,6 +74,9 @@ public final class SettingsScreen extends Screen {
 		addRenderableWidget(back);
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), btn -> onClose())
 				.bounds(width / 2 + bw / 2 + 6, y, bw, 20).build());
+		// the quest helper (CakeBook's quest book, else CakeMonu's own list)
+		addRenderableWidget(Button.builder(Component.translatable("cakemonu.settings.quests"), btn -> QuestActions.openBook(null))
+				.bounds(width - 86, 6, 80, 20).build());
 	}
 
 	private Component message() {

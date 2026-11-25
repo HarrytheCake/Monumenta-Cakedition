@@ -3,7 +3,7 @@
 	"id": "cakemonu",
 	"version": "${version}",
 	"name": "CakeMonu",
-	"description": "Monumenta helpers that bridge other mods. Unofficial Monumenta Mod: give any ability icon its own place and size on the HUD (moved in CakeUI's HUD editor); UMM still draws it, cooldowns and all.",
+	"description": "Monumenta helpers that bridge other mods. Unofficial Monumenta Mod: give any ability icon its own place and size on the HUD (moved in CakeUI's HUD editor). Monumenta quests from the Monumenta Wiki (CC BY-SA 4.0): a book in CakeBook, tracking on CakeMap, a HUD tracker with CakeUI, wiki pages in CakeWiki.",
 	"authors": [
 		"HarrytheCake"
 	],
@@ -35,7 +35,10 @@
 	},
 	"suggests": {
 		"unofficial-monumenta-mod": "1.10",
-		"cakeui": ">=0.3.0"
+		"cakeui": ">=0.3.0",
+		"cakebook": ">=0.2.0",
+		"cakemap": ">=0.2.0",
+		"cakewiki": "*"
 	},
 	"custom": {
 		"cakeconfighub:reload": "io.github.harrythecake.cakemonu.ConfigReload"

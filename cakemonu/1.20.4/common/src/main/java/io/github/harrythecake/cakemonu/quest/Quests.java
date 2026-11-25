@@ -22,6 +22,9 @@ public final class Quests {
 	private static QuestMatcher matcher = new QuestMatcher(Map.of());
 	private static QuestStatuses statuses = QuestStatuses.EMPTY;
 	private static int matched;
+	private static boolean known;
+	/** Dev-client self-test only: made-up advancements instead of the server's (null = the server's). */
+	private static List<AdvancementInfo> testAdvancements;
 	private static int seenRevision = -1;
 	private static boolean seenConnected;
 	private static final java.util.List<Runnable> LISTENERS = new java.util.ArrayList<>();
@@ -62,6 +65,17 @@ public final class Quests {
 		return matched;
 	}
 
+	/** The client knows advancements (on a server that sends them), so statuses can mean something. */
+	public static boolean knowsAdvancements() {
+		return known;
+	}
+
+	/** Dev-client self-test only: works with these made-up advancements until called with null. */
+	public static void useTestAdvancements(List<AdvancementInfo> list) {
+		testAdvancements = list;
+		recompute();
+	}
+
 	/** Called after the statuses changed (the book refreshes its pages). */
 	public static void onChange(Runnable r) {
 		LISTENERS.add(r);
@@ -80,12 +94,14 @@ public final class Quests {
 
 	/** Matches the advancements the client knows now and works out every status; tells the listeners on a change. */
 	public static void recompute() {
-		List<AdvancementInfo> advancements = Services.PLATFORM.advancements();
+		List<AdvancementInfo> advancements = testAdvancements != null ? testAdvancements : Services.PLATFORM.advancements();
+		boolean nowKnown = !advancements.isEmpty();
 		Map<String, QuestMatcher.Match> matches = matcher.match(data, advancements);
 		matched = advancements.isEmpty() ? 0 : (int) matches.values().stream().filter(m -> !m.advancements().isEmpty()).count();
 		QuestStatuses next = QuestStatuses.compute(data, matcher.completion(data, advancements));
-		if (!next.equals(statuses)) {
+		if (!next.equals(statuses) || nowKnown != known) {
 			statuses = next;
+			known = nowKnown;
 			changed();
 		}
 	}
