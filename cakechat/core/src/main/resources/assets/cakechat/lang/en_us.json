@@ -107,5 +107,11 @@
 	"cakechat.movable.window": "Chat window %s",
 	"cakechat.config.editHudButton": "\"Edit HUD\" button in the chat",
 	"cakechat.config.editHudButton.desc": "With CakeUI installed: a button at the right end of the main window's tabs that opens CakeUI's HUD editor, where chat windows can be moved and resized too.",
-	"cakechat.reloaded": "CakeChat: settings read again."
+	"cakechat.reloaded": "CakeChat: settings read again.",
+	"cakechat.command.help.title": "CakeChat commands:",
+	"cakechat.command.help.open": "open the settings",
+	"cakechat.command.help.edit": "move and resize the chat windows (again to lock them)",
+	"cakechat.command.help.reload": "read config/cakechat/config.json again",
+	"cakechat.command.help.tablist": "the tab list lines CakeChat reads for the guild channel (only shown here)",
+	"cakechat.command.help.help": "this list"
 }

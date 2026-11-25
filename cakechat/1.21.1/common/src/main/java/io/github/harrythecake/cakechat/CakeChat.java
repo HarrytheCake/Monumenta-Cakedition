@@ -71,8 +71,8 @@ public final class CakeChat {
 	}
 
 	/**
-	 * {@code /cakechat} (settings), {@code /cakechat edit} (window moving and resizing on/off) and
-	 * {@code /cakechat tablist} as a client command, for either loader's command source:
+	 * {@code /cakechat} (settings), {@code /cakechat edit} (window moving and resizing on/off), {@code /cakechat reload},
+	 * {@code /cakechat tablist} and {@code /cakechat help} as a client command, for either loader's command source:
 	 * {@code literal} makes a literal node, {@code feedback} shows a line in the player's own chat.
 	 */
 	public static <S> LiteralArgumentBuilder<S> command(Function<String, LiteralArgumentBuilder<S>> literal, BiConsumer<S, Component> feedback) {
@@ -92,6 +92,11 @@ public final class CakeChat {
 			reloadConfig();
 			feedback.accept(context.getSource(), Component.translatable("cakechat.reloaded").withStyle(ChatFormatting.GREEN));
 			return 1;
+		})).then(literal.apply("help").executes(context -> {
+			// one line per subcommand (core CommandHelp), in the player's own chat
+			List<Component> lines = HelpLines.get();
+			lines.forEach(line -> feedback.accept(context.getSource(), line));
+			return lines.size();
 		})).then(literal.apply("tablist").executes(context -> {
 			// what CakeChat reads for the {guild} channel, shown only here (never logged or sent)
 			List<String> lines = windows().tabListLines();

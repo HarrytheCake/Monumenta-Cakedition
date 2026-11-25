@@ -6,6 +6,16 @@ Chat windows and tabs with your own rules, unlimited history that survives serve
 
 Settings: Mod Menu's configure button (Fabric), the mod list's Config button (NeoForge), or `/cakechat`. English, Simplified Chinese and Traditional Chinese.
 
+Commands (client-side only, never sent to the server):
+
+| Command | Does |
+|---|---|
+| `/cakechat` | opens the settings |
+| `/cakechat edit` | lets you move and resize the chat windows (again to lock them) |
+| `/cakechat reload` | reads `config/cakechat/config.json` again |
+| `/cakechat tablist` | shows the tab list lines CakeChat reads for the guild channel (only to you) |
+| `/cakechat help` | lists these commands in chat |
+
 ## Requirements
 
 - Minecraft 1.20.4, 1.21.1 or 26.1.2

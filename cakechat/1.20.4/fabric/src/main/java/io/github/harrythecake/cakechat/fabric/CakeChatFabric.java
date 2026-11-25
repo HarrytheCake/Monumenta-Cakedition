@@ -20,5 +20,6 @@ public final class CakeChatFabric implements ClientModInitializer {
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> CakeChat.joined(client));
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
 				CakeChat.<FabricClientCommandSource>command(ClientCommandManager::literal, FabricClientCommandSource::sendFeedback)));
+		CommandSelfTest.registerIfAsked();
 	}
 }
