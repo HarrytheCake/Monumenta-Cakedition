@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Shown while the system's folder window for "/cakeupdate import" is open. A screen frees the mouse (in play the game
+ * Shown while the system's folder window for "/cakeupdater import" is open. A screen frees the mouse (in play the game
  * hides and locks the cursor, so the player couldn't reach the folder window) and says where to look. It has no close
  * button and ignores Esc: closing it early would lock the cursor again while the folder window is still open.
  * {@link CakeUpdater} closes it when the folder window returns (chosen, cancelled or failed).

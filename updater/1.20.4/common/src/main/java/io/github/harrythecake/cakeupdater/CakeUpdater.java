@@ -57,7 +57,7 @@ public final class CakeUpdater {
 	private static Backups backups;
 	/** The backup made at this start because the pack changed since the last one; announced once, on join. */
 	private static volatile Backups.Backup updateBackup;
-	/** The update this start announced; /cakeupdate changelog shows its versions. */
+	/** The update this start announced; /cakeupdater changelog shows its versions. */
 	private static Backups.Backup announcedUpdate;
 	private static boolean restoreHookAdded;
 
@@ -201,11 +201,13 @@ public final class CakeUpdater {
 	}
 
 	/**
-	 * The client-side command /cakeupdate, for either loader's client command dispatcher. The click events below run
+	 * The client-side command /cakeupdater, for either loader's client command dispatcher. The click events below run
 	 * it, and it never reaches the server. Feedback goes straight to the chat window, as Fabric's sendFeedback does.
+	 * Its name before 1.9.0 was /cakeupdate (removed, no alias: the Cake command standard); bare = the update choices,
+	 * {@code help} lists every subcommand (core {@link CommandHelp}).
 	 */
 	public static <S> LiteralArgumentBuilder<S> command() {
-		return LiteralArgumentBuilder.<S>literal("cakeupdate")
+		return LiteralArgumentBuilder.<S>literal("cakeupdater")
 				.executes(ctx -> showOptions())
 				.then(LiteralArgumentBuilder.<S>literal("onclose").executes(ctx -> scheduleOnClose()))
 				.then(LiteralArgumentBuilder.<S>literal("now").executes(ctx -> updateNow()))
@@ -215,6 +217,7 @@ public final class CakeUpdater {
 				.then(LiteralArgumentBuilder.<S>literal("changelog").executes(ctx -> openChangelog()))
 				.then(LiteralArgumentBuilder.<S>literal("quit").executes(ctx -> quit()))
 				.then(LiteralArgumentBuilder.<S>literal("reload").executes(ctx -> reloadCommand()))
+				.then(LiteralArgumentBuilder.<S>literal("help").executes(ctx -> help()))
 				.then(LiteralArgumentBuilder.<S>literal("restore")
 						.then(LiteralArgumentBuilder.<S>literal("servers")
 								.then(RequiredArgumentBuilder.<S, String>argument("backup", StringArgumentType.word())
@@ -312,7 +315,7 @@ public final class CakeUpdater {
 		client.player.displayClientMessage(prefix()
 				.append(available.copy().withStyle(ChatFormatting.YELLOW))
 				.append(" ")
-				.append(button("cakeupdater.pack.click", "/cakeupdate", ChatFormatting.GREEN)), false);
+				.append(button("cakeupdater.pack.click", "/cakeupdater", ChatFormatting.GREEN)), false);
 	}
 
 	/** The installed version was withdrawn: a red notice with the reason. Never forced; the same two choices follow. */
@@ -321,7 +324,7 @@ public final class CakeUpdater {
 				.append(Component.translatable("cakeupdater.pack.urgent", result.localVersion(), result.remoteVersion())
 						.withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
 				.append(" ")
-				.append(button("cakeupdater.pack.click", "/cakeupdate", ChatFormatting.GREEN)), false);
+				.append(button("cakeupdater.pack.click", "/cakeupdater", ChatFormatting.GREEN)), false);
 		String reason = Withdrawn.pick(result.withdrawn(), client.options.languageCode);
 		if (!reason.isEmpty()) {
 			client.player.displayClientMessage(Component.literal("  " + reason).withStyle(ChatFormatting.RED), false);
@@ -350,8 +353,8 @@ public final class CakeUpdater {
 		}
 		feedback(prefix().append(Component.translatable("cakeupdater.pack.choose", result.remoteVersion())
 				.withStyle(ChatFormatting.YELLOW)));
-		feedback(Component.literal("  ").append(button("cakeupdater.pack.onclose", "/cakeupdate onclose", ChatFormatting.GREEN)));
-		feedback(Component.literal("  ").append(button("cakeupdater.pack.now", "/cakeupdate now", ChatFormatting.RED)));
+		feedback(Component.literal("  ").append(button("cakeupdater.pack.onclose", "/cakeupdater onclose", ChatFormatting.GREEN)));
+		feedback(Component.literal("  ").append(button("cakeupdater.pack.now", "/cakeupdater now", ChatFormatting.RED)));
 		return 1;
 	}
 
@@ -366,7 +369,7 @@ public final class CakeUpdater {
 		feedback(prefix().append(Component.translatable("cakeupdater.pack.no_installer", Helper.BOOTSTRAP)
 				.withStyle(ChatFormatting.YELLOW)));
 		feedback(Component.literal("  ")
-				.append(button("cakeupdater.pack.folder", "/cakeupdate folder", ChatFormatting.GREEN))
+				.append(button("cakeupdater.pack.folder", "/cakeupdater folder", ChatFormatting.GREEN))
 				.append(" ")
 				.append(link("cakeupdater.pack.download_page", Helper.BOOTSTRAP_PAGE)));
 		return true;
@@ -385,16 +388,23 @@ public final class CakeUpdater {
 		feedback(prefix()
 				.append(Component.translatable("cakeupdater.pack.scheduled").withStyle(ChatFormatting.GREEN))
 				.append(" ")
-				.append(button("cakeupdater.cancel", "/cakeupdate cancel", ChatFormatting.GRAY)));
+				.append(button("cakeupdater.cancel", "/cakeupdater cancel", ChatFormatting.GRAY)));
 		return 1;
 	}
 
-	/** Reads config/cakeupdater/config.json5 again (/cakeupdate reload, CakeConfighub); used from the next check or backup. */
+	/** Reads config/cakeupdater/config.json5 again (/cakeupdater reload, CakeConfighub); used from the next check or backup. */
 	public static void reloadConfig() {
 		config = Config.load();
 		if (backups != null) {
 			backups.setKeepAuto(config.backups.keepAuto);
 		}
+	}
+
+	/** {@code /cakeupdater help}: the title and one line per subcommand, only text (no buttons: {@code now} closes the game). */
+	private static int help() {
+		List<Component> lines = HelpLines.get();
+		lines.forEach(CakeUpdater::feedback);
+		return lines.size();
 	}
 
 	private static int reloadCommand() {
@@ -463,15 +473,15 @@ public final class CakeUpdater {
 		}
 		MutableComponent buttons = Component.literal("  ");
 		if (!changes.isEmpty()) {
-			buttons.append(button("cakeupdater.changelog.open", "/cakeupdate changelog", ChatFormatting.AQUA)).append(" ");
+			buttons.append(button("cakeupdater.changelog.open", "/cakeupdater changelog", ChatFormatting.AQUA)).append(" ");
 		}
 		if (made.hasServers()) {
-			buttons.append(button("cakeupdater.restore.servers", "/cakeupdate restore servers " + made.name(), ChatFormatting.GREEN)).append(" ");
+			buttons.append(button("cakeupdater.restore.servers", "/cakeupdater restore servers " + made.name(), ChatFormatting.GREEN)).append(" ");
 		}
 		if (made.hasFiles()) {
-			buttons.append(button("cakeupdater.restore.configs", "/cakeupdate restore configs " + made.name(), ChatFormatting.GREEN)).append(" ");
+			buttons.append(button("cakeupdater.restore.configs", "/cakeupdater restore configs " + made.name(), ChatFormatting.GREEN)).append(" ");
 		}
-		buttons.append(button("cakeupdater.backups.open", "/cakeupdate backups", ChatFormatting.AQUA));
+		buttons.append(button("cakeupdater.backups.open", "/cakeupdater backups", ChatFormatting.AQUA));
 		client.player.displayClientMessage(buttons, false);
 	}
 
@@ -534,9 +544,9 @@ public final class CakeUpdater {
 			feedback(prefix().append(Component.translatable("cakeupdater.restore.configs.scheduled", BackupsScreen.date(name))
 					.withStyle(ChatFormatting.YELLOW)));
 			feedback(Component.literal("  ")
-					.append(button("cakeupdater.quit", "/cakeupdate quit", ChatFormatting.RED))
+					.append(button("cakeupdater.quit", "/cakeupdater quit", ChatFormatting.RED))
 					.append(" ")
-					.append(button("cakeupdater.restore.cancel", "/cakeupdate restore cancel", ChatFormatting.GRAY)));
+					.append(button("cakeupdater.restore.cancel", "/cakeupdater restore cancel", ChatFormatting.GRAY)));
 		} catch (Exception e) {
 			LOGGER.error("Config restore failed", e);
 			feedback(prefix().append(Component.translatable("cakeupdater.restore.failed", String.valueOf(e.getMessage()))
@@ -626,7 +636,7 @@ public final class CakeUpdater {
 		if (done != null) {
 			client.player.displayClientMessage(prefix().append(Component.translatable("cakeupdater.import.done", done.files(),
 					MoveIn.label(Path.of(done.source())), BackupsScreen.date(done.backup())).withStyle(ChatFormatting.GREEN))
-					.append(" ").append(button("cakeupdater.backups.open", "/cakeupdate backups", ChatFormatting.AQUA)), false);
+					.append(" ").append(button("cakeupdater.backups.open", "/cakeupdater backups", ChatFormatting.AQUA)), false);
 			return;
 		}
 		if (MoveIn.offerOff(gameDir()) || MoveIn.pending(gameDir()) != null) {
@@ -634,9 +644,9 @@ public final class CakeUpdater {
 		}
 		client.player.displayClientMessage(prefix().append(Component.translatable("cakeupdater.import.offer").withStyle(ChatFormatting.YELLOW)), false);
 		client.player.displayClientMessage(Component.literal("  ")
-				.append(button("cakeupdater.import.offer.pick", "/cakeupdate import", ChatFormatting.GREEN))
+				.append(button("cakeupdater.import.offer.pick", "/cakeupdater import", ChatFormatting.GREEN))
 				.append(" ")
-				.append(button("cakeupdater.import.offer.off", "/cakeupdate import off", ChatFormatting.GRAY)), false);
+				.append(button("cakeupdater.import.offer.off", "/cakeupdater import off", ChatFormatting.GRAY)), false);
 	}
 
 	/** Opens the system's folder window on its own thread (it blocks until the player chooses). */
@@ -746,19 +756,19 @@ public final class CakeUpdater {
 					Component.translatable("cakeupdater.import.item.servers", scan.newServers().size()), false), false);
 		}
 		client.player.displayClientMessage(Component.literal("  ")
-				.append(button("cakeupdater.import.confirm", "/cakeupdate import confirm", ChatFormatting.GREEN))
+				.append(button("cakeupdater.import.confirm", "/cakeupdater import confirm", ChatFormatting.GREEN))
 				.append(" ")
-				.append(button("cakeupdater.import.cancel", "/cakeupdate import cancel", ChatFormatting.GRAY)), false);
+				.append(button("cakeupdater.import.cancel", "/cakeupdater import cancel", ChatFormatting.GRAY)), false);
 	}
 
 	private static Component scanLine(int index, boolean on, Component item, boolean replaces) {
 		MutableComponent box = Component.literal(on ? "[✔] " : "[✘] ").withStyle(style -> style
 				.withColor(on ? ChatFormatting.GREEN : ChatFormatting.GRAY)
-				.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cakeupdate import toggle " + index))
+				.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cakeupdater import toggle " + index))
 				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("cakeupdater.import.toggle.hover"))));
 		MutableComponent text = Component.empty().append(item).withStyle(style -> style
 				.withColor(on ? ChatFormatting.WHITE : ChatFormatting.GRAY)
-				.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cakeupdate import toggle " + index))
+				.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cakeupdater import toggle " + index))
 				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("cakeupdater.import.toggle.hover"))));
 		MutableComponent line = Component.literal("  ").append(box).append(text);
 		if (replaces) {
@@ -772,7 +782,7 @@ public final class CakeUpdater {
 		Scan scan = scanned;
 		if (scan == null) {
 			feedback(prefix().append(Component.translatable("cakeupdater.import.choose_first").withStyle(ChatFormatting.GRAY))
-					.append(" ").append(button("cakeupdater.import.offer.pick", "/cakeupdate import", ChatFormatting.GREEN)));
+					.append(" ").append(button("cakeupdater.import.offer.pick", "/cakeupdater import", ChatFormatting.GREEN)));
 			return 1;
 		}
 		boolean server = index == scan.found().size() && !scan.newServers().isEmpty();
@@ -819,7 +829,7 @@ public final class CakeUpdater {
 		Minecraft client = Minecraft.getInstance();
 		if (scan == null) {
 			feedback(prefix().append(Component.translatable("cakeupdater.import.choose_first").withStyle(ChatFormatting.GRAY))
-					.append(" ").append(button("cakeupdater.import.offer.pick", "/cakeupdate import", ChatFormatting.GREEN)));
+					.append(" ").append(button("cakeupdater.import.offer.pick", "/cakeupdater import", ChatFormatting.GREEN)));
 			return 1;
 		}
 		boolean serversOn = !scan.newServers().isEmpty() && scan.on()[scan.found().size()];
@@ -880,9 +890,9 @@ public final class CakeUpdater {
 			addCloseHook();
 			feedback(prefix().append(Component.translatable("cakeupdater.import.scheduled").withStyle(ChatFormatting.YELLOW)));
 			feedback(Component.literal("  ")
-					.append(button("cakeupdater.import.quit", "/cakeupdate quit", ChatFormatting.RED))
+					.append(button("cakeupdater.import.quit", "/cakeupdater quit", ChatFormatting.RED))
 					.append(" ")
-					.append(button("cakeupdater.import.cancel", "/cakeupdate import cancel", ChatFormatting.GRAY)));
+					.append(button("cakeupdater.import.cancel", "/cakeupdater import cancel", ChatFormatting.GRAY)));
 		} catch (Exception e) {
 			LOGGER.error("Import failed", e);
 			feedback(prefix().append(Component.translatable("cakeupdater.import.failed", String.valueOf(e.getMessage()))
@@ -925,7 +935,7 @@ public final class CakeUpdater {
 					.append(Component.translatable("cakeupdater.resourcepack.available",
 							update.title(), update.fromVersion(), update.toVersion()).withStyle(ChatFormatting.YELLOW))
 					.append(" ")
-					.append(button("cakeupdater.resourcepack.click", "/cakeupdate resourcepacks", ChatFormatting.GREEN)), false);
+					.append(button("cakeupdater.resourcepack.click", "/cakeupdater resourcepacks", ChatFormatting.GREEN)), false);
 		}
 	}
 

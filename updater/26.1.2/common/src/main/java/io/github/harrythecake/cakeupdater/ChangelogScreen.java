@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 
-/** Every change in the versions an update brought (/cakeupdate changelog, the [Changelog] button), newest first. */
+/** Every change in the versions an update brought (/cakeupdater changelog, the [Changelog] button), newest first. */
 final class ChangelogScreen extends Screen {
 	private static final int TOP = 32;
 	private static final int LINE = 11;

@@ -12,7 +12,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
-/** The backups list (Mod Menu's configure button, or /cakeupdate backups): restore the server list or the other files. */
+/** The backups list (Mod Menu's configure button, or /cakeupdater backups): restore the server list or the other files. */
 public final class BackupsScreen extends Screen {
 	private static final int ROW = 24;
 	private static final int TOP = 52;

@@ -22,7 +22,8 @@ import net.minecraft.network.chat.ClickEvent;
  * folder of the dev run (a made-up changelog in config/cakeupdater/changelog/, one "import" backup).
  */
 final class SelfTest {
-	static final boolean ENABLED = System.getProperty("cakeupdater.selftest") != null;
+	static final boolean ENABLED = System.getProperty("cakeupdater.selftest") != null
+			&& !"commands".equals(System.getProperty("cakeupdater.selftest")); // "commands": fabric/CommandSelfTest (1.20.4)
 	private static boolean started;
 
 	private SelfTest() {}
@@ -61,8 +62,8 @@ final class SelfTest {
 			sleep(2500);
 			screenshot(client, "cakeupdater-selftest-chat.png");
 			sleep(1000);
-			passed += click(client, "/cakeupdate changelog", ChangelogScreen.class);
-			passed += click(client, "/cakeupdate backups", BackupsScreen.class);
+			passed += click(client, "/cakeupdater changelog", ChangelogScreen.class);
+			passed += click(client, "/cakeupdater backups", BackupsScreen.class);
 			on(client, () -> {
 				client.setScreen(null);
 				return null;

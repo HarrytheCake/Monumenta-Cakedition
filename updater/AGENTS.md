@@ -4,7 +4,7 @@ Client-only mod (`cakeupdater`, package `io.github.harrythecake.cakeupdater`) fo
 
 1. **Modpack updates (packwiz).** It tells the player in chat when the published packwiz pack has changed. When the player chooses, it runs packwiz-installer **after the game closes**, in a terminal window, and then asks the player to start the game again. It never restarts the game itself; that's a deliberate design decision.
 2. **Resource pack updates (Modrinth).** It tells the player in a **separate** chat message when a newer version of an enabled Modrinth resource pack exists. On click, it downloads the new version and reloads resources **live**, with no restart.
-3. **Backups (1.4.0+).** It saves the server list and configs from before every modpack update, however the update happened (this mod, Prism's pre-launch packwiz, or a launcher updating a `.mrpack`), and lets the player restore them from a chat message after the update, Mod Menu or `/cakeupdate backups`.
+3. **Backups (1.4.0+).** It saves the server list and configs from before every modpack update, however the update happened (this mod, Prism's pre-launch packwiz, or a launcher updating a `.mrpack`), and lets the player restore them from a chat message after the update, Mod Menu or `/cakeupdater backups`.
 
 The mod ships inside the Monumenta Cakedition pack as `pack/mods/cakeupdater.pw.toml`, a metafile pointing at the jar on this repo's GitHub release (`HarrytheCake/CakeUpdater`, built by CI). No built jar is committed anywhere. Other modpacks can reuse it through its config file.
 
@@ -19,7 +19,7 @@ The mod ships inside the Monumenta Cakedition pack as `pack/mods/cakeupdater.pw.
 
 1.9.0 (2026-11-25, roadmap "GitLab"; not released, `506b235`): `packwiz.github` = `first` / `last` / `never` puts GitHub's pack addresses first (as before), after GitLab, or leaves them out; with `last`/`never` the `.mrpack`'s large linked files come from GitLab's copy of the same commit too. On CakeConfighub ("Pack updates → Download from GitHub"). See "GitHub's place". Unit tests only (48 in all); no end-to-end run yet.
 
-1.8.0 (2026-11-24, for pack 2.7.0; the user's game test of the 1.20.4 items OK 2026-11-24): the import folder window frees the cursor (`ImportPickScreen`), the import list is [✔]/[✘] per line (lines that replace a file the player has start unticked), Xaero folders are merged instead of replaced, auto backups every 30 minutes of play (incl. Xaero/CakeMap waypoint lists) and the backup-name fix. Also in it: `/cakeupdate reload` and the CakeConfighub config map + `cakeconfighub:reload` hook (inert without CakeConfighub). Picker screen, toggles and the tick hook are Fabric 1.20.4 only; the other targets have the core changes.
+1.8.0 (2026-11-24, for pack 2.7.0; the user's game test of the 1.20.4 items OK 2026-11-24): the import folder window frees the cursor (`ImportPickScreen`), the import list is [✔]/[✘] per line (lines that replace a file the player has start unticked), Xaero folders are merged instead of replaced, auto backups every 30 minutes of play (incl. Xaero/CakeMap waypoint lists) and the backup-name fix. Also in it: `/cakeupdater reload` and the CakeConfighub config map + `cakeconfighub:reload` hook (inert without CakeConfighub). Picker screen, toggles and the tick hook are Fabric 1.20.4 only; the other targets have the core changes.
 
 ## Files
 
@@ -54,8 +54,8 @@ updater/
     ├── common/src/main/java/io/github/harrythecake/cakeupdater/
     │   ├── CakeUpdater.java          # client side for both loaders: init(), event hooks, command(), all chat text
     │   ├── ResourcePackUpdater.java  # resource packs: Modrinth lookup, download, swap, reload
-    │   ├── BackupsScreen.java        # backups list with restore buttons (Mod Menu / NeoForge Config / /cakeupdate backups)
-    │   ├── ChangelogScreen.java      # scrollable changelog (/cakeupdate changelog, the [Changelog] button)
+    │   ├── BackupsScreen.java        # backups list with restore buttons (Mod Menu / NeoForge Config / /cakeupdater backups)
+    │   ├── ChangelogScreen.java      # scrollable changelog (/cakeupdater changelog, the [Changelog] button)
     │   └── SelfTest.java             # dev self-test (-Dcakeupdater.selftest=1), see Testing
     ├── fabric/               # CakeUpdaterFabric (client entrypoint: Fabric API events → CakeUpdater), FabricPreLaunch
     │                         # (preLaunch), ModMenuEntry, FabricPlatform, fabric.mod.json (depends on fabric-api)
@@ -87,9 +87,9 @@ ClientPlayConnectionEvents.JOIN (every join)
  └─ chat: "[<prefix>] Modpack update available (a → b) [Click to update]"   (once per remote hash)
      urgent instead: red "Urgent update: version a was withdrawn. Please update to b." + the reason line, EVERY join
 CLIENT_STARTED → the same check; urgent → SystemToast (PERIODIC_NOTIFICATION) on the TitleScreen, once per start
-      └─ /cakeupdate            → two buttons:
-           ├─ /cakeupdate onclose  → updateOnClose = true   (+ [Cancel] → /cakeupdate cancel)
-           └─ /cakeupdate now      → updateOnClose = true; client.tell(disconnect + stop)
+      └─ /cakeupdater            → two buttons:
+           ├─ /cakeupdater onclose  → updateOnClose = true   (+ [Cancel] → /cakeupdater cancel)
+           └─ /cakeupdater now      → updateOnClose = true; client.tell(disconnect + stop)
 ClientLifecycleEvents.CLIENT_STOPPING
  └─ if updateOnClose → Adoption.adopt(gameDir)   (only if packwiz.json is missing and adoption.json exists; see below)
                      → HelperLauncher.launch(gameDir, latest.mrpack, packUrls (the one that answered first), language, prefix)
@@ -149,8 +149,8 @@ onInitializeClient (every start)
  └─ JOIN (once): chat "Modpack updated (a → b)…", then up to 5 changelog items (all versions after a up to b,
     newest first) + "…and N more", then [Changelog] [Restore server list] [Restore configs] [Backups]
     (the changelog rides on this message, so it needs backups.enabled; a → a, or an unknown b, shows none)
-/cakeupdate restore servers <backup>  → copied back now (JoinMultiplayerScreen re-reads servers.dat when opened)
-/cakeupdate restore configs <backup>  → cakeupdater-backups/restore-configs.txt + a shutdown hook: copied back after
+/cakeupdater restore servers <backup>  → copied back now (JoinMultiplayerScreen re-reads servers.dat when opened)
+/cakeupdater restore configs <backup>  → cakeupdater-backups/restore-configs.txt + a shutdown hook: copied back after
                                         the game has closed and mods have saved; [Close Minecraft now] [Cancel]
 CakeUpdaterPreLaunch                  → applies a restore the hook couldn't (crash/kill), then copies
                                         config/cakeupdater/defaults/** into the game folder where missing
@@ -176,7 +176,7 @@ First join of each start: `Runtime.maxMemory()` in MB vs `memory.minGb` (with 5 
 JOIN (first of each start) → MoveIn.takeDone: "Imported N files from <old>. What they replaced is in the backup of <date>. [Backups]"
                            else, unless config/cakeupdater/import-offer-off.txt or a staged import exists:
                            "Coming from another pack or launcher? …"  [Import from my old .minecraft] [Don't show again]
-/cakeupdate import       → TinyFileDialogs.tinyfd_selectFolderDialog on its own daemon thread (LWJGL tinyfd ships with
+/cakeupdater import       → TinyFileDialogs.tinyfd_selectFolderDialog on its own daemon thread (LWJGL tinyfd ships with
                            Minecraft; starts in the launcher's instances folder; can open behind a fullscreen game)
                            1.20.4 only so far (2026-11-12, 1.8.0): next frame (the chat screen closes after the
                            command) ImportPickScreen opens (frees the cursor; no close button, Esc ignored; says Alt+Tab),
@@ -191,7 +191,7 @@ JOIN (first of each start) → MoveIn.takeDone: "Imported N files from <old>. Wh
                            config/fma.json, XaeroWaypoints/ XaeroWorldMap/ xaero/, servers.dat, and (CakeChat loaded +
                            ChatPlusImport.worthImporting) the newest config/chatplus/chatplus-v*.json
                          → chat list + [Import these] [Cancel]  (servers: only addresses we don't have, ignoring case)
-                           1.20.4 (2026-11-12, 1.8.0): every line is a [✔]/[✘] toggle (/cakeupdate import toggle <n>);
+                           1.20.4 (2026-11-12, 1.8.0): every line is a [✔]/[✘] toggle (/cakeupdater import toggle <n>);
                            starts ticked unless MoveIn.replaces (a file we already have: options.txt, UMM, locked slots,
                            fma, CakeChat's config for ChatPlus), which shows "(replaces yours)"; only ticked lines are
                            imported; nothing ticked = nothing happens. Other targets: still the whole list.
@@ -201,7 +201,7 @@ JOIN (first of each start) → MoveIn.takeDone: "Imported N files from <old>. Wh
                            first); other Xaero files are copied only where we have none; *.lock never. Why: a player's
                            waypoints were replaced by an old install's list (the import replaced whole files).
                            Dev test: -Dcakeupdater.selftest=importlist (PASS 2026-11-12).
-/cakeupdate import confirm → Backups.newImportBackup(label) (kind=import, from = the old instance's folder name)
+/cakeupdater import confirm → Backups.newImportBackup(label) (kind=import, from = the old instance's folder name)
                            → servers: our servers.dat saved into it, new entries added now (ServerList + NbtIo)
                            → ChatPlus: ChatPlusImport.convert(setup, GUI height now) → patch + CakeChat keys
                            → cakeupdater-backups/import.json {source, backup, copy[], cakechat, keys}; offer turned off
@@ -211,8 +211,8 @@ shutdown hook (shared with config restores; after every mod saved) or, if that d
                            if ours exists (first copy only), then copied over; CakeChat's config.json merged with the
                            patch (objects key by key, windows replaced); ChatPlus keys set in options.txt
                            (key_key.cakechat.peek / .hide); import.json deleted last; import-done.properties for the join
-/cakeupdate import cancel → import.json deleted (servers already added stay; the import backup has the old list)
-/cakeupdate import off    → import-offer-off.txt
+/cakeupdater import cancel → import.json deleted (servers already added stay; the import backup has the old list)
+/cakeupdater import off    → import-offer-off.txt
 ```
 - **What and why** (user's choices 2026-11-03): the whole options.txt (video settings and resource packs too), UMM settings + locked slots, Monumenta Addons, Xaero's waypoints and map, server list (merge, never removes). ChatPlus's tabs replace CakeChat's (same rule as CakeChat's old import: only when the setup gives more than one All tab). The old install is only read.
 - **Why after close:** Minecraft, UMM, Xaero and CakeChat keep these in memory and write them back (Xaero on world leave / exit, options.txt on change). Copying while running would be overwritten. The server list is the exception: Minecraft re-reads it whenever the multiplayer screen opens.
@@ -230,7 +230,7 @@ JOIN → snapshot enabled pack names (render thread) → ResourcePackUpdater.che
  3. per configured project: GET /v2/project/{p}, GET /v2/project/{p}/version?game_versions=[…]
     newest allowed version_type, by date_published; pending if newer than installed
  → chat per pack: "[<prefix>] Resource pack update: <title> a → b [Update resource pack]"   (once per pending set)
-/cakeupdate resourcepacks → ResourcePackUpdater.apply
+/cakeupdater resourcepacks → ResourcePackUpdater.apply
  1. download to resourcepacks/<file>.part, check sha512, move into place (skip if already present + valid)
  2. render thread: PackRepository.reload(); replace old "file/x.zip" with the new one AT THE SAME INDEX;
     setSelected(); options.updateResourcePacks(repository)  → saves options.txt + reloads
@@ -241,22 +241,27 @@ The old zip is **kept, disabled**. packwiz-installer manages that file: deleting
 
 | Command | Effect |
 |---|---|
-| `/cakeupdate` | Show the two modpack update options (or "up to date"; or, without the bootstrap jar, [Open game folder] + [Download page]) |
-| `/cakeupdate onclose` | Update after the player quits |
-| `/cakeupdate now` | Disconnect cleanly, quit, then update |
-| `/cakeupdate cancel` | Undo `onclose` |
-| `/cakeupdate folder` | Open the game folder (where packwiz-installer-bootstrap.jar goes) |
-| `/cakeupdate backups` | Open the backups screen |
-| `/cakeupdate changelog` | Open the changelog of this start's update (else every shipped changelog) |
-| `/cakeupdate restore servers <backup>` | Restore that backup's server list now |
-| `/cakeupdate restore configs <backup>` | Restore that backup's configs when the game closes |
-| `/cakeupdate restore cancel` | Cancel a pending config restore |
-| `/cakeupdate quit` | Leave the world and quit (the button after scheduling a config restore) |
-| `/cakeupdate resourcepacks` | Apply all pending resource pack updates |
-| `/cakeupdate import` | Pick the old install's folder and list what can be imported |
-| `/cakeupdate import confirm` | Add the new servers now; copy the rest when the game closes |
-| `/cakeupdate import cancel` | Cancel a staged import |
-| `/cakeupdate import off` | Stop the join message offering the import |
+| `/cakeupdater` | Show the two modpack update options (or "up to date"; or, without the bootstrap jar, [Open game folder] + [Download page]) |
+| `/cakeupdater onclose` | Update after the player quits |
+| `/cakeupdater now` | Disconnect cleanly, quit, then update |
+| `/cakeupdater cancel` | Undo `onclose` |
+| `/cakeupdater folder` | Open the game folder (where packwiz-installer-bootstrap.jar goes) |
+| `/cakeupdater backups` | Open the backups screen |
+| `/cakeupdater changelog` | Open the changelog of this start's update (else every shipped changelog) |
+| `/cakeupdater restore servers <backup>` | Restore that backup's server list now |
+| `/cakeupdater restore configs <backup>` | Restore that backup's configs when the game closes |
+| `/cakeupdater restore cancel` | Cancel a pending config restore |
+| `/cakeupdater quit` | Leave the world and quit (the button after scheduling a config restore) |
+| `/cakeupdater resourcepacks` | Apply all pending resource pack updates |
+| `/cakeupdater import` | Pick the old install's folder and list what can be imported |
+| `/cakeupdater import confirm` | Add the new servers now; copy the rest when the game closes |
+| `/cakeupdater import cancel` | Cancel a staged import |
+| `/cakeupdater import off` | Stop the join message offering the import |
+| `/cakeupdater import toggle <n>` | The import list's [✔]/[✘] buttons |
+| `/cakeupdater reload` | Read `config/cakeupdater/config.json5` again (also CakeConfighub's `cakeconfighub:reload`) |
+| `/cakeupdater help` | Title + one line per subcommand (core `CommandHelp`, common `HelpLines`; `cakeupdater.command.help.*`, en_us/zh_cn/zh_tw); text only, no buttons |
+
+**Name (1.9.0, the Cake command standard, Cakedition ADR 0015, 2026-11-26):** `/cakeupdate` → `/cakeupdater`, **no alias** (author's choice). Every chat button, the NeoForge 1.20.4 `ClientPacketListenerMixin` check (`isOurs`), the self-tests and the lang texts use the new name. Old chat buttons don't outlive the game (chat history, CakeChat's too, is memory only), and the new name only arrives with an update, which needs a restart. Bare `/cakeupdater` keeps showing the update choices in chat (its main function; the backups screen stays Mod Menu's).
 
 The chat buttons are run-command click events with these commands. `CakeUpdater.command()` builds the tree for either loader's client dispatcher (Fabric API's client commands; NeoForge's `RegisterClientCommandsEvent`), which catches them before they're sent to the server (on NeoForge 1.20.4 only with our `ClientPacketListenerMixin`, see Multiloader status). Command feedback goes straight into the chat window (what Fabric's `sendFeedback` does).
 
@@ -327,7 +332,7 @@ The pack must only point at a release that already exists, which is why step 4 w
 - **Pre-launch must not load Minecraft classes** (they'd load before mixins apply). `CakeUpdaterPreLaunch` (core) runs from Fabric's `FabricPreLaunch` and NeoForge's `EarlyStart` mixin plugin with the game folder passed in; it and `Backups` use their own slf4j logger and `CakeUpdaterMod.MOD_ID`; never `CakeUpdater` (common), `Services` or `Config` there.
 - **Adoption is only as good as `adoption.json`:** it must describe exactly the `.mrpack` it ships in. A `.mrpack` without one (the 2.2.0 one, or another pack's) updates the old way, with the problems above.
 - **Never restore `pack-version.txt`** or yosbr defaults: the update notice would come back and pack defaults would go stale (`Backups.SKIP`).
-- **The mod downloads no code (1.3.0+).** It runs the `packwiz-installer-bootstrap.jar` a packwiz install already has in `.minecraft` (the launcher's pre-launch command needs it). Without it (e.g. a `.mrpack` install), `/cakeupdate`, `onclose` and `now` show [Open game folder] + [Download page] (`Helper.BOOTSTRAP_PAGE`) instead of updating, and `Helper` prints the same advice. Before 1.3.0 `Helper` downloaded bootstrap v0.0.3 itself; this was removed for mod-site rules. Its network use: the update check (Modrinth API, `pack.toml`, `withdrawn.json`), the `.mrpack` and the pack files it links (data, not code) when the player updates, and resource packs the player chooses to update.
+- **The mod downloads no code (1.3.0+).** It runs the `packwiz-installer-bootstrap.jar` a packwiz install already has in `.minecraft` (the launcher's pre-launch command needs it). Without it (e.g. a `.mrpack` install), `/cakeupdater`, `onclose` and `now` show [Open game folder] + [Download page] (`Helper.BOOTSTRAP_PAGE`) instead of updating, and `Helper` prints the same advice. Before 1.3.0 `Helper` downloaded bootstrap v0.0.3 itself; this was removed for mod-site rules. Its network use: the update check (Modrinth API, `pack.toml`, `withdrawn.json`), the `.mrpack` and the pack files it links (data, not code) when the player updates, and resource packs the player chooses to update.
 - **Logging:** Minecraft's log format omits logger names, so search logs for message text ("Modpack update check", "Resource pack update", "Starting updater").
 
 ## Testing
@@ -372,7 +377,7 @@ Ported 2026-11-04 (one build: Fabric + NeoForge × 1.20.4 / 1.21.1 / 26.1.2). Fa
 | `ScreenEvents.AFTER_INIT` | `ScreenEvent.Init.Post` | |
 | `ClientPlayConnectionEvents.JOIN` | `ClientPlayerNetworkEvent.LoggingIn` | |
 | `CLIENT_STOPPING` | `GameShuttingDownEvent` | Fired when the game is asked to stop (`Minecraft.stop()`), a frame before Fabric's; the world is still loaded in both |
-| client command API | `RegisterClientCommandsEvent` | 1.20.4: NeoForge 20.4 runs client commands typed in chat but sends chat-button clicks (`sendUnsignedCommand`) to the server; `ClientPacketListenerMixin` (neoforge 1.20.4 only) runs `/cakeupdate…` clicks on the client. 21.1+ handles clicks itself |
+| client command API | `RegisterClientCommandsEvent` | 1.20.4: NeoForge 20.4 runs client commands typed in chat but sends chat-button clicks (`sendUnsignedCommand`) to the server; `ClientPacketListenerMixin` (neoforge 1.20.4 only) runs `/cakeupdater…` clicks on the client. 21.1+ handles clicks itself |
 | Mod Menu entry | `ConfigScreenHandler` (1.20.4) / `IConfigScreenFactory` (1.21+) → BackupsScreen | |
 | `FabricLoader` (dirs, mod loaded/version, mod jar) | `FMLPaths`, `ModList` (`NeoForgePlatform`) | |
 
@@ -387,10 +392,12 @@ Ported 2026-11-04 (one build: Fabric + NeoForge × 1.20.4 / 1.21.1 / 26.1.2). Fa
 | 26.1.2 Fabric | ✓ | PASS (world upgraded to 26.1; clicks through `sendUnattendedCommand`) | pack check off |
 | 26.1.2 NeoForge | ✓ | PASS (world upgraded to 26.1; clicks through `sendUnattendedCommand`) | pack check off |
 
-Not tried on the new targets: the real update flow (`/cakeupdate now` → helper → packwiz-installer), resource-pack download, import, restores. They share the core code with Fabric 1.20.4; only the event wiring differs.
+Not tried on the new targets: the real update flow (`/cakeupdater now` → helper → packwiz-installer), resource-pack download, import, restores. They share the core code with Fabric 1.20.4; only the event wiring differs.
 
 Per-version code differences in `common/`: 1.21.1 `GenericMessageScreen` (the dirt screen is gone); 26.1.2 `GuiGraphicsExtractor` / `extractRenderState` / `text` / `centeredText` with alpha colours, `ClickEvent.RunCommand` / `OpenUrl(URI)` / `HoverEvent.ShowText` records, `LocalPlayer.sendSystemMessage` instead of `displayClientMessage(…, false)`, `ChatComponent.addClientSystemMessage`, `Minecraft.disconnectFromWorld`, `getToastManager`, `CompoundTag.getListOrEmpty`, `net.minecraft.util.Util`, `schedule` instead of `tell` (not `execute`: it runs at once on the render thread).
 
 ## Testing (multiloader)
 
 `python tools/multiloader/smoke.py updater <mc> <loader> --world=<1.20.4 world> --jvm=-Dcakeupdater.selftest=1 "--done=cakeupdater self-test done"` (set `PYTHONIOENCODING=utf-8` on Windows). The self-test (`SelfTest`, after the first join) shows every chat message with made-up versions 9.9.8 → 9.9.9 and the urgent toast, then opens a chat screen and clicks [Changelog] and [Backups] the way the chat screen does (26.1: what `Screen.clickCommandAction` does) and checks the screen opened, i.e. the click ran on the client and didn't go to the server. Log: `cakeupdater self-test done: 2 of 2 chat buttons ran on the client`; screenshots `run/screenshots/cakeupdater-selftest-{chat,ChangelogScreen,BackupsScreen}.png`. It never schedules an update; it writes a made-up `config/cakeupdater/changelog/9.9.9/en_us.md` and one "import" backup in the dev run folder only.
+
+**Command self-test** (Fabric 1.20.4, `fabric/CommandSelfTest`): `python tools/multiloader/smoke.py updater 1.20.4 fabric --world=docs/multiloader/smoke-world "--jvm=-Dcakeupdater.selftest=commands" "--done=cakeupdater command self-test done"` (`SelfTest` stays off in this mode): through Fabric's client dispatcher, `/cakeupdater` registered and `/cakeupdate` gone, help 17 lines + every text translated, `reload` and bare answer, `changelog` / `backups` open their screens. **PASS 2026-11-26**, and mode `1` (chat buttons with `/cakeupdater …` clicked, 2 of 2 ran on the client) PASS the same day. Unit `CommandHelpTest`.

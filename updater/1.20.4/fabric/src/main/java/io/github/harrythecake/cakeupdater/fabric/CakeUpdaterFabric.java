@@ -21,5 +21,6 @@ public final class CakeUpdaterFabric implements ClientModInitializer {
 				dispatcher.register(CakeUpdater.<FabricClientCommandSource>command()));
 		ClientLifecycleEvents.CLIENT_STOPPING.register(CakeUpdater::onStopping);
 		ClientTickEvents.END_CLIENT_TICK.register(CakeUpdater::onClientTick);
+		CommandSelfTest.registerIfAsked();
 	}
 }

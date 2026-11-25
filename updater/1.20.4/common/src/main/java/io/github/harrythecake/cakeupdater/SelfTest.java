@@ -20,7 +20,8 @@ import net.minecraft.client.gui.screens.Screen;
  * folder of the dev run (a made-up changelog in config/cakeupdater/changelog/, one "import" backup).
  */
 final class SelfTest {
-	static final boolean ENABLED = System.getProperty("cakeupdater.selftest") != null;
+	static final boolean ENABLED = System.getProperty("cakeupdater.selftest") != null
+			&& !"commands".equals(System.getProperty("cakeupdater.selftest")); // "commands": fabric/CommandSelfTest (1.20.4)
 	private static boolean started;
 
 	private SelfTest() {}
@@ -68,8 +69,8 @@ final class SelfTest {
 			sleep(2500);
 			screenshot(client, "cakeupdater-selftest-chat.png");
 			sleep(1000);
-			passed += click(client, "/cakeupdate changelog", ChangelogScreen.class);
-			passed += click(client, "/cakeupdate backups", BackupsScreen.class);
+			passed += click(client, "/cakeupdater changelog", ChangelogScreen.class);
+			passed += click(client, "/cakeupdater backups", BackupsScreen.class);
 			on(client, () -> {
 				client.setScreen(null);
 				return null;
@@ -108,7 +109,7 @@ final class SelfTest {
 	}
 
 	/**
-	 * {@code -Dcakeupdater.selftest=pick} (or {@code pickfull}: in fullscreen): types "/cakeupdate import" in the chat
+	 * {@code -Dcakeupdater.selftest=pick} (or {@code pickfull}: in fullscreen): types "/cakeupdater import" in the chat
 	 * screen and presses Enter, then checks that the folder window leaves the cursor free (our waiting screen is up,
 	 * the mouse isn't grabbed, fullscreen is left). Something outside the game closes the folder window (the
 	 * session's watcher script; or press Cancel); then checks the screen is gone and fullscreen is back.
@@ -126,7 +127,7 @@ final class SelfTest {
 				sleep(2500);
 			}
 			on(client, () -> {
-				client.setScreen(new ChatScreen("/cakeupdate import"));
+				client.setScreen(new ChatScreen("/cakeupdater import"));
 				return null;
 			});
 			sleep(1000);

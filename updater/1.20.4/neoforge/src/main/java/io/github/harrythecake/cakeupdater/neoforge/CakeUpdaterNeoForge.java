@@ -46,8 +46,8 @@ public final class CakeUpdaterNeoForge {
 				event -> CakeUpdater.onStopping(Minecraft.getInstance()));
 	}
 
-	/** /cakeupdate and its subcommands (without the slash). */
+	/** /cakeupdater and its subcommands (without the slash). */
 	public static boolean isOurCommand(String command) {
-		return command.equals("cakeupdate") || command.startsWith("cakeupdate ");
+		return command.equals("cakeupdater") || command.startsWith("cakeupdater ");
 	}
 }

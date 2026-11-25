@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * NeoForge 20.4 runs client commands typed in chat (sendCommand) but not those from chat click events
- * (sendUnsignedCommand): those went to the server. 21.1+ does both. Only /cakeupdate is caught here, so other mods'
+ * (sendUnsignedCommand): those went to the server. 21.1+ does both. Only /cakeupdater is caught here, so other mods'
  * click events behave as NeoForge made them.
  */
 @Mixin(ClientPacketListener.class)

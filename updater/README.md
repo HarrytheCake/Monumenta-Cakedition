@@ -15,7 +15,7 @@ After the game exits, a terminal window runs packwiz-installer and tells you whe
 
 **Resource pack updates.** If a newer Modrinth version of an enabled resource pack exists (MonumentaRP by default), a separate chat message offers to update it. One click downloads it, checks its hash, puts it in the same place in your pack list and reloads resources. No restart needed.
 
-**Backups.** Before every modpack update your server list and configs are saved, whether the update came from this mod, Prism's packwiz pre-launch command or your launcher updating a `.mrpack`. After the update a chat message offers **[Restore server list]** and **[Restore configs]**, and the Mod Menu settings button (or `/cakeupdate backups`) lists every backup. Configs are restored as the game closes, after every mod has saved its own files; the files a restore replaces are saved first. Backups live in `cakeupdater-backups/` in the game folder.
+**Backups.** Before every modpack update your server list and configs are saved, whether the update came from this mod, Prism's packwiz pre-launch command or your launcher updating a `.mrpack`. After the update a chat message offers **[Restore server list]** and **[Restore configs]**, and the Mod Menu settings button (or `/cakeupdater backups`) lists every backup. Configs are restored as the game closes, after every mod has saved its own files; the files a restore replaces are saved first. Backups live in `cakeupdater-backups/` in the game folder.
 
 **Default files.** Files in `config/cakeupdater/defaults/` are copied into the game folder when they don't exist yet, like YOSBR does for configs. Ship `servers.dat` this way in a `.mrpack`, and a launcher update will never replace a player's server list.
 
@@ -26,7 +26,7 @@ Chat text and the updater window are in English, Simplified Chinese and Traditio
 ## Requirements
 
 - Minecraft 1.20.4, 1.21.1 or 26.1.2, on Fabric (Loader 0.15+, with [Fabric API](https://modrinth.com/mod/fabric-api)) or NeoForge. The Monumenta Cakedition pack itself is Fabric 1.20.4; on any other game the mod doesn't check Cakedition's pack (its other features work).
-- Optional on Fabric: [Mod Menu](https://modrinth.com/mod/modmenu) for the backups screen (`/cakeupdate backups` works without it; on NeoForge: Mods → Config)
+- Optional on Fabric: [Mod Menu](https://modrinth.com/mod/modmenu) for the backups screen (`/cakeupdater backups` works without it; on NeoForge: Mods → Config)
 - For modpack updates: an install made with packwiz-installer (it reads `packwiz.json`), or a `.mrpack` install that includes `config/cakeupdater/pack-version.txt` (and `adoption.json`, see above)
 - For modpack updates: `packwiz-installer-bootstrap.jar` in the game folder. A packwiz install already has it, because the launcher's pre-launch command runs it. The mod never downloads it; if it's missing, the chat offers **[Open game folder]** and **[Download page]** instead of the update buttons.
 
@@ -36,16 +36,24 @@ All are client-side; the chat buttons run them for you.
 
 | Command | Effect |
 |---|---|
-| `/cakeupdate` | Show the update options, or "up to date" |
-| `/cakeupdate onclose` | Update after you quit |
-| `/cakeupdate now` | Quit now and update |
-| `/cakeupdate cancel` | Cancel `onclose` |
-| `/cakeupdate folder` | Open the game folder |
-| `/cakeupdate backups` | Open the backups screen |
-| `/cakeupdate restore servers <backup>` | Restore a backup's server list |
-| `/cakeupdate restore configs <backup>` | Restore a backup's configs when the game closes |
-| `/cakeupdate restore cancel` | Cancel a config restore |
-| `/cakeupdate resourcepacks` | Apply pending resource pack updates |
+| `/cakeupdater` | Show the update options, or "up to date" |
+| `/cakeupdater onclose` | Update after you quit |
+| `/cakeupdater now` | Quit now and update |
+| `/cakeupdater cancel` | Cancel `onclose` |
+| `/cakeupdater folder` | Open the game folder |
+| `/cakeupdater backups` | Open the backups screen |
+| `/cakeupdater restore servers <backup>` | Restore a backup's server list |
+| `/cakeupdater restore configs <backup>` | Restore a backup's configs when the game closes |
+| `/cakeupdater restore cancel` | Cancel a config restore |
+| `/cakeupdater resourcepacks` | Apply pending resource pack updates |
+| `/cakeupdater changelog` | Open what changed in the pack |
+| `/cakeupdater quit` | Close the game (after a restore or an import) |
+| `/cakeupdater import` | Import settings from another install (pick its folder) |
+| `/cakeupdater import off` | Stop offering the import when you join |
+| `/cakeupdater reload` | Read `config/cakeupdater/config.json5` again |
+| `/cakeupdater help` | List these commands in chat |
+
+Before 1.9.0 the command was `/cakeupdate`; that name is gone (no alias).
 
 ## Using it in your own modpack
 
