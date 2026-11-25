@@ -14,7 +14,7 @@ import io.github.harrythecake.caketext.translator.TranslatorConfig;
 import io.github.harrythecake.caketext.translator.TranslatorMod;
 import org.jetbrains.annotations.Nullable;
 
-/** Translator settings (Mod Menu, or {@code /cttranslate}). */
+/** Translator settings (Mod Menu, or {@code /caketranslator}). */
 public final class TranslatorScreen extends OptionsScreen {
 	private final TranslatorConfig config;
 

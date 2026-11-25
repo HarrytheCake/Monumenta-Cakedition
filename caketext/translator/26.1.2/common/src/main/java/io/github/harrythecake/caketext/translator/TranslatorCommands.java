@@ -21,7 +21,9 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code /cttranslate} [settings | status | reload | cache clear | exchange | test <text> | model folder | model install | model delete]
+ * {@code /caketranslator} [settings | status | reload | cache clear | exchange | test <text> | model folder | model install | model delete
+ * | help]. Named {@code /cttranslate} before 0.4.0 (removed, no alias: the Cake command standard); {@code help} prints
+ * core {@link CommandHelp}.
  */
 public final class TranslatorCommands {
 	private TranslatorCommands() {
@@ -36,8 +38,13 @@ public final class TranslatorCommands {
 	 * line in chat.
 	 */
 	public static <S> void register(CommandDispatcher<S> dispatcher, BiConsumer<S, Component> feedback) {
-		dispatcher.register(TranslatorCommands.<S>literal("cttranslate")
+		dispatcher.register(TranslatorCommands.<S>literal(CommandHelp.ROOT)
 				.executes(c -> settings())
+				.then(TranslatorCommands.<S>literal("help").executes(c -> {
+					java.util.List<Component> lines = HelpLines.get();
+					lines.forEach(line -> feedback.accept(c.getSource(), line));
+					return lines.size();
+				}))
 				.then(TranslatorCommands.<S>literal("settings").executes(c -> settings()))
 				.then(TranslatorCommands.<S>literal("status").executes(c -> status(line -> feedback.accept(c.getSource(), line))))
 				.then(TranslatorCommands.<S>literal("reload").executes(c -> {

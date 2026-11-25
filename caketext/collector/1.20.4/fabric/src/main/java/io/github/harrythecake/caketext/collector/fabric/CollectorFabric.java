@@ -30,5 +30,6 @@ public final class CollectorFabric implements ClientModInitializer {
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> CollectorMod.onStopping());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
 				CollectorCommands.register(dispatcher, FabricClientCommandSource::sendFeedback));
+		CommandSelfTest.registerIfAsked();
 	}
 }

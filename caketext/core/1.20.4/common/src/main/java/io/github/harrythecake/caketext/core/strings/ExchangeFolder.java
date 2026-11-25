@@ -13,7 +13,7 @@ import io.github.harrythecake.caketext.core.CakeText;
 /**
  * The in-game exchanger: everything dropped into {@code config/caketext/exchange/} is converted into
  * {@code exchange/converted/} ({@code .json}/{@code .json.gz} → PO, {@code .po}/{@code .pot} → {@code .json}).
- * Both mods run it ({@code /ctcollect exchange}, {@code /cttranslate exchange}).
+ * Both mods run it ({@code /cakecollector exchange}, {@code /caketranslator exchange}).
  */
 public final class ExchangeFolder {
 	private ExchangeFolder() {

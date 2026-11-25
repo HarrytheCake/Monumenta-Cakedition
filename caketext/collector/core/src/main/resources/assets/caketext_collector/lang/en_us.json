@@ -30,5 +30,16 @@
 	"caketext_collector.option.auto_export.tip": "Keeps the Crowdin files in exports/crowdin/<server>/ up to date by itself: every %s minutes, when you leave a server and when you quit.",
 	"caketext_collector.status.auto_export_on": "Auto-export: on (every %s min, exports/crowdin/<server>/)",
 	"caketext_collector.status.auto_export_off": "Auto-export: off",
-	"caketext_collector.option.exchange": "Convert files (exchanger)"
+	"caketext_collector.option.exchange": "Convert files (exchanger)",
+	"caketext_collector.command.help.title": "CakeText Collector commands:",
+	"caketext_collector.command.help.open": "open the settings",
+	"caketext_collector.command.help.settings": "open the settings",
+	"caketext_collector.command.help.status": "what was collected and where it is, in chat",
+	"caketext_collector.command.help.save": "save what was collected now",
+	"caketext_collector.command.help.export": "write the Crowdin files now",
+	"caketext_collector.command.help.exchange": "convert the files in config/caketext/exchange/",
+	"caketext_collector.command.help.onoff": "start or stop collecting",
+	"caketext_collector.command.help.reload": "read config/caketext/collector.json again",
+	"caketext_collector.command.help.help": "this list",
+	"caketext_collector.command.reloaded": "CakeText Collector: settings read again."
 }

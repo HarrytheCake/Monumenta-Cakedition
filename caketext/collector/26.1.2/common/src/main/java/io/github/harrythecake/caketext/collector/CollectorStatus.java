@@ -7,7 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
-/** Status lines and actions shared by {@code /ctcollect} and the settings screen. */
+/** Status lines and actions shared by {@code /cakecollector} and the settings screen. */
 public final class CollectorStatus {
 	private CollectorStatus() {
 	}

@@ -1,5 +1,5 @@
 // CakeText Translator's display settings on CakeConfighub (ADR 0013). Shipped in its jar.
-// Engine, keys and models stay in its own settings screen (/cttranslate).
+// Engine, keys and models stay in its own settings screen (/caketranslator).
 {
   format: 1, mod: ["caketext-translator", "caketext_translator"], versions: "*", file: "config/caketext/translator.json", type: "json",
   title: "caketext_translator.title",

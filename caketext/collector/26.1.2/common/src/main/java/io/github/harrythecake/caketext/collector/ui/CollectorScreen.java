@@ -11,7 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
-/** Collector settings (Mod Menu, or {@code /ctcollect}). */
+/** Collector settings (Mod Menu, or {@code /cakecollector}). */
 public final class CollectorScreen extends OptionsScreen {
 	private final CollectorConfig config;
 	private Component exportResult;

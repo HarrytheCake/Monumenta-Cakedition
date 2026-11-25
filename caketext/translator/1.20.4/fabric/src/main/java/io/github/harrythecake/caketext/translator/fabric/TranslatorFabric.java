@@ -33,5 +33,6 @@ public final class TranslatorFabric implements ClientModInitializer {
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> TranslatorMod.onDisconnect());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
 				TranslatorCommands.register(dispatcher, FabricClientCommandSource::sendFeedback));
+		CommandSelfTest.registerIfAsked();
 	}
 }

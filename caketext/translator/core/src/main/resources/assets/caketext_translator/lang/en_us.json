@@ -47,7 +47,7 @@
 	"caketext_translator.option.open_folder": "Open translations folder",
 	"caketext_translator.surfaces.title": "Where to translate",
 	"caketext_translator.command.reloaded": "Reloaded: %s strings in %s files.",
-	"caketext_translator.command.model_install": "Installing the model from the model folder in the background. /cttranslate status shows progress.",
+	"caketext_translator.command.model_install": "Installing the model from the model folder in the background. /caketranslator status shows progress.",
 	"caketext_translator.command.model_deleted": "Model deleted.",
 	"caketext_translator.command.test_none": "Not in any string file, and the model isn't ready.",
 	"caketext_translator.command.test_queued": "Not in any string file; asking the model…",
@@ -122,5 +122,15 @@
 	"caketext_translator.tooltip_alt.off": "Off",
 	"caketext_translator.tooltip.alt_original": "Hold Alt: original",
 	"caketext_translator.tooltip.alt_translation": "Hold Alt: translate",
-	"caketext.surface.wiki": "Wiki pages (CakeWiki)"
+	"caketext.surface.wiki": "Wiki pages (CakeWiki)",
+	"caketext_translator.command.help.title": "CakeText Translator commands:",
+	"caketext_translator.command.help.open": "open the settings",
+	"caketext_translator.command.help.settings": "open the settings",
+	"caketext_translator.command.help.status": "strings, engine and queue in chat",
+	"caketext_translator.command.help.reload": "read the settings and string files again",
+	"caketext_translator.command.help.test": "translate a line as if it came in chat",
+	"caketext_translator.command.help.cache": "forget the engine's saved translations",
+	"caketext_translator.command.help.exchange": "convert the files in config/caketext/exchange/",
+	"caketext_translator.command.help.model": "the local model: open its folder, install it from there, delete it",
+	"caketext_translator.command.help.help": "this list"
 }

@@ -31,5 +31,16 @@
 	"caketext_collector.option.auto_export.tip": "自动更新 exports/crowdin/<服务器>/ 中的 Crowdin 文件：每 %s 分钟、离开服务器时和退出游戏时各一次。",
 	"caketext_collector.status.auto_export_on": "自动导出：开启（每 %s 分钟，exports/crowdin/<服务器>/）",
 	"caketext_collector.status.auto_export_off": "自动导出：关闭",
-	"caketext_collector.option.exchange": "转换文件（转换器）"
+	"caketext_collector.option.exchange": "转换文件（转换器）",
+	"caketext_collector.command.help.title": "CakeText 收集器命令：",
+	"caketext_collector.command.help.open": "打开设置",
+	"caketext_collector.command.help.settings": "打开设置",
+	"caketext_collector.command.help.status": "在聊天栏显示已收集的内容和位置",
+	"caketext_collector.command.help.save": "立即保存已收集的内容",
+	"caketext_collector.command.help.export": "立即写出 Crowdin 文件",
+	"caketext_collector.command.help.exchange": "转换 config/caketext/exchange/ 里的文件",
+	"caketext_collector.command.help.onoff": "开始或停止收集",
+	"caketext_collector.command.help.reload": "重新读取 config/caketext/collector.json",
+	"caketext_collector.command.help.help": "显示这个列表",
+	"caketext_collector.command.reloaded": "CakeText 收集器：已重新读取设置。"
 }

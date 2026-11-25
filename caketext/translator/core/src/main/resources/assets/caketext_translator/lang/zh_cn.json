@@ -47,7 +47,7 @@
 	"caketext_translator.option.open_folder": "打开翻译文件夹",
 	"caketext_translator.surfaces.title": "翻译范围",
 	"caketext_translator.command.reloaded": "已重新加载：%s 条字符串，%s 个文件。",
-	"caketext_translator.command.model_install": "正在后台从模型文件夹安装模型。用 /cttranslate status 查看进度。",
+	"caketext_translator.command.model_install": "正在后台从模型文件夹安装模型。用 /caketranslator status 查看进度。",
 	"caketext_translator.command.model_deleted": "模型已删除。",
 	"caketext_translator.command.test_none": "字符串文件中没有这句，模型也还没就绪。",
 	"caketext_translator.command.test_queued": "字符串文件中没有这句，正在交给模型翻译……",
@@ -123,5 +123,15 @@
 	"caketext_translator.tooltip_alt.off": "关闭",
 	"caketext_translator.tooltip.alt_original": "按住 Alt：原文",
 	"caketext_translator.tooltip.alt_translation": "按住 Alt：翻译",
-	"caketext.surface.wiki": "维基页面（CakeWiki）"
+	"caketext.surface.wiki": "维基页面（CakeWiki）",
+	"caketext_translator.command.help.title": "CakeText 翻译器命令：",
+	"caketext_translator.command.help.open": "打开设置",
+	"caketext_translator.command.help.settings": "打开设置",
+	"caketext_translator.command.help.status": "在聊天栏显示词条、引擎和队列",
+	"caketext_translator.command.help.reload": "重新读取设置和词条文件",
+	"caketext_translator.command.help.test": "把一行文字当作聊天消息来翻译",
+	"caketext_translator.command.help.cache": "清除引擎保存的翻译",
+	"caketext_translator.command.help.exchange": "转换 config/caketext/exchange/ 里的文件",
+	"caketext_translator.command.help.model": "本地模型：打开它的文件夹、从那里安装、删除",
+	"caketext_translator.command.help.help": "显示这个列表"
 }

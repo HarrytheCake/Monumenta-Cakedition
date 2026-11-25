@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
  * The local translation model: opus-mt-en-zh (Helsinki-NLP, Apache-2.0), converted to int8 on the player's PC.
  *
  * <p>The mod downloads nothing. The player downloads the four Hugging Face files of a pinned revision (~312 MB,
- * {@link #PAGE_URL}) into {@link #importDir()} and presses Install (or runs {@code /cttranslate model install}):
+ * {@link #PAGE_URL}) into {@link #importDir()} and presses Install (or runs {@code /caketranslator model install}):
  * each file's size and SHA-256 are checked, they're converted to {@code model.ctm} (~75 MB), and then deleted.
  */
 public final class ModelManager {
@@ -93,7 +93,7 @@ public final class ModelManager {
 		return Files.exists(dir().resolve(OpusMt.MODEL_FILE)) && Files.exists(dir().resolve(OpusMt.SPM_FILE));
 	}
 
-	/** One line for the settings screen and {@code /cttranslate status}. */
+	/** One line for the settings screen and {@code /caketranslator status}. */
 	public Component describe() {
 		return switch (state) {
 			case MISSING -> missingFiles != null

@@ -17,7 +17,7 @@ public interface TranslationEngine {
 	/** Can it translate right now? */
 	boolean ready();
 
-	/** A status line for the settings screen and {@code /cttranslate status}. */
+	/** A status line for the settings screen and {@code /caketranslator status}. */
 	Component describe();
 
 	/** Translates {@code text}; throws when the engine fails (the line is then retried later). */

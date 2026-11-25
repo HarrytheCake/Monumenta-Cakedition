@@ -22,8 +22,8 @@ Each mod works on its own, and you can install both. They share a small core lib
 - **Alt in item tooltips:** by default tooltips are translated and holding **Alt** shows the original. Set "Alt in tooltips" to the other way round to keep tooltips in English and translate them only while Alt is held (nothing is sent to the engine until then), or turn it off.
 - **Other mods' pages:** [CakeWiki](https://github.com/HarrytheCake/CakeWiki) shows wiki pages translated, with linked names (items, places, bosses) kept in English. Other mods can do the same through `io.github.harrythecake.caketext.translator.api.TranslatorApi` (plain Java types, so it can be called by reflection).
 - Item names, signs, books and shulker boxes are left untranslated by default.
-- Settings are in Mod Menu (NeoForge: Mods → Config) or `/cttranslate`.
-  - Commands: `/cttranslate status`, `reload`, `test <text>`, `cache clear`, `exchange`, `model folder`, `model install`, `model delete`.
+- Settings are in Mod Menu (NeoForge: Mods → Config) or `/caketranslator`.
+  - Commands (client-side only): `/caketranslator status`, `reload`, `test <text>`, `cache clear`, `exchange`, `model folder`, `model install`, `model delete`, `help` (lists them in chat). Before 0.4.0 the command was `/cttranslate` (removed, no alias).
 
 ## CakeText Collector
 
@@ -34,10 +34,10 @@ Each mod works on its own, and you can install both. They share a small core lib
   - Lines shaped like a player talking are dropped, including Monumenta's `<channel> [tag] Name » text`.
   - Nothing is uploaded; everything stays in `config/caketext/`.
   - Singleplayer worlds are skipped by default.
-- **Exports for Crowdin:** `exports/crowdin/<server>/en_us/<surface>.pot` plus a `crowdin.yml`. They're written by `/ctcollect export` and, by default, automatically every 10 minutes, on leaving a server and on quitting. Every export contains every string, so Crowdin never drops a translated one.
-- **Exchanger:** to convert between the JSON format and PO files, drop files into `config/caketext/exchange/` and run `/ctcollect exchange`.
-- Settings are in Mod Menu (NeoForge: Mods → Config) or `/ctcollect`.
-  - Commands: `/ctcollect status`, `save`, `export`, `exchange`, `on`, `off`.
+- **Exports for Crowdin:** `exports/crowdin/<server>/en_us/<surface>.pot` plus a `crowdin.yml`. They're written by `/cakecollector export` and, by default, automatically every 10 minutes, on leaving a server and on quitting. Every export contains every string, so Crowdin never drops a translated one.
+- **Exchanger:** to convert between the JSON format and PO files, drop files into `config/caketext/exchange/` and run `/cakecollector exchange`.
+- Settings are in Mod Menu (NeoForge: Mods → Config) or `/cakecollector`.
+  - Commands (client-side only): `/cakecollector status`, `save`, `export`, `exchange`, `on`, `off`, `reload` (reads `collector.json` again), `help` (lists them in chat). Before 0.4.0 the command was `/ctcollect` (removed, no alias).
 
 Other mods can add context keys or text sources through the `caketext` entrypoint on Fabric, or `META-INF/services/io.github.harrythecake.caketext.core.module.CakeTextModule` on NeoForge (see `CakeTextModule`).
 

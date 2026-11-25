@@ -14,8 +14,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code /ctcollect} [settings | status | save | export | exchange | on | off]. A client command on both loaders:
- * {@code S} is the loader's client command source, {@code feedback} prints a line in chat.
+ * {@code /cakecollector} [settings | status | save | export | exchange | on | off | reload | help]. A client command on
+ * both loaders: {@code S} is the loader's client command source, {@code feedback} prints a line in chat. Named
+ * {@code /ctcollect} before 0.4.0 (removed, no alias: the Cake command standard); {@code help} prints core
+ * {@link CommandHelp}.
  */
 public final class CollectorCommands {
 	private CollectorCommands() {
@@ -26,8 +28,18 @@ public final class CollectorCommands {
 	}
 
 	public static <S> void register(CommandDispatcher<S> dispatcher, BiConsumer<S, Component> feedback) {
-		dispatcher.register(CollectorCommands.<S>literal("ctcollect")
+		dispatcher.register(CollectorCommands.<S>literal(CommandHelp.ROOT)
 				.executes(c -> settings())
+				.then(CollectorCommands.<S>literal("reload").executes(c -> {
+					CollectorMod.setConfig(CollectorConfig.load()); // after a hand edit of collector.json
+					feedback.accept(c.getSource(), Component.translatable("caketext_collector.command.reloaded"));
+					return 1;
+				}))
+				.then(CollectorCommands.<S>literal("help").executes(c -> {
+					java.util.List<Component> lines = HelpLines.get();
+					lines.forEach(line -> feedback.accept(c.getSource(), line));
+					return lines.size();
+				}))
 				.then(CollectorCommands.<S>literal("settings").executes(c -> settings()))
 				.then(CollectorCommands.<S>literal("status").executes(c -> status(line -> feedback.accept(c.getSource(), line))))
 				.then(CollectorCommands.<S>literal("save").executes(c -> {

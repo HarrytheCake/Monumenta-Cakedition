@@ -30,7 +30,7 @@ import net.minecraft.network.chat.Style;
 /**
  * Dev self-test of the Translator ({@code -Dcaketext.selftest=1}; smoke.py with {@code --world}). After the first
  * join it writes a made-up strings file, reloads, and checks a dictionary hit through the service, the API for other
- * mods and a chat line (hover card); then types {@code /cttranslate} and opens the engine and surfaces screens with
+ * mods and a chat line (hover card); then types {@code /caketranslator} and opens the engine and surfaces screens with
  * their buttons, taking screenshots (run folder's screenshots/). Removes its strings file at the end. Ends with the log
  * line "caketext translator self-test done".
  */
@@ -79,10 +79,10 @@ final class SelfTest {
 			sleep(1500);
 			screenshot(client, "caketext-selftest-chat.png");
 
-			type(client, "cttranslate");
+			type(client, "caketranslator");
 			sleep(1500);
 			boolean opened = on(client, () -> client.screen instanceof TranslatorScreen);
-			passed[0] += check(TEST, "/cttranslate opens the settings", opened);
+			passed[0] += check(TEST, "/caketranslator opens the settings", opened);
 			screenshot(client, "caketext-selftest-translator.png");
 
 			boolean engine = press(client, "caketext_translator.option.engine");
