@@ -47,5 +47,10 @@
   "cakecosmetic.dev.rule.free": "未勾选任何进度：此图片免费。",
   "cakecosmetic.dev.rule.needs": "需要全部 %s 个：%s",
   "cakecosmetic.dev.rule.noAdvancements": "加入 Monumenta（开发者模式下任意世界均可）即可列出其进度。",
-  "cakecosmetic.dev.rule.saveFailed": "无法保存 rules.json5：%s"
+  "cakecosmetic.dev.rule.saveFailed": "无法保存 rules.json5：%s",
+  "cakecosmetic.command.help.title": "CakeCosmetic 命令：",
+  "cakecosmetic.command.help.open": "打开背景画廊",
+  "cakecosmetic.command.help.reload": "重新读取 config/cakecosmetic/config.json5 和 rules.json5",
+  "cakecosmetic.command.help.help": "显示这个列表",
+  "cakecosmetic.command.reloaded": "CakeCosmetic：已重新读取设置和解锁规则。"
 }

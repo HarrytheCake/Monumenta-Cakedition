@@ -32,6 +32,11 @@ public final class CakeCosmeticFabric implements ClientModInitializer {
 			}
 		});
 		KeyBindingHelper.registerKeyBinding(CakeCosmetic.galleryKey());
+		// /cakecosmetic [reload | help]: client-side, never sent to the server
+		net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
+				io.github.harrythecake.cakecosmetic.CakeCosmeticCommand.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>build(
+						net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource::sendFeedback)));
+		CommandSelfTest.registerIfAsked();
 		ClientTickEvents.END_CLIENT_TICK.register(CakeCosmetic::endClientTick);
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			CakeCosmetic.afterScreenInit(screen, width, Screens.getButtons(screen)::add);

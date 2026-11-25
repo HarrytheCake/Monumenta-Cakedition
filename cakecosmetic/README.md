@@ -11,6 +11,10 @@ Choose the pictures behind Minecraft's main menu and loading screens from a gall
 - **Backgrounds from resource packs:** `assets/<namespace>/cakecosmetic/backgrounds/<name>.png` (id `<namespace>:<name>`), with an optional `<name>.json`: `{ "title": "Dusk" or { "en_us": "Dusk", "zh_cn": "黄昏" }, "artist": "Someone" }`. Pictures are shrunk to the window size when loaded.
 - **Loading screens** show a slideshow (5 s per picture, 0.5 s fade); the **main menu** picks one each time it opens. A layout of [CakeUI](https://github.com/HarrytheCake/CakeUI) that redraws these backgrounds itself wins; layouts can read `{cakecosmetic.menu}` and `{cakecosmetic.loading}`.
 
+## Commands
+
+Client-side only, never sent to the server: `/cakecosmetic` opens the gallery, `/cakecosmetic reload` reads `config.json5` and `rules.json5` again, `/cakecosmetic help` lists them in chat.
+
 ## Files (`config/cakecosmetic/`)
 
 - `config.json5`: `mode` (`"advancement"` or `"all"`) and `devMode`. There is no button for these on purpose.

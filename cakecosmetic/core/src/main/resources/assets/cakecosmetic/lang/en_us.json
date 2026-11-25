@@ -47,5 +47,10 @@
   "cakecosmetic.dev.rule.free": "No advancements ticked: the picture is free.",
   "cakecosmetic.dev.rule.needs": "Needs all %s: %s",
   "cakecosmetic.dev.rule.noAdvancements": "Join Monumenta (or any world in dev mode) to list its advancements.",
-  "cakecosmetic.dev.rule.saveFailed": "Saving rules.json5 failed: %s"
+  "cakecosmetic.dev.rule.saveFailed": "Saving rules.json5 failed: %s",
+  "cakecosmetic.command.help.title": "CakeCosmetic commands:",
+  "cakecosmetic.command.help.open": "open the background gallery",
+  "cakecosmetic.command.help.reload": "read config/cakecosmetic/config.json5 and rules.json5 again",
+  "cakecosmetic.command.help.help": "this list",
+  "cakecosmetic.command.reloaded": "CakeCosmetic: settings and unlock rules read again."
 }

@@ -37,6 +37,9 @@ final class SelfTest {
 
 	static void init() {
 		String mode = System.getProperty("cakecosmetic.selftest", "");
+		if (mode.equals("commands")) { // fabric/CommandSelfTest (1.20.4)
+			return;
+		}
 		if (mode.isEmpty()) {
 			return;
 		}

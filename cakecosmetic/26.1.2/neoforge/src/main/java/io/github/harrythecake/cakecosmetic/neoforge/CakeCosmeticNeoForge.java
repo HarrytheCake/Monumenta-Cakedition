@@ -32,6 +32,9 @@ public final class CakeCosmeticNeoForge {
 			e.registerCategory(category);
 			e.register(CakeCosmetic.createKey(category));
 		});
+		// /cakecosmetic [reload | help]: client-side, never sent to the server
+		NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RegisterClientCommandsEvent.class, e -> e.getDispatcher().register(
+				io.github.harrythecake.cakecosmetic.CakeCosmeticCommand.<net.minecraft.commands.CommandSourceStack>build((source, line) -> source.sendSuccess(() -> line, false))));
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> CakeCosmetic.endClientTick(Minecraft.getInstance()));
 		NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
 				e -> CakeCosmetic.afterScreenInit(e.getScreen(), e.getScreen().width, e::addListener));
