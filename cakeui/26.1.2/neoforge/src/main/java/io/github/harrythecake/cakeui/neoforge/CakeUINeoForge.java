@@ -26,6 +26,9 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class CakeUINeoForge {
 	public CakeUINeoForge(IEventBus modBus, ModContainer container) {
 		container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> new ConfigScreen(parent));
+		// /cakeui [reload | help]: client-side, never sent to the server
+		NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RegisterClientCommandsEvent.class, e -> e.getDispatcher().register(
+				io.github.harrythecake.cakeui.CakeUICommand.<net.minecraft.commands.CommandSourceStack>build((source, line) -> source.sendSuccess(() -> line, false))));
 		modBus.addListener(RegisterKeyMappingsEvent.class, e -> {
 			e.register(CakeUIClient.RELOAD_KEY);
 			e.register(CakeUIClient.BUTTON_IDS_KEY);

@@ -162,5 +162,10 @@
 	"cakeui.config.editPause": "Pause menu…",
 	"cakeui.config.editInventory": "Inventory…",
 	"cakeui.config.editLoading": "Loading…",
-	"cakeui.movable.ummAbilities": "UMM ability bar"
+	"cakeui.movable.ummAbilities": "UMM ability bar",
+	"cakeui.command.help.title": "CakeUI commands:",
+	"cakeui.command.help.open": "open the settings (layouts)",
+	"cakeui.command.help.reload": "read the settings and the layout again",
+	"cakeui.command.help.help": "this list",
+	"cakeui.command.reloaded": "CakeUI: settings and layout read again (%s problem(s))."
 }

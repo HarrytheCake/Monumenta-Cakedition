@@ -24,6 +24,8 @@ On Minecraft 1.20.4 the settings start with the **layout list**: **Vanilla (no l
 
 Controls → CakeUI has two unbound keys: **Reload layout**, and **Show button ids** (dev mode).
 
+Commands (0.5.0; client-side only, never sent to the server): `/cakeui` opens the settings, `/cakeui reload` reads the settings and the layout again (like the Reload layout key), `/cakeui help` lists them in chat.
+
 ## A layout folder
 
 ```

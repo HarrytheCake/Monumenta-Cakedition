@@ -162,5 +162,10 @@
 	"cakeui.config.editPause": "暂停菜单…",
 	"cakeui.config.editInventory": "物品栏…",
 	"cakeui.config.editLoading": "加载画面…",
-	"cakeui.movable.ummAbilities": "UMM 技能栏"
+	"cakeui.movable.ummAbilities": "UMM 技能栏",
+	"cakeui.command.help.title": "CakeUI 命令：",
+	"cakeui.command.help.open": "打开设置（布局）",
+	"cakeui.command.help.reload": "重新读取设置和布局",
+	"cakeui.command.help.help": "显示这个列表",
+	"cakeui.command.reloaded": "CakeUI：已重新读取设置和布局（%s 个问题）。"
 }

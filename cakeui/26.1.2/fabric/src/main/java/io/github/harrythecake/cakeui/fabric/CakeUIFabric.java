@@ -39,6 +39,10 @@ public final class CakeUIFabric implements ClientModInitializer {
 		}
 		CakeUIClient.afterPlugins();
 
+		// /cakeui [reload | help]: client-side, never sent to the server
+		net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
+				io.github.harrythecake.cakeui.CakeUICommand.<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>build(
+						net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource::sendFeedback)));
 		ClientTickEvents.END_CLIENT_TICK.register(CakeUIClient::endClientTick);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("cakeui", "problems"), (context, delta) -> CakeUIClient.afterHud(context));
 		FabricHud.register();
