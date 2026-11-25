@@ -1,0 +1,6 @@
+{
+	"_about": "Which advancement marks a quest as finished, when its title alone doesn't tell (CakeMonu matches advancement titles to quest names by itself). Key = quest id from quests.json; value = an advancement id, a list of them (any done = finished), or \"\" for a quest that has no advancement (no title match either). Fill from /cakemonu advancements + /cakemonu quests match on Monumenta.",
+	"format": 1,
+	"quests": {
+	}
+}

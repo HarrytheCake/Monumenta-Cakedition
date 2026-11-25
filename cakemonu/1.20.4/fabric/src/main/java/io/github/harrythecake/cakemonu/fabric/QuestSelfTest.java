@@ -4,6 +4,7 @@ import io.github.harrythecake.cakemonu.CakeMonu;
 import io.github.harrythecake.cakemonu.platform.Services;
 import io.github.harrythecake.cakemonu.quest.AdvancementDump;
 import io.github.harrythecake.cakemonu.quest.AdvancementInfo;
+import io.github.harrythecake.cakemonu.quest.Quests;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -57,7 +58,13 @@ final class QuestSelfTest {
 					List<AdvancementInfo> list = AdvancementDump.read(after.get(0));
 					check(!list.isEmpty(), "the file lists advancements (" + list.size() + ", "
 							+ list.stream().filter(AdvancementInfo::done).count() + " done)");
+					List<Path> matchesBefore = files(folder, "quest-matches-");
+					check(ClientCommands.run(CakeMonu.MOD_ID, "cakemonu quests match " + after.get(0).getFileName()), "/cakemonu quests match ran");
+					List<Path> matches = files(folder, "quest-matches-");
+					matches.removeAll(matchesBefore);
+					check(matches.size() == 1 && Files.readString(matches.get(0)).contains("\"unmatchedQuests\""), "match suggestions written " + matches);
 				}
+				check(Quests.data().size() >= 150, "quest list loaded (" + Quests.data().size() + ")");
 				finish();
 			}
 			default -> {
@@ -66,11 +73,15 @@ final class QuestSelfTest {
 	}
 
 	private static List<Path> dumps(Path folder) throws IOException {
+		return files(folder, "advancements-");
+	}
+
+	private static List<Path> files(Path folder, String prefix) throws IOException {
 		if (!Files.isDirectory(folder)) {
 			return new ArrayList<>();
 		}
 		try (Stream<Path> s = Files.list(folder)) {
-			return new ArrayList<>(s.filter(p -> p.getFileName().toString().startsWith("advancements-")).toList());
+			return new ArrayList<>(s.filter(p -> p.getFileName().toString().startsWith(prefix)).toList());
 		}
 	}
 

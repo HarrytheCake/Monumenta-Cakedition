@@ -17,5 +17,8 @@
 	"cakemonu.advancements.written": "CakeMonu：已将 %s 个进度（已完成 %s 个）写入 %s",
 	"cakemonu.advancements.none": "CakeMonu：还不知道任何进度。请先进入服务器或世界。",
 	"cakemonu.advancements.failed": "CakeMonu：无法写入文件（%s）。",
-	"cakemonu.openFolder": "点击打开文件夹"
+	"cakemonu.openFolder": "点击打开文件夹",
+	"cakemonu.quests.match.written": "CakeMonu：任务匹配建议已写入 %s",
+	"cakemonu.quests.match.noFile": "CakeMonu：cakemonu 文件夹中没有文件 %s。",
+	"cakemonu.quests.match.failed": "CakeMonu：无法生成建议（%s）。"
 }

@@ -1,14 +1,19 @@
 package io.github.harrythecake.cakemonu.fabric;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.harrythecake.cakemonu.CakeMonu;
 import io.github.harrythecake.cakemonu.ConfigReload;
 import io.github.harrythecake.cakemonu.SettingsScreen;
 import io.github.harrythecake.cakemonu.platform.Services;
 import io.github.harrythecake.cakemonu.quest.AdvancementDump;
 import io.github.harrythecake.cakemonu.quest.AdvancementInfo;
+import io.github.harrythecake.cakemonu.quest.Quests;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 import java.time.LocalDateTime;
 import java.util.List;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
@@ -22,7 +27,7 @@ import net.minecraft.network.chat.Style;
 
 /**
  * The client-only {@code /cakemonu} command (Fabric's client commands never reach the server): the ability icon
- * settings, {@code reload}, {@code advancements}.
+ * settings, {@code reload}, {@code advancements}, {@code quests …}.
  */
 final class CakeMonuCommands {
 	private CakeMonuCommands() {
@@ -41,7 +46,47 @@ final class CakeMonuCommands {
 					ctx.getSource().sendFeedback(Component.translatable("cakemonu.command.reloaded"));
 					return 1;
 				}))
-				.then(ClientCommandManager.literal("advancements").executes(ctx -> dumpAdvancements(ctx.getSource()))));
+				.then(ClientCommandManager.literal("advancements").executes(ctx -> dumpAdvancements(ctx.getSource())))
+				.then(ClientCommandManager.literal("quests")
+						.then(ClientCommandManager.literal("match")
+								.then(ClientCommandManager.argument("dump", StringArgumentType.greedyString())
+										.suggests((ctx, builder) -> {
+											for (String name : dumpFiles()) {
+												if (name.startsWith(builder.getRemaining())) {
+													builder.suggest(name);
+												}
+											}
+											return builder.buildFuture();
+										})
+										.executes(ctx -> match(ctx.getSource(), StringArgumentType.getString(ctx, "dump")))))));
+	}
+
+	/** {@code /cakemonu quests match <dump>}: suggestions for quest-advancements.json, from an advancement dump. */
+	static int match(FabricClientCommandSource source, String dump) {
+		try {
+			Path out = Quests.writeMatches(dump.strip());
+			source.sendFeedback(Component.translatable("cakemonu.quests.match.written", folderLink(out)));
+			return 1;
+		} catch (NoSuchFileException e) {
+			source.sendError(Component.translatable("cakemonu.quests.match.noFile", dump));
+		} catch (IOException | RuntimeException e) {
+			CakeMonu.LOG.warn("CakeMonu: quest match from {} failed: {}", dump, e.toString());
+			source.sendError(Component.translatable("cakemonu.quests.match.failed", e.toString()));
+		}
+		return 0;
+	}
+
+	/** The advancement dumps in {@code <game>/cakemonu}, newest first. */
+	static List<String> dumpFiles() {
+		if (!Files.isDirectory(Quests.folder())) {
+			return List.of();
+		}
+		try (Stream<Path> s = Files.list(Quests.folder())) {
+			return s.map(p -> p.getFileName().toString()).filter(n -> n.startsWith("advancements-") && n.endsWith(".json"))
+					.sorted(java.util.Comparator.reverseOrder()).toList();
+		} catch (IOException e) {
+			return List.of();
+		}
 	}
 
 	/** {@code /cakemonu advancements}: every advancement the client knows into {@code cakemonu/advancements-<date>.json}. */

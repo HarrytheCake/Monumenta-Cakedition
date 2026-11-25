@@ -2,6 +2,7 @@ package io.github.harrythecake.cakemonu.fabric;
 
 import io.github.harrythecake.cakemonu.AbilitySource;
 import io.github.harrythecake.cakemonu.CakeMonu;
+import io.github.harrythecake.cakemonu.quest.Quests;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -13,6 +14,8 @@ public final class CakeMonuFabric implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		CakeMonu.load();
+		Quests.init();
+		ClientTickEvents.END_CLIENT_TICK.register(Quests::tick);
 		if (UmmSupport.supported()) {
 			CakeMonu.setSource(new UmmAbilities());
 			HudRenderCallback.EVENT.register(UmmAbilities::drawPlaced);
