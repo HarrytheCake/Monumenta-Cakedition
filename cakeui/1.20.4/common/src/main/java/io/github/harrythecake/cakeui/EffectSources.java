@@ -17,8 +17,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The status effects the {@code effects} element shows: the player's vanilla effects (those vanilla shows an
- * icon for) and Monumenta's custom effects from the Unofficial Monumenta Mod ({@link UmmEffects}). Built at
+ * The status effects the {@code effects} element shows: all the player's vanilla effects (as the inventory
+ * lists them, also those the server hid from vanilla's HUD) and Monumenta's custom effects from the Unofficial Monumenta Mod ({@link UmmEffects}). Built at
  * most once per game tick (render thread). While the HUD editor is open and nothing is active, a few made-up
  * effects stand in so the element can be seen and placed.
  */
@@ -77,9 +77,8 @@ public final class EffectSources {
 		List<EffectEntry> all = new ArrayList<>();
 		// vanilla's own order (its HUD draws them in this order, from the right)
 		for (MobEffectInstance i : player.getActiveEffects().stream().sorted(java.util.Comparator.reverseOrder()).toList()) {
-			if (!i.showIcon()) {
-				continue; // vanilla shows no icon for these either
-			}
+			// every effect, like the inventory lists them: vanilla's HUD leaves out the ones a server sends with the
+			// icon hidden, and Monumenta sends its vanilla effects that way, so that rule would show none of them
 			all.add(vanilla(i));
 		}
 		UmmEffects umm = UmmEffects.get();
