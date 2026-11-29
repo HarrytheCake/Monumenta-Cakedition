@@ -135,8 +135,14 @@ public final class CakeMap {
 
 	public static void builtinWaypointsChanged() {
 		if (session != null) {
-			session.waypoints.setBuiltin(StaticMaps.builtin(session.server));
+			session.waypoints.setBuiltin(builtinFor(session.server));
 		}
+	}
+
+	/** A server's built-in waypoints; in dev mode with the dev file's new, fixed and removed ones ({@link DevMap}). */
+	static java.util.List<io.github.harrythecake.cakemap.core.Waypoint> builtinFor(String server) {
+		java.util.List<io.github.harrythecake.cakemap.core.Waypoint> list = StaticMaps.builtin(server);
+		return settings.devMode ? DevMap.edits(server).apply(list) : list;
 	}
 
 	// ---- per tick ----
@@ -149,7 +155,7 @@ public final class CakeMap {
 		if (session == null || !session.server.equals(key)) {
 			endSession();
 			session = new MapSession(key, dataRoot());
-			session.waypoints.setBuiltin(StaticMaps.builtin(key));
+			session.waypoints.setBuiltin(builtinFor(key));
 			savedWaypointRevision = session.waypoints.revision();
 			offerXaeroImport(mc);
 		}

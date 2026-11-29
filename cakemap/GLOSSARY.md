@@ -11,6 +11,10 @@
 - **Main quest giver**: a quest giver with a story, wool or major side quest (the coloured boxes of Monumenta's Quest Flowchart); light red triangle with three "!". Other quest givers: the book icon.
 - **Waypoint colour**: one of 8 swatches a player gives their own waypoint; it colours the pin, the name and the world-view text.
 - **Built-in waypoint**: one that comes with CakeMap or a resource pack (Monumenta's POIs, towns, NPCs …); it can be bookmarked or hidden, not edited.
+- **Cut / crop** (dev mode): a rectangle taken out of a shard's static map: a cut erases inside it, a crop keeps only inside it. Kept in `static-cuts.json`, applied when the static pack is saved or exported.
+- **Manual waypoint** (dev mode): a built-in waypoint the pack author adds before the wiki has it (id `manual:…`); it ships in the jar (via the wiki tool) or in a waypoint pack, and is dropped once the wiki lists the same name nearby.
+- **Waypoint fix** (dev mode): the author's correction of a wiki built-in waypoint (name, kind, place), stored by its id, or its removal.
+- **Waypoint pack**: a resource pack holding manual waypoints and waypoint fixes (`CakeMap-waypoints-<server>.zip`).
 - **Death waypoint**: added where the player died; permanent, but only the newest 5 per server stay.
 - **Circle frame**: the round minimap's border: *thick ring* (a band with N on it, inside the minimap's box) or *thin line*.
 - **Temporary waypoint**: gone when reached (within 4 blocks) or when the player leaves the server; never saved.

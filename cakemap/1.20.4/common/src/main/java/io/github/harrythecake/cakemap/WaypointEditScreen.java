@@ -19,6 +19,9 @@ public final class WaypointEditScreen extends Screen {
 	private final Waypoint original;
 	private final Waypoint w;
 	private final boolean isNew;
+	/** Dev mode: a built-in waypoint (name, place and kind only); gets the edited copy on Done. Null = the player's own. */
+	@Nullable
+	private final java.util.function.Consumer<Waypoint> builtinSave;
 	private EditBox name;
 	private EditBox x;
 	private EditBox y;
@@ -26,11 +29,18 @@ public final class WaypointEditScreen extends Screen {
 	private Component error;
 
 	public WaypointEditScreen(@Nullable Screen parent, Waypoint waypoint, boolean isNew) {
-		super(Component.translatable(isNew ? "cakemap.waypoint.new" : "cakemap.waypoint.edit"));
+		this(parent, waypoint, isNew, null);
+	}
+
+	/** {@code builtinSave} non-null: dev mode's editor for a built-in waypoint. */
+	public WaypointEditScreen(@Nullable Screen parent, Waypoint waypoint, boolean isNew, @Nullable java.util.function.Consumer<Waypoint> builtinSave) {
+		super(Component.translatable(builtinSave != null ? (isNew ? "cakemap.dev.builtin_title_new" : "cakemap.dev.builtin_title_edit")
+				: isNew ? "cakemap.waypoint.new" : "cakemap.waypoint.edit"));
 		this.parent = parent;
 		this.original = waypoint;
 		this.w = waypoint.copy();
 		this.isNew = isNew;
+		this.builtinSave = builtinSave;
 	}
 
 	private int top() {
@@ -60,6 +70,13 @@ public final class WaypointEditScreen extends Screen {
 			w.kind = all[(w.kind().ordinal() + 1) % all.length].id();
 			b.setMessage(kindLabel());
 		}).bounds(cx - 100, top + 72, 200, 20).build());
+		if (builtinSave != null) {
+			// built-in waypoints have no colour, bookmark or map choice of their own (those are each player's)
+			addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> save()).bounds(cx - 100, top + 156, 98, 20).build());
+			addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), b -> onClose()).bounds(cx + 2, top + 156, 98, 20).build());
+			setInitialFocus(name);
+			return;
+		}
 		// colour swatches (drawn over these buttons in render)
 		for (int i = 0; i < WaypointColors.PALETTE.length; i++) {
 			int c = WaypointColors.PALETTE[i];
@@ -109,6 +126,11 @@ public final class WaypointEditScreen extends Screen {
 			return;
 		}
 		w.name = name.getValue().trim();
+		if (builtinSave != null) {
+			builtinSave.accept(w);
+			onClose();
+			return;
+		}
 		MapSession s = CakeMap.session();
 		if (s == null) {
 			onClose();
@@ -130,8 +152,16 @@ public final class WaypointEditScreen extends Screen {
 		ctx.drawCenteredString(font, title, cx, top - 14, 0xFFFFFFFF);
 		ctx.drawString(font, Component.translatable("cakemap.waypoint.name"), cx - 100, top + 2, 0xFFA0A0A0);
 		ctx.drawString(font, Component.literal("X / Y / Z"), cx - 100, top + 36, 0xFFA0A0A0);
-		ctx.drawString(font, Component.translatable("cakemap.waypoint.color"), cx - 100, top + 97, 0xFFA0A0A0);
 		Icons.draw(ctx, w, cx - 116, top + 82, 16, 1F);
+		if (builtinSave != null) {
+			MapSession s = CakeMap.session();
+			ctx.drawCenteredString(font, Component.translatable("cakemap.dev.builtin_note", s == null ? "?" : s.server), cx, top + 110, 0xFFA0A0A0);
+			if (error != null) {
+				ctx.drawCenteredString(font, error, cx, top + 182, 0xFFFF7070);
+			}
+			return;
+		}
+		ctx.drawString(font, Component.translatable("cakemap.waypoint.color"), cx - 100, top + 97, 0xFFA0A0A0);
 		for (int i = 0; i < WaypointColors.PALETTE.length; i++) {
 			int c = WaypointColors.PALETTE[i];
 			int sx = swatchX(i);

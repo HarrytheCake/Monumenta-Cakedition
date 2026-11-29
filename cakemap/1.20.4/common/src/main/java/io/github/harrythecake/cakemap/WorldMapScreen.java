@@ -1,7 +1,9 @@
 package io.github.harrythecake.cakemap;
 
 import io.github.harrythecake.cakemap.core.MapSettings;
+import io.github.harrythecake.cakemap.core.BuiltinEdits;
 import io.github.harrythecake.cakemap.core.RegionData;
+import io.github.harrythecake.cakemap.core.StaticCuts;
 import io.github.harrythecake.cakemap.core.Waypoint;
 import io.github.harrythecake.cakemap.core.WaypointKind;
 import org.jetbrains.annotations.Nullable;
@@ -55,6 +57,10 @@ public final class WorldMapScreen extends Screen {
 	private static final double CROWD_RADIUS = 1.5;
 	private static final int CROWD_ROW = 20;
 	private static final int CROWD_TOP = 22;
+	/** Dev mode: the selected area as block corners {ax, az, bx, bz} (Shift+drag), or null. */
+	@Nullable
+	private int[] selection;
+	private boolean selecting;
 
 	private record Item(Component label, Runnable action) {
 	}
@@ -113,6 +119,27 @@ public final class WorldMapScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.translatable("cakemap.waypoints.title"), b -> minecraft.setScreen(new WaypointListScreen(this)))
 				.bounds(width - 4 - doneW - 4 - listW, 4, listW, 20).build());
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(width - 4 - doneW, 4, doneW, 20).build());
+		if (dev()) {
+			// dev mode's second row: cut the static map, and the two packs
+			String[] keys = {"cut", "crop", "undo", "save_pack", "waypoint_pack"};
+			Runnable[] actions = {() -> cut(StaticCuts.CUT), () -> cut(StaticCuts.CROP), this::undoCut, this::saveStaticPack, this::saveWaypointPack};
+			int bw = Math.min(120, (width - 8 - 4 * (keys.length - 1)) / keys.length);
+			for (int i = 0; i < keys.length; i++) {
+				Runnable a = actions[i];
+				addRenderableWidget(Button.builder(Component.translatable("cakemap.dev." + keys[i]), b -> a.run())
+						.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("cakemap.dev." + keys[i] + ".tooltip")))
+						.bounds(4 + i * (bw + 4), 28, bw, 20).build());
+			}
+		}
+	}
+
+	private static boolean dev() {
+		return CakeMap.settings().devMode;
+	}
+
+	/** The height of the toolbar (two rows in dev mode). */
+	private int bar() {
+		return dev() ? 52 : 28;
 	}
 
 	private Component modeLabel() {
@@ -187,7 +214,131 @@ public final class WorldMapScreen extends Screen {
 				Icons.arrow(ctx, p[0], p[1], 12, player.getYRot() + 180);
 			}
 		}
-		ctx.fill(0, 0, width, 28, 0x80000000);
+		if (dev()) {
+			drawCuts(ctx, s);
+		}
+		ctx.fill(0, 0, width, bar(), 0x80000000);
+	}
+
+	/** Dev mode: the cuts (red) and crops (cyan) made in this dimension, and the selection (yellow). */
+	private void drawCuts(GuiGraphics ctx, MapSession s) {
+		for (StaticCuts.Cut c : DevMap.cuts(s.server).of(dim)) {
+			int[] r = screenRect(c.x1(), c.z1(), c.x2(), c.z2());
+			ctx.renderOutline(r[0], r[1], r[2] - r[0], r[3] - r[1], c.op().equals(StaticCuts.CUT) ? 0xC0FF5050 : 0xC040E0FF);
+		}
+		if (selection != null) {
+			int[] r = screenRect(selection[0], selection[1], selection[2], selection[3]);
+			ctx.fill(r[0], r[1], r[2], r[3], 0x40FFD24A);
+			ctx.renderOutline(r[0], r[1], r[2] - r[0], r[3] - r[1], 0xFFFFD24A);
+			String size = Component.translatable("cakemap.dev.size", Math.abs(selection[2] - selection[0]) + 1, Math.abs(selection[3] - selection[1]) + 1).getString();
+			ctx.drawString(font, size, r[0] + 3, r[1] + 3, 0xFFFFD24A);
+		}
+	}
+
+	/** Blocks (x1, z1)..(x2, z2), both inclusive, as a screen rectangle {left, top, right, bottom}. */
+	private int[] screenRect(int x1, int z1, int x2, int z2) {
+		double[] a = view.toScreen(Math.min(x1, x2), Math.min(z1, z2));
+		double[] b = view.toScreen(Math.max(x1, x2) + 1, Math.max(z1, z2) + 1);
+		return new int[] {(int) Math.floor(Math.min(a[0], b[0])), (int) Math.floor(Math.min(a[1], b[1])),
+				(int) Math.ceil(Math.max(a[0], b[0])), (int) Math.ceil(Math.max(a[1], b[1]))};
+	}
+
+	private int[] blockAt(double mx, double my) {
+		double[] w = view.toWorld(mx, my);
+		return new int[] {(int) Math.floor(w[0]), (int) Math.floor(w[1])};
+	}
+
+	// ---- dev mode: static map cuts and the packs ----
+
+	private void cut(String op) {
+		MapSession s = CakeMap.session();
+		if (s == null) {
+			return;
+		}
+		if (selection == null) {
+			showMessage(Component.translatable("cakemap.dev.select_first"));
+			return;
+		}
+		StaticCuts.Cut c = StaticCuts.Cut.of(dim, op, selection[0], selection[1], selection[2], selection[3]);
+		DevMap.cuts(s.server).add(c);
+		if (!saveCuts(s)) {
+			return;
+		}
+		selection = null;
+		Component done = Component.translatable(op.equals(StaticCuts.CUT) ? "cakemap.dev.cut_done" : "cakemap.dev.crop_done",
+				c.x2() - c.x1() + 1, c.z2() - c.z1() + 1, dim);
+		showMessage(staticShown(s) ? done : done.copy().append(" ").append(Component.translatable("cakemap.dev.static_hidden")));
+	}
+
+	private void undoCut() {
+		MapSession s = CakeMap.session();
+		if (s == null) {
+			return;
+		}
+		StaticCuts.Cut c = DevMap.cuts(s.server).undo(dim);
+		if (c == null) {
+			showMessage(Component.translatable("cakemap.dev.nothing_to_undo"));
+			return;
+		}
+		if (saveCuts(s)) {
+			showMessage(Component.translatable("cakemap.dev.undone", Component.translatable("cakemap.dev." + c.op()),
+					c.x2() - c.x1() + 1, c.z2() - c.z1() + 1));
+		}
+	}
+
+	private boolean saveCuts(MapSession s) {
+		try {
+			DevMap.cutsChanged(s.server);
+			return true;
+		} catch (java.io.IOException e) {
+			CakeMap.LOG.error("CakeMap: saving the cuts failed", e);
+			showMessage(Component.translatable("cakemap.dev.save_failed", e.toString()));
+			return false;
+		}
+	}
+
+	private boolean staticShown(MapSession s) {
+		return CakeMap.settings().mode == MapSettings.Mode.STATIC && StaticMaps.shard(s.server, dim) != null && s.showStatic(dim);
+	}
+
+	private void saveStaticPack() {
+		MapSession s = CakeMap.session();
+		if (s != null) {
+			DevMap.saveStaticPack(s.server, DevMap::say);
+		}
+	}
+
+	private void saveWaypointPack() {
+		MapSession s = CakeMap.session();
+		if (s == null) {
+			return;
+		}
+		try {
+			java.nio.file.Path zip = DevMap.writeWaypointPack(s.server);
+			BuiltinEdits e = DevMap.edits(s.server);
+			DevMap.say(zip == null ? Component.translatable("cakemap.dev.waypoint_pack_empty")
+					: Component.translatable("cakemap.dev.waypoint_pack_saved", zip.toString(), e.newCount(), e.fixedCount(), e.removedCount()));
+		} catch (java.io.IOException ex) {
+			CakeMap.LOG.error("CakeMap: writing the waypoints pack failed", ex);
+			DevMap.say(Component.translatable("cakemap.dev.save_failed", ex.toString()));
+		}
+	}
+
+	/** Dev mode: changes the built-in waypoint edits, saves them and shows the waypoints again. */
+	private void editBuiltins(MapSession s, java.util.function.Consumer<BuiltinEdits> change) {
+		change.accept(DevMap.edits(s.server));
+		try {
+			DevMap.editsChanged(s.server);
+		} catch (java.io.IOException e) {
+			CakeMap.LOG.error("CakeMap: saving the built-in waypoint edits failed", e);
+			showMessage(Component.translatable("cakemap.dev.save_failed", e.toString()));
+		}
+	}
+
+	/** A line under the toolbar for a few seconds (also from {@link DevMap#say}). */
+	void showMessage(Component text) {
+		message = text;
+		messageUntil = System.currentTimeMillis() + 5000;
 	}
 
 	private float iconSize() {
@@ -227,11 +378,17 @@ public final class WorldMapScreen extends Screen {
 		}
 		if (crowd == null) { // the picker covers the bottom left; its own title says what to do
 			ctx.drawString(font, hint, width - hintW - 4, hintY, 0xFFB0B0B0);
+			if (dev()) {
+				Component devHint = Component.translatable("cakemap.dev.hint");
+				int dy = hintY == height - 11 ? height - 25 : height - 39;
+				ctx.fill(0, dy - 3, font.width(devHint) + 8, dy + 11, 0x80000000);
+				ctx.drawString(font, devHint, 4, dy, 0xFFFFD24A);
+			}
 		}
 		MapSession s = CakeMap.session();
 		if (s != null && StaticMaps.shard(s.server, dim) != null && !s.showStatic(dim) && CakeMap.settings().mode == MapSettings.Mode.STATIC) {
 			Component why = !s.revealed(dim) ? Component.translatable("cakemap.static.not_revealed") : Component.translatable("cakemap.static.mismatch");
-			ctx.drawCenteredString(font, why, width / 2, 32, 0xFFFFD27F);
+			ctx.drawCenteredString(font, why, width / 2, bar() + 4, 0xFFFFD27F);
 		}
 		Waypoint hovered = menu == null && crowd == null ? hoveredWaypoint(mouseX, mouseY) : null;
 		if (hovered != null) {
@@ -252,7 +409,7 @@ public final class WorldMapScreen extends Screen {
 			drawMenu(ctx, mouseX, mouseY);
 		}
 		if (message != null && System.currentTimeMillis() < messageUntil) {
-			ctx.drawCenteredString(font, message, width / 2, 44, 0xFFFFD27F);
+			ctx.drawCenteredString(font, message, width / 2, bar() + 16, 0xFFFFD27F);
 		}
 	}
 
@@ -272,7 +429,7 @@ public final class WorldMapScreen extends Screen {
 	@Nullable
 	private Waypoint hoveredWaypoint(double mx, double my) {
 		MapSession s = CakeMap.session();
-		if (s == null || my < 28) {
+		if (s == null || my < bar()) {
 			return null;
 		}
 		Waypoint best = null;
@@ -316,6 +473,14 @@ public final class WorldMapScreen extends Screen {
 				m.items.add(new Item(Component.translatable("cakemap.waypoint.delete"), () -> s.waypoints.remove(w)));
 			} else {
 				m.items.add(new Item(Component.translatable("cakemap.waypoint.hide"), () -> s.waypoints.setHidden(w, true)));
+				if (dev()) {
+					m.items.add(new Item(Component.translatable("cakemap.dev.builtin_edit"), () -> minecraft.setScreen(new WaypointEditScreen(this, w, false,
+							edited -> editBuiltins(s, e -> e.update(w.id, edited))))));
+					m.items.add(new Item(Component.translatable("cakemap.dev.builtin_remove"), () -> editBuiltins(s, e -> e.remove(w.id))));
+					if (DevMap.edits(s.server).isFixed(w.id)) {
+						m.items.add(new Item(Component.translatable("cakemap.dev.builtin_reset"), () -> editBuiltins(s, e -> e.resetFix(w.id))));
+					}
+				}
 			}
 		}
 		m.items.add(new Item(Component.translatable("cakemap.map.add_here"), () -> minecraft.setScreen(new WaypointEditScreen(this,
@@ -324,6 +489,14 @@ public final class WorldMapScreen extends Screen {
 			Waypoint t = new Waypoint(Component.translatable("cakemap.kind.player_temporary").getString(), WaypointKind.PLAYER_TEMPORARY, dim, bx, by, bz);
 			s.waypoints.add(t);
 		}));
+		if (dev()) {
+			m.items.add(new Item(Component.translatable("cakemap.dev.builtin_new"), () -> minecraft.setScreen(new WaypointEditScreen(this,
+					new Waypoint("", WaypointKind.POI, dim, bx, by, bz), true, edited -> editBuiltins(s, e -> e.addNew(edited))))));
+			int removed = DevMap.edits(s.server).removedCount();
+			if (removed > 0) {
+				m.items.add(new Item(Component.translatable("cakemap.dev.builtin_restore", removed), () -> editBuiltins(s, BuiltinEdits::restoreRemoved)));
+			}
+		}
 		menu = m;
 	}
 
@@ -399,7 +572,7 @@ public final class WorldMapScreen extends Screen {
 
 	/** {left, top, right, bottom} of the picker: the left third of the window under the toolbar. */
 	private int[] crowdBox() {
-		return new int[] {0, 28, Math.max(150, width / 3), height - 15};
+		return new int[] {0, bar(), Math.max(150, width / 3), height - 15};
 	}
 
 	private int crowdRows() {
@@ -568,7 +741,14 @@ public final class WorldMapScreen extends Screen {
 			openMenu(mx, my);
 			return true;
 		}
-		if (button == 0 && my >= 28) {
+		if (button == 0 && my >= bar() && dev() && hasShiftDown()) {
+			// dev mode: Shift+drag selects an area for Cut / Crop
+			int[] b = blockAt(mx, my);
+			selection = new int[] {b[0], b[1], b[0], b[1]};
+			selecting = true;
+			return true;
+		}
+		if (button == 0 && my >= bar()) {
 			dragging = true;
 			dragX = mx;
 			dragY = my;
@@ -581,6 +761,10 @@ public final class WorldMapScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(double mx, double my, int button) {
+		if (selecting && button == 0) {
+			selecting = false;
+			return true;
+		}
 		if (button == 0 && dragging && pressed != null && pressedMoved < 4) {
 			clickIcon(pressed);
 		}
@@ -591,6 +775,12 @@ public final class WorldMapScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+		if (selecting && button == 0 && selection != null) {
+			int[] b = blockAt(mx, my);
+			selection[2] = b[0];
+			selection[3] = b[1];
+			return true;
+		}
 		if (dragging && button == 0) {
 			pressedMoved += Math.abs(mx - dragX) + Math.abs(my - dragY);
 			double[] a = view.toWorld(dragX, dragY);
@@ -626,6 +816,10 @@ public final class WorldMapScreen extends Screen {
 			crowd = null; // Esc closes the picker first, then the map
 			return true;
 		}
+		if (selection != null && keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+			selection = null; // then the dev selection
+			return true;
+		}
 		if (CakeMap.KEYS.get("world_map").matches(keyCode, scanCode) && menu == null) {
 			onClose();
 			return true;
@@ -645,6 +839,37 @@ public final class WorldMapScreen extends Screen {
 		lastX = view.centerX;
 		lastZ = view.centerZ;
 		minecraft.setScreen(parent);
+	}
+
+	/** For the self-test: dev mode's selection (block corners). */
+	void selectForTest(int ax, int az, int bx, int bz) {
+		selection = new int[] {ax, az, bx, bz};
+	}
+
+	/** For the self-test: the Cut / Crop button. */
+	void cutForTest(String op) {
+		cut(op);
+	}
+
+	/** For the self-test: the Undo cut button. */
+	void undoForTest() {
+		undoCut();
+	}
+
+	/** For the self-test: "New built-in waypoint here" saved. */
+	void newBuiltinForTest(Waypoint w) {
+		MapSession s = CakeMap.session();
+		if (s != null) {
+			editBuiltins(s, e -> e.addNew(w));
+		}
+	}
+
+	/** For the self-test: "Remove built-in". */
+	void removeBuiltinForTest(String id) {
+		MapSession s = CakeMap.session();
+		if (s != null) {
+			editBuiltins(s, e -> e.remove(id));
+		}
 	}
 
 	/** For the self-test. */

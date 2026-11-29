@@ -25,6 +25,12 @@ public final class StaticSamples {
 		regions.put(key(rx, rz), samples);
 	}
 
+	/** A copy of one region's samples, or null. */
+	public short[] get(int rx, int rz) {
+		short[] s = regions.get(key(rx, rz));
+		return s == null ? null : s.clone();
+	}
+
 	public int size() {
 		return regions.size();
 	}

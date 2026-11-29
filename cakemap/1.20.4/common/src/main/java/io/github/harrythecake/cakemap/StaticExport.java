@@ -62,6 +62,8 @@ public final class StaticExport {
 			say.accept("CakeMap export: nothing under " + src);
 			return;
 		}
+		// dev mode's cuts and crops (static-cuts.json) are taken out here too
+		io.github.harrythecake.cakemap.core.StaticCuts cuts = io.github.harrythecake.cakemap.core.StaticCuts.load(src.resolve("static-cuts.json"));
 		String packName = "CakeMap-static-" + server;
 		Path pack = outRoot.resolve(packName);
 		deleteTree(pack);
@@ -102,6 +104,9 @@ public final class StaticExport {
 					}
 					RegionShader.Colors colors = onRender(() -> GameColors.INSTANCE.prepare(r.states(), r.biomes()));
 					int[] argb = RegionShader.shade(r, colors);
+					if (cuts.touches(dimension, rx, rz) && cuts.apply(dimension, rx, rz, argb) == 0) {
+						continue; // all of it cut away
+					}
 					Files.createDirectories(out);
 					try (NativeImage img = new NativeImage(RegionData.SIZE, RegionData.SIZE, false)) {
 						for (int z = 0; z < RegionData.SIZE; z++) {
@@ -112,7 +117,9 @@ public final class StaticExport {
 						}
 						img.writeToFile(out.resolve(rx + "_" + rz + ".png"));
 					}
-					samples.put(rx, rz, RegionShader.samples(r));
+					short[] regionSamples = RegionShader.samples(r);
+					cuts.applySamples(dimension, rx, rz, regionSamples);
+					samples.put(rx, rz, regionSamples);
 					n++;
 				}
 			}

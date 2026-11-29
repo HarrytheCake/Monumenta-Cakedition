@@ -3,6 +3,7 @@ package io.github.harrythecake.cakemap;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
+import io.github.harrythecake.cakemap.core.BuiltinEdits;
 import io.github.harrythecake.cakemap.core.RegionData;
 import io.github.harrythecake.cakemap.core.RegionShader;
 import io.github.harrythecake.cakemap.core.StaticSamples;
@@ -93,16 +94,31 @@ public class StaticMaps implements ResourceManagerReloadListener {
 			}
 		}
 		Map<String, List<Waypoint>> wps = new HashMap<>();
+		// a pack's waypoint file may also fix or remove built-in waypoints by id (BuiltinEdits: "_changed", "_removed"),
+		// applied once every file's waypoints are in
+		Map<String, List<BuiltinEdits>> fixes = new HashMap<>();
 		for (Map.Entry<ResourceLocation, List<Resource>> e : manager.listResourceStacks("cakemap/waypoints", id -> id.getPath().endsWith(".json")).entrySet()) {
 			String file = e.getKey().getPath();
 			String server = file.substring(file.lastIndexOf('/') + 1, file.length() - ".json".length());
 			for (Resource r : e.getValue()) {
 				try (InputStream in = r.open()) {
-					wps.computeIfAbsent(server, k -> new ArrayList<>()).addAll(WaypointStore.parseBuiltin(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
+					String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+					wps.computeIfAbsent(server, k -> new ArrayList<>()).addAll(WaypointStore.parseBuiltin(json));
+					BuiltinEdits fix = BuiltinEdits.parse(json);
+					if (fix.fixedCount() > 0 || fix.removedCount() > 0) {
+						fixes.computeIfAbsent(server, k -> new ArrayList<>()).add(fix);
+					}
 				} catch (IOException | RuntimeException ex) {
 					CakeMap.LOG.warn("CakeMap: built-in waypoints {} can't be read: {}", e.getKey(), ex.toString());
 				}
 			}
+		}
+		for (Map.Entry<String, List<BuiltinEdits>> f : fixes.entrySet()) {
+			List<Waypoint> list = wps.get(f.getKey());
+			for (BuiltinEdits fix : f.getValue()) {
+				list = fix.applyFixes(list);
+			}
+			wps.put(f.getKey(), list);
 		}
 		shards = found;
 		builtinWaypoints = wps;
@@ -129,17 +145,34 @@ public class StaticMaps implements ResourceManagerReloadListener {
 		return builtinWaypoints.getOrDefault(server, List.of());
 	}
 
-	/** The texture of one static region (loaded from its PNG on a worker). */
+	/** The texture of one static region (loaded from its PNG on a worker; dev mode: with the server's cuts). */
 	public static MapTextures.Tex texture(Shard shard, int rx, int rz, boolean full) {
 		ResourceLocation id = shard.tiles().get(StaticSamples.key(rx, rz));
 		if (id == null) {
 			return null;
 		}
+		io.github.harrythecake.cakemap.core.StaticCuts cuts = DevMap.activeCuts();
 		return MapTextures.get("static/" + shard.server() + "/" + shard.dimension() + "/" + rx + "_" + rz, generation, full,
-				() -> CompletableFuture.supplyAsync(() -> load(id), MapTextures.SHADE));
+				() -> CompletableFuture.supplyAsync(() -> {
+					int[] argb = read(id);
+					if (argb == null) {
+						return null;
+					}
+					if (cuts != null && cuts.touches(shard.dimension(), rx, rz)) {
+						cuts.apply(shard.dimension(), rx, rz, argb);
+					}
+					return new MapTextures.Pixels(argb, RegionShader.quarter(argb, RegionData.SIZE));
+				}, MapTextures.SHADE));
 	}
 
-	private static MapTextures.Pixels load(ResourceLocation id) {
+	/** Static textures are read again (dev mode: the cuts changed). Render thread. */
+	static void refresh() {
+		generation++;
+		MapTextures.clear("static/");
+	}
+
+	/** One static tile's pixels (ARGB, 512 x 512), or null when it can't be read. Any thread. */
+	static int[] read(ResourceLocation id) {
 		Optional<Resource> r = Minecraft.getInstance().getResourceManager().getResource(id);
 		if (r.isEmpty()) {
 			return null;
@@ -156,7 +189,7 @@ public class StaticMaps implements ResourceManagerReloadListener {
 					argb[z * RegionData.SIZE + x] = (c & 0xFF00FF00) | ((c >> 16) & 0xFF) | ((c & 0xFF) << 16);
 				}
 			}
-			return new MapTextures.Pixels(argb, RegionShader.quarter(argb, RegionData.SIZE));
+			return argb;
 		} catch (IOException e) {
 			CakeMap.LOG.warn("CakeMap: static tile {} can't be read: {}", id, e.toString());
 			return null;

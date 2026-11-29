@@ -68,9 +68,11 @@ public final class MapDraw {
 		}
 		RegionStore store = session.store(dim);
 		StaticMaps.Shard shard = session.showStatic(dim) ? StaticMaps.shard(session.server, dim) : null;
+		// dev mode with cuts: the static map alone where it has a tile, so cut areas show what the pack will hold
+		boolean cutPreview = shard != null && DevMap.activeCuts() != null;
 		for (int rz = rz0; rz <= rz1; rz++) {
 			for (int rx = rx0; rx <= rx1; rx++) {
-				MapTextures.Tex t = dynamic(session, store, dim, rx, rz, full);
+				MapTextures.Tex t = cutPreview && shard.has(rx, rz) ? null : dynamic(session, store, dim, rx, rz, full);
 				if (t != null && t.ready()) {
 					tile(m, v, world, t.id(full), rx * RegionData.SIZE, rz * RegionData.SIZE, RegionData.SIZE, t.texels(full), alpha);
 				}

@@ -494,14 +494,156 @@ final class SelfTest {
 			case 19 -> {
 				if (ticks > 80) {
 					shot(client, "worldmap-static");
-					client.setScreen(null);
 					next();
 				}
 			}
-			case 20 -> {
+			case 20, 21, 22, 23, 24, 25, 26 -> devSteps(client, session);
+			case 27 -> {
 				if (ticks > 10) {
 					CakeMap.LOG.info("CakeMap self-test: done");
 					client.stop();
+					next();
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	private static void check(String what, boolean ok) {
+		if (ok) {
+			CakeMap.LOG.info("CakeMap self-test: {}: PASS", what);
+		} else {
+			CakeMap.LOG.error("CakeMap self-test: {}: FAIL", what);
+		}
+	}
+
+	/**
+	 * Dev mode's tools on the static map loaded back in step 17 (world map open, static shown): a cut and a crop
+	 * around the player (pictures), "Save static pack" read back pixel by pixel, Undo; a new built-in waypoint
+	 * through the dev edits, the waypoints pack, removed again. Starts from no cuts and no edits; leaves none.
+	 */
+	private static void devSteps(Minecraft client, MapSession session) {
+		String server = session.server;
+		String dim = session.dimension();
+		int px = client.player.getBlockX();
+		int pz = client.player.getBlockZ();
+		switch (step) {
+			case 20 -> {
+				if (ticks > 10 && client.screen instanceof WorldMapScreen w) {
+					try {
+						java.nio.file.Files.deleteIfExists(DevMap.cutsFile(server));
+						java.nio.file.Files.deleteIfExists(DevMap.editsFile(server));
+					} catch (java.io.IOException e) {
+						CakeMap.LOG.error("CakeMap self-test: can't clear the dev files", e);
+					}
+					while (DevMap.cuts(server).undo(dim) != null) {
+						// a clean start
+					}
+					w.selectForTest(px - 40, pz - 40, px + 40, pz + 40);
+					shot(client, "dev-selection");
+					w.cutForTest(io.github.harrythecake.cakemap.core.StaticCuts.CUT);
+					check("cut recorded and saved", DevMap.cuts(server).removed(dim, px, pz) && java.nio.file.Files.isRegularFile(DevMap.cutsFile(server)));
+					next();
+				}
+			}
+			case 21 -> {
+				if (ticks > 60 && client.screen instanceof WorldMapScreen w) {
+					shot(client, "dev-cut");
+					w.selectForTest(px - 150, pz - 150, px + 150, pz + 150);
+					w.cutForTest(io.github.harrythecake.cakemap.core.StaticCuts.CROP);
+					check("crop keeps only the box", DevMap.cuts(server).removed(dim, px + 200, pz) && !DevMap.cuts(server).removed(dim, px + 100, pz));
+					next();
+				}
+			}
+			case 22 -> {
+				if (ticks == 1 && !(client.screen instanceof WorldMapScreen)) {
+					CakeMap.LOG.info("CakeMap self-test: the world map was closed ({}); opening it again", client.screen);
+					client.setScreen(new WorldMapScreen(null));
+				}
+				if (ticks > 60) {
+					shot(client, "dev-crop");
+					DevMap.saveStaticPack(server, t -> CakeMap.LOG.info("CakeMap self-test: {}", t.getString()));
+					next();
+				}
+			}
+			case 23 -> {
+				if (ticks > 5 && !DevMap.saving) {
+					java.nio.file.Path zip = DevMap.exportDir().resolve("CakeMap-static-" + server + ".zip");
+					String[] d = dim.split(":", 2);
+					int rx = Math.floorDiv(px, 512);
+					int rz = Math.floorDiv(pz, 512);
+					String tile = "assets/cakemap/cakemap/static/" + d[0] + "/" + d[1] + "/" + rx + "_" + rz + ".png";
+					try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip.toFile())) {
+						java.util.zip.ZipEntry e = z.getEntry(tile);
+						check("saved pack has the player's tile " + tile, e != null);
+						if (e != null) {
+							try (var in = z.getInputStream(e); var img = com.mojang.blaze3d.platform.NativeImage.read(in)) {
+								int cutA = (img.getPixelRGBA(Math.floorMod(px, 512), Math.floorMod(pz, 512)) >>> 24);
+								int keptX = px + 60;
+								int keptA = Math.floorDiv(keptX, 512) == rx ? (img.getPixelRGBA(Math.floorMod(keptX, 512), Math.floorMod(pz, 512)) >>> 24) : 255;
+								int outX = px + 200;
+								int outA = Math.floorDiv(outX, 512) == rx ? (img.getPixelRGBA(Math.floorMod(outX, 512), Math.floorMod(pz, 512)) >>> 24) : 0;
+								check("saved pack: cut area transparent (" + cutA + "), kept area drawn (" + keptA + "), outside the crop transparent (" + outA + ")",
+										cutA == 0 && keptA != 0 && outA == 0);
+							}
+						}
+						long tiles = z.stream().filter(x -> x.getName().endsWith(".png")).count();
+						CakeMap.LOG.info("CakeMap self-test: saved pack {} has {} tiles", zip, tiles);
+					} catch (java.io.IOException ex) {
+						check("saved pack readable: " + ex, false);
+					}
+					next();
+				}
+			}
+			case 24 -> {
+				if (client.screen instanceof WorldMapScreen w) {
+					w.undoForTest();
+					w.undoForTest();
+					check("undo twice: no cuts left", DevMap.cuts(server).of(dim).isEmpty());
+					Waypoint nw = new Waypoint("Self-test shop", WaypointKind.POI, dim, px + 5, client.player.getBlockY(), pz + 5);
+					w.newBuiltinForTest(nw);
+					Waypoint shown = session.waypoints.all().stream().filter(x -> x.builtin && x.name.equals("Self-test shop")).findFirst().orElse(null);
+					check("new built-in waypoint shown (" + (shown == null ? "-" : shown.id) + ")",
+							shown != null && shown.id.startsWith(io.github.harrythecake.cakemap.core.BuiltinEdits.MANUAL));
+					next();
+				}
+			}
+			case 25 -> {
+				if (ticks > 40) {
+					shot(client, "dev-builtin");
+					try {
+						java.nio.file.Path zip = DevMap.writeWaypointPack(server);
+						boolean ok = false;
+						if (zip != null) {
+							try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip.toFile())) {
+								var e = z.getEntry("assets/" + DevMap.WAYPOINT_NS + "/cakemap/waypoints/" + server + ".json");
+								ok = e != null && new String(z.getInputStream(e).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("Self-test shop");
+							}
+						}
+						check("waypoints pack written with the new waypoint", ok);
+					} catch (java.io.IOException ex) {
+						check("waypoints pack: " + ex, false);
+					}
+					Waypoint mine = session.waypoints.all().stream().filter(x -> x.builtin && x.name.equals("Self-test shop")).findFirst().orElse(null);
+					client.setScreen(new WaypointEditScreen(client.screen, mine, false, edited -> {
+					}));
+					next();
+				}
+			}
+			case 26 -> {
+				if (ticks > 30) {
+					shot(client, "dev-builtin-editor");
+					client.setScreen(new WorldMapScreen(null));
+					if (client.screen instanceof WorldMapScreen w) {
+						Waypoint mine = session.waypoints.all().stream().filter(x -> x.builtin && x.name.equals("Self-test shop")).findFirst().orElse(null);
+						if (mine != null) {
+							w.removeBuiltinForTest(mine.id);
+						}
+					}
+					check("new built-in waypoint removed again", DevMap.edits(server).isEmpty()
+							&& session.waypoints.all().stream().noneMatch(x -> x.name.equals("Self-test shop")));
+					client.setScreen(null);
 					next();
 				}
 			}

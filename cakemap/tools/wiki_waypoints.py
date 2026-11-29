@@ -17,6 +17,12 @@ fits its coordinates; points that fit none or several shards are left out. Witho
 and dungeon entrances are written.
 
 Writes core/src/main/resources/assets/cakemap/cakemap/waypoints/monumenta.json.
+
+Manual waypoints (CakeMap dev mode, before the wiki has them): --manual=<file> (default tools/manual/monumenta.json
+when it exists; copy <game>/cakemap/dev/monumenta.json there) merges that file: its new waypoints ("manual:" ids) are
+added unless the wiki now has one with the same name within 16 blocks in the same shard (then dropped, and listed);
+"_changed" replaces wiki waypoints by id (listed when the wiki already says the same, or the id is gone); "_removed"
+leaves ids out. --manual-only merges into the existing monumenta.json without reading the wiki.
 """
 import json
 import os
@@ -210,7 +216,105 @@ def region_hint(text):
     return best if counts[best] > 0 else None
 
 
+MANUAL_DEFAULT = os.path.join(HERE, "manual", "monumenta.json")
+SAME_PLACE = 16
+
+
+def manual_path():
+    for a in sys.argv[1:]:
+        if a.startswith("--manual="):
+            return a[len("--manual="):]
+    return MANUAL_DEFAULT if os.path.isfile(MANUAL_DEFAULT) else None
+
+
+def merge_manual(result, path):
+    """Merges a CakeMap dev file (BuiltinEdits format) into result {dim: [waypoints]}; returns a report."""
+    with open(path, encoding="utf-8") as f:
+        man = json.load(f)
+    report = []
+    dims = [k for k in result if not k.startswith("_")]
+    for dim in dims:
+        result[dim] = [w for w in result[dim] if not w["id"].startswith("manual:")]  # an earlier merge's
+    added = 0
+    for dim, entries in man.items():
+        if dim.startswith("_") or not isinstance(entries, list):
+            continue
+        for e in entries:
+            same = [w for w in result.get(dim, []) if w["name"].lower() == e["name"].lower()
+                    and abs(w["x"] - e["x"]) <= SAME_PLACE and abs(w["z"] - e["z"]) <= SAME_PLACE]
+            if same:
+                report.append("on the wiki now, dropped: %s (%s) -> %s" % (e["name"], e["id"], same[0]["id"]))
+                continue
+            result.setdefault(dim, []).append({"id": e["id"], "name": e["name"], "kind": e["kind"], "x": e["x"], "y": e["y"], "z": e["z"]})
+            added += 1
+    fixed = 0
+    for wid, fix in man.get("_changed", {}).items():
+        found = None
+        for dim in list(result):
+            if dim.startswith("_"):
+                continue
+            for w in result[dim]:
+                if w["id"] == wid:
+                    found = (dim, w)
+        if found is None:
+            report.append("fix for an id the wiki no longer has: " + wid)
+            continue
+        dim, w = found
+        new_dim = fix.get("dimension") or dim
+        new = {"id": wid, "name": fix["name"], "kind": fix["kind"], "x": fix["x"], "y": fix["y"], "z": fix["z"]}
+        if new_dim == dim and all(w[k] == new[k] for k in ("name", "kind", "x", "y", "z")):
+            report.append("fix matches the wiki now (can go): " + wid)
+            continue
+        result[dim].remove(w)
+        result.setdefault(new_dim, []).append(new)
+        fixed += 1
+    removed = 0
+    for wid in man.get("_removed", []):
+        hit = False
+        for dim in list(result):
+            if dim.startswith("_"):
+                continue
+            before = len(result[dim])
+            result[dim] = [w for w in result[dim] if w["id"] != wid]
+            hit = hit or len(result[dim]) != before
+        if hit:
+            removed += 1
+        else:
+            report.append("removed id not on the wiki any more (can go): " + wid)
+    result["_manual"] = ("plus the pack author's own entries from CakeMap dev mode (%s): %d new, %d fixed, %d removed"
+                         % (os.path.basename(path), added, fixed, removed))
+    return report
+
+
+def write(result):
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    head = {k: result[k] for k in result if k.startswith("_")}
+    body = {}
+    for dim in sorted(k for k in result if not k.startswith("_")):
+        seen = set()
+        uniq = []
+        for w in sorted(result[dim], key=lambda w: (w["kind"], w["name"])):
+            if w["id"] not in seen:
+                seen.add(w["id"])
+                uniq.append(w)
+        body[dim] = uniq
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({**head, **body}, f, ensure_ascii=False, indent="\t")
+        f.write("\n")
+
+
 def main():
+    if "--manual-only" in sys.argv:
+        path = manual_path()
+        if not path:
+            sys.exit("--manual-only needs --manual=<file> or " + MANUAL_DEFAULT)
+        with open(OUT, encoding="utf-8") as f:
+            result = json.load(f)
+        for line in merge_manual(result, path):
+            print(line)
+        write(result)
+        print("written", os.path.normpath(OUT), result["_manual"])
+        return
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     terrain = Terrain(args[0]) if args else None
     out = {}
@@ -336,17 +440,12 @@ def main():
         "_license": "CC BY-SA 4.0: this file only; the rest of CakeMap is MIT.",
     }
     for dim in sorted(out):
-        seen = set()
-        uniq = []
-        for w in sorted(out[dim], key=lambda w: (w["kind"], w["name"])):
-            if w["id"] not in seen:
-                seen.add(w["id"])
-                uniq.append(w)
-        result[dim] = uniq
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(result, f, ensure_ascii=False, indent="\t")
-        f.write("\n")
+        result[dim] = list(out[dim])
+    path = manual_path()
+    if path:
+        for line in merge_manual(result, path):
+            print(line)
+    write(result)
     counts = {}
     for dim, ws in out.items():
         for w in ws:
