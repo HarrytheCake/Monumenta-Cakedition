@@ -443,6 +443,7 @@
             "bar",
             "item",
             "inventory",
+            "effects",
             "button",
             "group"
           ]
@@ -600,9 +601,25 @@
         "slotColor": {
           "$ref": "#/definitions/color",
           "description": "inventory: the slot colour with slotBackground \"rect\""
+        },
+        "mode": {
+          "enum": [
+            "icons",
+            "names",
+            "both"
+          ],
+          "description": "effects: vanilla-style icon tiles, one line per effect (power, name, time), or the lines with a small icon (default both). Fabric/NeoForge 1.20.4 only."
+        },
+        "source": {
+          "enum": [
+            "all",
+            "vanilla",
+            "monumenta"
+          ],
+          "description": "effects: which effects: all (default), vanilla only, or only Monumenta's custom effects (read from the Unofficial Monumenta Mod; the same ones /effectlist prints)"
         }
       },
-      "description": "text, image, rect, bar, item, button or group. CakeUI checks which properties fit which type when it loads."
+      "description": "text, image, rect, bar, item, inventory, effects, button or group. CakeUI checks which properties fit which type when it loads."
     },
     "elements": {
       "type": "object",
@@ -1564,6 +1581,15 @@
             },
             "elements": {
               "$ref": "#/definitions/elements"
+            },
+            "style": {
+              "enum": [
+                "vanilla",
+                "icons",
+                "names",
+                "both"
+              ],
+              "description": "The status effects' look where vanilla draws them: vanilla (default), icons, names or both, with Monumenta's custom effects too (1.20.4). A player's own Style in the HUD editor wins."
             }
           },
           "description": "HUD: status effect icons (top right)."

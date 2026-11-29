@@ -528,6 +528,7 @@ public final class Renderer {
 			}
 			case "item" -> 16 * env.rx;
 			case "inventory" -> inventorySize(n, true);
+			case "effects" -> (word(n, "mode", "both").equals("icons") ? 124 : 160) * env.rx;
 			case "button" -> 200 * env.rx;
 			case "bar" -> 100 * env.rx;
 			default -> {
@@ -551,6 +552,7 @@ public final class Renderer {
 			}
 			case "item" -> 16 * env.ry;
 			case "inventory" -> inventorySize(n, false);
+			case "effects" -> (word(n, "mode", "both").equals("icons") ? 49 : 60) * env.ry;
 			case "button" -> 40 * env.ry;
 			case "bar" -> 8 * env.ry;
 			default -> {
@@ -764,6 +766,13 @@ public final class Renderer {
 			case "bar" -> drawBar(n, st, m, w, h, opacity);
 			case "item" -> drawItem(c, n, w, h);
 			case "inventory" -> drawInventory(c, n, w, h);
+			case "effects" -> {
+				String mode = word(n, "mode", "both");
+				// sizes in GUI pixels, like vanilla's effects (text stays sharp at any design scale)
+				EffectsDraw.draw(c.dc, new EffectsDraw.Look(mode, word(n, "source", "all"), word(n, "textAlign", "left").equals("right"), n.has("color") ? color(n, st, "color", 0xFFFFFFFF) : 0,
+						bool(n, "shadow", true), length(n, st, "gap", Env.AXIS_NONE, w, h, 1), n.has("background") ? color(n, st, "background", 0) : 0,
+						(float) opacity), w, h);
+			}
 			default -> {
 				if (n.has("background")) {
 					int bg = Paint.withAlpha(color(n, st, "background", 0), opacity);

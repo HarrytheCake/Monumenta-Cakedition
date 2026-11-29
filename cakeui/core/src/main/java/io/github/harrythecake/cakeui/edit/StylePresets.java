@@ -21,7 +21,19 @@ public final class StylePresets {
 			"mountHealth", List.of("vanilla", "bar", "number", "barNumber"),
 			"experience", List.of("vanilla", "slim", "level"));
 
+	/**
+	 * The status effects' looks (an {@code effects} element: icons, names or both). Kept out of {@link #STYLES}
+	 * because only 1.20.4 draws that element; editors there use {@link #stylesOf}.
+	 */
+	public static final String EFFECTS_PORT = "statusEffects";
+	public static final List<String> EFFECT_STYLES = io.github.harrythecake.cakeui.model.Loader.EFFECT_STYLES;
+
 	private StylePresets() {
+	}
+
+	/** A port's styles where the effects element exists (1.20.4), or null when the port has none. */
+	public static List<String> stylesOf(String port) {
+		return port.equals(EFFECTS_PORT) ? EFFECT_STYLES : STYLES.get(port);
 	}
 
 	public static String key(String port) {
@@ -53,6 +65,9 @@ public final class StylePresets {
 	public static JsonObject element(String port, String style) {
 		if (port.equals("experience")) {
 			return experience(style);
+		}
+		if (port.equals(EFFECTS_PORT)) {
+			return effects(style);
 		}
 		Look l = LOOKS.get(port);
 		if (l == null) {
@@ -90,6 +105,17 @@ public final class StylePresets {
 		JsonObject t = text("{player.level}", "#80ff20", "player.survival && player.level > 0");
 		t.addProperty("size", "9px");
 		return t;
+	}
+
+	/** Status effects where vanilla's icons were, growing leftwards from the right edge (the editor anchors it there). */
+	private static JsonObject effects(String style) {
+		JsonObject e = new JsonObject();
+		e.addProperty("type", "effects");
+		e.addProperty("mode", style);
+		e.addProperty("textAlign", "right");
+		e.addProperty("width", style.equals("icons") ? "124px" : "160px");
+		e.addProperty("height", style.equals("icons") ? "49px" : "60px");
+		return e;
 	}
 
 	private static JsonObject group(String arrange, String w, String h) {

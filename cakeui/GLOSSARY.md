@@ -100,6 +100,14 @@ _Avoid_: Alignment, docking
 A ready-made replacement look for a HUD port (for example health as a bar), made of ordinary elements the player can then edit.
 _Avoid_: Skin (that is a button's look), theme
 
+**Effects element**:
+The element type `effects`: the player's status effects as icons, names or both, vanilla's plus Monumenta's custom effects (read from the Unofficial Monumenta Mod). A layout places it, or the status effects port's **style** draws it in vanilla's place.
+_Avoid_: potion HUD, buff bar
+
+**Custom effect**:
+One of Monumenta's own effects (Damage Dealt, Knockback Resistance …), which `/effectlist` prints and the server sends to UMM; not a vanilla mob effect, so vanilla's HUD never shows it.
+_Avoid_: Monumenta effect (ambiguous: Monumenta also gives vanilla effects)
+
 **Movable**:
 Something another mod places on the HUD itself (a chat window, a minimap) that the HUD editor moves and maybe resizes through that mod, which keeps storing its place.
 _Avoid_: Widget, draggable

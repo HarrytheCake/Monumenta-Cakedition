@@ -296,7 +296,7 @@ public final class HudEditorScreen extends Screen {
 			return m != null && m.box(width, height) != null;
 		}
 		PortEdit styled = effective(name);
-		if (styled != null && styled.style != null && StylePresets.STYLES.containsKey(name)) {
+		if (styled != null && styled.style != null && !styled.style.equals("vanilla") && StylePresets.stylesOf(name) != null) {
 			return false;
 		}
 		if (name.startsWith(HudEdits.ELEMENT)) {
@@ -365,7 +365,7 @@ public final class HudEditorScreen extends Screen {
 		if (StylePresets.portOf(name) != null) {
 			String port = StylePresets.portOf(name);
 			PortEdit pe = effective(port);
-			return label(port).copy().append(" (").append(Component.translatable("cakeui.editor.style." + (pe == null || pe.style == null ? "vanilla" : pe.style))).append(")");
+			return label(port).copy().append(" (").append(Component.translatable("cakeui.editor.style." + currentStyle(port, pe))).append(")");
 		}
 		if (name.startsWith(HudEdits.ADDED)) {
 			PortEdit e = effective(name);
@@ -707,7 +707,7 @@ public final class HudEditorScreen extends Screen {
 			openCrosshairMenu(mx, my);
 			return;
 		}
-		String stylePort = StylePresets.STYLES.containsKey(name) ? name : StylePresets.portOf(name);
+		String stylePort = StylePresets.stylesOf(name) != null ? name : StylePresets.portOf(name);
 		if (stylePort != null) {
 			openStyleMenu(name, stylePort, mx, my);
 			return;
@@ -739,8 +739,8 @@ public final class HudEditorScreen extends Screen {
 	private void openStyleMenu(String name, String port, double mx, double my) {
 		openPieceMenu(name, mx, my);
 		PortEdit pe = effective(port);
-		String current = pe == null || pe.style == null ? "vanilla" : pe.style;
-		List<String> styles = StylePresets.STYLES.get(port);
+		String current = currentStyle(port, pe);
+		List<String> styles = StylePresets.stylesOf(port);
 		String next = styles.get((styles.indexOf(current) + 1) % styles.size());
 		menu.add(0, new MenuItem(Component.translatable("cakeui.editor.menu.style", Component.translatable("cakeui.editor.style." + current)), () -> {
 			checkpoint();
@@ -749,14 +749,30 @@ public final class HudEditorScreen extends Screen {
 		menuY = Math.min(my, height - menu.size() * ITEM_H - 4);
 	}
 
-	/** Switches a port's look: a preset hides the vanilla piece and adds one element where it was. */
-	private void applyStyle(String port, String style) {
+	/** Self-test: what the "Saving:" button does, without the button (dev mode starts on the layout). */
+	void saveTargetForTest(HudEditor.Target t) {
+		HudEditor.setTarget(t);
+		edits = HudEditor.editingMap();
+		rebuildWidgets();
+	}
+
+	/** The style a port shows: the player's own, else (status effects) the layout's "style", else vanilla. */
+	private static String currentStyle(String port, @org.jetbrains.annotations.Nullable PortEdit pe) {
+		if (pe != null && pe.style != null) {
+			return pe.style;
+		}
+		return port.equals(StylePresets.EFFECTS_PORT) ? HudPart.layoutEffectStyle() : "vanilla";
+	}
+
+	/** Switches a port's look: a preset hides the vanilla piece and adds one element where it was (package-private: self-test). */
+	void applyStyle(String port, String style) {
 		Box where = screenBox(port);
 		PortEdit pe = edit(port);
 		String key = StylePresets.key(port);
 		PortEdit old = edits.remove(key);
 		if (style.equals("vanilla")) {
-			pe.style = null;
+			// over a layout that styles the status effects, "vanilla" must be said explicitly (else the layout's look returns)
+			pe.style = port.equals(StylePresets.EFFECTS_PORT) && !HudPart.layoutEffectStyle().equals("vanilla") ? "vanilla" : null;
 			pe.hide = null;
 			selected = port;
 			return;

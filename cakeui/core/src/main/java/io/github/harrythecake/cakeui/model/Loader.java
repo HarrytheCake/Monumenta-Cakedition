@@ -765,17 +765,23 @@ public final class Loader {
 		checkWords(node, file);
 	}
 
-	private static final Map<String, List<String>> WORDS = Map.of(
-			"anchor", PropKinds.ANCHORS,
-			"origin", PropKinds.ANCHORS,
-			"arrange", List.of("none", "row", "column"),
-			"align", List.of("start", "center", "end"),
-			"textAlign", List.of("left", "center", "right"),
-			"fit", List.of("stretch", "contain", "cover", "tile"),
-			"frameLayout", List.of("vertical", "horizontal"),
-			"direction", List.of("right", "left", "up", "down"),
-			"gradient", List.of("vertical", "horizontal"),
-			"layer", List.of("back", "front"));
+	/** The statusEffects port's looks ("vanilla" = vanilla's icons); the others draw an effects element. */
+	public static final List<String> EFFECT_STYLES = List.of("vanilla", "icons", "names", "both");
+
+	private static final Map<String, List<String>> WORDS = Map.ofEntries(
+			Map.entry("anchor", PropKinds.ANCHORS),
+			Map.entry("origin", PropKinds.ANCHORS),
+			Map.entry("arrange", List.of("none", "row", "column")),
+			Map.entry("align", List.of("start", "center", "end")),
+			Map.entry("textAlign", List.of("left", "center", "right")),
+			Map.entry("fit", List.of("stretch", "contain", "cover", "tile")),
+			Map.entry("frameLayout", List.of("vertical", "horizontal")),
+			Map.entry("direction", List.of("right", "left", "up", "down")),
+			Map.entry("gradient", List.of("vertical", "horizontal")),
+			Map.entry("layer", List.of("back", "front")),
+			Map.entry("mode", List.of("icons", "names", "both")),
+			Map.entry("source", List.of("all", "vanilla", "monumenta")),
+			Map.entry("style", EFFECT_STYLES));
 
 	/** Fixed-word properties (anchor, fit, …) are checked at load when they are constant. */
 	void checkWords(Node node, String file) {
@@ -1150,6 +1156,8 @@ public final class Loader {
 				|| (containerScreen && (name.equals("title") || name.equals("inventoryTitle")));
 		// a container screen's panel: its size and place are the screen's own (imageWidth/Height, leftPos/topPos), so slots follow
 		boolean panel = containerScreen && name.equals("panel");
+		// the HUD's status effects: a look of its own (icons / names / both) instead of vanilla's icons
+		boolean effects = partId.equals("hud") && name.equals("statusEffects");
 		// the loading screen's lines: their colour (several lines, so no single replacement text)
 		boolean colored = version || (name.equals("text") && partId.equals("loading_screen"));
 		for (Map.Entry<String, JValue> e : o.map.entrySet()) {
@@ -1158,6 +1166,11 @@ public final class Loader {
 			int kl = o.keyLine(key);
 			if (splash && key.equals("list")) {
 				port.splashes = readSplashList(part, v, file);
+				continue;
+			}
+			if (effects && key.equals("style")) {
+				setPortProp(port, key, PropKinds.Kind.WORD, v, file, kl);
+				checkWords(port, file);
 				continue;
 			}
 			if (splash && key.equals("mixVanilla")) {
@@ -1190,6 +1203,9 @@ public final class Loader {
 				}
 				if (colored) {
 					all.add("color");
+				}
+				if (effects) {
+					all.add("style");
 				}
 				if (panel) {
 					all.add("width");

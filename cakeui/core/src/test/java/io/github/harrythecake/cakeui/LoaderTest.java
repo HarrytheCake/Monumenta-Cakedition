@@ -288,6 +288,37 @@ class LoaderTest {
 	}
 
 	@Test
+	void statusEffectsStyleAndTheEffectsElement() throws IOException {
+		write("window.json5", "{ format: 1, design: [640, 360] }");
+		write("hud/layout.json5", """
+				{
+				  ports: {
+				    statusEffects: { style: "names" },
+				    hotbar: { style: "icons" },
+				    bossBars: { },
+				  },
+				  elements: {
+				    fx: { type: "effects", mode: "icons", source: "monumenta", textAlign: "right", gap: 2, color: "#ffffff", shadow: false },
+				    bad: { type: "effects", mode: "list", source: "mine" },
+				    wrong: { type: "text", text: "x", mode: "icons" },
+				  },
+				}
+				""");
+		Layout l = Loader.load(dir).layout();
+		Node hud = l.part("hud");
+		assertNotNull(hud.ports.get("statusEffects").prop("style"), problems(l));
+		assertTrue(hasProblem(l, "hud/layout.json5", 4, "'style' isn't a setting of the hotbar port"), problems(l));
+		assertTrue(hasProblem(l, "hud/layout.json5", 9, "'mode' can't be 'list'"), problems(l));
+		assertTrue(hasProblem(l, "hud/layout.json5", 9, "'source' can't be 'mine'"), problems(l));
+		assertTrue(hasProblem(l, "hud/layout.json5", 10, "'mode' isn't a property of text"), problems(l));
+		assertEquals(4, l.problems.list().size(), problems(l));
+
+		write("hud/layout.json5", "{ ports: { statusEffects: { style: 'tiles' } } }");
+		l = Loader.load(dir).layout();
+		assertTrue(hasProblem(l, "hud/layout.json5", 1, "'style' can't be 'tiles'"), problems(l));
+	}
+
+	@Test
 	void containerScreensAreKeyedByMenuId() throws IOException {
 		write("window.json5", "{ format: 1, design: [640, 360] }");
 		write("container/declaration.json5", "{ constants: { frame: '#3a2a1a' } }");

@@ -78,6 +78,7 @@ public final class AddedElements {
 			case "bar" -> new double[] {80, 5};
 			case "item" -> new double[] {16, 16};
 			case "inventory" -> new double[] {18, 75};
+			case "effects" -> "icons".equals(element.has("mode") ? element.get("mode").getAsString() : "") ? new double[] {124, 49} : new double[] {160, 60};
 			default -> new double[] {32, 32};
 		};
 	}

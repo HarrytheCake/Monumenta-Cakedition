@@ -54,6 +54,8 @@ public final class HudPart {
 		boolean outerOpen;
 		@Nullable
 		String boundsBefore;
+		/** statusEffects only: the layout's look ("style": icons / names / both); "vanilla" = vanilla's icons. */
+		String effectStyle = "vanilla";
 
 		Port(@Nullable Node node) {
 			this.node = node;
@@ -87,6 +89,7 @@ public final class HudPart {
 
 	/** Start of InGameHud.render: reads every mentioned port once. */
 	public static void beginFrame(GuiGraphics ctx) {
+		EffectSources.beginHud();
 		if (!benchOff && !migrated) {
 			migrated = true;
 			HudEditor.migrate(ctx.guiWidth(), ctx.guiHeight());
@@ -115,6 +118,9 @@ public final class HudPart {
 				p.y = r.length(n, null, "y", Env.AXIS_Y, width, height, 0);
 				p.scale = r.number(n, "scale", 1);
 				p.opacity = (float) r.number(n, "opacity", 1);
+				if (e.getKey().equals(io.github.harrythecake.cakeui.edit.StylePresets.EFFECTS_PORT)) {
+					p.effectStyle = r.word(n, "style", "vanilla");
+				}
 				PORTS.put(e.getKey(), p);
 			}
 		}
@@ -143,7 +149,9 @@ public final class HudPart {
 				p.opacity = edit.opacity;
 				p.elementAlpha = edit.opacity;
 			}
-			if (edit.style != null) {
+			if ("vanilla".equals(edit.style)) {
+				p.effectStyle = "vanilla"; // the player's vanilla icons over a layout's effects style
+			} else if (edit.style != null) {
 				p.styled = true;
 				p.hide = true;
 			}
@@ -153,10 +161,33 @@ public final class HudPart {
 		}
 	}
 
+	/** The active layout's look for the status effects ("style" on the statusEffects port), or "vanilla". */
+	static String layoutEffectStyle() {
+		Node part = part();
+		Node n = part == null ? null : part.ports.get(io.github.harrythecake.cakeui.edit.StylePresets.EFFECTS_PORT);
+		Renderer r = Ui.renderer();
+		return n == null || r == null ? "vanilla" : r.word(n, "style", "vanilla");
+	}
+
 	/** End of the HUD: what was measured this frame becomes the known place of each piece. */
 	public static void endFrame() {
 		if (active) {
 			HudBounds.endFrame();
+		}
+		EffectSources.endHud();
+	}
+
+	/** The statusEffects port in the layout's style (unless the player chose a style of their own in the editor). */
+	private static boolean effectsStyled(String name, Port p) {
+		return !p.styled && !p.effectStyle.equals("vanilla") && name.equals(io.github.harrythecake.cakeui.edit.StylePresets.EFFECTS_PORT);
+	}
+
+	/** The vanilla piece, or for statusEffects with a layout style the effects in that style, in vanilla's place. */
+	private static void drawPiece(String name, Port p, GuiGraphics ctx, Runnable vanilla) {
+		if (effectsStyled(name, p)) {
+			io.github.harrythecake.cakeui.render.EffectsDraw.drawPort(ctx, p.effectStyle, ctx.guiWidth());
+		} else {
+			vanilla.run();
 		}
 	}
 
@@ -202,7 +233,7 @@ public final class HudPart {
 			if (p.opacity != 1) {
 				ctx.setColor(1, 1, 1, p.opacity);
 			}
-			vanilla.run();
+			drawPiece(name, p, ctx, vanilla);
 			if (p.opacity != 1) {
 				ctx.setColor(1, 1, 1, 1);
 			}
@@ -227,6 +258,11 @@ public final class HudPart {
 		Port p = port(name);
 		if (p == null) {
 			return false;
+		}
+		if (!p.hide && effectsStyled(name, p)) {
+			piece(name, ctx, pivotX, pivotY, false, () -> {
+			}); // the layout's style instead of NeoForge's overlay
+			return true;
 		}
 		p.shown = true;
 		HudBounds.hooked(name);

@@ -135,7 +135,7 @@ Game values include `time`, `mouse.x`/`mouse.y` (−1…1 from the centre), `scr
 }
 ```
 
-- **Types:** `text`, `image` (nine-slice `slice`, `fit` stretch/contain/cover/tile, sprite sheets with `frames` + `fps`), `rect` (gradients with `color2`, `outline`), `bar` (`value` 0…1), `item` (`item: "minecraft:diamond"`), `button`, `group`.
+- **Types:** `text`, `image` (nine-slice `slice`, `fit` stretch/contain/cover/tile, sprite sheets with `frames` + `fps`), `rect` (gradients with `color2`, `outline`), `bar` (`value` 0…1), `item` (`item: "minecraft:diamond"`), `inventory`, `effects` (the player's status effects, see [HUD](#hud)), `button`, `group`.
 - **Place:** `anchor` (9 points), `origin`, `x`, `y`, `width`, `height`. Containers (`group`, `button`, subwindows) can also stack children with `arrange: "row" | "column"`, `gap`, `padding` and `align`.
 - **Look:** `opacity`, `visible`, `order`, `layer` (`back` or `front` of the vanilla buttons).
 - **Small windows:** Minecraft's Chinese, Japanese and Korean glyphs are 16×16 pixel art and break up when drawn small, so text containing them is never drawn smaller than vanilla's GUI scale 2 (it may then be larger than in your design). For an icon that must stay inside its box, set `readable: false`. Layout TTF fonts are always drawn at the design size.
@@ -190,6 +190,15 @@ A button is named by its label's translation key (`menu.multiplayer`), its text,
 },
 "elements": { … },   // the HUD's own elements and subwindows (layer back = under the hotbar, front = on top)
 ```
+
+**Status effects** (1.20.4): `"statusEffects": { "style": "icons" }` draws them in vanilla's place as `icons` (vanilla's tiles), `names` (one line each: power, name, time left) or `both` (the lines with a small icon); `vanilla` (default) leaves vanilla's icons. Unlike vanilla's, these also show **Monumenta's custom effects** (the ones `/effectlist` prints) when the Unofficial Monumenta Mod is installed: CakeUI reads UMM's list (which Monumenta keeps up to date), and while CakeUI shows them UMM's own effect text is left out, so nothing shows twice. Custom effects borrow a vanilla icon where one fits (Damage Dealt → Strength, Speed → Speed or Slowness …) or get a letter badge, with a green (good) or red (bad) frame. Anywhere else, use the element:
+
+```json5
+"fx": { "type": "effects", "mode": "names", "source": "monumenta", "anchor": "left", "origin": "left", "x": "4px",
+        "width": "160px", "height": "60px", "textAlign": "left", "gap": "1px", "background": "#00000060" },
+```
+
+`mode` icons / names / both (default both); `source` all (default) / vanilla / monumenta; `textAlign` left / right (which side the effects line up from); `color` (names; default white, light red for bad ones), `background` (behind each line), `gap`, `shadow`. Sizes are in GUI pixels like vanilla's, so text stays sharp. On 1.21.1 and 26.1.2 the element loads but draws nothing yet.
 
 Use `px` for HUD sizes: they match vanilla's HUD at every GUI scale. A piece the layout doesn't name stays exactly as vanilla (or another mod) draws it; a mod that replaces a piece entirely (say, the health and hunger bars) also takes it out of CakeUI's hands. Values: `hud.actionbar`, `hud.title`, `hud.subtitle`, `hud.hidden` (F1), and the `player.*` values. Nothing is drawn with F1.
 
@@ -287,6 +296,7 @@ In a world, open **Mod Menu → CakeUI → Edit HUD…** (or bind the "Edit HUD"
   - **Show only when** (advanced) hides the element unless a condition is true, e.g. `player.health < 10`.
 - The layout's own HUD elements appear as "Layout: name" and can be moved like the rest.
 - **Style** (right-click health, hunger, armor, air, mount health or XP): show it as a bar, a number or both (XP: a slim bar or just the level). The vanilla piece is replaced by an element you can move and edit; Delete brings vanilla's back.
+- **Status effects** (right-click them → Style, 1.20.4): icons, names or icons + names, with Monumenta's custom effects too (see [HUD](#hud)). Your choice wins over the layout's; "vanilla" over a layout that styles them brings vanilla's icons back. **Edit…** chooses which effects (all, vanilla only, Monumenta's only), which side they line up from, colour, background and gap.
 - **Crosshair** (right-click it → Style): dot, cross, circle or your own image, with size, gap, thickness, colour and "invert" (like vanilla: visible on any background). The attack-cooldown indicator always stays.
 - **Item** and **Inventory** elements show your own slots: the held item, your armor, the hotbar as a grid … with counts, durability and cooldown each on or off.
 - Images can be **animated GIF or WebP**; they play at the file's own speed. Big animations are scaled down to fit (at most 512 px a side, 8 million pixels for all frames) and load in the background, so they appear a moment later.
@@ -443,6 +453,7 @@ CakeUI 0.5.0, Minecraft 1.20.4 (other versions stay at 4 or 3). First user: Cake
 | 3D tilt (`rotateX`, `rotateY`, `z`) | true perspective | true perspective | drawn as the closest flat (affine) shape: it turns and shrinks, without foreshortening |
 | `opacity` on a vanilla piece's port | yes | yes | only where CakeUI passes the colour (text lines, the inventory panel, the launch logo); other vanilla pieces are shown or hidden |
 | `item` elements on the first main menu | yes | yes | appear once the game's data is loaded (after the first world) |
+| `effects` element, `statusEffects` `style`, its editor Style | Fabric, NeoForge (Monumenta's custom effects: Fabric, with UMM) | loads, draws nothing | loads, draws nothing |
 
 On NeoForge the game launching screen (`game_launch`) shows on resource reloads (F3+T, resource packs) and, on 26.1.2, at start too; on 1.20.4 and 1.21.1 NeoForge's own loading screen covers the first start. The main menu's `version` port has no effect on NeoForge, which draws its own branding lines.
 

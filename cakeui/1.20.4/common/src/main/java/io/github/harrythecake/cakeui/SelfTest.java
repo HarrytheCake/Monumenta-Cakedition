@@ -286,6 +286,13 @@ final class SelfTest {
 						p.getInventory().add(new ItemStack(Items.BREAD, 12));
 						p.getInventory().add(new ItemStack(Items.TORCH, 64));
 					}
+					if (p != null && Boolean.getBoolean("cakeui.selftest.effects")) {
+						// -Dcakeui.selftest.effects=true: a few effects for the statusEffects port's pictures
+						p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 20 * 600, 1));
+						p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 20 * 45));
+						p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 20 * 90));
+						p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, -1));
+					}
 					if (p != null) {
 						p.setXRot(8);
 						p.connection.teleport(p.getX(), p.getY(), p.getZ(), 135, 8);
@@ -310,9 +317,120 @@ final class SelfTest {
 			}
 		} else if (lookTicks == 150) {
 			SHOT.accept(client, "cakeui-look-pause-hover.png");
-		} else if (lookTicks == 155) {
+		} else if (lookTicks == 155 && !Boolean.getBoolean("cakeui.selftest.effects")) {
 			client.options.pauseOnLostFocus = pauseOnLostFocus;
 			done(client);
+		} else if (lookTicks >= 155) {
+			effectsTick(client, lookTicks - 155);
+		}
+		if (lookTicks == 2 && Boolean.getBoolean("cakeui.selftest.effects")) {
+			ummTestEffects();
+		}
+	}
+
+	/**
+	 * -Dcakeui.selftest.effects=true (look mode): the effects' styles. With the Unofficial Monumenta Mod's jar in
+	 * run/mods, three made-up custom effects go into UMM's own list (as Monumenta's packets would put them) and
+	 * UMM's effect overlay is switched on, to check that CakeUI shows them and UMM's overlay stays away meanwhile.
+	 * Then the HUD editor: Style "icons" for the status effects, Done, the HUD; Style back to "vanilla", Done.
+	 */
+	private static void effectsTick(Minecraft client, int t) {
+		if (t == 1) {
+			client.setScreen(null);
+		} else if (t == 5) {
+			HudEditorScreen ed = new HudEditorScreen(null);
+			client.setScreen(ed);
+			ed.saveTargetForTest(HudEditor.Target.PERSONAL);
+		} else if (t == 30) {
+			SHOT.accept(client, "cakeui-look-effects-editor.png");
+			if (client.screen instanceof HudEditorScreen ed) {
+				ed.applyStyle(io.github.harrythecake.cakeui.edit.StylePresets.EFFECTS_PORT, "icons");
+			}
+		} else if (t == 50) {
+			SHOT.accept(client, "cakeui-look-effects-editor-icons.png");
+			if (client.screen instanceof HudEditorScreen ed) {
+				ed.done();
+			}
+		} else if (t == 70) {
+			SHOT.accept(client, "cakeui-look-effects-hud-icons.png");
+			PortEdit pe = HudEditor.current().get(io.github.harrythecake.cakeui.edit.StylePresets.EFFECTS_PORT);
+			check("Style icons saved for the status effects", pe != null && "icons".equals(pe.style));
+			check("the icons preset element exists", HudEditor.current().containsKey(io.github.harrythecake.cakeui.edit.StylePresets.key("statusEffects")));
+			StringBuilder names = new StringBuilder();
+			for (var e : EffectSources.current()) {
+				names.append(e.custom() ? "[custom] " : "").append(e.power()).append(e.power().isEmpty() ? "" : " ").append(e.name()).append(' ').append(e.time())
+						.append(e.icon() == null ? " (badge " + e.badge() + ")" : " (" + e.icon() + ")").append(e.good() ? " good" : " bad").append("; ");
+			}
+			CakeUI.LOGGER.info("CakeUI self-test: effects now: {}", names);
+			Boolean umm = ummOverlayEnabled();
+			if (umm != null) {
+				check("UMM's own effect overlay setting is back after the HUD frame", umm);
+				check("UMM's custom effects reach CakeUI", EffectSources.current().stream().anyMatch(io.github.harrythecake.cakeui.effects.EffectEntry::custom));
+			}
+		} else if (t == 72) {
+			HudEditorScreen ed = new HudEditorScreen(null);
+			client.setScreen(ed);
+			ed.saveTargetForTest(HudEditor.Target.PERSONAL);
+		} else if (t == 90) {
+			if (client.screen instanceof HudEditorScreen ed) {
+				ed.applyStyle(io.github.harrythecake.cakeui.edit.StylePresets.EFFECTS_PORT, "vanilla");
+				ed.done();
+			}
+		} else if (t == 110) {
+			SHOT.accept(client, "cakeui-look-effects-hud-vanilla.png");
+			PortEdit pe = HudEditor.current().get(io.github.harrythecake.cakeui.edit.StylePresets.EFFECTS_PORT);
+			boolean layoutStyled = !HudPart.layoutEffectStyle().equals("vanilla");
+			check("Style vanilla " + (layoutStyled ? "stored over the layout's style" : "clears the style"),
+					layoutStyled ? pe != null && "vanilla".equals(pe.style) : pe == null || pe.style == null);
+			check("the preset element is gone", !HudEditor.current().containsKey(io.github.harrythecake.cakeui.edit.StylePresets.key("statusEffects")));
+		} else if (t == 115) {
+			client.options.pauseOnLostFocus = pauseOnLostFocus;
+			done(client);
+		}
+	}
+
+	private static void check(String what, boolean ok) {
+		if (ok) {
+			CakeUI.LOGGER.info("CakeUI self-test: {}: PASS", what);
+		} else {
+			CakeUI.LOGGER.error("CakeUI self-test: {}: FAIL", what);
+		}
+	}
+
+	private static final String UMM = "ch.njol.unofficialmonumentamod.";
+
+	/** UMM's options.effect_enabled now, or null without UMM. */
+	@Nullable
+	private static Boolean ummOverlayEnabled() {
+		try {
+			Class<?> client = Class.forName(UMM + "UnofficialMonumentaModClient");
+			Object options = client.getField("options").get(null);
+			return options.getClass().getField("effect_enabled").getBoolean(options);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return null;
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void ummTestEffects() {
+		try {
+			Class<?> client = Class.forName(UMM + "UnofficialMonumentaModClient");
+			Object options = client.getField("options").get(null);
+			options.getClass().getField("effect_enabled").setBoolean(options, true);
+			Object overlay = client.getField("effectOverlay").get(null);
+			overlay.getClass().getMethod("updatingFromPackets").invoke(overlay); // else UMM rebuilds the list from the tab list
+			java.lang.reflect.Field f = overlay.getClass().getDeclaredField("effects");
+			f.setAccessible(true);
+			java.util.List<Object> list = (java.util.List<Object>) f.get(overlay);
+			java.lang.reflect.Constructor<?> c = Class.forName(UMM + "features.effects.Effect").getConstructor(String.class, float.class, int.class, boolean.class);
+			list.add(c.newInstance("Damage Dealt", 10f, 95_000, true));
+			list.add(c.newInstance("Knockback Resistance", 20f, 300_000, true));
+			list.add(c.newInstance("Speed", -15f, 7_000, true));
+			CakeUI.LOGGER.info("CakeUI self-test: 3 test effects put into UMM's effect list, UMM's overlay on");
+		} catch (ClassNotFoundException e) {
+			CakeUI.LOGGER.info("CakeUI self-test: no UMM in run/mods, vanilla effects only");
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			CakeUI.LOGGER.error("CakeUI self-test: UMM test effects failed (FAIL)", e);
 		}
 	}
 

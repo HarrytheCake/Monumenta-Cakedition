@@ -220,6 +220,27 @@ public final class HudElementScreen extends Screen {
 				y += ROW;
 				y = sizeRow(x, y);
 			}
+			case "effects" -> {
+				// the look (icons / names / both) is the port's "Style" in the editor's menu
+				addRenderableWidget(CycleButton.<String>builder(s -> Component.translatable("cakeui.element.effects.source." + s))
+						.withValues(List.of("all", "vanilla", "monumenta"))
+						.withInitialValue(str("source").isEmpty() ? "all" : str("source"))
+						.create(x, y, w, 18, Component.translatable("cakeui.element.effects.source"), (b, v) -> set("source", v)));
+				y += ROW;
+				addRenderableWidget(CycleButton.<String>builder(s -> Component.translatable("cakeui.element.effects.align." + s))
+						.withValues(List.of("left", "right"))
+						.withInitialValue(str("textAlign").equals("right") ? "right" : "left")
+						.create(x, y, w, 18, Component.translatable("cakeui.element.effects.align"), (b, v) -> set("textAlign", v)));
+				y += ROW;
+				y = sizeRow(x, y);
+				y = scaleRow(x, y);
+				y = field("color", "cakeui.element.color", x, y, 80, false, false);
+				y = field("background", "cakeui.element.background", x, y, 80, false, false);
+				y = field("gap", "cakeui.element.gap", x, y, 40, false, false);
+				addRenderableWidget(CycleButton.onOffBuilder(!str("shadow").equals("false"))
+						.create(x, y, 80, 18, Component.translatable("cakeui.element.shadow"), (b, v) -> set("shadow", v)));
+				y += ROW;
+			}
 			default -> {
 			}
 		}
