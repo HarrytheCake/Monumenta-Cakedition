@@ -9,7 +9,8 @@ import io.github.harrythecake.cakemonu.quest.AdvancementInfo;
 import io.github.harrythecake.cakemonu.quest.Bridges;
 import io.github.harrythecake.cakemonu.quest.Quest;
 import io.github.harrythecake.cakemonu.quest.QuestActions;
-import io.github.harrythecake.cakemonu.quest.QuestBookPages;
+import io.github.harrythecake.cakemonu.quest.QuestFlow;
+import io.github.harrythecake.cakemonu.quest.QuestFlowScreen;
 import io.github.harrythecake.cakemonu.quest.QuestHud;
 import io.github.harrythecake.cakemonu.quest.QuestListScreen;
 import io.github.harrythecake.cakemonu.quest.QuestStatus;
@@ -96,40 +97,53 @@ final class QuestSelfTest {
 				check(Quests.status(CREW) == QuestStatus.DONE, "crew done");
 				check(Quests.status("the-staff") == QuestStatus.AVAILABLE, "the staff available (" + Quests.status("the-staff") + ")");
 				check(Quests.status("the-staff-2") == QuestStatus.LOCKED, "the staff? locked (" + Quests.status("the-staff-2") + ")");
-				check(Bridges.bookAvailable(), "CakeBook's book API found");
 				check(Bridges.mapAvailable(), "CakeMap's track API found");
 				check(Bridges.wikiAvailable(), "CakeWiki installed");
 				check(Bridges.hudAvailable(), "CakeUI installed");
-				QuestActions.untrack();
-				QuestActions.openBook(crew);
+				QuestActions.stopAll();
+				QuestActions.openQuests(crew);
 				next();
 			}
 			case 1 -> {
 				if (ticks == 20) {
-					shot(mc, "book");
+					shot(mc, "flow");
 				}
 				if (ticks < 30) {
 					return;
 				}
-				check(mc.screen != null && mc.screen.getClass().getSimpleName().equals("BookScreen"), "CakeBook open at the quest ("
-						+ (mc.screen == null ? null : mc.screen.getClass().getName()) + ")");
-				String page = QuestActions.bookFiles().get(lang(mc) + "/" + QuestBookPages.path(crew) + ".md");
-				check(page != null && page.contains("cakemonu:hud/" + CREW) && page.contains("cakemonu:track/" + CREW)
-						&& page.contains("cakemonu:wiki/" + CREW) && page.contains("CC BY-SA 4.0"), "quest page has the actions and the credit");
-				QuestActions.handle("hud/" + CREW); // what a click on "Track in HUD" runs
+				QuestFlowScreen flow = mc.screen instanceof QuestFlowScreen f ? f : null;
+				check(flow != null, "quest flowchart open (" + (mc.screen == null ? null : mc.screen.getClass().getName()) + ")");
+				if (flow == null) {
+					finish(mc);
+					return;
+				}
+				check(flow.chosen() == crew && flow.shownGraph().indexOf(CREW) >= 0, "opened at the quest, in tab " + flow.view());
+				// a click on another quest's box, as a player would: it becomes the chosen one
+				check(flow.clickNode("the-staff-2") || flow.clickNode("the-staff"), "a click on a box chooses that quest");
+				QuestActions.handle("hud/" + CREW); // what "Track in HUD" runs
 				check(CREW.equals(QuestActions.tracker().quest()) && QuestActions.tracker().step() == -1, "tracker follows the giver");
-				page = QuestActions.bookFiles().get(lang(mc) + "/" + QuestBookPages.path(crew) + ".md");
-				check(page.contains("cakemonu:untrack"), "page now offers Stop tracking");
 				next();
 			}
 			case 2 -> {
 				if (ticks == 20) {
-					shot(mc, "book-tracked");
+					shot(mc, "flow-chosen");
 				}
-				if (ticks < 30) {
+				if (ticks == 25 && mc.screen instanceof QuestFlowScreen f) {
+					f.showView("King's Valley");
+				}
+				if (ticks == 40) {
+					shot(mc, "flow-valley");
+				}
+				if (ticks == 45 && mc.screen instanceof QuestFlowScreen f) {
+					f.showView(QuestFlow.MAIN);
+				}
+				if (ticks == 60) {
+					shot(mc, "flow-main");
+				}
+				if (ticks < 65) {
 					return;
 				}
-				check(mc.screen != null && mc.screen.getClass().getSimpleName().equals("BookScreen"), "book still open after the action");
+				check(mc.screen instanceof QuestFlowScreen f && f.view().equals(QuestFlow.MAIN), "tabs switch");
 				mc.setScreen(null);
 				next();
 			}
@@ -182,14 +196,16 @@ final class QuestSelfTest {
 				}
 				check(mc.screen instanceof QuestListScreen, "quest list screen open");
 				mc.setScreen(null);
-				QuestActions.untrack();
+				check(QuestActions.anythingTracked(), "something tracked before Stop all");
+				QuestActions.stopAll(); // what "Stop all tracking" runs
 				next();
 			}
 			case 6 -> {
 				if (ticks < 5) {
 					return;
 				}
-				check(QuestHud.state() == null, "tracker stopped");
+				check(QuestHud.state() == null, "Stop all: HUD tracker stopped");
+				check(!QuestActions.anythingTracked() && !Bridges.mapUntrack(), "Stop all: nothing of the quests left on CakeMap");
 				finish(mc);
 			}
 			default -> {

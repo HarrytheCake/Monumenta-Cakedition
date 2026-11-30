@@ -74,9 +74,16 @@ public final class SettingsScreen extends Screen {
 		addRenderableWidget(back);
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), btn -> onClose())
 				.bounds(width / 2 + bw / 2 + 6, y, bw, 20).build());
-		// the quest helper (CakeBook's quest book, else CakeMonu's own list)
-		addRenderableWidget(Button.builder(Component.translatable("cakemonu.settings.quests"), btn -> QuestActions.openBook(null))
+		// the quest helper: the flowchart, and Stop all tracking (HUD tracker + what a quest put on CakeMap)
+		addRenderableWidget(Button.builder(Component.translatable("cakemonu.settings.quests"), btn -> QuestActions.openQuests(null))
 				.bounds(width - 86, 6, 80, 20).build());
+		Button stopAll = Button.builder(Component.translatable("cakemonu.quests.action.stopAll"), btn -> {
+					QuestActions.stopAll();
+					init();
+				}).bounds(width - 86 - 4 - 110, 6, 110, 20)
+				.tooltip(Tooltip.create(Component.translatable("cakemonu.quests.tip.stopAll"))).build();
+		stopAll.active = QuestActions.anythingTracked();
+		addRenderableWidget(stopAll);
 	}
 
 	private Component message() {

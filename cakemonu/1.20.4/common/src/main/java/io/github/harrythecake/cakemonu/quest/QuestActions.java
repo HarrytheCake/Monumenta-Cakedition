@@ -4,7 +4,6 @@ import io.github.harrythecake.cakemonu.CakeMonu;
 import io.github.harrythecake.cakemonu.platform.Services;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
@@ -12,13 +11,14 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What a press on a quest does (book link, list-screen button): track it on CakeMap (or show its coordinates in chat),
- * follow it with the HUD tracker (CakeUI), open its wiki page in CakeWiki. One press, one action; messages go to the
- * player's own chat window only; nothing is ever sent to the server. Render thread.
+ * What a press on a quest does (flowchart or list-screen button): track it on CakeMap (or show its coordinates in
+ * chat), follow it with the HUD tracker (CakeUI), open its wiki page in CakeWiki, stop all quest tracking. One press,
+ * one action; messages go to the player's own chat window only; nothing is ever sent to the server. Render thread.
  */
 public final class QuestActions {
 	private static QuestTracker tracker = new QuestTracker();
-	private static boolean book;
+	/** A quest place was tracked on CakeMap this session (Stop all tracking then asks CakeMap to undo it). */
+	private static boolean mapTracked;
 
 	private QuestActions() {
 	}
@@ -27,11 +27,9 @@ public final class QuestActions {
 		return Services.PLATFORM.configDir().resolve(CakeMonu.MOD_ID).resolve("quest-tracker.json");
 	}
 
-	/** Reads the tracker and offers the quest book to CakeBook (when it has the API). Once, at client start. */
+	/** Reads the tracker. Once, at client start. */
 	public static void init() {
 		loadTracker();
-		book = Bridges.registerBook(QuestBookPages.BOOK, QuestActions::bookFiles, QuestBookPages.SCHEME, QuestActions::handle);
-		Quests.onChange(() -> Bridges.refreshBook(QuestBookPages.BOOK));
 	}
 
 	public static QuestTracker tracker() {
@@ -55,30 +53,21 @@ public final class QuestActions {
 		}
 	}
 
-	/** The quest book's files for CakeBook, in the game's language. */
-	public static Map<String, String> bookFiles() {
+	/** Opens the quest flowchart (next tick, so a command's chat screen has closed), at {@code q} when given. */
+	public static void openQuests(@Nullable Quest q) {
 		Minecraft mc = Minecraft.getInstance();
-		String lang = mc.getLanguageManager().getSelected();
-		boolean server = Quests.knowsAdvancements();
-		QuestBookPages.Options o = new QuestBookPages.Options(Bridges.mapAvailable(), Bridges.wikiAvailable(), Bridges.hudAvailable(),
-				tracker.quest(), tracker.step(), server, Quests.matched());
-		return QuestBookPages.files(Quests.data(), Quests.statuses(), I18n::get, lang, o);
+		mc.tell(() -> mc.setScreen(new QuestFlowScreen(null, q)));
 	}
 
-	/** Opens the quest book (CakeBook) at a page, else CakeMonu's own list. */
-	public static void openBook(@Nullable Quest q) {
-		if (book && Bridges.openBook("book:" + QuestBookPages.BOOK + (q == null ? "" : "/" + QuestBookPages.path(q)))) {
-			return;
-		}
-		Minecraft mc = Minecraft.getInstance();
-		mc.tell(() -> mc.setScreen(new QuestListScreen(null, q)));
-	}
-
-	/** A {@code cakemonu:} link from the book: {@code track/<id>[/<step>]}, {@code hud/<id>[/<step>]}, {@code wiki/<id>}, {@code untrack}. */
+	/** An action by name: {@code track/<id>[/<step>]}, {@code hud/<id>[/<step>]}, {@code wiki/<id>}, {@code untrack}, {@code stopall}. */
 	public static void handle(String rest) {
 		String[] parts = rest.split("/");
 		if (parts[0].equals("untrack")) {
 			untrack();
+			return;
+		}
+		if (parts[0].equals("stopall")) {
+			stopAll();
 			return;
 		}
 		Quest q = parts.length > 1 ? Quests.data().get(parts[1]) : null;
@@ -112,6 +101,7 @@ public final class QuestActions {
 		String dim = q.dimension() != null ? q.dimension() : currentDimension();
 		String result = Bridges.mapTrack(dim, p.x(), p.y(), p.z(), name, step < 0 ? q.cakemapId() : "");
 		if (!result.isEmpty()) {
+			mapTracked = true;
 			say(Component.translatable("cakemonu.quests.msg.map", name));
 			return;
 		}
@@ -138,6 +128,28 @@ public final class QuestActions {
 		saveTracker();
 		Quests.changed();
 		say(Component.translatable("cakemonu.quests.msg.untracked"));
+	}
+
+	/** Anything a quest press is tracking now: the HUD tracker, or a place on CakeMap set this session. */
+	public static boolean anythingTracked() {
+		return tracker.quest() != null || mapTracked;
+	}
+
+	/**
+	 * Stop all tracking: the HUD tracker stops, and CakeMap drops the place a quest press tracked (its temporary quest
+	 * waypoint goes; a built-in giver waypoint is only untracked). The player's own waypoints and anything they
+	 * tracked themselves afterwards are left alone (CakeMap's API checks that).
+	 */
+	public static void stopAll() {
+		boolean hud = tracker.quest() != null;
+		if (hud) {
+			tracker.track(null, -1);
+			saveTracker();
+		}
+		boolean map = mapTracked && Bridges.mapUntrack();
+		mapTracked = false;
+		Quests.changed();
+		say(Component.translatable(hud || map ? "cakemonu.quests.msg.stoppedAll" : "cakemonu.quests.msg.nothingTracked"));
 	}
 
 	/** The quest's page in CakeWiki (CakeWiki's own client command); without CakeWiki nothing happens. */

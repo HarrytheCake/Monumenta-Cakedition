@@ -57,7 +57,7 @@ final class CakeMonuCommands {
 				.then(ClientCommandManager.literal("advancements").executes(ctx -> dumpAdvancements(ctx.getSource())))
 				.then(ClientCommandManager.literal("quests")
 						.executes(ctx -> {
-							QuestActions.openBook(null); // CakeBook's quest book, else CakeMonu's own list (next tick)
+							QuestActions.openQuests(null); // the quest flowchart (next tick)
 							return 1;
 						})
 						.then(ClientCommandManager.literal("list").executes(ctx -> {
@@ -66,7 +66,7 @@ final class CakeMonuCommands {
 							return 1;
 						}))
 						.then(ClientCommandManager.literal("untrack").executes(ctx -> {
-							QuestActions.untrack();
+							QuestActions.stopAll();
 							return 1;
 						}))
 						.then(ClientCommandManager.literal("match")
