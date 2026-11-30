@@ -6,7 +6,8 @@ Health bars over mobs and players, for Minecraft 1.20.4 (Fabric). Made for the
 - A bar over each mob within 32 blocks, coloured from green to red as its health drops, with the health in numbers.
 - Players and bosses too; armor stands not. Full-health mobs are shown (can be turned off).
 - Absorption shows as a yellow frame and number. Servers only send it for players, so mobs on a server never show it.
-- No bar for invisible mobs or for mobs behind a wall.
+- No bar for mobs behind a wall, or for invisible mobs, unless they wear armor, hold something or glow (then the bar
+  gets a purple frame: on Monumenta such mobs still fight you).
 - Cheap in crowded places: the wall check runs every 5 ticks per mob instead of every frame, the text is rebuilt only
   when the health changes, and all bars are drawn together after the mobs (two batches per frame).
 
@@ -28,11 +29,18 @@ can ship one as `cakedisplay/bar.json5`. Designs are worked out only when a mob'
 
 ## Settings
 
-Mod Menu → CakeDisplay, or `/cakedisplay`. `/cakedisplay reload` reads `config/cakedisplay/config.json5` again; `/cakedisplay help` lists the commands (all client-side, never sent to the server).
+Mod Menu → CakeDisplay, or `/cakedisplay`. **Which mobs…** has the switches for monsters, neutral mobs, animals,
+players, bosses and armor stands, the invisible/glowing rules and the purple frame, own distances for players and bosses,
+and two lists of mobs that never get a bar: **types** (`villager`, `minecraft:armor_stand`) and **names** (`*Decoy`,
+`Training*`, case ignored; `*` at the start or end matches any text). The **+** next to each list adds the mob in your
+crosshair. `/cakedisplay reload` reads `config/cakedisplay/config.json5` again; `/cakedisplay help` lists the commands (all client-side, never sent to the server).
 The custom style's size and colours are in that file. With [CakeConfighub](https://github.com/HarrytheCake/CakeConfighub)
 installed, its switches are there too.
 
 Needs Fabric API. Running it next to another mob health bar mod draws two bars.
+
+**Trying it out:** `tools/make_test_world.py` builds a single-player world, "CakeDisplay Test", with every case on a
+sky platform (NoAI mobs, a sign in front of each) and `/function cdtest:hurt`, `cdtest:heal`, `cdtest:reset`.
 
 ## License
 

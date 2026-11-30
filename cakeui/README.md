@@ -24,7 +24,11 @@ On Minecraft 1.20.4 the settings start with the **layout list**: **Vanilla (no l
 
 Controls → CakeUI has two unbound keys: **Reload layout**, and **Show button ids** (dev mode).
 
-Commands (0.5.0; client-side only, never sent to the server): `/cakeui` opens the settings, `/cakeui reload` reads the settings and the layout again (like the Reload layout key), `/cakeui help` lists them in chat.
+Commands (0.5.0; client-side only, never sent to the server): `/cakeui` opens the settings, `/cakeui reload` reads the settings and the layout again (like the Reload layout key), `/cakeui help` lists them in chat. On 1.20.4 also, for the status effects:
+
+- `/cakeui effects` lists the effects you have now (the hidden ones too, each with what to type to hide it) and your hidden list.
+- `/cakeui effects hide <effect>` / `/cakeui effects show <effect>` (or `show all`): leave an effect out of CakeUI's effects display, or bring it back. Vanilla effects by name or id (`Night Vision`, `minecraft:night_vision`, any level), Monumenta's custom effects by name. Saved for you in `config/cakeui/effects.json`; vanilla's own icons (style "vanilla") are not changed.
+- `/cakeui effects fake sample` adds nine made-up effects to try a HUD with (good and bad, vanilla and custom, long names, some without an end); `fake good|bad <seconds> <name> [+10%]` adds one custom effect, `fake vanilla <id> <seconds> [level]` a vanilla one (0 seconds = no end), `fake clear` removes them. Made-up effects are only on your screen and end when you leave the world.
 
 ## A layout folder
 
@@ -135,7 +139,7 @@ Game values include `time`, `mouse.x`/`mouse.y` (−1…1 from the centre), `scr
 }
 ```
 
-- **Types:** `text`, `image` (nine-slice `slice`, `fit` stretch/contain/cover/tile, sprite sheets with `frames` + `fps`), `rect` (gradients with `color2`, `outline`), `bar` (`value` 0…1), `item` (`item: "minecraft:diamond"`), `inventory`, `effects` (the player's status effects, see [HUD](#hud)), `button`, `group`.
+- **Types:** `text`, `image` (nine-slice `slice`, `fit` stretch/contain/cover/tile, sprite sheets with `frames` + `fps`), `rect` (gradients with `color2`, `outline`), `bar` (`value` 0…1), `item` (`item: "minecraft:diamond"`), `inventory`, `effects` (the player's status effects, see [HUD](#hud)), `tablist` (the tab list's header/footer, see [HUD](#hud)), `button`, `group`.
 - **Place:** `anchor` (9 points), `origin`, `x`, `y`, `width`, `height`. Containers (`group`, `button`, subwindows) can also stack children with `arrange: "row" | "column"`, `gap`, `padding` and `align`.
 - **Look:** `opacity`, `visible`, `order`, `layer` (`back` or `front` of the vanilla buttons).
 - **Small windows:** Minecraft's Chinese, Japanese and Korean glyphs are 16×16 pixel art and break up when drawn small, so text containing them is never drawn smaller than vanilla's GUI scale 2 (it may then be larger than in your design). For an icon that must stay inside its box, set `readable: false`. Layout TTF fonts are always drawn at the design size.
@@ -199,6 +203,16 @@ A button is named by its label's translation key (`menu.multiplayer`), its text,
 ```
 
 `mode` icons / names / both (default both); `source` all (default) / vanilla / monumenta; `textAlign` left / right (which side the effects line up from); `color` (names; default white, light red for bad ones), `background` (behind each line), `gap`, `shadow`. Sizes are in GUI pixels like vanilla's, so text stays sharp. On 1.21.1 and 26.1.2 the element loads but draws nothing yet.
+
+**AppleSkin** (1.20.4, Fabric): while the layout hides or restyles the `hunger` or `health` port (or you chose a Style for it in the HUD editor), CakeUI switches off AppleSkin's overlays for that bar (saturation outline, exhaustion, food previews), so nothing is drawn over your own bars. With vanilla's bars, moved or faded, AppleSkin draws as usual.
+
+**Tab list** (1.20.4): the `tablist` element shows the lines the server puts above (header) and below (footer) the player list when you hold Tab, colours kept:
+
+```json5
+"tab": { "type": "tablist", "show": "footer", "anchor": "top", "origin": "top", "y": "2px", "background": "#00000060" }
+```
+
+`show` both (default) / header / footer; `textAlign` left / center / right; `color` (for text the server left unstyled), `background` (behind each line), `gap`, `shadow`. The pieces are game values too, for your own texts: `tab.proxy`, `tab.shard`, `tab.timerName`, `tab.timer`, `tab.total` (players, from "Total players: N", else the list's count), `tab.players`, `tab.header`, `tab.footer`. On Monumenta: `{tab.shard} · {tab.total} online · {tab.timerName} {tab.timer}`. Empty while the server sends none.
 
 Use `px` for HUD sizes: they match vanilla's HUD at every GUI scale. A piece the layout doesn't name stays exactly as vanilla (or another mod) draws it; a mod that replaces a piece entirely (say, the health and hunger bars) also takes it out of CakeUI's hands. Values: `hud.actionbar`, `hud.title`, `hud.subtitle`, `hud.hidden` (F1), and the `player.*` values. Nothing is drawn with F1.
 
@@ -289,7 +303,7 @@ In a world, open **Mod Menu → CakeUI → Edit HUD…** (or bind the "Edit HUD"
 - **Previews** shows boxes for pieces that aren't on screen right now (boss bars, titles, the tab list …) so you can place them too.
 - **Done** saves, **Cancel** (or Esc twice) throws the changes away, **Ctrl+Z / Ctrl+Y** undo and redo.
 
-- **Right-click empty space** to add your own **text, box, bar or image**. Right-click it and choose **Edit…** to change it:
+- **Right-click empty space** to add your own **text, box, bar or image** (1.20.4 also **Tab info**: the tab list's lines, see [HUD](#hud)). Right-click it and choose **Edit…** to change it:
   - Text can show live game values: `{fps} fps`, `{fmt(player.x, 0)} {fmt(player.z, 0)}`. The **Game values** field filters a few quick buttons; **All…** opens every value with its current reading.
   - A bar's value is a number from 0 to 1, e.g. `player.health / player.maxHealth`.
   - Images are PNG files in `config/cakeui/images/` (**Folder…** opens it).
@@ -454,6 +468,8 @@ CakeUI 0.5.0, Minecraft 1.20.4 (other versions stay at 4 or 3). First user: Cake
 | `opacity` on a vanilla piece's port | yes | yes | only where CakeUI passes the colour (text lines, the inventory panel, the launch logo); other vanilla pieces are shown or hidden |
 | `item` elements on the first main menu | yes | yes | appear once the game's data is loaded (after the first world) |
 | `effects` element, `statusEffects` `style`, its editor Style | Fabric, NeoForge (Monumenta's custom effects: Fabric, with UMM) | loads, draws nothing | loads, draws nothing |
+| `tablist` element, `tab.*` values, `/cakeui effects` | Fabric, NeoForge | loads, draws nothing (no `tab.*`, no command) | loads, draws nothing (no `tab.*`, no command) |
+| AppleSkin's overlays off under a hidden/styled hunger or health bar | Fabric | no | no |
 
 On NeoForge the game launching screen (`game_launch`) shows on resource reloads (F3+T, resource packs) and, on 26.1.2, at start too; on 1.20.4 and 1.21.1 NeoForge's own loading screen covers the first start. The main menu's `version` port has no effect on NeoForge, which draws its own branding lines.
 

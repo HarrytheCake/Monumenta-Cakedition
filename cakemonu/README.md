@@ -20,9 +20,9 @@ CakeMonu changes how UMM's ability bar is drawn, so it only does that for UMM ve
 
 Every Monumenta quest from the [Monumenta Wiki](https://monumenta.wiki.gg/) (180 quests, read 2026-11-25) is built into CakeMonu: where it starts (the quest giver, town and coordinates), what it needs first, its steps as the quest compass says them, and its rewards. CakeMonu works offline and sends nothing; your own progress comes from your advancements on the server.
 
-- `/cakemonu quests` (or **Quests…** in CakeMonu's settings) opens the **Monumenta quests** book in [CakeBook](https://github.com/HarrytheCake/CakeBook) 0.2.0 or newer: an overview, the main quests in the order of the Quest Flowchart, one chapter per region, one page per quest. Without CakeBook it opens CakeMonu's own quest list (search, filter by status).
+- `/cakemonu quests` (or **Quests…** in CakeMonu's settings) opens the **quest flowchart**: a tab for the main story and one per region; each quest is a box coloured by its status, with lines from the quests it needs. Click a quest for its details on the right; every quest before it lights up in gold, what it unlocks in aqua. Small boxes on the left are quests from another region (a click opens them there). Drag to move, scroll to zoom, type in the search box and press Enter to jump. **List** shows every quest as a list instead (search, filter by status).
 - Each quest shows ✔ done, ○ available (everything it needs is done), ✖ locked (something it needs isn't done) or ? unknown (CakeMonu can't tell yet).
-- One press on a quest: **Track on the map** makes the giver (or a step's place) [CakeMap](https://github.com/HarrytheCake/CakeMap)'s tracked waypoint; without CakeMap it writes the coordinates into your chat. **Track in HUD** (with [CakeUI](https://github.com/HarrytheCake/CakeUI)) shows a small tracker with the quest, the place, the distance and an arrow; move it in CakeUI's HUD editor. **Wiki page** opens the quest in [CakeWiki](https://github.com/HarrytheCake/CakeWiki).
+- One press on a quest: **Track on the map** makes the giver (or a step's place) [CakeMap](https://github.com/HarrytheCake/CakeMap)'s tracked waypoint; without CakeMap it writes the coordinates into your chat. **Track in HUD** (with [CakeUI](https://github.com/HarrytheCake/CakeUI)) shows a small tracker with the quest, the place, the distance and an arrow; move it in CakeUI's HUD editor. **Wiki page** opens the quest in [CakeWiki](https://github.com/HarrytheCake/CakeWiki). **Stop all tracking** stops the HUD tracker and removes the place a quest put on CakeMap (your own waypoints stay).
 - Layout makers: the tracker's state is in CakeUI game values `cakemonu.quest.tracked`, `.name`, `.target`, `.region`, `.status`, `.step`, `.x`, `.y`, `.z`, `.sameWorld`, `.distance`, `.direction`.
 - `/cakemonu advancements` writes every advancement your client knows to `cakemonu/advancements-<date>.json` in the game folder (to find which advancements mark quests) and, from it, suggested quest ↔ advancement pairs to `cakemonu/quest-matches-<date>.json`; `/cakemonu quests match <file>` does the second part again for an older file.
 
@@ -34,9 +34,9 @@ Client-side only (never sent to the server). `/cakemonu help` lists them in chat
 |---|---|
 | `/cakemonu` | UMM ability icon settings |
 | `/cakemonu reload` | reads the ability icon places again |
-| `/cakemonu quests` | the quest book (CakeBook), else the quest list |
+| `/cakemonu quests` | the quest flowchart |
 | `/cakemonu quests list` | the quest list |
-| `/cakemonu quests untrack` | stops the HUD quest tracker |
+| `/cakemonu quests untrack` | stops all quest tracking (HUD tracker and map) |
 | `/cakemonu quests match <file>` | quest match suggestions from an older advancement file |
 | `/cakemonu advancements` | every advancement your client knows to a file, plus quest match suggestions |
 | `/cakemonu help` | this list |
