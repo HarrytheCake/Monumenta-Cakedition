@@ -140,9 +140,14 @@ entry is commented out until it does.
 - **Kinds** (`BarRules.Kind`, `HealthBars.kind`): player, boss, armor stand, then `Enemy` = hostile (endermen and
   zombified piglins count as hostile), `NeutralMob` = neutral, else passive; switches `showOnHostile/Neutral/Passive`.
 - **Distance per kind**: `maxDistancePlayers`, `maxDistanceBosses` (0 = `maxDistance`).
-- **Hide list** (core `HideList`, `hideList` array in the file, a text field on the page): entity types
-  (`minecraft:villager` or `villager`) or plain custom names, case ignored, `*` at the start/end; answers cached per
-  name (core) and per entity while its name component is the same object (`HealthBars.HIDDEN`, cleared every 5 s).
+- **Hide lists, types and names apart** (author, 2026-12-01: "separate the entity type and entity name for easier
+  configuration"): `hideTypes` (`minecraft:villager` or `villager`) and `hideNames` (plain custom names, case ignored,
+  `*` at the start/end) in the file; core `HideList(types, names)`; answers cached per name (core) and per entity while
+  its name component is the same object (`HealthBars.HIDDEN`, cleared every 5 s). A file with the old single
+  `hideList` is split once (`HideList.splitOld`: lower-case id-looking entries = types, the rest names) and written
+  back as the two lists. On the page: two fields side by side, each with a **+** that adds the mob in the crosshair
+  (its type, or its name; the world keeps picking while the screen is open); entries that aren't a known entity type
+  turn the field red with "Not an entity type: …" under it.
 - **Settings**: players/bosses/armor stands moved off the main page; **"Which mobs…"** (`MobsScreen`, edits the main
   screen's copy, saved by its Done) holds the 9 switches, the two distances and the hide list. CakeConfighub map: the
   new switches and distances (not markColor/hideList).
@@ -150,6 +155,21 @@ entry is commented out until it does.
   invisible husk with a helmet (bar, purple frame), an invisible glowing husk (bar), a husk named "Practice Decoy" with
   `*Decoy` on the in-memory hide list (no bar), and shoots `cakedisplay-settings-mobs.png`; **PASS 2026-12-01**
   (husks get `ArmorItems:[{},{},{},{}]` so a random spawn helmet can't change the result).
+
+## Test world (2026-12-01, author's request)
+
+`tools/make_test_world.py <template world> <saves folder>` (with `tools/nbt.py`, a minimal level.dat editor) makes
+**"CakeDisplay Test"**: a copy of a 1.20.4 world (the dev smoke world) with level.dat set to creative + cheats, normal
+difficulty, the start at 0 200 -6 facing south (the host player entry moved there with an empty inventory: without it
+1.20.4 put a fresh player at 0 0 0 underground), and a datapack `cdtest` that builds a sky arena at y 200 on first
+open (`#minecraft:load`, guarded by the score `#built cdtest`): rows of NoAI mobs with a sign in front of each:
+monsters with different health (husks and wither skeletons, which don't burn), invisible ones (nothing worn = no bar,
+helmet, sword, glowing, a glowing visible one), kinds (wolf, iron golem, bee, cow, villager, armor stand), named mobs
+for the hide lists (Practice Decoy, Training Dummy, gold Elite Guard, villager Shopkeeper, Angry Spirit, pig Bacon), a
+husk behind a wall, a NoAI Wither, and husks at about 20/30/40/50/70 blocks. Functions `cdtest:hurt` (every test mob
+-2), `cdtest:heal`, `cdtest:reset`. Checked in the dev client 2026-12-01 (`-Dcakedisplay.selftest=shot`: two
+screenshots of the world as it is, nothing else). Installed in the test instance's saves. Players' bars need LAN or a
+server.
 
 ## Matching the look (2026-11-24)
 

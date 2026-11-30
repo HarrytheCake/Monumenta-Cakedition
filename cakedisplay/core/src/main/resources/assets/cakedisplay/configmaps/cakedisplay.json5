@@ -1,5 +1,5 @@
 // CakeDisplay's settings on CakeConfighub (ADR 0013). Shipped in CakeDisplay's jar. The custom style's size and colours
-// stay in the file, and so do markColor and hideList.
+// stay in the file, and so do markColor, hideTypes and hideNames.
 {
   format: 1, mod: "cakedisplay", versions: "*", file: "config/cakedisplay/config.json5", type: "json5",
   title: "cakedisplay.config.title",

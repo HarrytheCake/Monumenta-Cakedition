@@ -49,6 +49,26 @@ final class SelfTest {
 		if (ticks == -2 || mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) {
 			return;
 		}
+		if (MODE.equals("shot")) {
+			// "=shot": no scene of its own, only pictures of the world as it is (e.g. the CakeDisplay Test world)
+			mc.options.pauseOnLostFocus = false;
+			if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+				mc.setScreen(null);
+			}
+			waited++;
+			if (waited == 140) {
+				shot(mc, "cakedisplay-shot-1.png");
+			} else if (waited == 150 && mc.player != null) {
+				mc.player.setXRot(4);
+				mc.player.setYRot(0);
+			} else if (waited == 170) {
+				shot(mc, "cakedisplay-shot-2.png");
+			} else if (waited == 190) {
+				CakeDisplay.LOGGER.info("CakeDisplay self-test done (shot)");
+				ticks = -2;
+			}
+			return;
+		}
 		if (ticks == -1) {
 			mc.options.pauseOnLostFocus = false;  // a window in the background must not stop the test at the pause menu
 			if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
@@ -142,7 +162,7 @@ final class SelfTest {
 		if (MODE.equals("reference")) {
 			CakeDisplay.config().enabled = false;
 		}
-		CakeDisplay.config().hideList = new ArrayList<>(List.of("*Decoy"));  // in memory only, never saved
+		CakeDisplay.config().hideNames = new ArrayList<>(List.of("*Decoy"));  // in memory only, never saved
 		String[] commands = {
 				"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set noon", "weather clear",
 				"fill 0 199 0 20 199 20 minecraft:smooth_stone", "fill 0 200 0 20 206 20 minecraft:air",

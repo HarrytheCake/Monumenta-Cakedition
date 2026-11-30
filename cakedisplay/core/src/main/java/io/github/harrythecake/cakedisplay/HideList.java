@@ -7,22 +7,36 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
- * Mobs that never get a bar: each entry is an entity type ("minecraft:villager", or "villager" for Minecraft's own) or
- * a custom name as plain text (Monumenta's named mobs), case ignored; {@code *} at the start and/or end of a name entry
- * matches any text there ("*Decoy", "Training*", "*Spirit*"). Built once per config; answers are cached per name.
+ * Mobs that never get a bar, in two lists (author, 2026-12-01: types and names apart, easier to set up):
+ * <ul>
+ * <li><b>types</b>: entity type ids, "minecraft:villager" or just "villager" (Minecraft's own);</li>
+ * <li><b>names</b>: custom names as plain text (Monumenta's named mobs), case ignored; {@code *} at the start and/or
+ * end matches any text there ("*Decoy", "Training*", "*Spirit*").</li>
+ * </ul>
+ * Built once per config; name answers are cached.
  */
 public final class HideList {
-	public static final HideList EMPTY = new HideList(List.of());
+	public static final HideList EMPTY = new HideList(List.of(), List.of());
+	/** What an entity type id looks like ("villager", "minecraft:iron_golem", "mymod:thing"). */
+	public static final Pattern TYPE_ID = Pattern.compile("[a-z0-9_.-]+(:[a-z0-9_./-]+)?");
 
-	private final Set<String> exact = new HashSet<>();
+	private final Set<String> types = new HashSet<>();
+	private final Set<String> exactNames = new HashSet<>();
 	private final List<String[]> wild = new ArrayList<>();  // {text, mode}: mode "s" starts, "e" ends, "c" contains
 	private final Map<String, Boolean> names = new HashMap<>();
 	private final boolean empty;
 
-	public HideList(List<String> entries) {
-		for (String raw : entries == null ? List.<String>of() : entries) {
+	public HideList(List<String> typeEntries, List<String> nameEntries) {
+		for (String raw : typeEntries == null ? List.<String>of() : typeEntries) {
+			String id = typeId(raw);
+			if (id != null) {
+				types.add(id);
+			}
+		}
+		for (String raw : nameEntries == null ? List.<String>of() : nameEntries) {
 			if (raw == null) {
 				continue;
 			}
@@ -43,28 +57,37 @@ public final class HideList {
 			} else if (end) {
 				wild.add(new String[] {text, "s"});
 			} else {
-				exact.add(text);
-				if (!text.contains(":") && text.matches("[a-z0-9_./-]+")) {
-					exact.add("minecraft:" + text);  // "villager" = minecraft:villager (and still a name)
-				}
+				exactNames.add(text);
 			}
 		}
-		empty = exact.isEmpty() && wild.isEmpty();
+		empty = types.isEmpty() && exactNames.isEmpty() && wild.isEmpty();
+	}
+
+	/** "villager" / "minecraft:villager" → "minecraft:villager"; null when it isn't an id. */
+	public static String typeId(String raw) {
+		if (raw == null) {
+			return null;
+		}
+		String t = raw.strip().toLowerCase(Locale.ROOT);
+		if (t.isEmpty() || !TYPE_ID.matcher(t).matches()) {
+			return null;
+		}
+		return t.contains(":") ? t : "minecraft:" + t;
 	}
 
 	public boolean isEmpty() {
 		return empty;
 	}
 
-	/** True when the type id ("minecraft:zombie") or the plain custom name (null = none) is on the list. */
+	/** True when the type id ("minecraft:zombie") or the plain custom name (null = none) is on the lists. */
 	public boolean hides(String type, String name) {
 		if (empty) {
 			return false;
 		}
-		if (type != null && exact.contains(type.toLowerCase(Locale.ROOT))) {
+		if (type != null && types.contains(type.toLowerCase(Locale.ROOT))) {
 			return true;
 		}
-		if (name == null || name.isEmpty()) {
+		if (name == null || name.isEmpty() || exactNames.isEmpty() && wild.isEmpty()) {
 			return false;
 		}
 		Boolean known = names.get(name);
@@ -80,7 +103,7 @@ public final class HideList {
 	}
 
 	private boolean matchesName(String n) {
-		if (exact.contains(n)) {
+		if (exactNames.contains(n)) {
 			return true;
 		}
 		for (String[] w : wild) {
@@ -96,7 +119,27 @@ public final class HideList {
 		return false;
 	}
 
-	/** The list as the settings screen's text field shows it: entries joined with ", ". */
+	/**
+	 * The old single list (before 2026-12-01) split into {types, names}: an entry that looks like a type id (lower case,
+	 * no spaces) is a type, anything else a name.
+	 */
+	public static List<List<String>> splitOld(List<String> old) {
+		List<String> t = new ArrayList<>();
+		List<String> n = new ArrayList<>();
+		for (String e : old == null ? List.<String>of() : old) {
+			if (e == null || e.isBlank()) {
+				continue;
+			}
+			if (e.strip().equals(e.strip().toLowerCase(Locale.ROOT)) && TYPE_ID.matcher(e.strip()).matches()) {
+				t.add(e.strip());
+			} else {
+				n.add(e.strip());
+			}
+		}
+		return List.of(t, n);
+	}
+
+	/** A list as a text field shows it: entries joined with ", ". */
 	public static String join(List<String> entries) {
 		return entries == null ? "" : String.join(", ", entries);
 	}

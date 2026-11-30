@@ -90,26 +90,37 @@ class CoreTest {
 
 	@Test
 	void hideList() {
-		HideList h = new HideList(List.of("villager", "minecraft:iron_golem", "*Decoy", "Training*", "*spirit*", " ", "*"));
+		HideList h = new HideList(List.of("villager", "minecraft:iron_golem", "Not An Id"), List.of("Elite Guard", "*Decoy", "Training*", "*spirit*", " ", "*"));
 		assertTrue(h.hides("minecraft:villager", null));
 		assertTrue(h.hides("minecraft:iron_golem", "Bob"));
 		assertFalse(h.hides("minecraft:zombie", null));
-		assertTrue(h.hides("minecraft:zombie", "Villager"));  // a bare word is also a name
+		assertFalse(h.hides("minecraft:zombie", "Villager"), "types and names are apart now");
+		assertTrue(h.hides("minecraft:zombie", "elite guard"));
 		assertTrue(h.hides("minecraft:zombie", "Practice Decoy"));
 		assertTrue(h.hides("minecraft:husk", "training dummy"));
 		assertTrue(h.hides("minecraft:vex", "Angry Spirit Wisp"));
 		assertFalse(h.hides("minecraft:zombie", "Decoy Hunter"));
-		assertFalse(h.hides("minecraft:zombie", "Elite Guard"));
-		assertTrue(new HideList(List.of()).isEmpty());
-		assertTrue(new HideList(List.of(" ", "*")).isEmpty());
+		assertFalse(h.hides("minecraft:zombie", "Elite Guardian"));
+		assertTrue(new HideList(List.of(), List.of()).isEmpty());
+		assertTrue(new HideList(List.of(" "), List.of(" ", "*")).isEmpty());
+		assertEquals("minecraft:cow", HideList.typeId(" Cow "));
+		assertEquals(null, HideList.typeId("Elite Guard"));
+		assertEquals(List.of(List.of("villager", "minecraft:cow"), List.of("*Decoy", "Elite Guard")),
+				HideList.splitOld(List.of("villager", "*Decoy", "minecraft:cow", "Elite Guard")));
 		assertEquals(List.of("a", "b c"), HideList.split(" a, ,b c ,"));
 		assertEquals("a, b c", HideList.join(List.of("a", "b c")));
 		// in the config file and back
 		Config c = new Config();
-		c.hideList = new ArrayList<>(List.of("Practice \"Decoy\"", "villager"));
+		c.hideNames = new ArrayList<>(List.of("Practice \"Decoy\""));
+		c.hideTypes = new ArrayList<>(List.of("villager"));
 		c.markColor = "#FF00FF00";
 		Config back = Config.parse(Config.write(c));
-		assertEquals(c.hideList, back.hideList);
+		assertEquals(c.hideNames, back.hideNames);
+		assertEquals(c.hideTypes, back.hideTypes);
+		assertTrue(back.hides().hides("minecraft:villager", null));
+		Config old = Config.parse("{ \"enabled\": true, \"hideList\": [\"villager\", \"*Decoy\"] }");
+		assertEquals(List.of("villager"), old.hideTypes, "the old single list is split");
+		assertEquals(List.of("*Decoy"), old.hideNames);
 		assertEquals("#FF00FF00", back.markColor);
 		assertTrue(back.hides().hides("minecraft:husk", "practice \"decoy\""));
 		assertTrue(Config.needsRewrite("{ \"enabled\": true }"));

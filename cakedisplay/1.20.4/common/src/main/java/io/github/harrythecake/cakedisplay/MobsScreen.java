@@ -42,7 +42,10 @@ public final class MobsScreen extends Screen {
 
 	private final Screen parent;
 	private final Config config;
-	private EditBox hideList;
+	private EditBox hideTypes;
+	private EditBox hideNames;
+	private Button addType;
+	private Button addName;
 
 	public MobsScreen(Screen parent, Config config) {
 		super(Component.translatable("cakedisplay.config.mobs.title"));
@@ -66,15 +69,78 @@ public final class MobsScreen extends Screen {
 		addRenderableWidget(distance(left, y, "maxDistancePlayers", c -> c.maxDistancePlayers, (c, d) -> c.maxDistancePlayers = d));
 		addRenderableWidget(distance(left + WIDTH + GAP, y, "maxDistanceBosses", c -> c.maxDistanceBosses, (c, d) -> c.maxDistanceBosses = d));
 		y += 24 + font.lineHeight + 2;
-		hideList = new EditBox(font, left, y, 2 * WIDTH + GAP, 20, Component.translatable("cakedisplay.config.hideList"));
-		hideList.setMaxLength(2000);
-		hideList.setValue(HideList.join(config.hideList));
-		hideList.setHint(Component.translatable("cakedisplay.config.hideList.hint"));
-		hideList.setTooltip(Tooltip.create(Component.translatable("cakedisplay.config.hideList.tooltip")));
-		hideList.setResponder(text -> config.hideList = new ArrayList<>(HideList.split(text)));
-		addRenderableWidget(hideList);
+		// two lists (author, 2026-12-01): entity types on the left, mob names on the right; "+" adds the mob in the crosshair
+		hideTypes = new EditBox(font, left, y, WIDTH - 22, 20, Component.translatable("cakedisplay.config.hideTypes"));
+		hideTypes.setMaxLength(2000);
+		hideTypes.setValue(HideList.join(config.hideTypes));
+		hideTypes.setHint(Component.translatable("cakedisplay.config.hideTypes.hint"));
+		hideTypes.setTooltip(Tooltip.create(Component.translatable("cakedisplay.config.hideTypes.tooltip")));
+		hideTypes.setResponder(text -> {
+			config.hideTypes = new ArrayList<>(HideList.split(text));
+			hideTypes.setTextColor(unknownTypes().isEmpty() ? 0xE0E0E0 : 0xFF7070);
+		});
+		addRenderableWidget(hideTypes);
+		addType = addRenderableWidget(Button.builder(Component.literal("+"), b -> addLookedAt(true)).bounds(left + WIDTH - 20, y, 20, 20).build());
+		hideNames = new EditBox(font, left + WIDTH + GAP, y, WIDTH - 22, 20, Component.translatable("cakedisplay.config.hideNames"));
+		hideNames.setMaxLength(2000);
+		hideNames.setValue(HideList.join(config.hideNames));
+		hideNames.setHint(Component.translatable("cakedisplay.config.hideNames.hint"));
+		hideNames.setTooltip(Tooltip.create(Component.translatable("cakedisplay.config.hideNames.tooltip")));
+		hideNames.setResponder(text -> config.hideNames = new ArrayList<>(HideList.split(text)));
+		addRenderableWidget(hideNames);
+		addName = addRenderableWidget(Button.builder(Component.literal("+"), b -> addLookedAt(false))
+				.bounds(left + 2 * WIDTH + GAP - 20, y, 20, 20).build());
+		hideTypes.setTextColor(unknownTypes().isEmpty() ? 0xE0E0E0 : 0xFF7070);
+		tick();
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
 				.bounds((width - 200) / 2, height - 28, 200, 20).build());
+	}
+
+	/** Entries of the type list that aren't an entity type this game knows (shown red, listed in the hint line). */
+	private List<String> unknownTypes() {
+		List<String> bad = new ArrayList<>();
+		for (String t : config.hideTypes) {
+			String id = HideList.typeId(t);
+			net.minecraft.resources.ResourceLocation rl = id == null ? null : net.minecraft.resources.ResourceLocation.tryParse(id);
+			if (rl == null || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) {
+				bad.add(t);
+			}
+		}
+		return bad;
+	}
+
+	/** The mob in the crosshair (the world keeps picking while this screen is open), or null. */
+	private static net.minecraft.world.entity.LivingEntity lookedAt() {
+		net.minecraft.world.entity.Entity e = net.minecraft.client.Minecraft.getInstance().crosshairPickEntity;
+		return e instanceof net.minecraft.world.entity.LivingEntity l && !(e instanceof net.minecraft.world.entity.player.Player) ? l : null;
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		var mob = lookedAt();
+		String type = mob == null ? "" : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
+		addType.active = mob != null;
+		addName.active = mob != null && mob.getCustomName() != null;
+		addType.setTooltip(Tooltip.create(mob == null ? Component.translatable("cakedisplay.config.addLooked.none")
+				: Component.translatable("cakedisplay.config.addLooked.type", type.replace("minecraft:", ""))));
+		addName.setTooltip(Tooltip.create(mob == null || mob.getCustomName() == null ? Component.translatable("cakedisplay.config.addLooked.noName")
+				: Component.translatable("cakedisplay.config.addLooked.name", mob.getCustomName().getString())));
+	}
+
+	private void addLookedAt(boolean type) {
+		var mob = lookedAt();
+		if (mob == null) {
+			return;
+		}
+		EditBox box = type ? hideTypes : hideNames;
+		String entry = type ? net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString().replace("minecraft:", "")
+				: mob.getCustomName() == null ? "" : mob.getCustomName().getString().strip();
+		List<String> now = HideList.split(box.getValue());
+		if (!entry.isEmpty() && now.stream().noneMatch(entry::equalsIgnoreCase)) {
+			now.add(entry);
+			box.setValue(HideList.join(now));  // the responder stores it
+		}
 	}
 
 	/** "Same as all" or a number of blocks; a hand-edited value outside the list is kept as an extra choice. */
@@ -98,8 +164,15 @@ public final class MobsScreen extends Screen {
 	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
 		super.render(context, mouseX, mouseY, delta);
 		context.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
-		context.drawString(font, Component.translatable("cakedisplay.config.hideList"), hideList.getX(),
-				hideList.getY() - font.lineHeight - 2, 0xA0A0A0);
+		context.drawString(font, Component.translatable("cakedisplay.config.hideTypes"), hideTypes.getX(),
+				hideTypes.getY() - font.lineHeight - 2, 0xA0A0A0);
+		context.drawString(font, Component.translatable("cakedisplay.config.hideNames"), hideNames.getX(),
+				hideNames.getY() - font.lineHeight - 2, 0xA0A0A0);
+		List<String> bad = unknownTypes();
+		if (!bad.isEmpty()) {
+			context.drawString(font, Component.translatable("cakedisplay.config.hideTypes.unknown", String.join(", ", bad)), hideTypes.getX(),
+					hideTypes.getY() + 22, 0xFF7070);
+		}
 	}
 
 	@Override

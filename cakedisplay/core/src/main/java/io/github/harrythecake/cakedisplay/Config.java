@@ -40,8 +40,10 @@ public final class Config {
 	public double maxDistancePlayers = 0;
 	/** Bosses' own distance limit in blocks (0 = maxDistance). */
 	public double maxDistanceBosses = 0;
-	/** Entity types ("minecraft:villager" / "villager") or custom names ("*Decoy" etc.) that never get a bar. */
-	public java.util.List<String> hideList = new java.util.ArrayList<>();
+	/** Entity types that never get a bar: "minecraft:villager" or "villager". */
+	public java.util.List<String> hideTypes = new java.util.ArrayList<>();
+	/** Mob names that never get a bar (plain text, case ignored; "*Decoy", "Training*"). */
+	public java.util.List<String> hideNames = new java.util.ArrayList<>();
 	/** Mobs at full health (no absorption). */
 	public boolean showOnFullHealth = true;
 	/** Mobs at full health that have absorption hearts. */
@@ -76,14 +78,16 @@ public final class Config {
 	/** Replaces the alpha of the health and absorption colours unless 0 (the frame and empty part keep theirs). */
 	public int alpha = 180;
 
-	private transient java.util.List<String> hideListFor;
+	private transient java.util.List<String> hideTypesFor;
+	private transient java.util.List<String> hideNamesFor;
 	private transient HideList hideListBuilt;
 
-	/** The hide list, built again only when the list changes. */
+	/** The hide lists, built again only when a list changes. */
 	public HideList hides() {
-		if (hideListBuilt == null || hideListFor != hideList) {
-			hideListFor = hideList;
-			hideListBuilt = hideList == null || hideList.isEmpty() ? HideList.EMPTY : new HideList(hideList);
+		if (hideListBuilt == null || hideTypesFor != hideTypes || hideNamesFor != hideNames) {
+			hideTypesFor = hideTypes;
+			hideNamesFor = hideNames;
+			hideListBuilt = hideTypes.isEmpty() && hideNames.isEmpty() ? HideList.EMPTY : new HideList(hideTypes, hideNames);
 		}
 		return hideListBuilt;
 	}
@@ -118,8 +122,26 @@ public final class Config {
 		if (config == null) {
 			return new Config();
 		}
-		if (config.hideList == null) {
-			config.hideList = new java.util.ArrayList<>();
+		if (config.hideTypes == null) {
+			config.hideTypes = new java.util.ArrayList<>();
+		}
+		if (config.hideNames == null) {
+			config.hideNames = new java.util.ArrayList<>();
+		}
+		// a file from before 2026-12-01 had one "hideList" for both: split it (written back as the two lists)
+		if (!json.contains("\"hideTypes\"") && !json.contains("\"hideNames\"")) {
+			try {
+				com.google.gson.JsonObject raw = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+				if (raw.has("hideList") && raw.get("hideList").isJsonArray()) {
+					java.util.List<String> old = new java.util.ArrayList<>();
+					raw.getAsJsonArray("hideList").forEach(e -> old.add(e.getAsString()));
+					java.util.List<java.util.List<String>> split = HideList.splitOld(old);
+					config.hideTypes = new java.util.ArrayList<>(split.get(0));
+					config.hideNames = new java.util.ArrayList<>(split.get(1));
+				}
+			} catch (RuntimeException ignored) {
+				// unreadable as plain JSON (comments): no old list taken over
+			}
 		}
 		return config;
 	}
@@ -158,9 +180,11 @@ public final class Config {
 				  // Own distance limits for players and bosses in blocks (0 = the same as maxDistance).
 				  "maxDistancePlayers": %s,
 				  "maxDistanceBosses": %s,
-				  // Never a bar for these: entity types ("minecraft:villager" or "villager") or custom names, case
-				  // ignored; * at the start/end matches any text ("*Decoy", "Training*").
-				  "hideList": %s,
+				  // Never a bar for these entity types ("minecraft:villager" or "villager").
+				  "hideTypes": %s,
+				  // Never a bar for mobs with these names (case ignored; * at the start/end matches any text:
+				  // "*Decoy", "Training*").
+				  "hideNames": %s,
 				  // Mobs at full health, without and with absorption.
 				  "showOnFullHealth": %s,
 				  "showOnFullHealthWithAbsorption": %s,
@@ -196,7 +220,7 @@ public final class Config {
 				""".formatted(c.enabled, num(c.maxDistance), c.showOnPlayers, c.showOnBosses, c.showOnArmorStands,
 				c.showOnHostile, c.showOnNeutral, c.showOnPassive, c.showInvisibleWithGear, c.showInvisibleGlowing,
 				c.markSpecial, colorText(c.markColor, "#FFC080FF"), num(c.maxDistancePlayers), num(c.maxDistanceBosses),
-				jsonList(c.hideList),
+				jsonList(c.hideTypes), jsonList(c.hideNames),
 				c.showOnFullHealth, c.showOnFullHealthWithAbsorption, c.hideBehindWalls, c.showText, num(c.offsetY),
 				styleId(c.style), c.barHalfWidth, c.barHalfHeight, c.borderWidth, num(c.scale), num(c.textScale), num(c.textOffsetY),
 				c.healthColorFull, c.healthColorEmpty, c.dynamicColor, c.healthColor, c.absorptionColor, c.borderColor,
