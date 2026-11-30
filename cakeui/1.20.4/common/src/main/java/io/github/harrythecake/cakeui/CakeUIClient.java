@@ -47,6 +47,7 @@ public final class CakeUIClient {
 	/** After every plugin: the first layout load (render thread). */
 	public static void afterPlugins() {
 		UmmAbilities.register(); // the Unofficial Monumenta Mod's ability bar in the HUD editor (if installed)
+		AppleSkinOverlays.register(); // AppleSkin's HUD overlays off while the hunger/health ports are hidden or styled
 		Ui.reload();
 		SelfTest.init();
 	}

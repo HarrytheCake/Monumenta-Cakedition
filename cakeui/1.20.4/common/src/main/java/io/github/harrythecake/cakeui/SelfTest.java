@@ -300,6 +300,13 @@ final class SelfTest {
 				});
 			}
 		} else if (lookTicks == 80) {
+			if (io.github.harrythecake.cakeui.platform.Services.PLATFORM.isModLoaded("appleskin")) {
+				// AppleSkin in run/mods: its overlays are cancelled exactly while the hunger port is hidden or styled
+				boolean replaced = AppleSkinOverlays.replaced("hunger");
+				int n = AppleSkinOverlays.cancelledCount;
+				check("AppleSkin overlays " + (replaced ? "cancelled under the layout's hunger bar" : "left alone over vanilla's bar")
+						+ " (" + n + " cancelled)", replaced == (n > 0));
+			}
 			((MouseInvoker) client.mouseHandler).cakeui$onCursorPos(w.getWindow(), w.getScreenWidth() * 0.5, w.getScreenHeight() * 0.5);
 			SHOT.accept(client, "cakeui-look-hud.png");
 		} else if (lookTicks == 90) {
