@@ -12,12 +12,14 @@ import java.util.function.Supplier;
  * waypoints here: nothing is sent to the server.
  */
 public final class CakeMapApi {
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
 	/** Source of the temporary waypoint {@link #track} adds (one at a time: a new one replaces it). */
 	public static final String SOURCE = "api";
 
 	/** Set by the game side: the open map session's waypoints (null outside a world). */
 	static volatile Supplier<WaypointStore> store = () -> null;
+	/** The waypoint id the last {@link #track} made the tracked one (so {@link #untrack} leaves the player's own choice alone). */
+	private static volatile String lastTracked;
 
 	private CakeMapApi() {
 	}
@@ -44,6 +46,7 @@ public final class CakeMapApi {
 			Waypoint builtin = waypoints.find(builtinId);
 			if (builtin != null && builtin.builtin) {
 				waypoints.track(builtin);
+				lastTracked = builtin.id;
 				return "builtin";
 			}
 		}
@@ -51,6 +54,34 @@ public final class CakeMapApi {
 		w.source = SOURCE;
 		waypoints.replaceTemporary(SOURCE, w);
 		waypoints.track(w);
+		lastTracked = w.id;
 		return "temporary";
+	}
+
+	/**
+	 * Undoes {@link #track} (VERSION 2): removes the temporary waypoint the API added and stops tracking, but only when
+	 * the tracked waypoint is still the one the API set (a waypoint the player tracked since then stays tracked).
+	 * The player's own waypoints are never touched.
+	 *
+	 * @return true when something was removed or untracked; false when nothing of the API's was left (or no map open)
+	 */
+	public static boolean untrack() {
+		WaypointStore waypoints = store.get();
+		if (waypoints == null) {
+			return false;
+		}
+		boolean changed = false;
+		Waypoint tracked = waypoints.tracked();
+		if (tracked != null && tracked.id.equals(lastTracked)) {
+			waypoints.track(null);
+			changed = true;
+		}
+		boolean hadTemporary = waypoints.temporary().stream().anyMatch(t -> SOURCE.equals(t.source));
+		if (hadTemporary) {
+			waypoints.replaceTemporary(SOURCE, null);
+			changed = true;
+		}
+		lastTracked = null;
+		return changed;
 	}
 }
