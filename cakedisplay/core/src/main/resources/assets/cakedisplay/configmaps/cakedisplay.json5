@@ -1,5 +1,5 @@
 // CakeDisplay's settings on CakeConfighub (ADR 0013). Shipped in CakeDisplay's jar. The custom style's size and colours
-// stay in the file.
+// stay in the file, and so do markColor and hideList.
 {
   format: 1, mod: "cakedisplay", versions: "*", file: "config/cakedisplay/config.json5", type: "json5",
   title: "cakedisplay.config.title",
@@ -19,5 +19,16 @@
     { key: "showOnArmorStands", type: "bool", label: "cakedisplay.config.showOnArmorStands", default: false },
     { key: "maxDistance", type: "enum", label: "cakedisplay.config.maxDistance", default: 32,
       values: [ 8, 16, 24, 32, 48, 64 ] },
+    { key: "showOnHostile", type: "bool", label: "cakedisplay.config.showOnHostile", default: true },
+    { key: "showOnNeutral", type: "bool", label: "cakedisplay.config.showOnNeutral", default: true },
+    { key: "showOnPassive", type: "bool", label: "cakedisplay.config.showOnPassive", default: true },
+    { key: "showInvisibleWithGear", type: "bool", label: "cakedisplay.config.showInvisibleWithGear", default: true },
+    { key: "showInvisibleGlowing", type: "bool", label: "cakedisplay.config.showInvisibleGlowing", default: true },
+    { key: "markSpecial", type: "bool", label: "cakedisplay.config.markSpecial", default: true },
+    // 0 = the same as maxDistance
+    { key: "maxDistancePlayers", type: "enum", label: "cakedisplay.config.maxDistancePlayers", default: 0,
+      values: [ 0, 8, 16, 24, 32, 48, 64, 96, 128 ] },
+    { key: "maxDistanceBosses", type: "enum", label: "cakedisplay.config.maxDistanceBosses", default: 0,
+      values: [ 0, 8, 16, 24, 32, 48, 64, 96, 128 ] },
   ],
 }

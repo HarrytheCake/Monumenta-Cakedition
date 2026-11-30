@@ -9,6 +9,8 @@ public final class BarColors {
 	public final int border;
 	public final int background;
 	public final boolean dynamic;
+	/** The box behind the numbers (style "numbers"). */
+	public final int textBox;
 
 	public BarColors(Look c) {
 		full = withAlpha(parse(c.healthColorFull, 0xAA008000), c.alpha);
@@ -18,6 +20,23 @@ public final class BarColors {
 		border = parse(c.borderColor, 0x55606060);  // the frame and the empty part keep their own alpha
 		background = parse(c.emptyColor, 0x33404040);
 		dynamic = c.dynamicColor;
+		textBox = 0x55000000;
+	}
+
+	private BarColors(BarColors o, int frame) {
+		full = o.full;
+		empty = o.empty;
+		fixed = o.fixed;
+		absorption = o.absorption;
+		background = o.background;
+		dynamic = o.dynamic;
+		border = frame;
+		textBox = (Math.min(0x88, frame >>> 24) << 24) | (frame & 0xFFFFFF);
+	}
+
+	/** These colours with the frame (and the numbers' box, at most about half opaque) in {@code frame}. */
+	public BarColors marked(int frame) {
+		return new BarColors(this, frame);
 	}
 
 	/** {@code argb} with red, green and blue times {@code factor} (alpha kept), for the bar's top-to-bottom shading. */

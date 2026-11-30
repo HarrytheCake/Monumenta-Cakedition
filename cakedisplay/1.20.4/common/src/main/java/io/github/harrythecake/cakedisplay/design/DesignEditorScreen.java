@@ -37,7 +37,7 @@ public final class DesignEditorScreen extends Screen {
 	/** Below the canvas: the hint line, then the bottom buttons. */
 	private static final int BOTTOM = 40;
 	private static final int TOP = 26;
-	private static final String[] SAMPLE_KEYS = {"hurt", "full", "absorption", "player", "named"};
+	private static final String[] SAMPLE_KEYS = {"hurt", "full", "absorption", "player", "named", "marked"};
 	private static final List<String> STARTS = List.of("classic", "slim", "bold", "segmented", "numbers", "custom", "layout", "saved");
 
 	private final Screen parent;
@@ -123,7 +123,7 @@ public final class DesignEditorScreen extends Screen {
 		int namesW = font.width(Component.translatable("cakedisplay.editor.names")) + 10;
 		int sampleW = Math.max(60, Math.min(110, canvasX1 - canvasX0 - namesW - 2));
 		addRenderableWidget(CycleButton.<Integer>builder(i -> Component.translatable("cakedisplay.editor.sample." + SAMPLE_KEYS[i]))
-				.withValues(0, 1, 2, 3, 4).withInitialValue(sample).displayOnlyValue()
+				.withValues(0, 1, 2, 3, 4, 5).withInitialValue(sample).displayOnlyValue()
 				.withTooltip(i -> Tooltip.create(Component.translatable("cakedisplay.editor.sample.tooltip")))
 				.create(canvasX0, 4, sampleW, 18, Component.translatable("cakedisplay.editor.sample"), (b, v) -> {
 					sample = v;

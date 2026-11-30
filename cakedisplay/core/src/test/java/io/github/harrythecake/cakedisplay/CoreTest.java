@@ -14,7 +14,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CoreTest {
 	private static BarRules.Target mob(float health, float max, float absorption) {
-		return new BarRules.Target(false, false, false, false, false, 100, health, max, absorption);
+		return new BarRules.Target(false, BarRules.Kind.HOSTILE, false, false, false, 100, health, max, absorption);
+	}
+
+	private static BarRules.Target of(BarRules.Kind kind, double distanceSq) {
+		return new BarRules.Target(false, kind, false, false, false, distanceSq, 10, 20, 0);
+	}
+
+	/** An invisible hostile mob: {@code gear} = wears armor or holds an item. */
+	private static BarRules.Target invisible(boolean gear, boolean glowing) {
+		return new BarRules.Target(false, BarRules.Kind.HOSTILE, true, gear, glowing, 0, 10, 20, 0);
 	}
 
 	@Test
@@ -23,12 +32,12 @@ class CoreTest {
 		assertTrue(BarRules.show(c, mob(10, 20, 0)));
 		assertTrue(BarRules.show(c, mob(20, 20, 0)));  // full health shown by default, as the pack had it
 		assertFalse(BarRules.show(c, mob(0, 20, 0)));  // dead
-		assertFalse(BarRules.show(c, new BarRules.Target(true, true, false, false, false, 0, 10, 20, 0)));  // you
-		assertFalse(BarRules.show(c, new BarRules.Target(false, false, false, false, true, 0, 10, 20, 0)));  // invisible
-		assertFalse(BarRules.show(c, new BarRules.Target(false, false, true, false, false, 0, 10, 20, 0)));  // armor stand
-		assertTrue(BarRules.show(c, new BarRules.Target(false, true, false, false, false, 0, 10, 20, 0)));  // player
-		assertFalse(BarRules.show(c, new BarRules.Target(false, false, false, false, false, 33 * 33, 10, 20, 0)));  // too far
-		assertTrue(BarRules.show(c, new BarRules.Target(false, false, false, false, false, 32 * 32, 10, 20, 0)));
+		assertFalse(BarRules.show(c, new BarRules.Target(true, BarRules.Kind.PLAYER, false, false, false, 0, 10, 20, 0)));  // you
+		assertFalse(BarRules.show(c, invisible(false, false)));  // invisible, nothing of it shows
+		assertFalse(BarRules.show(c, of(BarRules.Kind.ARMOR_STAND, 0)));
+		assertTrue(BarRules.show(c, of(BarRules.Kind.PLAYER, 0)));
+		assertFalse(BarRules.show(c, of(BarRules.Kind.HOSTILE, 33 * 33)));  // too far
+		assertTrue(BarRules.show(c, of(BarRules.Kind.HOSTILE, 32 * 32)));
 		c.showOnFullHealth = false;
 		assertFalse(BarRules.show(c, mob(20, 20, 0)));
 		assertTrue(BarRules.show(c, mob(20, 20, 4)));  // full but with absorption: its own switch
@@ -36,6 +45,75 @@ class CoreTest {
 		assertFalse(BarRules.show(c, mob(20, 20, 4)));
 		c.enabled = false;
 		assertFalse(BarRules.show(c, mob(10, 20, 0)));
+	}
+
+	@Test
+	void invisibleMobsWithGearOrGlowing() {
+		Config c = new Config();
+		assertTrue(BarRules.show(c, invisible(true, false)));  // armor or a held item shows: on by default
+		assertTrue(BarRules.show(c, invisible(false, true)));  // glowing: on by default
+		assertTrue(BarRules.marked(c, invisible(true, false)));
+		assertTrue(BarRules.marked(c, new BarRules.Target(false, BarRules.Kind.HOSTILE, false, false, true, 0, 10, 20, 0)));
+		assertFalse(BarRules.marked(c, mob(10, 20, 0)));
+		c.showInvisibleWithGear = false;
+		assertFalse(BarRules.show(c, invisible(true, false)));
+		assertTrue(BarRules.show(c, invisible(true, true)));
+		c.showInvisibleGlowing = false;
+		assertFalse(BarRules.show(c, invisible(true, true)));
+		c.markSpecial = false;
+		assertFalse(BarRules.marked(c, invisible(true, true)));
+	}
+
+	@Test
+	void kindsAndDistances() {
+		Config c = new Config();
+		for (BarRules.Kind k : new BarRules.Kind[] {BarRules.Kind.HOSTILE, BarRules.Kind.NEUTRAL, BarRules.Kind.PASSIVE}) {
+			assertTrue(BarRules.show(c, of(k, 0)), k.toString());
+		}
+		c.showOnPassive = false;
+		c.showOnNeutral = false;
+		assertFalse(BarRules.show(c, of(BarRules.Kind.PASSIVE, 0)));
+		assertFalse(BarRules.show(c, of(BarRules.Kind.NEUTRAL, 0)));
+		assertTrue(BarRules.show(c, of(BarRules.Kind.HOSTILE, 0)));
+		c.showOnHostile = false;
+		assertFalse(BarRules.show(c, of(BarRules.Kind.HOSTILE, 0)));
+		// own distances: 0 = the same as everyone
+		c = new Config();
+		assertEquals(32, BarRules.maxDistance(c, BarRules.Kind.PLAYER));
+		c.maxDistancePlayers = 64;
+		c.maxDistanceBosses = 16;
+		assertTrue(BarRules.show(c, of(BarRules.Kind.PLAYER, 60 * 60)));
+		assertFalse(BarRules.show(c, of(BarRules.Kind.HOSTILE, 60 * 60)));
+		assertFalse(BarRules.show(c, of(BarRules.Kind.BOSS, 20 * 20)));
+		assertEquals(64, BarRules.farthest(c));
+	}
+
+	@Test
+	void hideList() {
+		HideList h = new HideList(List.of("villager", "minecraft:iron_golem", "*Decoy", "Training*", "*spirit*", " ", "*"));
+		assertTrue(h.hides("minecraft:villager", null));
+		assertTrue(h.hides("minecraft:iron_golem", "Bob"));
+		assertFalse(h.hides("minecraft:zombie", null));
+		assertTrue(h.hides("minecraft:zombie", "Villager"));  // a bare word is also a name
+		assertTrue(h.hides("minecraft:zombie", "Practice Decoy"));
+		assertTrue(h.hides("minecraft:husk", "training dummy"));
+		assertTrue(h.hides("minecraft:vex", "Angry Spirit Wisp"));
+		assertFalse(h.hides("minecraft:zombie", "Decoy Hunter"));
+		assertFalse(h.hides("minecraft:zombie", "Elite Guard"));
+		assertTrue(new HideList(List.of()).isEmpty());
+		assertTrue(new HideList(List.of(" ", "*")).isEmpty());
+		assertEquals(List.of("a", "b c"), HideList.split(" a, ,b c ,"));
+		assertEquals("a, b c", HideList.join(List.of("a", "b c")));
+		// in the config file and back
+		Config c = new Config();
+		c.hideList = new ArrayList<>(List.of("Practice \"Decoy\"", "villager"));
+		c.markColor = "#FF00FF00";
+		Config back = Config.parse(Config.write(c));
+		assertEquals(c.hideList, back.hideList);
+		assertEquals("#FF00FF00", back.markColor);
+		assertTrue(back.hides().hides("minecraft:husk", "practice \"decoy\""));
+		assertTrue(Config.needsRewrite("{ \"enabled\": true }"));
+		assertFalse(Config.needsRewrite(Config.write(new Config())));
 	}
 
 	@Test
@@ -186,7 +264,7 @@ class CoreTest {
 		assertEquals("-51", frame.get("x"));
 		assertEquals("-5", frame.get("y"));  // half height 3 + frame 1 + the bar's 1-pixel raise
 		assertEquals("102", frame.get("width"));
-		assertEquals("#60606055", frame.get("color"));  // AARRGGBB 55606060 as CakeUI's RRGGBBAA
+		assertEquals("mob.marked ? mob.markColor : #60606055", frame.get("color"));  // AARRGGBB 55606060 as CakeUI's RRGGBBAA
 		Design.Element health = d.elements.get(2);
 		assertEquals("mob.healthFraction", health.get("value"));
 		assertEquals("mix(#6d0000b4, #006d00b4, mob.healthFraction)", health.get("color"));  // shaded 0.85 at the top
@@ -195,7 +273,7 @@ class CoreTest {
 		assertEquals("10", Designs.fromLook(Look.TEMPLATES.get("segmented")).elements.get(2).get("segments"));
 		Design numbers = Designs.fromLook(Look.TEMPLATES.get("numbers"));
 		assertEquals(1, numbers.elements.size());
-		assertEquals("#00000055", numbers.elements.get(0).get("background"));
+		assertEquals("mob.marked ? alpha(mob.markColor, 0.53) : #00000055", numbers.elements.get(0).get("background"));
 	}
 
 	@Test

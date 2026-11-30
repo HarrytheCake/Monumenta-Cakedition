@@ -27,7 +27,7 @@ public final class Designs {
 			float frame = b / 2;
 			if (frame > 0) {
 				box(d, "rect", "Frame", -hw - frame, -hh - frame - up, 2 * hw + 2 * frame, 2 * hh + 2 * frame)
-						.set("color", Design.color(c.border));
+						.set("color", "mob.marked ? mob.markColor : " + Design.color(c.border));
 			}
 			box(d, "bar", "Absorption", -hw - b, -hh - b - up, 2 * hw + 2 * b, 2 * hh + 2 * b)
 					.set("value", "mob.absorptionFraction")
@@ -55,7 +55,7 @@ public final class Designs {
 					"= mob.absorption > 0 ? mob.healthText + ' §e+' + mob.absorptionText : mob.healthText",
 					l.textByHealth ? TEXT_BY_HEALTH : "#ffffff");
 			if (l.textBox) {
-				t.set("background", "#00000055");
+				t.set("background", "mob.marked ? alpha(mob.markColor, 0.53) : #00000055");
 			}
 		}
 		return d;

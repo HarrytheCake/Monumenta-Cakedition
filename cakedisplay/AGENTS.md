@@ -127,6 +127,30 @@ entry is commented out until it does.
   the focused field), in CakeUI dev mode "Saving: layout / my design". Bottom: Done (saves, switches the style to
   `cakeui`), Cancel, Undo (Ctrl+Z), Delete mine. CakeUI reloads re-read the design (`CakeUIApi.onReload`).
 
+## Which mobs (user's request 2026-12-01, after the game test "works good")
+
+- **Invisible mobs** (Monumenta's invisible mobs still fight you): a bar when the mob wears armor or holds an item
+  (`showInvisibleWithGear`, `HealthBars.hasGear`: what vanilla still draws on an invisible mob) or glows
+  (`showInvisibleGlowing`, `isCurrentlyGlowing()`); both on by default. Invisible with nothing showing: still no bar.
+- **Marked colour** (`markSpecial` on, `markColor` "#FFC080FF" lavender, file only): bars of invisible or glowing mobs
+  get that frame (`BarColors.marked`: frame + the numbers style's box at most 0x88 alpha). Designs: `mob.marked`,
+  `mob.markColor`, `mob.isInvisible`, `mob.isGlowing`, `mob.kind`; `Designs.fromLook` frames use
+  `mob.marked ? mob.markColor : …` (numbers: `alpha(mob.markColor, 0.53)`); the design cache rebuilds on
+  hurt/invisible/glowing/marked changes (`Built` flags). Editor sample 6 = "invisible, glowing".
+- **Kinds** (`BarRules.Kind`, `HealthBars.kind`): player, boss, armor stand, then `Enemy` = hostile (endermen and
+  zombified piglins count as hostile), `NeutralMob` = neutral, else passive; switches `showOnHostile/Neutral/Passive`.
+- **Distance per kind**: `maxDistancePlayers`, `maxDistanceBosses` (0 = `maxDistance`).
+- **Hide list** (core `HideList`, `hideList` array in the file, a text field on the page): entity types
+  (`minecraft:villager` or `villager`) or plain custom names, case ignored, `*` at the start/end; answers cached per
+  name (core) and per entity while its name component is the same object (`HealthBars.HIDDEN`, cleared every 5 s).
+- **Settings**: players/bosses/armor stands moved off the main page; **"Which mobs…"** (`MobsScreen`, edits the main
+  screen's copy, saved by its Done) holds the 9 switches, the two distances and the hide list. CakeConfighub map: the
+  new switches and distances (not markColor/hideList).
+- Tests: `CoreTest` 15 (new: invisible, kinds + distances, hide list + file round trip). Self-test scene adds an
+  invisible husk with a helmet (bar, purple frame), an invisible glowing husk (bar), a husk named "Practice Decoy" with
+  `*Decoy` on the in-memory hide list (no bar), and shoots `cakedisplay-settings-mobs.png`; **PASS 2026-12-01**
+  (husks get `ArmorItems:[{},{},{},{}]` so a random spawn helmet can't change the result).
+
 ## Matching the look (2026-11-24)
 
 Same scene twice in the dev client (`-Dcakedisplay.selftest=reference` = CakeDisplay off, AsteorBar 1.5.3's jar in

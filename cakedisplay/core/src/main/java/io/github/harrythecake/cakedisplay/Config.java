@@ -22,6 +22,26 @@ public final class Config {
 	public boolean showOnPlayers = true;
 	public boolean showOnBosses = true;
 	public boolean showOnArmorStands = false;
+	/** Monsters (Monumenta's mobs are mostly these). */
+	public boolean showOnHostile = true;
+	/** Neutral mobs: wolves, iron golems, bees, … */
+	public boolean showOnNeutral = true;
+	/** Animals, villagers and the rest. */
+	public boolean showOnPassive = true;
+	/** Invisible mobs that wear armor or hold an item (you see those parts; on Monumenta they fight you). */
+	public boolean showInvisibleWithGear = true;
+	/** Invisible mobs with the glowing outline. */
+	public boolean showInvisibleGlowing = true;
+	/** Invisible or glowing mobs' bars get the frame colour {@link #markColor}. */
+	public boolean markSpecial = true;
+	/** "#AARRGGBB" frame colour of marked bars. */
+	public String markColor = "#FFC080FF";
+	/** Players' own distance limit in blocks (0 = maxDistance). */
+	public double maxDistancePlayers = 0;
+	/** Bosses' own distance limit in blocks (0 = maxDistance). */
+	public double maxDistanceBosses = 0;
+	/** Entity types ("minecraft:villager" / "villager") or custom names ("*Decoy" etc.) that never get a bar. */
+	public java.util.List<String> hideList = new java.util.ArrayList<>();
 	/** Mobs at full health (no absorption). */
 	public boolean showOnFullHealth = true;
 	/** Mobs at full health that have absorption hearts. */
@@ -56,6 +76,18 @@ public final class Config {
 	/** Replaces the alpha of the health and absorption colours unless 0 (the frame and empty part keep theirs). */
 	public int alpha = 180;
 
+	private transient java.util.List<String> hideListFor;
+	private transient HideList hideListBuilt;
+
+	/** The hide list, built again only when the list changes. */
+	public HideList hides() {
+		if (hideListBuilt == null || hideListFor != hideList) {
+			hideListFor = hideList;
+			hideListBuilt = hideList == null || hideList.isEmpty() ? HideList.EMPTY : new HideList(hideList);
+		}
+		return hideListBuilt;
+	}
+
 	static Path file() {
 		return Services.PLATFORM.configDir().resolve(CakeDisplay.MOD_ID).resolve("config.json5");
 	}
@@ -83,13 +115,19 @@ public final class Config {
 	/** Gson reads leniently, which allows the // comments; missing settings keep their defaults. */
 	static Config parse(String json) {
 		Config config = new Gson().fromJson(json, Config.class);
-		return config == null ? new Config() : config;
+		if (config == null) {
+			return new Config();
+		}
+		if (config.hideList == null) {
+			config.hideList = new java.util.ArrayList<>();
+		}
+		return config;
 	}
 
 	/** True when the file lacks a setting this version has. */
 	static boolean needsRewrite(String text) {
 		for (Field f : Config.class.getFields()) {
-			if (!Modifier.isStatic(f.getModifiers()) && !text.contains("\"" + f.getName() + "\"")) {
+			if (!Modifier.isStatic(f.getModifiers()) && !Modifier.isTransient(f.getModifiers()) && !text.contains("\"" + f.getName() + "\"")) {
 				return true;
 			}
 		}
@@ -107,6 +145,22 @@ public final class Config {
 				  "showOnPlayers": %s,
 				  "showOnBosses": %s,
 				  "showOnArmorStands": %s,
+				  // Mob kinds: monsters, neutral mobs (wolves, golems, bees, …), animals/villagers/the rest.
+				  "showOnHostile": %s,
+				  "showOnNeutral": %s,
+				  "showOnPassive": %s,
+				  // Invisible mobs get a bar when they wear armor or hold an item, or when they glow.
+				  "showInvisibleWithGear": %s,
+				  "showInvisibleGlowing": %s,
+				  // Bars of invisible or glowing mobs get this frame colour ("#AARRGGBB").
+				  "markSpecial": %s,
+				  "markColor": "%s",
+				  // Own distance limits for players and bosses in blocks (0 = the same as maxDistance).
+				  "maxDistancePlayers": %s,
+				  "maxDistanceBosses": %s,
+				  // Never a bar for these: entity types ("minecraft:villager" or "villager") or custom names, case
+				  // ignored; * at the start/end matches any text ("*Decoy", "Training*").
+				  "hideList": %s,
 				  // Mobs at full health, without and with absorption.
 				  "showOnFullHealth": %s,
 				  "showOnFullHealthWithAbsorption": %s,
@@ -140,10 +194,36 @@ public final class Config {
 				  "alpha": %d
 				}
 				""".formatted(c.enabled, num(c.maxDistance), c.showOnPlayers, c.showOnBosses, c.showOnArmorStands,
+				c.showOnHostile, c.showOnNeutral, c.showOnPassive, c.showInvisibleWithGear, c.showInvisibleGlowing,
+				c.markSpecial, colorText(c.markColor, "#FFC080FF"), num(c.maxDistancePlayers), num(c.maxDistanceBosses),
+				jsonList(c.hideList),
 				c.showOnFullHealth, c.showOnFullHealthWithAbsorption, c.hideBehindWalls, c.showText, num(c.offsetY),
 				styleId(c.style), c.barHalfWidth, c.barHalfHeight, c.borderWidth, num(c.scale), num(c.textScale), num(c.textOffsetY),
 				c.healthColorFull, c.healthColorEmpty, c.dynamicColor, c.healthColor, c.absorptionColor, c.borderColor,
 				c.emptyColor, c.alpha);
+	}
+
+	/** A "#AARRGGBB" / "#RRGGBB" colour safe to write between quotes, else {@code fallback}. */
+	private static String colorText(String s, String fallback) {
+		return s != null && s.matches("#?[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?") ? s : fallback;
+	}
+
+	/** A JSON array of strings, one line. */
+	static String jsonList(java.util.List<String> list) {
+		if (list == null || list.isEmpty()) {
+			return "[]";
+		}
+		StringBuilder b = new StringBuilder("[");
+		for (String e : list) {
+			if (e == null) {
+				continue;
+			}
+			if (b.length() > 1) {
+				b.append(", ");
+			}
+			b.append(new Gson().toJson(e));
+		}
+		return b.append(']').toString();
 	}
 
 	/** A style id safe to write between quotes (a hand-edited odd value becomes "custom"). */

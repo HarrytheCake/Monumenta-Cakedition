@@ -24,6 +24,14 @@ public final class MobValues {
 	public String type = "";
 	public double distance;
 	public boolean hurt;
+	/** "player", "boss", "armor_stand", "hostile", "neutral", "passive". */
+	public String kind = "hostile";
+	public boolean isInvisible;
+	public boolean isGlowing;
+	/** Invisible or glowing with the "mark" switch on: draw it in the mark colour. */
+	public boolean marked;
+	/** The mark colour as 0xAARRGGBB. */
+	public int markColor = 0xFFC080FF;
 
 	/** Name → what it is (for the editor's list). Changing over time without the health changing: only mob.distance. */
 	public static final Map<String, String> NAMES = new LinkedHashMap<>();
@@ -45,6 +53,11 @@ public final class MobValues {
 		NAMES.put("mob.type", "\"minecraft:zombie\"");
 		NAMES.put("mob.distance", "blocks from you (redrawn every frame when used)");
 		NAMES.put("mob.hurt", "was hit in the last half second");
+		NAMES.put("mob.kind", "\"hostile\", \"neutral\", \"passive\", \"player\", \"boss\" or \"armor_stand\"");
+		NAMES.put("mob.isInvisible", "invisible (gets a bar when it wears armor / holds an item, or glows)");
+		NAMES.put("mob.isGlowing", "has the glowing outline");
+		NAMES.put("mob.marked", "invisible or glowing, with \"Mark invisible / glowing\" on");
+		NAMES.put("mob.markColor", "the mark colour from the settings");
 	}
 
 	/** The design names that change every frame on their own (a design using one is worked out every frame). */
@@ -71,6 +84,11 @@ public final class MobValues {
 			case "mob.type" -> () -> type;
 			case "mob.distance" -> () -> distance;
 			case "mob.hurt" -> () -> hurt;
+			case "mob.kind" -> () -> kind;
+			case "mob.isInvisible" -> () -> isInvisible;
+			case "mob.isGlowing" -> () -> isGlowing;
+			case "mob.marked" -> () -> marked;
+			case "mob.markColor" -> () -> (double) (markColor & 0xFFFFFFFFL);
 			default -> null;
 		};
 	}
@@ -91,6 +109,11 @@ public final class MobValues {
 		type = o.type;
 		distance = o.distance;
 		hurt = o.hurt;
+		kind = o.kind;
+		isInvisible = o.isInvisible;
+		isGlowing = o.isGlowing;
+		marked = o.marked;
+		markColor = o.markColor;
 	}
 
 	/** Fills healthText and absorptionText from the numbers (call after setting them). */
@@ -121,6 +144,12 @@ public final class MobValues {
 				v.absorption = 4;
 				v.health = 16;
 			}
+			case 5 -> {
+				v.isInvisible = true;
+				v.isGlowing = true;
+				v.marked = true;
+				v.health = 12;
+			}
 			case 4 -> {
 				v.hasName = true;
 				v.name = "Elite Guard";
@@ -134,5 +163,5 @@ public final class MobValues {
 		return v.texts();
 	}
 
-	public static final int SAMPLES = 5;
+	public static final int SAMPLES = 6;
 }

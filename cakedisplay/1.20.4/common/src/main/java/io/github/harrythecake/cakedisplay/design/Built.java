@@ -24,23 +24,24 @@ public final class Built {
 	float health = Float.NaN;
 	float max;
 	float absorption;
-	boolean hurt;
+	int flags;
 	Object name;
 	boolean showText;
 	public long seen;
 
 	/** True when any of these differs from the last build (then build again). */
-	public boolean changed(DesignProgram p, float health, float max, float absorption, boolean hurt, Object name, boolean showText) {
+	/** {@code flags}: hurt 1, invisible 2, glowing 4, marked 8. */
+	public boolean changed(DesignProgram p, float health, float max, float absorption, int flags, Object name, boolean showText) {
 		return p != program || health != this.health || max != this.max || absorption != this.absorption
-				|| hurt != this.hurt || name != this.name || showText != this.showText;
+				|| flags != this.flags || name != this.name || showText != this.showText;
 	}
 
-	public void remember(DesignProgram p, float health, float max, float absorption, boolean hurt, Object name, boolean showText) {
+	public void remember(DesignProgram p, float health, float max, float absorption, int flags, Object name, boolean showText) {
 		program = p;
 		this.health = health;
 		this.max = max;
 		this.absorption = absorption;
-		this.hurt = hurt;
+		this.flags = flags;
 		this.name = name;
 		this.showText = showText;
 	}

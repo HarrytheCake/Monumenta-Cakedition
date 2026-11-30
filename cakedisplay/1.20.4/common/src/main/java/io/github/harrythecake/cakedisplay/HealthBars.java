@@ -36,6 +36,7 @@ public final class HealthBars {
 	private static final HealthText TEXT = new HealthText();
 	private static final Map<Integer, long[]> SIGHT = new HashMap<>();  // id -> {checked at tick, visible 0/1}
 	private static final Map<Integer, Long> DRAWN = new HashMap<>();  // id -> tick last drawn (for the self-test)
+	private static final Map<Integer, Object[]> HIDDEN = new HashMap<>();  // id -> {name, list, hidden}
 	/** Designs (style "cakeui"), built per mob only when its values change. */
 	private static final Map<Integer, Built> DESIGNS = new HashMap<>();
 	private static final java.util.Comparator<Pending> FAR_FIRST = (a, b) -> Double.compare(b.distance, a.distance);
@@ -48,6 +49,8 @@ public final class HealthBars {
 	private static Config lookFor;
 	private static Look look;
 	private static BarColors colors;
+	/** {@link #colors} with the frame in the mark colour (invisible or glowing mobs). */
+	private static BarColors marked;
 	private static long lastForget;
 	private static long sightChecks;
 	private static Method irisShadowPass;
@@ -71,10 +74,15 @@ public final class HealthBars {
 		float health = entity.getHealth();
 		float max = entity.getMaxHealth();
 		float absorption = entity.getAbsorptionAmount();
-		BarRules.Target t = new BarRules.Target(entity == mc.player, entity instanceof Player,
-				entity instanceof ArmorStand, entity instanceof EnderDragon || entity instanceof WitherBoss,
-				entity.isInvisibleTo(mc.player), entity.distanceToSqr(cam), health, max, absorption);
+		boolean invisible = entity.isInvisibleTo(mc.player);
+		BarRules.Target t = new BarRules.Target(entity == mc.player, kind(entity), invisible,
+				invisible && hasGear(entity), entity.isCurrentlyGlowing(), entity.distanceToSqr(cam), health, max,
+				absorption);
 		if (!BarRules.show(c, t)) {
+			return;
+		}
+		HideList hides = c.hides();
+		if (!hides.isEmpty() && hidden(hides, entity)) {
 			return;
 		}
 		long tick = mc.level.getGameTime();
@@ -86,6 +94,7 @@ public final class HealthBars {
 			TEXT.forget(tick - 100);
 			SIGHT.values().removeIf(v -> v[0] < tick - 100);
 			DRAWN.values().removeIf(v -> v < tick - 100);
+			HIDDEN.clear();  // asked again for the mobs still around
 			DESIGNS.values().removeIf(v -> v.seen < tick - 100);
 		}
 		long start = timing ? System.nanoTime() : 0;
@@ -107,7 +116,8 @@ public final class HealthBars {
 		p.matrix.set(pose.last().pose());
 		pose.popPose();
 		p.distance = t.distanceSq();
-		p.built = program == null ? null : design(entity, program, c, health, max, absorption, tick);
+		p.marked = BarRules.marked(c, t);
+		p.built = program == null ? null : design(entity, program, c, health, max, absorption, tick, t);
 		if (p.built != null) {
 			p.text = null;
 			if (timing) {
@@ -127,18 +137,24 @@ public final class HealthBars {
 
 	/** The mob's built design: the cached one while its values are the same, else built again. */
 	private static Built design(LivingEntity entity, DesignProgram program, Config c, float health, float max,
-			float absorption, long tick) {
+			float absorption, long tick, BarRules.Target t) {
 		Built b = DESIGNS.computeIfAbsent(entity.getId(), id -> new Built());
 		b.seen = tick;
 		boolean hurt = entity.hurtTime > 0;
 		Object name = entity.getCustomName();
-		if (!program.dynamic() && !b.changed(program, health, max, absorption, hurt, name, c.showText)) {
+		boolean marked = BarRules.marked(c, t);
+		int flags = (hurt ? 1 : 0) | (t.invisible() ? 2 : 0) | (t.glowing() ? 4 : 0) | (marked ? 8 : 0);
+		if (!program.dynamic() && !b.changed(program, health, max, absorption, flags, name, c.showText)) {
 			return b;
 		}
 		MobValues v = ActiveDesign.values();
 		fill(v, entity, health, max, absorption, hurt);
+		v.isInvisible = t.invisible();
+		v.isGlowing = t.glowing();
+		v.marked = marked;
+		v.markColor = BarColors.parse(c.markColor, 0xFFC080FF);
 		program.build(v, c.showText, b);
-		b.remember(program, health, max, absorption, hurt, name, c.showText);
+		b.remember(program, health, max, absorption, flags, name, c.showText);
 		designBuilds++;
 		return b;
 	}
@@ -153,6 +169,10 @@ public final class HealthBars {
 		v.isPlayer = entity instanceof Player;
 		v.isBoss = entity instanceof EnderDragon || entity instanceof WitherBoss;
 		v.isHostile = entity instanceof net.minecraft.world.entity.monster.Enemy;
+		v.kind = kind(entity).name().toLowerCase(java.util.Locale.ROOT);
+		v.isInvisible = mc.player != null && entity.isInvisibleTo(mc.player);
+		v.isGlowing = entity.isCurrentlyGlowing();
+		v.marked = false;
 		net.minecraft.network.chat.Component name = entity.getCustomName();
 		v.hasName = name != null;
 		v.name = name == null ? "" : name.getString();
@@ -160,6 +180,52 @@ public final class HealthBars {
 		v.type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
 		v.distance = Math.sqrt(entity.distanceToSqr(mc.gameRenderer.getMainCamera().getPosition()));
 		v.hurt = hurt;
+	}
+
+	/** Player, boss, armor stand, monster, neutral mob or the rest. */
+	static BarRules.Kind kind(LivingEntity entity) {
+		if (entity instanceof Player) {
+			return BarRules.Kind.PLAYER;
+		}
+		if (entity instanceof EnderDragon || entity instanceof WitherBoss) {
+			return BarRules.Kind.BOSS;
+		}
+		if (entity instanceof ArmorStand) {
+			return BarRules.Kind.ARMOR_STAND;
+		}
+		if (entity instanceof net.minecraft.world.entity.monster.Enemy) {
+			return BarRules.Kind.HOSTILE;
+		}
+		if (entity instanceof net.minecraft.world.entity.NeutralMob) {
+			return BarRules.Kind.NEUTRAL;
+		}
+		return BarRules.Kind.PASSIVE;
+	}
+
+	/** Wears armor or holds an item: what vanilla still draws on an invisible mob. */
+	static boolean hasGear(LivingEntity entity) {
+		for (net.minecraft.world.item.ItemStack s : entity.getArmorSlots()) {
+			if (!s.isEmpty()) {
+				return true;
+			}
+		}
+		return !entity.getMainHandItem().isEmpty() || !entity.getOffhandItem().isEmpty();
+	}
+
+	/** Hide list check, cached per entity while its custom name stays the same object and the list the same. */
+	private static boolean hidden(HideList hides, LivingEntity entity) {
+		net.minecraft.network.chat.Component name = entity.getCustomName();
+		Object[] cached = HIDDEN.get(entity.getId());
+		if (cached != null && cached[0] == name && cached[1] == hides) {
+			return (Boolean) cached[2];
+		}
+		String type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+		boolean hit = hides.hides(type, name == null ? null : name.getString());
+		if (HIDDEN.size() > 8192) {
+			HIDDEN.clear();
+		}
+		HIDDEN.put(entity.getId(), new Object[] {name, hides, hit});
+		return hit;
 	}
 
 	/** The first colour in a name (its own style or a part's), as 0xRRGGBB; white without one. */
@@ -219,7 +285,7 @@ public final class HealthBars {
 		VertexConsumer v = buffers.getBuffer(RenderType.textBackground());
 		for (int i = 0; i < PENDING_COUNT; i++) {
 			Pending p = PENDING[i];
-			drawQuads(v, p.matrix, look, colors, font, p.health, p.absorption, p.text, light);
+			drawQuads(v, p.matrix, look, p.marked ? marked : colors, font, p.health, p.absorption, p.text, light);
 		}
 		for (int i = 0; i < PENDING_COUNT; i++) {
 			Pending p = PENDING[i];
@@ -238,6 +304,7 @@ public final class HealthBars {
 			lookFor = c;
 			look = Look.of(c);
 			colors = new BarColors(look);
+			marked = colors.marked(BarColors.parse(c.markColor, 0xFFC080FF));
 		}
 		return look;
 	}
@@ -254,7 +321,7 @@ public final class HealthBars {
 				float w = font.width(text.health()) + (text.absorption() == null ? 0 : font.width("+") + font.width(text.absorption()) + 3);
 				float x0 = -w / 2 * ts - 2;
 				float y0 = look.textOffsetY - 1;
-				quad(v, m, x0, y0, -x0, y0 + (font.lineHeight + 1) * ts, 1f, 0x55000000, 0x55000000, light);
+				quad(v, m, x0, y0, -x0, y0 + (font.lineHeight + 1) * ts, 1f, colors.textBox, colors.textBox, light);
 			}
 			return;
 		}
@@ -363,6 +430,7 @@ public final class HealthBars {
 		HealthText.Texts text;
 		Built built;
 		double distance;
+		boolean marked;
 	}
 
 	/** Bottom-left, bottom-right, top-right, top-left (y grows downwards), the order vanilla's text effects use. */

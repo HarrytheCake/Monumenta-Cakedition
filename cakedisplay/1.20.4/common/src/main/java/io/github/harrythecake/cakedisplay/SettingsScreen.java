@@ -33,15 +33,19 @@ public final class SettingsScreen extends Screen {
 	private static final List<Switch> SWITCHES = List.of(
 			new Switch("enabled", c -> c.enabled, (c, on) -> c.enabled = on),
 			new Switch("showText", c -> c.showText, (c, on) -> c.showText = on),
-			new Switch("showOnPlayers", c -> c.showOnPlayers, (c, on) -> c.showOnPlayers = on),
-			new Switch("showOnBosses", c -> c.showOnBosses, (c, on) -> c.showOnBosses = on),
 			new Switch("showOnFullHealth", c -> c.showOnFullHealth, (c, on) -> c.showOnFullHealth = on),
 			new Switch("showOnFullHealthWithAbsorption", c -> c.showOnFullHealthWithAbsorption,
 					(c, on) -> c.showOnFullHealthWithAbsorption = on),
-			new Switch("hideBehindWalls", c -> c.hideBehindWalls, (c, on) -> c.hideBehindWalls = on),
-			new Switch("showOnArmorStands", c -> c.showOnArmorStands, (c, on) -> c.showOnArmorStands = on));
+			new Switch("hideBehindWalls", c -> c.hideBehindWalls, (c, on) -> c.hideBehindWalls = on));
+	/** The switches plus the "Which mobs…" button take this many cells (two per row). */
+	private static final int CELLS = SWITCHES.size() + 1;
 
 	static final List<Integer> DISTANCES = List.of(8, 16, 24, 32, 48, 64);
+
+	/** The settings being edited (the "Which mobs…" page edits the same copy). */
+	Config editing() {
+		return config;
+	}
 
 	private final Screen parent;
 	private final Config config = CakeDisplay.config().copy();
@@ -66,7 +70,12 @@ public final class SettingsScreen extends Screen {
 					.create(x, y, WIDTH, 20, Component.translatable("cakedisplay.config." + sw.name()),
 							(button, on) -> sw.set().accept(config, on)));
 		}
-		int distanceY = switchesTop + (SWITCHES.size() + 1) / 2 * 24;
+		int mobsCell = SWITCHES.size();
+		addRenderableWidget(Button.builder(Component.translatable("cakedisplay.config.mobs"),
+						b -> minecraft.setScreen(new MobsScreen(this, config)))
+				.bounds(mobsCell % 2 == 0 ? left : left + WIDTH + GAP, switchesTop + mobsCell / 2 * 24, WIDTH, 20)
+				.tooltip(Tooltip.create(Component.translatable("cakedisplay.config.mobs.tooltip"))).build());
+		int distanceY = switchesTop + (CELLS + 1) / 2 * 24;
 		if (io.github.harrythecake.cakedisplay.design.CakeUILink.ready()) {
 			// with CakeUI 0.5+: the distance gets half the row, the design editor the other half
 			CycleButton<Integer> distance = distanceButton(left, distanceY);
@@ -152,7 +161,7 @@ public final class SettingsScreen extends Screen {
 		super.render(context, mouseX, mouseY, delta);
 		context.drawCenteredString(font, title, width / 2, 14, 0xFFFFFF);
 		renderPreview(context);
-		int hintY = TOP + 24 + PREVIEW_HEIGHT + 4 + ((SWITCHES.size() + 1) / 2 + 1) * 24 + 6;
+		int hintY = TOP + 24 + PREVIEW_HEIGHT + 4 + ((CELLS + 1) / 2 + 1) * 24 + 6;
 		if (hintY + font.lineHeight < height - 30) {
 			context.drawCenteredString(font, Component.translatable(Look.CUSTOM.equals(config.style)
 					? "cakedisplay.config.fileHint" : "cakedisplay.config.fileHintTemplate"), width / 2, hintY, 0xA0A0A0);
