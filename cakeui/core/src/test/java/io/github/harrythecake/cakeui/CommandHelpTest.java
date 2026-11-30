@@ -27,7 +27,9 @@ class CommandHelpTest {
 		String root = "/" + CommandHelp.ROOT;
 		assertEquals(root, CommandHelp.LINES.get(0).usage());
 		assertTrue(CommandHelp.LINES.stream().anyMatch(l -> l.usage().equals(root + " help")));
-		for (CommandHelp.Line l : CommandHelp.LINES) {
+		List<CommandHelp.Line> all = new ArrayList<>(CommandHelp.LINES);
+		all.addAll(CommandHelp.LINES_1_20_4);
+		for (CommandHelp.Line l : all) {
 			assertTrue(l.usage().equals(root) || l.usage().startsWith(root + " "), l.usage());
 			for (String old : CommandHelp.OLD_ROOTS) {
 				assertFalse(l.usage().equals("/" + old) || l.usage().startsWith("/" + old + " "), l.usage());
@@ -41,6 +43,11 @@ class CommandHelpTest {
 		keys.add(CommandHelp.TITLE);
 		keys.add("cakeui.command.reloaded");
 		CommandHelp.LINES.forEach(l -> keys.add(l.key()));
+		CommandHelp.LINES_1_20_4.forEach(l -> keys.add(l.key()));
+		for (String k : new String[] {"now", "none", "hiddenTag", "hiddenList", "hidden", "alreadyHidden", "shown", "notHidden", "shownAll",
+				"fake", "fakeSample", "fakeClear", "unknown", "note"}) {
+			keys.add("cakeui.command.effects." + k);
+		}
 		JsonObject en = lang("en_us");
 		for (String code : new String[] {"en_us", "zh_cn", "zh_tw"}) {
 			JsonObject lang = lang(code);

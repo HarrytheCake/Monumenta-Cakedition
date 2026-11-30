@@ -25,6 +25,14 @@ public final class CommandHelp {
 			new Line("/cakeui reload", "cakeui.command.help.reload"),
 			new Line("/cakeui help", "cakeui.command.help.help"));
 
+	/** Only 1.20.4 has these (the effects display is 1.20.4 only). */
+	public static final List<Line> LINES_1_20_4 = List.of(
+			new Line("/cakeui effects", "cakeui.command.help.effects"),
+			new Line("/cakeui effects hide|show <effect>", "cakeui.command.help.effects_hide"),
+			new Line("/cakeui effects fake <good|bad> <seconds> <name> [+10%]", "cakeui.command.help.effects_fake"),
+			new Line("/cakeui effects fake vanilla <id> <seconds> [level]", "cakeui.command.help.effects_fake_vanilla"),
+			new Line("/cakeui effects fake sample|clear", "cakeui.command.help.effects_fake_sample"));
+
 	private CommandHelp() {
 	}
 }

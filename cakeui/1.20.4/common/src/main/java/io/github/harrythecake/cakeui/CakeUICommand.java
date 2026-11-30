@@ -24,7 +24,9 @@ public final class CakeUICommand {
 					client.tell(() -> client.setScreen(new ConfigScreen(null)));
 					return 1;
 				})
+				.then(EffectsCommand.build(feedback))
 				.then(LiteralArgumentBuilder.<S>literal("reload").executes(ctx -> {
+					EffectSettings.reload();
 					Ui.reload();
 					feedback.accept(ctx.getSource(), Component.translatable("cakeui.command.reloaded", Ui.problems().size()));
 					return 1;

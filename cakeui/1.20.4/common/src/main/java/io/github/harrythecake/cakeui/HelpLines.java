@@ -13,7 +13,9 @@ public final class HelpLines {
 	public static List<Component> get() {
 		List<Component> lines = new ArrayList<>();
 		lines.add(Component.translatable(CommandHelp.TITLE).withStyle(ChatFormatting.GOLD));
-		for (CommandHelp.Line l : CommandHelp.LINES) {
+		List<CommandHelp.Line> all = new ArrayList<>(CommandHelp.LINES);
+		all.addAll(CommandHelp.LINES_1_20_4);
+		for (CommandHelp.Line l : all) {
 			lines.add(Component.literal(l.usage()).withStyle(ChatFormatting.YELLOW)
 					.append(Component.literal(" – ").withStyle(ChatFormatting.GRAY))
 					.append(Component.translatable(l.key())));

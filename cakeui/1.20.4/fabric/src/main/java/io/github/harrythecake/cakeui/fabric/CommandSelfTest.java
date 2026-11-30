@@ -58,7 +58,34 @@ final class CommandSelfTest {
 			}
 			check(translated, "every help text has a translation");
 			int lines = run(mc, CommandHelp.ROOT + " help");
-			check(lines == CommandHelp.LINES.size() + 1, "/" + CommandHelp.ROOT + " help printed " + lines + " lines");
+			check(lines == CommandHelp.LINES.size() + CommandHelp.LINES_1_20_4.size() + 1, "/" + CommandHelp.ROOT + " help printed " + lines + " lines");
+		} else if (ticks == 50) {
+			// /cakeui effects: made-up effects, the hide list (restored afterwards), clear
+			java.util.Set<String> before = new java.util.LinkedHashSet<>(io.github.harrythecake.cakeui.EffectSettings.hidden());
+			run(mc, CommandHelp.ROOT + " effects fake sample");
+			int all = io.github.harrythecake.cakeui.EffectSources.current().size();
+			check(all >= 9, "fake sample shows " + all + " effects");
+			run(mc, CommandHelp.ROOT + " effects fake good 0 Made-up Buff +7%");
+			check(io.github.harrythecake.cakeui.EffectSources.unfiltered().stream().anyMatch(e -> e.name().equals("Made-up Buff") && e.power().equals("+7%")),
+					"fake good with a power");
+			check(run(mc, CommandHelp.ROOT + " effects fake vanilla haste 30 3") == 1
+					&& io.github.harrythecake.cakeui.EffectSources.unfiltered().stream().anyMatch(e -> "minecraft:haste".equals(e.icon())),
+					"fake vanilla haste");
+			run(mc, CommandHelp.ROOT + " effects hide Speed");
+			run(mc, CommandHelp.ROOT + " effects hide Stasis");
+			int shown = io.github.harrythecake.cakeui.EffectSources.current().size();
+			int listed = run(mc, CommandHelp.ROOT + " effects");
+			check(shown == listed - 2 && io.github.harrythecake.cakeui.EffectSettings.hidden().contains("minecraft:speed")
+					&& io.github.harrythecake.cakeui.EffectSettings.hidden().contains("stasis"), "hide Speed + Stasis: " + shown + " of " + listed + " shown");
+			shot(mc, 50);
+			run(mc, CommandHelp.ROOT + " effects show stasis");
+			check(io.github.harrythecake.cakeui.EffectSources.current().size() == shown + 1, "show stasis again");
+			run(mc, CommandHelp.ROOT + " effects show all");
+			for (String k : before) {
+				run(mc, CommandHelp.ROOT + " effects hide " + k);
+			}
+			run(mc, CommandHelp.ROOT + " effects fake clear");
+			check(io.github.harrythecake.cakeui.EffectSources.unfiltered().stream().noneMatch(e -> e.name().equals("Made-up Buff")), "fake clear");
 		} else if (ticks == 60) {
 			shot(mc, 0);
 		}

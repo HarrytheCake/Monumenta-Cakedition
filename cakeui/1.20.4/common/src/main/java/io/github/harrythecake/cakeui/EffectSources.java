@@ -28,6 +28,8 @@ public final class EffectSources {
 	private static final Map<String, MobEffect> BY_ID = new HashMap<>();
 
 	private static List<EffectEntry> cached = List.of();
+	/** This tick's effects before the player's hide list (for {@code /cakeui effects}). */
+	private static List<EffectEntry> unfiltered = List.of();
 	private static long cachedTick = Long.MIN_VALUE;
 	@Nullable
 	private static Object cachedLevel;
@@ -61,6 +63,8 @@ public final class EffectSources {
 		List<EffectEntry> now;
 		if (player == null || mc.level == null) {
 			now = List.of();
+			unfiltered = List.of();
+			EffectSettings.clearFakes(); // made-up effects end with the world
 		} else {
 			long tick = mc.level.getGameTime();
 			if (tick != cachedTick || mc.level != cachedLevel) {
@@ -85,7 +89,31 @@ public final class EffectSources {
 		if (umm != null) {
 			all.addAll(umm.read());
 		}
-		return CustomEffects.order(all);
+		all.addAll(EffectSettings.fakes()); // /cakeui effects fake …
+		unfiltered = CustomEffects.order(all);
+		return io.github.harrythecake.cakeui.effects.EffectFilter.without(unfiltered, EffectSettings.hidden());
+	}
+
+	/** The hide list or the made-up effects changed: build the list again on the next call. */
+	static void invalidate() {
+		cachedTick = Long.MIN_VALUE;
+	}
+
+	/** Every effect this tick, the hidden ones too (refreshes the list first). */
+	public static List<EffectEntry> unfiltered() {
+		current();
+		return unfiltered;
+	}
+
+	/** A vanilla effect as an entry (for made-up ones): its translated name with the level, its icon. */
+	@Nullable
+	static EffectEntry vanillaEntry(String id, int amplifier, long millis) {
+		MobEffect e = effect(id);
+		if (e == null) {
+			return null;
+		}
+		String name = name(e, amplifier);
+		return new EffectEntry(name, id, CustomEffects.badge(name), e.isBeneficial(), false, "", millis, false);
 	}
 
 	private static EffectEntry vanilla(MobEffectInstance i) {
