@@ -781,6 +781,7 @@ public final class Loader {
 			Map.entry("layer", List.of("back", "front")),
 			Map.entry("mode", List.of("icons", "names", "both")),
 			Map.entry("source", List.of("all", "vanilla", "monumenta")),
+			Map.entry("show", List.of("both", "header", "footer")),
 			Map.entry("style", EFFECT_STYLES));
 
 	/** Fixed-word properties (anchor, fit, …) are checked at load when they are constant. */

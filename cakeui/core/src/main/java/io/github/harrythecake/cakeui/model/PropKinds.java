@@ -21,7 +21,7 @@ public final class PropKinds {
 		WORD
 	}
 
-	public static final List<String> ELEMENT_TYPES = List.of("text", "image", "rect", "bar", "item", "inventory", "effects", "button", "group");
+	public static final List<String> ELEMENT_TYPES = List.of("text", "image", "rect", "bar", "item", "inventory", "effects", "tablist", "button", "group");
 	public static final List<String> CONTAINERS = List.of("group", "button", "subwindow", "part");
 	public static final List<String> ANCHORS = List.of("top_left", "top", "top_right", "left", "center", "right", "bottom_left", "bottom", "bottom_right");
 	public static final List<String> EASINGS = List.of("linear", "ease", "ease_in", "ease_out", "ease_in_out", "back_out", "elastic_out", "bounce_out");
@@ -52,7 +52,7 @@ public final class PropKinds {
 		kind(Kind.TEXT, "text", "tooltip");
 		kind(Kind.WORD, "anchor", "origin", "arrange", "align", "font", "src", "fit", "frameLayout", "direction", "gradient", "item",
 				"transition.easing", "sounds.hover", "sounds.click", "layer", "image", "textAlign", "slots", "slotBackground",
-				"mode", "source");
+				"mode", "source", "show");
 
 		COMMON.addAll(List.of("type", "anchor", "origin", "x", "y", "width", "height", "visible", "opacity", "order", "layer",
 				"enabled", "transform", "parallax", "states", "transition", "sounds", "tooltip"));
@@ -68,6 +68,8 @@ public final class PropKinds {
 		type("inventory", "slots", "columns", "gap", "slotBackground", "slotColor", "counts", "durability", "cooldown");
 		// the player's status effects (vanilla, plus Monumenta's custom ones from UMM): icons, names or both
 		type("effects", "mode", "source", "textAlign", "color", "shadow", "gap", "background");
+		// the tab list's header and/or footer lines as the server sends them (Monumenta: proxy, shard, timer, players)
+		type("tablist", "show", "textAlign", "color", "shadow", "gap", "background");
 		type("group");
 		type("button", "action");
 		type("subwindow");

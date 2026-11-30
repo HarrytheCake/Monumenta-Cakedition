@@ -74,6 +74,7 @@ final class McValues {
 		reg("hud.title", HudPart::title);
 		reg("hud.subtitle", HudPart::subtitle);
 		ContainerPart.registerValues(); // menu.* (the open container screen) and slot.* (a slot's skin)
+		TabList.register(); // tab.* (the tab list's header and footer: proxy, shard, timer, total players)
 
 		reg("server.name", () -> {
 			ServerData s = mc().getCurrentServer();

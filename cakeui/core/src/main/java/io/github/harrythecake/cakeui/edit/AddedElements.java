@@ -13,6 +13,8 @@ import java.util.UUID;
  */
 public final class AddedElements {
 	public static final List<String> TYPES = List.of("text", "rect", "bar", "image", "item", "inventory");
+	/** Offered only where the game side draws them (1.20.4): the tab list's lines. */
+	public static final List<String> TYPES_1_20_4 = List.of("tablist");
 
 	private AddedElements() {
 	}
@@ -65,6 +67,12 @@ public final class AddedElements {
 				o.addProperty("gap", "1px");
 				o.addProperty("slotBackground", "vanilla");
 			}
+			case "tablist" -> {
+				o.addProperty("show", "both");
+				o.addProperty("textAlign", "left");
+				o.addProperty("shadow", true);
+				o.addProperty("background", "#00000060");
+			}
 			default -> throw new IllegalArgumentException(type);
 		}
 		return o;
@@ -79,6 +87,7 @@ public final class AddedElements {
 			case "item" -> new double[] {16, 16};
 			case "inventory" -> new double[] {18, 75};
 			case "effects" -> "icons".equals(element.has("mode") ? element.get("mode").getAsString() : "") ? new double[] {124, 49} : new double[] {160, 60};
+			case "tablist" -> new double[] {200, 20};
 			default -> new double[] {32, 32};
 		};
 	}

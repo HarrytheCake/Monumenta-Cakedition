@@ -848,7 +848,9 @@ public final class HudEditorScreen extends Screen {
 	/** Right-click on empty space: add a text, box, bar or image there. */
 	private void openAddMenu(double mx, double my) {
 		List<MenuItem> items = new ArrayList<>();
-		for (String type : AddedElements.TYPES) {
+		List<String> types = new ArrayList<>(AddedElements.TYPES);
+		types.addAll(AddedElements.TYPES_1_20_4);
+		for (String type : types) {
 			items.add(new MenuItem(Component.translatable("cakeui.editor.menu.add", Component.translatable("cakeui.editor.add." + type)), () -> {
 				checkpoint();
 				com.google.gson.JsonObject def = AddedElements.defaults(type, type.equals("image") ? HudElementScreen.firstImage() : null);

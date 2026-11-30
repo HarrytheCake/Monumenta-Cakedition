@@ -444,6 +444,7 @@
             "item",
             "inventory",
             "effects",
+            "tablist",
             "button",
             "group"
           ]
@@ -617,6 +618,14 @@
             "monumenta"
           ],
           "description": "effects: which effects: all (default), vanilla only, or only Monumenta's custom effects (read from the Unofficial Monumenta Mod; the same ones /effectlist prints)"
+        },
+        "show": {
+          "enum": [
+            "both",
+            "header",
+            "footer"
+          ],
+          "description": "tablist: the tab list's header lines, footer lines, or both (default), as the server sends them (colours kept). The pieces are also game values: tab.proxy, tab.shard, tab.timerName, tab.timer, tab.total, tab.players, tab.header, tab.footer. Fabric/NeoForge 1.20.4 only."
         }
       },
       "description": "text, image, rect, bar, item, inventory, effects, button or group. CakeUI checks which properties fit which type when it loads."

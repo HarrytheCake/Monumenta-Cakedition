@@ -220,6 +220,26 @@ public final class HudElementScreen extends Screen {
 				y += ROW;
 				y = sizeRow(x, y);
 			}
+			case "tablist" -> {
+				addRenderableWidget(CycleButton.<String>builder(s -> Component.translatable("cakeui.element.tablist.show." + s))
+						.withValues(List.of("both", "header", "footer"))
+						.withInitialValue(str("show").isEmpty() ? "both" : str("show"))
+						.withTooltip(s -> net.minecraft.client.gui.components.Tooltip.create(Component.translatable("cakeui.element.tablist.tip")))
+						.create(x, y, w, 18, Component.translatable("cakeui.element.tablist.show"), (b, v) -> set("show", v)));
+				y += ROW;
+				addRenderableWidget(CycleButton.<String>builder(s -> Component.translatable("cakeui.element.tablist.align." + s))
+						.withValues(List.of("left", "center", "right"))
+						.withInitialValue(str("textAlign").isEmpty() ? "left" : str("textAlign"))
+						.create(x, y, w, 18, Component.translatable("cakeui.element.effects.align"), (b, v) -> set("textAlign", v)));
+				y += ROW;
+				y = scaleRow(x, y);
+				y = field("color", "cakeui.element.color", x, y, 80, false, false);
+				y = field("background", "cakeui.element.background", x, y, 80, false, false);
+				y = field("gap", "cakeui.element.gap", x, y, 40, false, false);
+				addRenderableWidget(CycleButton.onOffBuilder(!str("shadow").equals("false"))
+						.create(x, y, w, 18, Component.translatable("cakeui.element.shadow"), (b, v) -> set("shadow", v)));
+				y += ROW;
+			}
 			case "effects" -> {
 				// the look (icons / names / both) is the port's "Style" in the editor's menu
 				addRenderableWidget(CycleButton.<String>builder(s -> Component.translatable("cakeui.element.effects.source." + s))

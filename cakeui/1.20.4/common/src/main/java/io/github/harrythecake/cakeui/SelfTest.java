@@ -326,6 +326,22 @@ final class SelfTest {
 		if (lookTicks == 2 && Boolean.getBoolean("cakeui.selftest.effects")) {
 			ummTestEffects();
 		}
+		if (lookTicks == 3 && Boolean.getBoolean("cakeui.selftest.tab")) {
+			// -Dcakeui.selftest.tab=true: a made-up tab list header/footer in Monumenta's shape (no real names)
+			client.gui.getTabList().setHeader(net.minecraft.network.chat.Component.literal("\nConnected to proxy: ")
+					.append(net.minecraft.network.chat.Component.literal("<proxy-7>").withStyle(net.minecraft.ChatFormatting.YELLOW))
+					.append(" shard: ").append(net.minecraft.network.chat.Component.literal("<valley-3>").withStyle(net.minecraft.ChatFormatting.YELLOW)).append("\n"));
+			client.gui.getTabList().setFooter(net.minecraft.network.chat.Component.literal("Made-up Timer").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE)
+					.append(net.minecraft.network.chat.Component.literal(": 4m 05s | Total players: 21").withStyle(net.minecraft.ChatFormatting.WHITE)));
+		}
+		if (lookTicks == 5 && Boolean.getBoolean("cakeui.selftest.tab")) {
+			var info = TabList.info();
+			check("tab list values (" + info + ")", info.proxy().equals("proxy-7") && info.shard().equals("valley-3")
+					&& info.timerName().equals("Made-up Timer") && info.timer().equals("4m 05s") && info.total() == 21);
+			check("tab list lines without the padding (" + TabList.header().size() + " + " + TabList.footer().size() + ")",
+					TabList.header().size() == 1 && TabList.footer().size() == 1);
+			check("{tab.shard} as a game value", io.github.harrythecake.cakeui.model.GameValues.preview("tab.shard").contains("valley-3"));
+		}
 	}
 
 	/**

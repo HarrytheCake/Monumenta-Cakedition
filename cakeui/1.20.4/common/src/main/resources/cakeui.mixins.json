@@ -20,6 +20,7 @@
 		"LoadingScreensMixin",
 		"MinecraftClientMixin",
 		"MouseInvoker",
+		"PlayerTabOverlayAccessor",
 		"ProgressScreenAccessor",
 		"ScreenAccessor",
 		"ScreenMixin",

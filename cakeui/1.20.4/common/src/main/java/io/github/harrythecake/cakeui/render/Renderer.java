@@ -529,6 +529,7 @@ public final class Renderer {
 			case "item" -> 16 * env.rx;
 			case "inventory" -> inventorySize(n, true);
 			case "effects" -> (word(n, "mode", "both").equals("icons") ? 124 : 160) * env.rx;
+			case "tablist" -> TabListDraw.width(word(n, "show", "both"));
 			case "button" -> 200 * env.rx;
 			case "bar" -> 100 * env.rx;
 			default -> {
@@ -553,6 +554,7 @@ public final class Renderer {
 			case "item" -> 16 * env.ry;
 			case "inventory" -> inventorySize(n, false);
 			case "effects" -> (word(n, "mode", "both").equals("icons") ? 49 : 60) * env.ry;
+			case "tablist" -> TabListDraw.height(word(n, "show", "both"), 1);
 			case "button" -> 40 * env.ry;
 			case "bar" -> 8 * env.ry;
 			default -> {
@@ -773,6 +775,9 @@ public final class Renderer {
 						bool(n, "shadow", true), length(n, st, "gap", Env.AXIS_NONE, w, h, 1), n.has("background") ? color(n, st, "background", 0) : 0,
 						(float) opacity), w, h);
 			}
+			case "tablist" -> TabListDraw.draw(c.dc, new TabListDraw.Look(word(n, "show", "both"), word(n, "textAlign", "left"),
+					n.has("color") ? color(n, st, "color", 0xFFFFFFFF) : 0, bool(n, "shadow", true),
+					length(n, st, "gap", Env.AXIS_NONE, w, h, 1), n.has("background") ? color(n, st, "background", 0) : 0, (float) opacity), w, h);
 			default -> {
 				if (n.has("background")) {
 					int bg = Paint.withAlpha(color(n, st, "background", 0), opacity);
