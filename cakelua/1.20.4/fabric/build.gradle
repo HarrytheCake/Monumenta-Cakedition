@@ -1,0 +1,18 @@
+plugins {
+	id 'cake-fabric'
+}
+
+// The patched, relocated Cobalt (cobalt/PATCHES.md): compiled against and embedded in the mod jar, so it can never
+// be swapped with another mod's Cobalt. Its licences go in META-INF/cakelua/licenses/.
+def cobaltJar = rootProject.file('cobalt/build/libs/cobalt-relocated.jar')
+
+dependencies {
+	implementation files(cobaltJar) { builtBy ':cobalt:shadowJar' }
+}
+
+tasks.named('jar', Jar) {
+	dependsOn ':cobalt:shadowJar'
+	from({ zipTree(cobaltJar) }) {
+		exclude 'META-INF/MANIFEST.MF'
+	}
+}

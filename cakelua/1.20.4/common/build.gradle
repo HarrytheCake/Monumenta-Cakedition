@@ -1,0 +1,7 @@
+plugins {
+	id 'cake-common'
+}
+
+dependencies {
+	implementation files(rootProject.file('cobalt/build/libs/cobalt-relocated.jar')) { builtBy ':cobalt:shadowJar' }
+}

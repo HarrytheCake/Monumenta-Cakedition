@@ -1,0 +1,14 @@
+CakeLua
+Copyright 2026 HarrytheCake
+
+CakeLua by HarrytheCake, made for Monumenta Cakedition.
+Licensed under the Apache License, Version 2.0 (see LICENSE). If you share or change CakeLua, keep this
+NOTICE and say what you changed (Apache-2.0, section 4).
+
+This product includes Cobalt 0.9.10 (https://codeberg.org/cc-tweaked/Cobalt), changed by CakeLua (string length
+cap, linear-time string search; see cobalt/PATCHES.md, in the jar as META-INF/cakelua/licenses/cobalt-PATCHES.md)
+and relocated to io.github.harrythecake.cakelua.shadow:
+  - Cobalt and LuaJ: MIT License, Copyright (c) 2009-2011 Luaj.org, Copyright (c) 2015-2020 SquidDev
+    (META-INF/cakelua/licenses/cobalt-LICENSE).
+  - Cobalt's number formatting (from V8's double-conversion): BSD 3-Clause License, Copyright the V8 project
+    authors (META-INF/cakelua/licenses/cobalt-LICENSE.doubles).

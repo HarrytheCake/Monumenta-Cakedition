@@ -1,0 +1,66 @@
+// CakeConfighub's core (shared settings: Storage, Profile, FolderStorage, CakeConfighubApi), compile-only for CakeCloud.
+// CakeConfighub 0.2.0 isn't released yet, so its sources are taken straight from git (never built in its worktree):
+//   git archive <confighub_ref> cakeconfighub/core/src/main/java   (default ref: branch cakeconfighub-shared)
+// Pick another ref with -Pconfighub_ref=<branch|commit>. Once CakeConfighub 0.2.0 has a release jar, use that instead.
+// In the game CakeConfighub's own jar provides these classes; this jar is only on the compile classpath, on the unit
+// tests' classpath and on the dev client's runtime classpath (never inside cakecloud's jar).
+plugins {
+	id 'java-library'
+}
+
+group = "${rootProject.property('mod_group')}.cakecloud"
+version = rootProject.property('mod_version')
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 17
+	options.compilerArgs << '-nowarn'
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	compileOnly 'com.google.code.gson:gson:2.10.1'
+	compileOnly 'org.slf4j:slf4j-api:2.0.9'
+	compileOnly 'org.jetbrains:annotations:24.1.0'
+}
+
+File repoRoot = rootProject.projectDir.parentFile
+String ref = (findProperty('confighub_ref') ?: 'cakeconfighub-shared').toString()
+String commit = providers.exec {
+	workingDir repoRoot
+	commandLine 'git', 'rev-parse', '--verify', "${ref}^{commit}"
+}.standardOutput.asText.get().trim()
+
+def zipFile = layout.buildDirectory.file("confighub-core-${commit.take(12)}.zip")
+def exportCore = tasks.register('exportConfighubCore', Exec) {
+	description = "Exports CakeConfighub's core sources at ${ref} (${commit.take(12)}) with git archive."
+	inputs.property('commit', commit)
+	outputs.file(zipFile)
+	workingDir repoRoot
+	doFirst { zipFile.get().asFile.parentFile.mkdirs() }
+	commandLine 'git', 'archive', '--format=zip', '-o', zipFile.get().asFile.absolutePath, commit, 'cakeconfighub/core/src/main/java'
+}
+
+def unpackCore = tasks.register('unpackConfighubCore', Sync) {
+	dependsOn exportCore
+	from(zipTree(zipFile)) {
+		include 'cakeconfighub/core/src/main/java/**'
+		eachFile { it.path = it.path.substring('cakeconfighub/core/src/main/java/'.length()) }
+		includeEmptyDirs = false
+	}
+	into layout.buildDirectory.dir('confighub-src')
+}
+
+sourceSets.main.java.srcDir(unpackCore)
+
+tasks.named('jar', Jar) {
+	archiveBaseName = 'cakeconfighub-core'
+	archiveVersion = commit.take(12)
+}

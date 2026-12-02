@@ -1,0 +1,63 @@
+// CakeCloud's local test server: plain Java 17 on the JDK's own HTTP server, no frameworks, no other
+// libraries. It compiles the shared, Minecraft-free parts of core (the JSON reader/writer and the protocol)
+// into its own jar, so one jar runs it: java -jar build/libs/cakecloud-server-<version>.jar
+plugins {
+	id 'java'
+	id 'application'
+}
+
+group = "${rootProject.property('mod_group')}.cakecloud"
+version = rootProject.property('mod_version')
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 17
+}
+
+repositories {
+	mavenCentral()
+}
+
+sourceSets {
+	main {
+		java {
+			srcDir rootProject.file('core/src/main/java')
+			include 'io/github/harrythecake/cakecloud/json/**'
+			include 'io/github/harrythecake/cakecloud/protocol/**'
+			include 'io/github/harrythecake/cakecloud/server/**'
+		}
+	}
+}
+
+dependencies {
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+	useJUnitPlatform()
+}
+
+application {
+	mainClass = 'io.github.harrythecake.cakecloud.server.CakeCloudServer'
+}
+
+base {
+	archivesName = 'cakecloud-server'
+}
+
+tasks.named('jar', Jar) {
+	manifest.attributes(['Main-Class': 'io.github.harrythecake.cakecloud.server.CakeCloudServer'])
+	from(rootProject.file('LICENSE')) { rename { 'LICENSE_cakecloud' } }
+	from(rootProject.file('NOTICE')) { rename { 'NOTICE_cakecloud' } }
+}
+
+// ./gradlew :server:run --args="--pair 'My PCs'"   (type "help" in the console for its commands)
+tasks.named('run', JavaExec) {
+	standardInput = System.in
+	workingDir = projectDir
+}

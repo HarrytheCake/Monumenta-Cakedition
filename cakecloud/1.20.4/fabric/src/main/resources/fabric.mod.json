@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"id": "cakecloud",
+	"version": "${version}",
+	"name": "CakeCloud",
+	"description": "Syncs your CakeConfighub profiles between your PCs through a CakeCloud server, only when you press Sync now. Pins and device-only settings stay on each PC. Prototype: talks to a test server on this PC only.",
+	"authors": [
+		"HarrytheCake"
+	],
+	"license": "Apache-2.0",
+	"contact": {
+		"sources": "https://github.com/HarrytheCake/Monumenta-Cakedition"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.harrythecake.cakecloud.fabric.CakeCloudFabric"
+		],
+		"modmenu": [
+			"io.github.harrythecake.cakecloud.fabric.ModMenuEntry"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.15.0",
+		"fabric-api": "*",
+		"minecraft": "${fabric_mc_dep}",
+		"java": ">=${java_version}"
+	},
+	"suggests": {
+		"cakeconfighub": ">=0.2.0"
+	}
+}

@@ -1,0 +1,18 @@
+plugins {
+	id 'cake-core'
+}
+
+// The patched, relocated Cobalt (cobalt/PATCHES.md). The loader projects use the same jar and embed it.
+dependencies {
+	api files(rootProject.file('cobalt/build/libs/cobalt-relocated.jar')) { builtBy ':cobalt:shadowJar' }
+}
+
+tasks.named('test', Test) {
+	// the hostile-pack suite: deep recursion needs the same stack the game's client thread has (1 MB default)
+	jvmArgs '-Xss1m'
+	maxHeapSize = '1g'
+	testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+	}
+}

@@ -1,0 +1,9 @@
+plugins {
+	id 'cake-fabric'
+}
+
+dependencies {
+	compileOnly project(':confighub-api')
+	// dev client only: CakeConfighub 0.2.0's core classes (its storage API) until it has a release jar; never shipped
+	localRuntime project(':confighub-api')
+}

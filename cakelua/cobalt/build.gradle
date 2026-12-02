@@ -1,0 +1,80 @@
+// Cobalt (cc.tweaked:cobalt, MIT), the Lua 5.2 VM CakeLua runs scripts on.
+//
+// The released jar is used as it is, except for the classes in src/main/java: patched copies of four upstream
+// files plus one new class (string length cap; list and reasons in PATCHES.md). They are compiled against the
+// released jar and replace its classes of the same name. Recompiling those four files unchanged gives bytecode
+// identical to the release (checked 2026-12-02), so no build-time transform is lost; files that Cobalt's build
+// does transform (@AutoUnwind: TableLib, OperationHelper, the compiler) are never patched here.
+//
+// Everything is then relocated to io.github.harrythecake.cakelua.shadow.* so CakeLua's patched copy can never be
+// swapped with (or replace) another mod's Cobalt, such as the one CC: Tweaked bundles.
+//
+// Output: build/libs/cobalt-relocated.jar, used by core/, 1.20.4/common and embedded in 1.20.4/fabric's jar.
+plugins {
+	id 'java'
+	id 'com.gradleup.shadow' version '9.6.1'
+}
+
+def cobaltVersion = '0.9.10'
+
+group = "${rootProject.property('mod_group')}.cakelua"
+version = cobaltVersion
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = 17
+	// upstream code; its own warnings are not ours to fix
+	options.compilerArgs += ['-nowarn', '-Xlint:none']
+}
+
+repositories {
+	exclusiveContent {
+		forRepository { maven { name = 'SquidDev'; url = 'https://maven.squiddev.cc' } }
+		filter { includeGroup 'cc.tweaked' }
+	}
+	mavenCentral()
+}
+
+configurations {
+	upstream { transitive = false }
+}
+
+dependencies {
+	upstream "cc.tweaked:cobalt:${cobaltVersion}"
+	compileOnly "cc.tweaked:cobalt:${cobaltVersion}"
+	compileOnly 'org.checkerframework:checker-qual:3.33.0'
+}
+
+// upstream class files replaced by the patched copies (with their nested classes)
+def replaced = [
+		'org/squiddev/cobalt/LuaString.class', 'org/squiddev/cobalt/LuaString$*.class',
+		'org/squiddev/cobalt/Buffer.class', 'org/squiddev/cobalt/Buffer$*.class',
+		'org/squiddev/cobalt/lib/StringLib.class', 'org/squiddev/cobalt/lib/StringLib$*.class',
+		'org/squiddev/cobalt/lib/StringPacker.class', 'org/squiddev/cobalt/lib/StringPacker$*.class',
+]
+
+tasks.named('shadowJar') {
+	archiveFileName = 'cobalt-relocated.jar'
+	// nothing from the runtime classpath: exactly the release's classes plus ours
+	configurations = []
+	from(sourceSets.main.output)
+	from({ zipTree(project.configurations.upstream.singleFile) }) {
+		exclude replaced
+		exclude 'module-info.class'
+		exclude 'META-INF/**'
+	}
+	from(rootProject.file('licenses')) {
+		include 'cobalt-*'
+		into 'META-INF/cakelua/licenses'
+	}
+	from(file('PATCHES.md')) { into 'META-INF/cakelua/licenses'; rename { 'cobalt-PATCHES.md' } }
+	relocate('org.squiddev.cobalt', 'io.github.harrythecake.cakelua.shadow.cobalt')
+	relocate('cc.tweaked.cobalt', 'io.github.harrythecake.cakelua.shadow.cobaltinternal')
+	manifest.attributes(['Cobalt-Version': cobaltVersion, 'Cobalt-Patched-By': 'CakeLua'])
+}
+
+tasks.named('assemble') { dependsOn 'shadowJar' }

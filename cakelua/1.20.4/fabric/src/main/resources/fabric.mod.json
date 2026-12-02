@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "cakelua",
+	"version": "${version}",
+	"name": "CakeLua",
+	"description": "Sandboxed Lua script packs for Minecraft: scripts that combine the game and other mods, like a datapack for your own client. Scripts can't reach Java, files outside their pack, the network or other programs; budgets and a memory guard stop any pack that misbehaves. This build is the engine only: script packs arrive with a later version.",
+	"authors": [
+		"HarrytheCake"
+	],
+	"license": "Apache-2.0",
+	"icon": "assets/cakelua/icon.png",
+	"contact": {
+		"sources": "https://github.com/HarrytheCake/CakeLua"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.harrythecake.cakelua.fabric.CakeLuaFabric"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.15.0",
+		"minecraft": "${fabric_mc_dep}",
+		"java": ">=${java_version}"
+	}
+}

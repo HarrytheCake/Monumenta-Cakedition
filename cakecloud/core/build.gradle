@@ -1,0 +1,11 @@
+plugins {
+	id 'cake-core'
+}
+
+dependencies {
+	// CakeConfighub's storage API (optional at run time: the game gets it from CakeConfighub's own jar)
+	compileOnly project(':confighub-api')
+	testImplementation project(':confighub-api')
+	// the real test server, for sync tests against it (in-process, port 0, 127.0.0.1)
+	testImplementation project(':server')
+}
