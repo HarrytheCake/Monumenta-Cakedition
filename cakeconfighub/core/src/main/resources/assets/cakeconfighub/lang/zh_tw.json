@@ -100,7 +100,7 @@
 	"cakeconfighub.shared.folder.pick": "選擇資料夾…",
 	"cakeconfighub.shared.folder.default": "預設",
 	"cakeconfighub.shared.folder.title": "選擇共享設定使用的 Cake 資料夾",
-	"cakeconfighub.shared.label": "本實例在設定檔案中的名稱：",
+	"cakeconfighub.shared.label": "本實例的名稱：",
 	"cakeconfighub.shared.profiles.hint": "「新增」「重新命名」「複製」使用輸入框中的名稱。「匯出」會寫出不含裝置專屬設定和固定項的設定檔案，可分享給其他玩家；「匯入」總是新增一個設定檔案。",
 	"cakeconfighub.shared.new": "新增",
 	"cakeconfighub.shared.rename": "重新命名",
@@ -127,5 +127,6 @@
 	"cakeconfighub.shared.restore.confirm2": "備份中的檔案會被放回，並在本實例關閉共享設定，還原的值不會放入設定檔案。",
 	"cakeconfighub.shared.restored": "已還原 %s 個檔案；本實例的共享設定已關閉。",
 	"cakeconfighub.shared.log.empty": "同步日誌中還沒有內容。",
-	"cakeconfighub.shared.status.title": "CakeConfighub 共享設定："
+	"cakeconfighub.shared.status.title": "CakeConfighub 共享設定：",
+	"cakeconfighub.shared.label.tip": "在設定檔案中顯示為變更設定的實例（附帶載入器和版本）。留空 = 實例資料夾的名稱。"
 }

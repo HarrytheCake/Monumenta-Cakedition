@@ -100,7 +100,7 @@
 	"cakeconfighub.shared.folder.pick": "选择文件夹…",
 	"cakeconfighub.shared.folder.default": "默认",
 	"cakeconfighub.shared.folder.title": "选择共享设置使用的 Cake 文件夹",
-	"cakeconfighub.shared.label": "本实例在配置档案中的名称：",
+	"cakeconfighub.shared.label": "本实例的名称：",
 	"cakeconfighub.shared.profiles.hint": "“新建”“重命名”“复制”使用输入框中的名称。“导出”会写出不含设备专属设置和固定项的配置档案，可分享给其他玩家；“导入”总是新建一个配置档案。",
 	"cakeconfighub.shared.new": "新建",
 	"cakeconfighub.shared.rename": "重命名",
@@ -127,5 +127,6 @@
 	"cakeconfighub.shared.restore.confirm2": "备份中的文件会被放回，并在本实例关闭共享设置，恢复的值不会放入配置档案。",
 	"cakeconfighub.shared.restored": "已恢复 %s 个文件；本实例的共享设置已关闭。",
 	"cakeconfighub.shared.log.empty": "同步日志中还没有内容。",
-	"cakeconfighub.shared.status.title": "CakeConfighub 共享设置："
+	"cakeconfighub.shared.status.title": "CakeConfighub 共享设置：",
+	"cakeconfighub.shared.label.tip": "在配置档案中显示为更改设置的实例（附带加载器和版本）。留空 = 实例文件夹的名称。"
 }

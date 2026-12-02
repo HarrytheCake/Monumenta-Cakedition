@@ -100,7 +100,7 @@
 	"cakeconfighub.shared.folder.pick": "Pick folder…",
 	"cakeconfighub.shared.folder.default": "Default",
 	"cakeconfighub.shared.folder.title": "Pick the Cake folder for shared settings",
-	"cakeconfighub.shared.label": "This instance's name in profiles:",
+	"cakeconfighub.shared.label": "This instance's name:",
 	"cakeconfighub.shared.profiles.hint": "New, Rename and Duplicate use the name in the box. Export writes the profile without device-only settings and pins, for another player; Import always makes a new profile.",
 	"cakeconfighub.shared.new": "New",
 	"cakeconfighub.shared.rename": "Rename",
@@ -127,5 +127,6 @@
 	"cakeconfighub.shared.restore.confirm2": "Its files are put back and shared settings turn off in this instance, so the restored values aren't put into the profile.",
 	"cakeconfighub.shared.restored": "Restored %s file(s); shared settings are off in this instance.",
 	"cakeconfighub.shared.log.empty": "Nothing in the sync log yet.",
-	"cakeconfighub.shared.status.title": "CakeConfighub shared settings:"
+	"cakeconfighub.shared.status.title": "CakeConfighub shared settings:",
+	"cakeconfighub.shared.label.tip": "Shown in profiles as the instance that changed a setting (with its loader and version). Empty = the instance folder's name."
 }

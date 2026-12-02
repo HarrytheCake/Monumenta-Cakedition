@@ -206,7 +206,7 @@ public final class SharedSettingsScreen extends Screen {
 				}));
 		if (picked.isEmpty()) {
 			EditBox name = new EditBox(font, x + 156, 48, 154, 20, Component.translatable("cakeconfighub.shared.name"));
-			name.setHint(Component.translatable("cakeconfighub.shared.name"));
+			name.setHint(Component.translatable("cakeconfighub.shared.name").withStyle(ChatFormatting.DARK_GRAY));
 			name.setMaxLength(64);
 			name.setValue(nameText.isEmpty() && profiles.isEmpty() ? "Main" : nameText);
 			nameText = name.getValue();
@@ -235,7 +235,7 @@ public final class SharedSettingsScreen extends Screen {
 			rebuildWidgets();
 		}).bounds(x + 104, 34, 100, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.leave.tip"))).build());
 		EditBox box = new EditBox(font, x + 208, 34, 102, 20, Component.translatable("cakeconfighub.shared.search"));
-		box.setHint(Component.translatable("cakeconfighub.shared.search"));
+		box.setHint(Component.translatable("cakeconfighub.shared.search").withStyle(ChatFormatting.DARK_GRAY));
 		box.setValue(search);
 		box.setResponder(v -> {
 			if (!v.equals(search)) {
@@ -245,7 +245,9 @@ public final class SharedSettingsScreen extends Screen {
 			}
 		});
 		addRenderableWidget(box);
-		setInitialFocus(box);
+		if (!search.isEmpty()) {
+			setInitialFocus(box);  // keep typing after the list was rebuilt
+		}
 		Group[] groups = Group.values();
 		for (int i = 0; i < groups.length; i++) {
 			Group g = groups[i];
@@ -324,6 +326,7 @@ public final class SharedSettingsScreen extends Screen {
 		label.setMaxLength(48);
 		label.setValue(s.label);
 		label.setHint(Component.literal(SharedSettings.label()).withStyle(ChatFormatting.DARK_GRAY));
+		label.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.label.tip")));
 		label.setResponder(v -> {
 			s.label = v.strip();
 			SharedSettings.saveState();
@@ -344,10 +347,11 @@ public final class SharedSettingsScreen extends Screen {
 					rebuildWidgets();
 				}));
 		EditBox name = new EditBox(font, x + 156, 98, 154, 20, Component.translatable("cakeconfighub.shared.name"));
-		name.setHint(Component.translatable("cakeconfighub.shared.name"));
+		name.setHint(Component.translatable("cakeconfighub.shared.name").withStyle(ChatFormatting.DARK_GRAY));
 		name.setMaxLength(64);
 		name.setValue(nameText);
 		name.setResponder(v -> nameText = v);
+		name.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.profiles.hint")));
 		addRenderableWidget(name);
 		boolean ok = storageProblem == null;
 		boolean has = !picked.isEmpty();
@@ -389,9 +393,11 @@ public final class SharedSettingsScreen extends Screen {
 		Button export = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.export"), b -> exportProfile(picked))
 				.bounds(x + 104, 146, 100, 20).build());
 		export.active = ok && has && !picking;
+		export.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.export.title")));
 		Button imp = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.import"), b -> importProfile())
 				.bounds(x + 208, 146, 100, 20).build());
 		imp.active = ok && !picking;
+		imp.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.profiles.hint")));
 	}
 
 	private interface Action {
@@ -627,16 +633,10 @@ public final class SharedSettingsScreen extends Screen {
 						? Component.translatable("cakeconfighub.shared.folder", where.root().toString(),
 						Component.translatable("cakeconfighub.shared.folder.source." + where.source().name().toLowerCase(Locale.ROOT))).getString()
 						: "";
-				g.drawString(font, font.plainSubstrByWidth(folder, 310), x, 58, 0xA0A0A0);
-				g.drawString(font, font.plainSubstrByWidth(Component.translatable("cakeconfighub.shared.label").getString(), 150), x, 76, 0xFFFFFF);
-				int y = 172;
-				for (var l : font.split(Component.translatable("cakeconfighub.shared.profiles.hint"), 310)) {
-					if (y > listBottom() - 10) {
-						break;
-					}
-					g.drawString(font, l, x, y, 0xA0A0A0);
-					y += 10;
-				}
+				// a long path keeps its end (the folder's own name)
+				String shown = font.width(folder) <= 310 ? folder : "…" + font.plainSubstrByWidth(folder, 300, true);
+				g.drawString(font, shown, x, 58, 0xA0A0A0);
+				g.drawString(font, font.plainSubstrByWidth(Component.translatable("cakeconfighub.shared.label").getString(), 152), x, 76, 0xFFFFFF);
 			}
 			case BACKUPS -> {
 				if (backups.isEmpty()) {

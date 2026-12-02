@@ -9,7 +9,7 @@ Reference for everything built: `AGENTS.md` "Shared settings". This file is for 
 | Milestone | State |
 |---|---|
 | **S1 core** | **Done** (`4fbb1d1`), 66 core tests PASS (41 old + 25 shared) |
-| **S2 Fabric 1.20.4** | **Built** (`c7a6604` + the commit after it): key bindings, start/pull/exit syncs, page, commands, lang, self-test `shared`. Full six-target build OK. Dev-client self-tests: see "Self-test results" |
+| **S2 Fabric 1.20.4** | **Built** (`c7a6604` + the commit after it): key bindings, start/pull/exit syncs, page, commands, lang, self-test `shared`. Full six-target build OK. **Dev-client self-tests all PASS** (shared A/B, modes 1, world, commands, list) |
 | S3 to S5 | not started (S3 = Forge in the kit + new targets + early hooks, on the author's go) |
 
 ## Commits on this branch
@@ -18,16 +18,20 @@ Reference for everything built: `AGENTS.md` "Shared settings". This file is for 
 - `4e41d23` notes + the `minecraft-shared` share map.
 - `c7a6604` S2: `SharedKeyAccess` (Amecs by reflection), `SharedSettingsClient` (first tick after loading, Pull now, exit, join, restore, live reloads), `SharedSettingsScreen` (4 tabs), `SharedCommands` (`/cakeconfighub sync|status`), hub button, Fabric hooks (preLaunch, CLIENT_STOPPING), map-level `device` (+ `sodium.json5`), `CommandHelp.SHARED_LINES` / `withShared()`, 83 lang keys × 3, `SharedSelfTest`.
 - `0834d1e` API `cakeFolder()` / `profileStorage()`, AGENTS.md shared section, these notes.
-- next commit: CakeCloud requests (`folderStorage()`, `Profile.replaceWith`, no-op updates don't write), self-test results/fixes.
+- `90ad5ee` CakeCloud requests: `folderStorage()`, `Profile.replaceWith`, no-op updates don't write.
+- the commit after it: page fixes from the screenshots, self-test results.
 
 ## Tests
 
 - Core unit tests (`./gradlew :core:test -Pcake.versions=1.20.4`): 66, 0 failed. New since S1: `MapSettingsTest.mapLevelDeviceMakesEveryOptionDeviceOnlyUnlessTheOptionSaysOtherwise`, `ProfileTest.replaceWithCopiesEverythingButTheName`, `FolderStorageTest.anUpdateThatChangesNothingDoesNotWrite`; `CommandHelpTest` covers the shared lines and their translations.
-- Full `./gradlew build` (six targets + unit tests): OK 2026-12-03.
+- Full `./gradlew build` (six targets + unit tests): OK 2026-12-03 (after the last change too).
 
 ### Self-test results
 
-Pending (the 2026-12-03 run waits for the dev-client lock). If this line is still here, run them: AGENTS.md "Build, test, run" (shared A then B in fresh run folders; then modes 1, world, commands, list).
+- **2026-12-03, first run (build `90ad5ee`): shared A all PASS (12 checks), shared B all PASS (17 checks).** A: scratch folder, API storage registered, off before joining, join "put" (123 put, 114 shared + 9 device-only), profile holds keys + options, no game path in it, backup of options.txt, page lists 123 rows with the pin, API action button runs, exit sync put J and FOV 95, pinned key.sneak stayed out. B: off in the new instance, join "use" (2 applied, 2 kept: doesn't fit), J and FOV 95 live and in options.txt, pinned key.drop kept X, Shift+click and sensitivity 5 kept out with the reason in the log, `requestPull` brought key.chat = Y, status, Turn off keeps values, Restore put space/FOV 70 back live and left sharing off.
+- Seen in B's log: Minecraft logs `Illegal option value  for options.audioDevice` on each live `Options.load()`. Vanilla quirk (its soundDevice check compares `s != ""` by identity, so the `""` read from the file fails once the game runs); the value stays `""`. Harmless, but the line shows up after every live apply of options.txt.
+- Page fixes after looking at the screenshots (hints grey, search hint visible until typing, shorter instance-label text + tooltip, path shows its end, the Profiles hint moved into tooltips): second run below.
+- **2026-12-03, second run (with the page fixes and the CakeCloud API additions): all six PASS** (`smoke.py` verdict + every check line): shared A 12/12, shared B 17/17, mode `1` (hub, pack defaults, save, reload hook, reset), mode `world` (key, `/cakeconfighub`, `reload`), mode `commands` (client command, help 6 lines translated, `reload`, `status`, `sync`, bare opens the hub), mode `list`. Screenshots looked right (Settings rows with Pin / This PC, Profiles tab, the API action row). The parked run folders were deleted afterwards (results are here).
 
 ## CakeCloud hooks
 
