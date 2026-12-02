@@ -12,7 +12,7 @@ import io.github.harrythecake.cakeconfighub.shared.Storages;
 public final class CakeConfighubApi {
 	/**
 	 * 1: {@link #registerConfigReload}. 2 (CakeConfighub 0.2.0, shared settings): {@link #registerStorage},
-	 * {@link #addSharedSettingsAction}, {@link #requestPull}, {@link #cakeFolder}, {@link #profileStorage}.
+	 * {@link #addSharedSettingsAction}, {@link #requestPull}, {@link #cakeFolder}, {@link #folderStorage}, {@link #profileStorage}; {@code Profile.replaceWith}.
 	 */
 	public static final int API_VERSION = 2;
 
@@ -59,6 +59,14 @@ public final class CakeConfighubApi {
 	 */
 	public static java.nio.file.Path cakeFolder() {
 		return SharedSettings.cakeFolder().root();
+	}
+
+	/**
+	 * The shared folder's storage in this instance's Cake folder ({@link #cakeFolder}), whatever storage the instance
+	 * picked: for a mod that syncs the shared folder itself (CakeCloud).
+	 */
+	public static Storage folderStorage() throws io.github.harrythecake.cakeconfighub.shared.ProfileException {
+		return Storages.open(Storages.FOLDER, SharedSettings.state().folder);
 	}
 
 	/**

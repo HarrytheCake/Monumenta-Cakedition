@@ -70,6 +70,27 @@ class ProfileTest {
 	}
 
 	@Test
+	void replaceWithCopiesEverythingButTheName() throws Exception {
+		Profile from = Profile.read("""
+				{ format: 1, name: "Cloud", futureField: 7, groups: { keys: false },
+				  deviceOnly: { "x:a": true },
+				  settings: {
+				    "x:new": { type: "gradient", value: ["#FFFFFF"], changed: "2026-12-02T10:00:00Z" },
+				    "x:num": { type: "number", value: 3, changed: "2026-12-02T10:00:00Z", by: "Pack A" },
+				  } }
+				""", "Cloud.json5");
+		Profile here = new Profile("Main");
+		here.put("x:old", new Profile.Entry(Value.bool(true), T2, "Pack B"), "dev", false);
+		here.replaceWith(from);
+		assertEquals("Main", here.name);
+		assertEquals(from.text().replace("\"Cloud\"", "\"Main\""), here.text());
+		assertFalse(here.text().contains("x:old"));
+		// a copy: changing the source later doesn't change this one
+		from.settings.clear();
+		assertTrue(here.text().contains("x:num"));
+	}
+
+	@Test
 	void newerFormatIsRefused() {
 		ProfileException e = assertThrows(ProfileException.class, () -> Profile.read("{ format: 2, name: \"Main\" }", "Main.json5"));
 		assertTrue(e.getMessage().contains("newer"));

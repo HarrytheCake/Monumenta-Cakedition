@@ -126,9 +126,12 @@ public final class FolderStorage implements Storage {
 			if (p == null) {
 				throw new ProfileException("there is no profile \"" + name + "\"");
 			}
+			String before = p.text();
 			change.accept(p);
 			p.name = stem(f);
-			write(f, p);
+			if (!p.text().equals(before)) {
+				write(f, p);  // nothing changed: the file (and its time) stays as it is
+			}
 			return p;
 		}
 	}

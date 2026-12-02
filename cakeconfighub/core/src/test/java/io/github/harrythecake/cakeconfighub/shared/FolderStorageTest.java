@@ -24,6 +24,19 @@ class FolderStorageTest {
 	Path cake;
 
 	@Test
+	void anUpdateThatChangesNothingDoesNotWrite() throws Exception {
+		FolderStorage s = new FolderStorage(cake);
+		s.create(new Profile("Main"));
+		Path f = cake.resolve("confighub/profiles/Main.json5");
+		java.nio.file.attribute.FileTime old = java.nio.file.attribute.FileTime.from(Instant.parse("2020-01-01T00:00:00Z"));
+		Files.setLastModifiedTime(f, old);
+		s.update("Main", p -> { });
+		assertEquals(old, Files.getLastModifiedTime(f), "unchanged");
+		s.update("Main", p -> p.groups.put(Group.KEYS, false));
+		assertFalse(old.equals(Files.getLastModifiedTime(f)), "written");
+	}
+
+	@Test
 	void createListReadRenameDelete() throws Exception {
 		FolderStorage s = new FolderStorage(cake);
 		assertEquals(List.of(), s.list());

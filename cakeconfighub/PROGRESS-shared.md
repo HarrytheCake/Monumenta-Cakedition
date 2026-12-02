@@ -8,7 +8,7 @@ Reference for everything built: `AGENTS.md` "Shared settings". This file is for 
 
 | Milestone | State |
 |---|---|
-| **S1 core** | **Done** (`4fbb1d1`), 64 core tests PASS (41 old + 23 shared) |
+| **S1 core** | **Done** (`4fbb1d1`), 66 core tests PASS (41 old + 25 shared) |
 | **S2 Fabric 1.20.4** | **Built** (`c7a6604` + the commit after it): key bindings, start/pull/exit syncs, page, commands, lang, self-test `shared`. Full six-target build OK. Dev-client self-tests: see "Self-test results" |
 | S3 to S5 | not started (S3 = Forge in the kit + new targets + early hooks, on the author's go) |
 
@@ -17,33 +17,39 @@ Reference for everything built: `AGENTS.md` "Shared settings". This file is for 
 - `4fbb1d1` S1 core: profiles, folder storage, sync rule, API 2.
 - `4e41d23` notes + the `minecraft-shared` share map.
 - `c7a6604` S2: `SharedKeyAccess` (Amecs by reflection), `SharedSettingsClient` (first tick after loading, Pull now, exit, join, restore, live reloads), `SharedSettingsScreen` (4 tabs), `SharedCommands` (`/cakeconfighub sync|status`), hub button, Fabric hooks (preLaunch, CLIENT_STOPPING), map-level `device` (+ `sodium.json5`), `CommandHelp.SHARED_LINES` / `withShared()`, 83 lang keys × 3, `SharedSelfTest`.
-- next commit: API `cakeFolder()` / `profileStorage()`, AGENTS.md, this file, self-test fixes (if any).
+- `0834d1e` API `cakeFolder()` / `profileStorage()`, AGENTS.md shared section, these notes.
+- next commit: CakeCloud requests (`folderStorage()`, `Profile.replaceWith`, no-op updates don't write), self-test results/fixes.
 
 ## Tests
 
-- Core unit tests (`./gradlew :core:test -Pcake.versions=1.20.4`): 64, 0 failed. New since S1: `MapSettingsTest.mapLevelDeviceMakesEveryOptionDeviceOnlyUnlessTheOptionSaysOtherwise`; `CommandHelpTest` covers the shared lines and their translations.
+- Core unit tests (`./gradlew :core:test -Pcake.versions=1.20.4`): 66, 0 failed. New since S1: `MapSettingsTest.mapLevelDeviceMakesEveryOptionDeviceOnlyUnlessTheOptionSaysOtherwise`, `ProfileTest.replaceWithCopiesEverythingButTheName`, `FolderStorageTest.anUpdateThatChangesNothingDoesNotWrite`; `CommandHelpTest` covers the shared lines and their translations.
 - Full `./gradlew build` (six targets + unit tests): OK 2026-12-03.
 
 ### Self-test results
 
 Pending (the 2026-12-03 run waits for the dev-client lock). If this line is still here, run them: AGENTS.md "Build, test, run" (shared A then B in fresh run folders; then modes 1, world, commands, list).
 
-## CakeCloud hooks (what CakeCloud can use now)
+## CakeCloud hooks
 
-- `CakeConfighubApi.API_VERSION` = 2 (read it by reflection: a compile-time constant is baked in).
-- `registerStorage(id, label, Storages.Opener)`: another storage; the player picks it on the Profiles tab (only while shared settings are off in that instance); saved as `shared.json5` `storage`. A storage whose mod is missing is an error ("isn't installed"), never a silent fallback.
-- `addSharedSettingsAction(modId, label, Runnable)`: a button in a row above the tabs of the Shared settings page; label = text or translation key; runs on the game thread; the page re-reads the profile after it. Self-tested (run A presses one).
-- `requestPull()`: a Pull at the next client tick (only when the instance joined a profile). Self-tested (run B).
-- `cakeFolder()`: this instance's Cake folder (property → picked → default). **Use it instead of guessing** (CakeCloud's `CakePaths` guessed a `shared.json5` key `sharedDir`; the real key is `folder`, and `-Dcakeconfighub.sharedDir` points at the **Cake folder**, not at `confighub/`).
-- `profileStorage()`: the instance's storage (same lock as CakeConfighub).
-- Formats CakeCloud asked about: `device.json5` = `{ id: "<random>" }` (made once, `FolderStorage.deviceId`); lock = OS `FileChannel.tryLock` on `confighub/profiles/<name>.lock`, wait up to 5 s, never stale after a crash. CakeCloud's own `ProfileFolder` (CREATE_NEW + 60 s stale) must not write profiles itself: it should go through `Storage.update`, or the two can race.
-- **Not there (needs a decision):** an event when a sync finished (CakeCloud could upload right after an exit sync); a way for a storage to show "busy / offline" on the page other than throwing from `open`; a translated status line from a storage.
+CakeCloud (prototype in the main folder's `cakecloud/`, its `PROGRESS.md` "What CakeConfighub's API is missing") syncs the **shared folder** itself on a press and then calls `requestPull()`; it chose **not** to use `registerStorage` (that would need the network at game start, and CakeCloud is Fabric 1.20.4 only). `registerStorage` stays in the API for later. Its six requests:
+
+| # | Request | State |
+|---|---|---|
+| 1 | Public way to open the shared-folder storage + the resolved Cake folder | **Done**: `CakeConfighubApi.folderStorage()` (the shared folder in this instance's Cake folder, whatever storage is picked), `cakeFolder()`, and `profileStorage()` (the instance's picked storage). CakeCloud can drop its `Storages.open` call |
+| 2 | Replace a whole profile's content inside `Storage.update` | **Done**: `Profile.replaceWith(Profile)` (everything but the name, a copy; `ProfileTest.replaceWithCopiesEverythingButTheName`). CakeCloud can drop its reflection in `ConfighubProfiles.copyInto` |
+| 3 | The page shows `addSharedSettingsAction` buttons | **Done** (row above the tabs; label = text or translation key, so `cakecloud.action.sync` works); self-test run A presses one |
+| 4 | A client tick takes `requestPull()` | **Done** (`SharedSettingsClient.tick`, every client tick, only when joined); self-test run B checks a value arrives |
+| 5 | Profile deletions/renames don't travel | **Known gap, outside S1–S2.** A deleted profile comes back from CakeCloud's server on its next sync. Needs a decision: a tombstone (`deleted: <time>` in the profile file, or a `confighub/deleted.json5` list of names + times) that `FolderStorage.delete/rename` writes and CakeCloud reads |
+| 6 | Nice to have: "profiles changed" listener; `update` that skips unchanged writes | Skip: **done** (`FolderStorage.update` writes only when the text changed; `FolderStorageTest.anUpdateThatChangesNothingDoesNotWrite`). Listener: **not built** (the page re-reads the profile after each action and on each tab change; an event when a sync finished would also let CakeCloud upload right after an exit sync) |
+
+Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dcakeconfighub.sharedDir` = the Cake folder; picked folder = `shared.json5` `folder`; `device.json5` = `{ id: "<random>" }`; lock = OS `FileChannel.tryLock` on `confighub/profiles/<name>.lock`, wait up to 5 s, never stale after a crash (CakeCloud must write profiles only through `Storage.update`).
 
 ## What is left
 
 - S2 polish (not blocking): the sync log, `/cakeconfighub status` lines and the summary after a sync are English (core strings); everything else on the page is translated. Never run with Amecs installed (the reflection path was checked against Amecs 1.6.3's jar with javap: `AmecsKeyModifiersApi.getBoundModifiers` returns the live `AmecsKeyModifierCombination`; Amecs saves modifiers inside `Options.save`).
 - NeoForge 1.20.4 runs the same common code (its first tick syncs, the page is there) but has no early hook, exit hook or client command: S3.
 - S3, S4, S5 as in the design.
+- CakeCloud gaps 5 (deletions/renames don't travel) and 6a (a "sync finished / profiles changed" event): see the table above.
 - The bundled pack maps (sodium-extra, lambdynlights, EMF/ETF, …) share by default; only `sodium.json5` is device-only now. S4 reviews them.
 
 ## Open questions (for the author)

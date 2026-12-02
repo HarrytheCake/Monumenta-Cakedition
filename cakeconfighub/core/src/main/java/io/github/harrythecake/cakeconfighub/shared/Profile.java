@@ -118,6 +118,27 @@ public final class Profile {
 		return b.changed() != null && b.changed().isAfter(a.changed()) ? b : a;
 	}
 
+	/**
+	 * Makes this profile's content (groups, device-only marks, settings, device parts, entries and fields this version
+	 * can't read) a copy of {@code other}'s; the name stays this profile's. For a storage or another mod (CakeCloud)
+	 * that brings a whole profile from elsewhere inside {@link Storage#update}.
+	 */
+	public void replaceWith(Profile other) {
+		Profile c = other.copy();
+		groups.clear();
+		groups.putAll(c.groups);
+		deviceOnly.clear();
+		deviceOnly.putAll(c.deviceOnly);
+		settings.clear();
+		settings.putAll(c.settings);
+		device.clear();
+		device.putAll(c.device);
+		unreadable.clear();
+		unreadable.putAll(c.unreadable);
+		extra.clear();
+		extra.putAll(c.extra);
+	}
+
 	public Profile copy() {
 		Profile p = new Profile(name);
 		p.groups.putAll(groups);
