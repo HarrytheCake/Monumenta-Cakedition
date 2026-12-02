@@ -12,7 +12,7 @@ import io.github.harrythecake.cakeconfighub.shared.Storages;
 public final class CakeConfighubApi {
 	/**
 	 * 1: {@link #registerConfigReload}. 2 (CakeConfighub 0.2.0, shared settings): {@link #registerStorage},
-	 * {@link #addSharedSettingsAction}, {@link #requestPull}.
+	 * {@link #addSharedSettingsAction}, {@link #requestPull}, {@link #cakeFolder}, {@link #profileStorage}.
 	 */
 	public static final int API_VERSION = 2;
 
@@ -50,5 +50,23 @@ public final class CakeConfighubApi {
 	/** Applies the profile's newer values at the next game tick, as the page's Pull now does. */
 	public static void requestPull() {
 		SharedSettings.requestPull();
+	}
+
+	/**
+	 * This instance's Cake folder (the one holding {@code device.json5} and {@code confighub/profiles/}):
+	 * {@code -Dcakeconfighub.sharedDir}, else the folder the player picked on the Shared settings page, else the default
+	 * ({@code %APPDATA%/.cake} on Windows).
+	 */
+	public static java.nio.file.Path cakeFolder() {
+		return SharedSettings.cakeFolder().root();
+	}
+
+	/**
+	 * The storage this instance's profiles live in (the one picked on the Shared settings page; the shared folder by
+	 * default). Reading and writing through it uses the same per-profile lock as CakeConfighub, so another mod never
+	 * races it. Throws with a message for the player when that storage isn't installed or can't be opened.
+	 */
+	public static Storage profileStorage() throws io.github.harrythecake.cakeconfighub.shared.ProfileException {
+		return SharedSettings.storage();
 	}
 }

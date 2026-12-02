@@ -2,113 +2,67 @@
 
 Branch `cakeconfighub-shared` (worktree `F:/cake-worktrees/cakeconfighub-shared`). Never push, never merge into `main`.
 Design: the main folder's `docs/cakeconfighub-shared-settings-design.md`, ADR 0018 (amends 0011, 0014), `GLOSSARY.md`.
-This file is for whoever takes over; delete it when 0.2.0 is merged.
+Reference for everything built: `AGENTS.md` "Shared settings". This file is for whoever takes over; delete it when 0.2.0 is merged.
 
-## Status (2026-12-02)
+## Status (2026-12-03)
 
 | Milestone | State |
 |---|---|
-| **S1 core** | **Done, committed `4fbb1d1`, unit tests PASS** (63 core tests: 41 old + 22 new, 0 failed) |
-| **S2 Fabric 1.20.4** | **Started**: the share map `minecraft-shared.json5` is written (not run yet). Everything else in S2 is still to do (list below) |
-| S3 to S5 | not started (S3 = Forge in the kit + new targets, on the parent's go) |
+| **S1 core** | **Done** (`4fbb1d1`), 64 core tests PASS (41 old + 23 shared) |
+| **S2 Fabric 1.20.4** | **Built** (`c7a6604` + the commit after it): key bindings, start/pull/exit syncs, page, commands, lang, self-test `shared`. Full six-target build OK. Dev-client self-tests: see "Self-test results" |
+| S3 to S5 | not started (S3 = Forge in the kit + new targets + early hooks, on the author's go) |
 
-### S1 tests (core, `./gradlew :core:test -Pcake.versions=1.20.4`), all PASS
+## Commits on this branch
 
-- `shared.ProfileTest`: everyValueTypeRoundTrips, unknownPartsAreKept, newerFormatIsRefused, newestWinsPerSetting, valuesCompareByMeaning
-- `shared.FolderStorageTest`: createListReadRenameDelete, badNamesAreRefused, deviceIdIsMadeOnceAndKept, aFailedChangeWritesNothingAndFreesTheLock, **concurrentGamesMergePerSetting** (6 storage objects on threads × 15 locked updates; nothing lost, newest wins, no temp files left), unreadableProfileIsReportedNotOverwritten
-- `shared.SyncEngineTest`: aChangeInOneInstanceReachesTheOther, newestChangeWinsWhenBothChanged, anOlderChangeHereYieldsToANewerProfileValue, aPutThatLostToAConcurrentWriteIsLoggedAndTheWinnerArrivesNextTime, pinsAndSwitchedOffGroupsAreLeftAlone, aValueThatDoesNotFitStaysOutAndIsNotRetried, deviceOnlySettingsStayPerDevice, joinUseAppliesEverythingAndJoinPutOverridesNewerValues, exitNeverApplies, unknownIdsStayInTheProfile, aMissingProfileIsAProblemNotACrash
-- `shared.MapSettingsTest`: idsGroupsAndShareSwitches, valuesAreReadAsSharedValues, applyingConvertsBackAndSavesEachFileOnce, badShareFieldsAreProblems, packDefaultsLeaveSharedSettingsAlone, keyBindingsWithAliasesAndModifiers
-- `shared.SharedFilesTest`: cakeFolderOrder, instanceStateRoundTrips, backupsAndRestore, exportLeavesOutDeviceOnlyAndImportMakesANewProfile, storagesCanBeAddedButNotTheFolder
-- The old tests (ConfigDocTest, ConfigMapTest, HubModelTest, PackDefaultsTest, CommandHelpTest) still pass.
-- Not run yet after S1: the full six-target `./gradlew build` (only `:core` was built). The version parts use no changed signature except the private `ConfigMap` constructor, so they should still compile. Check it.
+- `4fbb1d1` S1 core: profiles, folder storage, sync rule, API 2.
+- `4e41d23` notes + the `minecraft-shared` share map.
+- `c7a6604` S2: `SharedKeyAccess` (Amecs by reflection), `SharedSettingsClient` (first tick after loading, Pull now, exit, join, restore, live reloads), `SharedSettingsScreen` (4 tabs), `SharedCommands` (`/cakeconfighub sync|status`), hub button, Fabric hooks (preLaunch, CLIENT_STOPPING), map-level `device` (+ `sodium.json5`), `CommandHelp.SHARED_LINES` / `withShared()`, 83 lang keys × 3, `SharedSelfTest`.
+- next commit: API `cakeFolder()` / `profileStorage()`, AGENTS.md, this file, self-test fixes (if any).
 
-## What S1 built (core, package `io.github.harrythecake.cakeconfighub.shared`)
+## Tests
 
-- `Value`: bool / number / text / key (`Value.Key(key, modifiers)`, modifiers sorted from alt/control/shift) / colour (`"#RRGGBB"` or `"#AARRGGBB"`). Numbers compare within 1e-9.
-- `Profile` (format 1): `name`, `groups {keys, vanilla, mods}`, `deviceOnly {id: bool}` (marks made by hand), `settings {id: {type, value, changed, by}}`, `device {deviceId: {id: entry}}`. It keeps entries it can't read and unknown top-level fields. `put` = newest wins (a tie goes to the newcomer).
-- `Storage` (interface): describe, list, read, update(name, Consumer) (lock, re-read, change, atomic write), create, rename, delete, deviceId. `Storage.nameProblem`.
-- `FolderStorage(root)`: `root` is the **Cake folder** (`device.json5` + `confighub/profiles/<name>.json5` + `<name>.lock`). The lock is an OS `FileChannel.tryLock` on the .lock file, waiting up to 5 s, so a crash never leaves a stale lock. Writes go to a tmp file plus ATOMIC_MOVE, with retries on Windows AccessDenied.
-- `SharedDirs`: `-Dcakeconfighub.sharedDir` → picked folder (instance state) → `%APPDATA%/.cake` / `~/Library/Application Support/cake` / `$XDG_DATA_HOME/cake` or `~/.local/share/cake`.
-- `InstanceState` (`config/cakeconfighub/shared.json5`): enabled, profile, storage id, label, folder, joined {as, at}, pins, lastSync, lastSummary, synced {id: {type, value, seen}}. `synced` holds the **bases**.
-- `SyncEngine.run(mode, storage, state, sides, now, by)`, with modes FULL (start, Pull now), PUSH_ONLY (exit), JOIN_USE, JOIN_PUT. The rule is in the class javadoc. A value that doesn't fit sets its base to (own value, the profile time seen), so it isn't retried until the profile changes (Q16).
-- `LocalSettings` (list / apply / finish). Its implementations:
-  - `MapSettings`: config maps. Id = `<shareAs or map id>:<shareId or key>`. Two maps on one file share one `ConfigFile`. A `Reloader` is passed in; null means preLaunch.
-  - `KeySettings` + `KeySettings.KeyAccess`: the loader part implements it. `maxModifiers` is 0 without Amecs, 1 on Forge/NeoForge, 3 with Amecs.
-- `Convert`: an option's typed value ↔ shared value, through scale/offset, rename and alpha. `Fit.why` says why a value doesn't fit.
-- `Backups`: `config/cakeconfighub/backups/<stamp>-<reason>/` plus `backup.json5`. Keeps 10; `restore` puts the files back.
-- `ProfileTransfer`: the export leaves out the device part, entries that are device-only (by mark or default), the marks and `by`. Import always makes a new profile; `freeName` gives "Main (2)".
-- `Storages`: the registry ("folder" built in) plus page actions.
-- `SharedSettings` (facade, uses `Services.PLATFORM`):
-  - paths: state, `shared-log.txt` (newest 400 lines), backups;
-  - `label()` / `by()`;
-  - `specs()` / `files(reloader)` / `keyAliases()`;
-  - `preLaunch()`: FULL over the files when joined. It also records options.txt's mtime for the keys;
-  - `sync(mode, sides, why)`, `join`, `leave`, `restore` (turns shared settings off afterwards);
-  - profile management, group switches, `setDeviceOnly`, `setPinned`, export/import;
-  - `status()`, `rows(sides)`, `requestPull` / `takePullRequest`.
-- `ConfigMap` additions:
-  - map-level: `share`, `shareAs`, `group` (vanilla|mods), `keyAliases`;
-  - option-level (`ConfigMap.Share`): `shareId`, `share`, `device`, `scale`, `offset`, `rename`. Bad values are reported as problems.
-  - `ConfigDoc.number` / `quoted` are now public.
-- `PackDefaults.apply(..., Keep)`. `ConfigHub.applyPackDefaults` passes `SharedSettings.packDefaultsKeep()`, which keeps an option when the instance is joined, the option is shared, and its id has a base and isn't pinned.
+- Core unit tests (`./gradlew :core:test -Pcake.versions=1.20.4`): 64, 0 failed. New since S1: `MapSettingsTest.mapLevelDeviceMakesEveryOptionDeviceOnlyUnlessTheOptionSaysOtherwise`; `CommandHelpTest` covers the shared lines and their translations.
+- Full `./gradlew build` (six targets + unit tests): OK 2026-12-03.
 
-## API for CakeCloud (core `api/CakeConfighubApi`, API_VERSION 2): done, in `4fbb1d1`
+### Self-test results
 
-- `registerStorage(String id, String label, Storages.Opener open)`. `Opener.open(String pickedFolder) throws ProfileException` returns a `Storage`. The rules are in the javadoc: lock per profile in `update`, read again, keep profiles self-contained. An instance picks a storage by id in `shared.json5` (`storage`). If that storage's mod is missing, `Storages.open` throws "isn't installed".
-- `addSharedSettingsAction(String modId, String label, Runnable action)`: a button on the Shared settings page. It runs on the game thread. The page itself is S2 and not built yet, so nothing shows it so far.
-- `requestPull()`: a Pull at the next tick. The tick hook is S2 and not wired yet.
+Pending (the 2026-12-03 run waits for the dev-client lock). If this line is still here, run them: AGENTS.md "Build, test, run" (shared A then B in fresh run folders; then modes 1, world, commands, list).
 
-## S2: what is left (in order)
+## CakeCloud hooks (what CakeCloud can use now)
 
-1. `1.20.4/common`: a `KeyAccess` over `Minecraft.options.keyMappings`.
-   - Amecs is read by reflection: `de.siphalor.amecs.api.KeyBindingUtils.getBoundModifiers(KeyMapping)` returns `KeyModifiers` with `getAlt/getControl/getShift` and `setAlt/...`.
-   - `InputConstants.getKey(String)` throws for an unknown name, so that becomes "doesn't fit".
-   - `save()` = `KeyMapping.resetMapping()` + `options.save()`.
-2. `1.20.4/common` `SharedSettingsClient`:
-   - first tick: FULL over [files(live), keys]; save options.txt first only if it doesn't exist yet;
-   - `takePullRequest` on each tick;
-   - Pull now: `options.save()`, then FULL;
-   - exit: `options.save()`, then PUSH_ONLY over [files(null), keys];
-   - join: `options.save()`, then `SharedSettings.join(..., files.existingFiles())`;
-   - restore followed by a live reload.
-   - The live `Reloader` for "minecraft": remember guiScale and language, run `options.load()`, then resize the display and/or `languageManager.setSelected` + `reloadResourcePacks`, then `broadcastOptions`. `Options.load` calls `OptionInstance.set`, so the vanilla callbacks run (vsync, fullscreen, volumes, …). For other mods: `ConfigReloads.reload(modId)`, else "restart needed".
-3. Fabric hooks:
-   - `CakeConfighubPreLaunch` calls `SharedSettings.preLaunch()` after `ConfigHub.applyPackDefaults()`;
-   - `FabricApiHooks.tick` calls `SharedSettingsClient.tick`;
-   - exit is `ClientLifecycleEvents.CLIENT_STOPPING`, already in `fabric-lifecycle-events-v1`.
-   - Without Fabric API there is no tick, so key bindings aren't shared; log that.
-4. Pages:
-   - `SharedSettingsScreen`, opened by a button on `ConfigHubScreen`'s first screen. It has: on/off; join with a direction; profile picker (new, rename, duplicate, delete, import/export with a tinyfd dialog); group switches; last sync + Pull now; a searchable list with pin and device-only toggles; backups/Restore; the sync log; the Cake-folder picker (tinyfd, as in CakeUpdater); a label box; API actions.
-   - The 1.21.1 and 26.1.2 hub screens get no button until S3.
-5. Commands:
-   - `/cakeconfighub sync` (pull now) and `/cakeconfighub status`;
-   - put them in core `CommandHelp` as a separate `SHARED_LINES` list, so 1.21.1 and 26.1.2 help stays right until S3;
-   - update `HelpLines` (1.20.4), `CommandHelpTest` and `fabric/CommandSelfTest` (its line count).
-6. Lang: en_us, zh_cn, zh_tw with the same keys (core `assets/cakeconfighub/lang`).
-7. Self-test `-Dcakeconfighub.selftest=shared` (exclude it from `SELF_TEST_FILES`). It uses two runs that share one scratch `sharedDir` under the worktree's `build/`:
-   - **Run A** (phase A): joins "put", changes a key binding, an option, a pin and a value that doesn't fit, then pushes;
-   - **Run B** (fresh run folder, phase B): joins "use", then checks the values arrived, the pin stayed and the bad value was kept out.
-   - The run folder is fixed at `1.20.4/fabric/run`: move it aside between the runs and restore it afterwards.
-   - **Dev-client lock:** `mkdir F:/cake-worktrees/.devclient.lock` (retry every 30 s while it exists), and remove it when the client exits, also on failure.
-   - The existing modes 1, world, commands and list must still PASS.
-8. Possibly a map-level `device: true` default, so `sodium.json5` (Sodium's video settings, Q15) is device-only. Until that exists, the bundled pack maps (sodium, sodium-extra, lambdynlights, EMF/ETF, …) share by default; S4 reviews them.
-9. `AGENTS.md` sections (shared settings, the map fields, the self-test), then commit, then the full build of all six targets.
+- `CakeConfighubApi.API_VERSION` = 2 (read it by reflection: a compile-time constant is baked in).
+- `registerStorage(id, label, Storages.Opener)`: another storage; the player picks it on the Profiles tab (only while shared settings are off in that instance); saved as `shared.json5` `storage`. A storage whose mod is missing is an error ("isn't installed"), never a silent fallback.
+- `addSharedSettingsAction(modId, label, Runnable)`: a button in a row above the tabs of the Shared settings page; label = text or translation key; runs on the game thread; the page re-reads the profile after it. Self-tested (run A presses one).
+- `requestPull()`: a Pull at the next client tick (only when the instance joined a profile). Self-tested (run B).
+- `cakeFolder()`: this instance's Cake folder (property → picked → default). **Use it instead of guessing** (CakeCloud's `CakePaths` guessed a `shared.json5` key `sharedDir`; the real key is `folder`, and `-Dcakeconfighub.sharedDir` points at the **Cake folder**, not at `confighub/`).
+- `profileStorage()`: the instance's storage (same lock as CakeConfighub).
+- Formats CakeCloud asked about: `device.json5` = `{ id: "<random>" }` (made once, `FolderStorage.deviceId`); lock = OS `FileChannel.tryLock` on `confighub/profiles/<name>.lock`, wait up to 5 s, never stale after a crash. CakeCloud's own `ProfileFolder` (CREATE_NEW + 60 s stale) must not write profiles itself: it should go through `Storage.update`, or the two can race.
+- **Not there (needs a decision):** an event when a sync finished (CakeCloud could upload right after an exit sync); a way for a storage to show "busy / offline" on the page other than throwing from `open`; a translated status line from a storage.
+
+## What is left
+
+- S2 polish (not blocking): the sync log, `/cakeconfighub status` lines and the summary after a sync are English (core strings); everything else on the page is translated. Never run with Amecs installed (the reflection path was checked against Amecs 1.6.3's jar with javap: `AmecsKeyModifiersApi.getBoundModifiers` returns the live `AmecsKeyModifierCombination`; Amecs saves modifiers inside `Options.save`).
+- NeoForge 1.20.4 runs the same common code (its first tick syncs, the page is there) but has no early hook, exit hook or client command: S3.
+- S3, S4, S5 as in the design.
+- The bundled pack maps (sodium-extra, lambdynlights, EMF/ETF, …) share by default; only `sodium.json5` is device-only now. S4 reviews them.
 
 ## Open questions (for the author)
 
 - **Deviation:** device-only marks made by hand are stored in the **profile** (`deviceOnly`), not per instance. Two instances on one PC have to agree where the value lives, and another PC should know the setting is device-only.
 - `-Dcakeconfighub.sharedDir` and the picker point at the **Cake folder** (it holds `device.json5` and `confighub/`), not at `confighub/` itself. A Cake folder carried between PCs (USB) carries its device id along with it.
-- Renaming a profile in one instance leaves other instances joined to the old name with "no profile" until they pick it again.
+- Renaming a profile in one instance leaves other instances joined to the old name with "the profile is missing" until they pick it again.
 - After Restore, shared settings are turned off in the instance, so the restored values aren't pushed straight back.
 - Existing bundled maps share by default (the design says hub:false maps share too). A pack default value written before a setting had a base is pushed as the instance's value.
+- Key binding times: a key changed during a session is stamped with options.txt's time at the exit/Pull save (an upper bound), so it can beat a change another game made earlier in the same session.
+- If Amecs is installed but its API can't be found, no key binding is shared at all (safer than putting G for Shift+G).
 
 ## Commands
 
 ```
 cd F:/cake-worktrees/cakeconfighub-shared/cakeconfighub
-JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew :core:test -Pcake.versions=1.20.4   # S1 unit tests
+JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew :core:test -Pcake.versions=1.20.4   # unit tests
 JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build                                # all six targets
-python ../tools/multiloader/smoke.py cakeconfighub 1.20.4 fabric "--jvm=-Dcakeconfighub.selftest=1" "--done=CakeConfighub self-test done"
+# self-tests: AGENTS.md "Build, test, run" (modes 1, world, commands, list, shared A/B); take the dev-client lock first
 ```
 
-Commits: path-limited (`git commit -- cakeconfighub/`), identity `HarrytheCake <96984868+HarrytheCake@users.noreply.github.com>`.
+Commits: path-limited (`git commit -- cakeconfighub`), identity `HarrytheCake <96984868+HarrytheCake@users.noreply.github.com>`.
