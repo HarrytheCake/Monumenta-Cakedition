@@ -56,7 +56,11 @@ Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dca
 - CakeCloud gaps 5 (deletions/renames don't travel) and 6a (a "sync finished / profiles changed" event): see the table above.
 - The bundled pack maps (sodium-extra, lambdynlights, EMF/ETF, …) share by default; only `sodium.json5` is device-only now. S4 reviews them.
 
-## Open questions (for the author)
+## Author's answers (2026-12-03)
+
+All of the points below were **accepted as built** ("q1~q6 is all ok"): hand-made device-only marks stay in the profile; `sharedDir` and the picker point at the Cake folder; Restore turns sharing off; a renamed profile shows "missing" elsewhere until the rename/delete tombstones (with gap 5); bundled maps share by default; key times come from options.txt's save time. The Amecs rule (no keys shared without its API) stays as well. S3 still waits on the author's go.
+
+## Former open questions (all accepted 2026-12-03)
 
 - **Deviation:** device-only marks made by hand are stored in the **profile** (`deviceOnly`), not per instance. Two instances on one PC have to agree where the value lives, and another PC should know the setting is device-only.
 - `-Dcakeconfighub.sharedDir` and the picker point at the **Cake folder** (it holds `device.json5` and `confighub/`), not at `confighub/` itself. A Cake folder carried between PCs (USB) carries its device id along with it.
