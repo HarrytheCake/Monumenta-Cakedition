@@ -7,6 +7,8 @@
   "file": "config/sodium-options.json",
   "type": "json",
   "hub": false,
+  // shared settings (ADR 0018, Q15): Sodium's video and performance settings depend on the PC
+  "device": true,
   "title": "Sodium",
   "options": [
     {

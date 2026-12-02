@@ -3,8 +3,8 @@ package io.github.harrythecake.cakeconfighub;
 import java.util.List;
 
 /**
- * The {@code /cakeconfighub} command's shape (0.1.1): bare = the hub, {@code reload} (the config maps again), {@code
- * help}.
+ * The {@code /cakeconfighub} command's shape (0.2.0): bare = the hub, {@code reload} (the config maps again),
+ * {@code sync} and {@code status} (shared settings), {@code help}.
  * {@code /cakeconfighub help} prints {@link #TITLE} and one line per {@link #LINES} entry (usage + the lang key of its
  * short description). Plain Java so a unit test can check every key is translated. The Cake command standard
  * (Cakedition ADR 0015): bare {@code /<mod>} opens the mod's screen, {@code reload} where there is config to
@@ -24,6 +24,22 @@ public final class CommandHelp {
 			new Line("/cakeconfighub", "cakeconfighub.command.help.open"),
 			new Line("/cakeconfighub reload", "cakeconfighub.command.help.reload"),
 			new Line("/cakeconfighub help", "cakeconfighub.command.help.help"));
+
+	/**
+	 * Shared settings' subcommands (0.2.0, ADR 0018): {@code sync} = Pull now, {@code status}. Only where shared
+	 * settings are built (Fabric 1.20.4 so far; the other versions get them in S3).
+	 */
+	public static final List<Line> SHARED_LINES = List.of(
+			new Line("/cakeconfighub sync", "cakeconfighub.command.help.sync"),
+			new Line("/cakeconfighub status", "cakeconfighub.command.help.status"));
+
+	/** {@link #LINES} with {@link #SHARED_LINES} before {@code help}: the help of a version with shared settings. */
+	public static List<Line> withShared() {
+		List<Line> out = new java.util.ArrayList<>(LINES.subList(0, LINES.size() - 1));
+		out.addAll(SHARED_LINES);
+		out.add(LINES.get(LINES.size() - 1));
+		return List.copyOf(out);
+	}
 
 	private CommandHelp() {
 	}

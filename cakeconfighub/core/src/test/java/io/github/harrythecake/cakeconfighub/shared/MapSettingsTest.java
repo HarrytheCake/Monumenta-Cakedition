@@ -160,6 +160,24 @@ class MapSettingsTest {
 	}
 
 	@Test
+	void mapLevelDeviceMakesEveryOptionDeviceOnlyUnlessTheOptionSaysOtherwise() {
+		ConfigMaps.Loaded l = ConfigMaps.load(List.of(new ConfigMaps.Source("video", "video.json5", """
+				{ mod: "video", file: "config/video.json", type: "json", device: true,
+				  options: [
+				    { key: "a", type: "bool" },
+				    { key: "b", type: "int", min: 0, max: 9, shareId: "bee" },
+				    { key: "c", type: "bool", device: false },
+				  ] }
+				""")));
+		assertEquals(List.of(), l.problems());
+		Map<String, Boolean> device = l.maps().get("video").options().stream().collect(Collectors.toMap(o -> o.key, o -> o.share.device()));
+		assertEquals(Map.of("a", true, "b", true, "c", false), device);
+		// without "device" on the map, options are shared by default
+		ConfigMap plain = maps.get("somemod");
+		assertTrue(plain.options().stream().noneMatch(o -> o.share.device()));
+	}
+
+	@Test
 	void packDefaultsLeaveSharedSettingsAlone() throws Exception {
 		List<String> p = new ArrayList<>();
 		PackDefaults d = PackDefaults.read(Json5.parse("{ \"minecraft-shared\": { autoJump: { value: true } }, somemod: { mode: { value: \"FANCY\" } } }",

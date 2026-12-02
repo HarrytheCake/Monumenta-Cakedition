@@ -27,7 +27,9 @@ class CommandHelpTest {
 		String root = "/" + CommandHelp.ROOT;
 		assertEquals(root, CommandHelp.LINES.get(0).usage());
 		assertTrue(CommandHelp.LINES.stream().anyMatch(l -> l.usage().equals(root + " help")));
-		for (CommandHelp.Line l : CommandHelp.LINES) {
+		assertEquals(root + " help", CommandHelp.withShared().get(CommandHelp.withShared().size() - 1).usage());
+		assertEquals(CommandHelp.LINES.size() + CommandHelp.SHARED_LINES.size(), CommandHelp.withShared().size());
+		for (CommandHelp.Line l : CommandHelp.withShared()) {
 			assertTrue(l.usage().equals(root) || l.usage().startsWith(root + " "), l.usage());
 			for (String old : CommandHelp.OLD_ROOTS) {
 				assertFalse(l.usage().equals("/" + old) || l.usage().startsWith("/" + old + " "), l.usage());
@@ -39,7 +41,7 @@ class CommandHelpTest {
 	void everyTextTranslated() throws Exception {
 		List<String> keys = new ArrayList<>();
 		keys.add(CommandHelp.TITLE);
-		CommandHelp.LINES.forEach(l -> keys.add(l.key()));
+		CommandHelp.withShared().forEach(l -> keys.add(l.key()));
 		JsonObject en = lang("en_us");
 		for (String code : new String[] {"en_us", "zh_cn", "zh_tw"}) {
 			JsonObject lang = lang(code);

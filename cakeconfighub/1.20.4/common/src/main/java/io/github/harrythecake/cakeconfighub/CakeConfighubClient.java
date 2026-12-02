@@ -57,6 +57,8 @@ public final class CakeConfighubClient {
 				client.setScreen(hubScreen(null));
 			}
 		}
+		SharedSettingsClient.tick(client);
 		ConfigHubSelfTest.tick(client);
+		SharedSelfTest.tick(client);
 	}
 }

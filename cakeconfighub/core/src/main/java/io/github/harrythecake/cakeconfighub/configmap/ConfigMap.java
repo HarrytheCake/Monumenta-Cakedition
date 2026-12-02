@@ -24,6 +24,7 @@ import java.util.Map;
  *   share: true,                 // shared settings (ADR 0018): false = never shared
  *   shareAs: "zoomify",          // the setting ids' namespace (default: the map id)
  *   group: "mods",               // vanilla | mods (default: vanilla for "minecraft", else mods)
+ *   device: false,               // true = every option device-only by default (an option's own device wins)
  *   sections: [ { title: "…", options: [ { key: "initialZoom", type: "int", min: 1, max: 10, label: "…" } ] } ],
  * }
  * </pre>
@@ -185,6 +186,7 @@ public final class ConfigMap {
 			problems.add(o.get("reload").where() + ": \"reload\" is auto or restart");
 		}
 		boolean hub = !(o.get("hub") instanceof JValue.JBool b) || b.value;
+		boolean mapDevice = o.get("device") instanceof JValue.JBool db && db.value;
 		String title = str(o, "title") != null ? str(o, "title") : mods.get(0);
 		List<Section> sections = new ArrayList<>();
 		if (o.get("sections") instanceof JValue.JArray arr) {
@@ -193,10 +195,10 @@ public final class ConfigMap {
 					problems.add(sv.where() + ": a section is an object { title, options }");
 					continue;
 				}
-				sections.add(new Section(str(so, "title") != null ? str(so, "title") : "", options(so.get("options"), type, problems)));
+				sections.add(new Section(str(so, "title") != null ? str(so, "title") : "", options(so.get("options"), type, mapDevice, problems)));
 			}
 		} else if (o.get("options") != null) {
-			sections.add(new Section("", options(o.get("options"), type, problems)));  // a map with one section
+			sections.add(new Section("", options(o.get("options"), type, mapDevice, problems)));  // a map with one section
 		} else {
 			problems.add(o.where() + ": no \"sections\" (or \"options\")");
 		}
@@ -227,7 +229,7 @@ public final class ConfigMap {
 				List.copyOf(sections), share, shareAs, group, Map.copyOf(aliases)), problems);
 	}
 
-	private static List<Option> options(JValue v, Format type, List<String> problems) {
+	private static List<Option> options(JValue v, Format type, boolean mapDevice, List<String> problems) {
 		List<Option> out = new ArrayList<>();
 		if (!(v instanceof JValue.JArray arr)) {
 			if (v != null) {
@@ -236,7 +238,7 @@ public final class ConfigMap {
 			return out;
 		}
 		for (JValue ov : arr.list) {
-			Option opt = Option.read(ov, type, problems);
+			Option opt = Option.read(ov, type, mapDevice, problems);
 			if (opt != null) {
 				out.add(opt);
 			}
@@ -291,7 +293,7 @@ public final class ConfigMap {
 			this.share = share;
 		}
 
-		static Option read(JValue v, Format format, List<String> problems) {
+		static Option read(JValue v, Format format, boolean mapDevice, List<String> problems) {
 			if (!(v instanceof JValue.JObject o)) {
 				problems.add(v.where() + ": an option is an object { key, type, label }");
 				return null;
@@ -352,7 +354,7 @@ public final class ConfigMap {
 			}
 			String colourAs = str(o, "colourAs") != null ? str(o, "colourAs") : str(o, "colorAs");
 			boolean alpha = o.get("alpha") instanceof JValue.JBool b && b.value;
-			Share share = share(o, key, kind, choices, problems);
+			Share share = share(o, key, kind, choices, mapDevice, problems);
 			Option opt = new Option(key, path, kind, format, str(o, "label") != null ? str(o, "label") : key, min, max, step,
 					List.copyOf(choices), null, "int".equals(colourAs), alpha, share);
 			Object fallback = o.get("default") == null ? null : opt.read(fileValue(scalar(o.get("default")), format));
@@ -363,10 +365,10 @@ public final class ConfigMap {
 					fallback, opt.colourAsInt, alpha, share);
 		}
 
-		private static Share share(JValue.JObject o, String key, Kind kind, List<Choice> choices, List<String> problems) {
+		private static Share share(JValue.JObject o, String key, Kind kind, List<Choice> choices, boolean mapDevice, List<String> problems) {
 			if (o.get("shareId") == null && o.get("share") == null && o.get("device") == null && o.get("scale") == null
 					&& o.get("offset") == null && o.get("rename") == null) {
-				return Share.DEFAULT;
+				return mapDevice ? new Share(null, true, true, 1, 0, Map.of()) : Share.DEFAULT;
 			}
 			String id = str(o, "shareId");
 			if (o.get("shareId") != null && (id == null || id.isBlank())) {
@@ -374,7 +376,7 @@ public final class ConfigMap {
 				id = null;
 			}
 			boolean on = !(o.get("share") instanceof JValue.JBool b) || b.value;
-			boolean device = o.get("device") instanceof JValue.JBool d && d.value;
+			boolean device = o.get("device") instanceof JValue.JBool d ? d.value : mapDevice;
 			double scale = 1, offset = 0;
 			if (o.get("scale") != null || o.get("offset") != null) {
 				if (kind != Kind.INT && kind != Kind.FLOAT) {
