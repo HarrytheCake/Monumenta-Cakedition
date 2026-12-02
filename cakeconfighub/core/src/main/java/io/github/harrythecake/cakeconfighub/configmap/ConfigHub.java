@@ -101,8 +101,10 @@ public final class ConfigHub {
 					Files.isRegularFile(recordPath) ? Files.readString(recordPath, StandardCharsets.UTF_8) : null, problems);
 			ConfigMaps.Loaded maps = loadMaps();
 			problems.addAll(maps.problems());
+			// shared settings whose value came from the profile are the player's (ADR 0018): pack defaults leave them
 			PackDefaults.Report rep = defaults.apply(maps.maps(), record, Services.PLATFORM.gameDir(),
-					Services.PLATFORM::isModLoaded, Services.PLATFORM::modVersion);
+					Services.PLATFORM::isModLoaded, Services.PLATFORM::modVersion,
+					io.github.harrythecake.cakeconfighub.shared.SharedSettings.packDefaultsKeep());
 			problems.addAll(rep.problems);
 			if (rep.recordChanged) {
 				Path tmp = recordPath.resolveSibling(recordPath.getFileName() + ".cakeconfighub-tmp");

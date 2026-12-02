@@ -1,14 +1,20 @@
 package io.github.harrythecake.cakeconfighub.api;
 
 import io.github.harrythecake.cakeconfighub.configmap.ConfigReloads;
+import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
+import io.github.harrythecake.cakeconfighub.shared.Storage;
+import io.github.harrythecake.cakeconfighub.shared.Storages;
 
 /**
  * CakeConfighub's API for other mods (optional: a mod without a dependency names a reload class in its metadata
  * instead, key {@code cakeconfighub:reload} with {@code public static void cakeconfighubReloadConfig()}).
  */
 public final class CakeConfighubApi {
-	/** 1: {@link #registerConfigReload}. */
-	public static final int API_VERSION = 1;
+	/**
+	 * 1: {@link #registerConfigReload}. 2 (CakeConfighub 0.2.0, shared settings): {@link #registerStorage},
+	 * {@link #addSharedSettingsAction}, {@link #requestPull}.
+	 */
+	public static final int API_VERSION = 2;
 
 	private CakeConfighubApi() {
 	}
@@ -19,5 +25,30 @@ public final class CakeConfighubApi {
 	 */
 	public static void registerConfigReload(String modId, Runnable reload) {
 		ConfigReloads.register(modId, reload);
+	}
+
+	/**
+	 * Adds a storage for profiles (ADR 0018, Q15: CakeCloud): an id ("cakecloud"), its name on the Shared settings page
+	 * (text or a translation key), and how to open it. The page offers it next to the shared folder; an instance that
+	 * picks it reads and writes its profiles through it. {@code open} gets the instance's picked Cake folder ("" =
+	 * none) and may throw {@link io.github.harrythecake.cakeconfighub.shared.ProfileException} with a message for the
+	 * player. A storage must lock per profile in {@link Storage#update} (read again, change, write) as the shared folder
+	 * does, and keep profiles self-contained.
+	 */
+	public static void registerStorage(String id, String label, Storages.Opener open) {
+		Storages.register(id, label, open);
+	}
+
+	/**
+	 * Adds a button to the Shared settings page (e.g. CakeCloud's "Sync now"); {@code label} is text or a translation
+	 * key, {@code action} runs on the game's thread when the player presses it.
+	 */
+	public static void addSharedSettingsAction(String modId, String label, Runnable action) {
+		Storages.addAction(modId, label, action);
+	}
+
+	/** Applies the profile's newer values at the next game tick, as the page's Pull now does. */
+	public static void requestPull() {
+		SharedSettings.requestPull();
 	}
 }

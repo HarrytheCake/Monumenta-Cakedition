@@ -172,6 +172,21 @@ public final class PackDefaults {
 	 */
 	public Report apply(Map<String, ConfigMap> maps, Record record, Path gameDir, Predicate<String> loaded,
 			Function<String, String> versionOf) {
+		return apply(maps, record, gameDir, loaded, versionOf, (id, map, option) -> false);
+	}
+
+	/** Which options pack defaults leave alone: shared settings with a value from the profile (ADR 0018). */
+	@FunctionalInterface
+	public interface Keep {
+		boolean keep(String mapId, ConfigMap map, ConfigMap.Option option);
+	}
+
+	/**
+	 * As above; options {@code keep} names are the player's (a shared setting whose value came from the profile, ADR
+	 * 0018) and never get the pack's value.
+	 */
+	public Report apply(Map<String, ConfigMap> maps, Record record, Path gameDir, Predicate<String> loaded,
+			Function<String, String> versionOf, Keep keep) {
 		Report rep = new Report();
 		for (Map.Entry<String, Map<String, Entry>> m : entries.entrySet()) {
 			String id = m.getKey();
@@ -200,6 +215,11 @@ public final class PackDefaults {
 				Entry e = k.getValue();
 				if (option == null) {
 					rep.problems.add(e.where + ": " + id + " has no option \"" + k.getKey() + "\"");
+					continue;
+				}
+				if (keep.keep(id, map, option)) {
+					rep.kept++;
+					rep.lines.add(id + " / " + k.getKey() + ": kept, a shared setting (the player's)");
 					continue;
 				}
 				Object pack = option.typed(e.value);

@@ -81,7 +81,7 @@ public abstract class ConfigDoc {
 	}
 
 	/** A number as written into a file: Long without a decimal point, Double always with one ("1.0", "0.15"). */
-	static String number(Object v) {
+	public static String number(Object v) {
 		if (v instanceof Long || v instanceof Integer) {
 			return v.toString();
 		}
@@ -96,7 +96,7 @@ public abstract class ConfigDoc {
 	}
 
 	/** A double-quoted string with JSON/TOML escapes. */
-	static String quoted(String s) {
+	public static String quoted(String s) {
 		StringBuilder sb = new StringBuilder("\"");
 		for (int i = 0; i < s.length(); i++) {
 			char c = s.charAt(i);

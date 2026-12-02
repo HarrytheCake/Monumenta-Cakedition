@@ -20,6 +20,44 @@ _Avoid_: Default (ambiguous), unchanged
 `config/cakeconfighub/pack-defaults-applied.json5`, per player: the value CakeConfighub last wrote to each option through pack defaults. The hub's Save never writes to it.
 _Avoid_: Cache, state file
 
+**Shared settings** (共享设置):
+The feature (0.2.0, planned) that keeps a player's key bindings, vanilla options and mods' options in a profile outside the game folder, so every instance on any Minecraft version or loader with CakeConfighub can use them.
+_Avoid_: Global options, settings sync (names of other mods)
+
+**Profile** (配置档案):
+A named set of shared settings ("Main", "Tech packs"); each instance follows one profile or none. The only "profile" in the Cake mods (CakeLua's fair-play rules are *modes*).
+_Avoid_: Preset (a fixed set the pack ships), account
+
+**Shared folder**:
+Where profiles live: `confighub/` in the Cake folder in app-data (`%APPDATA%/.cake/`), movable by the player.
+_Avoid_: Global folder, AppData (the place, not the term)
+
+**Setting id**:
+The neutral name of one setting, the same in every version and loader (`minecraft:key.jump`, `minecraft:fov`, `zoomify:initialZoom`); maps say where it lives in each version's files.
+_Avoid_: Key (ambiguous with key bindings and file keys), path
+
+**Join**:
+Turning shared settings on in an instance: pick a profile and a direction, "use the profile's settings here" or "put this instance's settings into the profile"; the touched files are backed up first.
+_Avoid_: Link, subscribe
+
+**Sync**:
+The exchange between an instance and its profile: newer profile values applied at game start, this instance's changes put back (found at exit and at the next start); per setting, the newest change wins.
+_Avoid_: Upload/download (no network in the local storage)
+
+**Pull**:
+Applying the profile's newer values now, without waiting for the next start ("Pull now", `/cakeconfighub sync`).
+
+**Pin**:
+A setting marked "this instance only": neither applied from the profile nor put into it.
+_Avoid_: Lock, exception
+
+**Device-only**:
+A setting that depends on the PC (window, render distance, graphics quality, …); kept per device inside the profile and left out of exports.
+
+**Storage**:
+Where profiles are read and written: the shared folder now, CakeCloud later, behind one interface.
+_Avoid_: Backend (in player-facing text), cloud (only one kind of storage)
+
 **Reload hook**:
 What a mod gives CakeConfighub so it can re-read its config right after the hub saved it: `CakeConfighubApi.registerConfigReload`, or a class named by the metadata key `cakeconfighub:reload` with `public static void cakeconfighubReloadConfig()`. Never a command.
 _Avoid_: Reload command (that is `/<mod> reload`, for players' hand edits)

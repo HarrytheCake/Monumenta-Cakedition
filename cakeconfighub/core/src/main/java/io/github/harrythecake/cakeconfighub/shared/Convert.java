@@ -1,0 +1,113 @@
+package io.github.harrythecake.cakeconfighub.shared;
+
+import io.github.harrythecake.cakeconfighub.configmap.ConfigMap;
+
+/**
+ * A mapped option's value (as {@link ConfigMap.Option#read} gives it) ↔ its shared value (Q11/Q12): numbers through
+ * the option's scale and offset, enum values through its renames, colours with or without alpha.
+ */
+public final class Convert {
+	private Convert() {
+	}
+
+	/** The shared value of a typed option value, or null when there is none. */
+	public static Value toShared(ConfigMap.Option o, Object typed) {
+		if (typed == null) {
+			return null;
+		}
+		ConfigMap.Share sh = o.share;
+		return switch (o.kind) {
+			case BOOL -> typed instanceof Boolean b ? Value.bool(b) : null;
+			case INT, FLOAT -> typed instanceof Number n ? Value.number(n.doubleValue() * sh.scale() + sh.offset()) : null;
+			case STRING -> typed instanceof String s ? Value.text(s) : null;
+			case COLOUR -> typed instanceof Number n ? Value.colour(n.longValue(), o.alpha) : null;
+			case ENUM -> {
+				String renamed = sh.rename().get(ConfigMap.Option.choiceText(typed));
+				if (renamed != null) {
+					yield Value.text(renamed);
+				}
+				if (typed instanceof Boolean b) {
+					yield Value.bool(b);
+				}
+				if (typed instanceof Number n) {
+					yield Value.number(n.doubleValue());
+				}
+				yield Value.text(typed.toString());
+			}
+		};
+	}
+
+	/** A shared value as this option's typed value, or why it doesn't fit (Q16). */
+	public record Fit(Object typed, String why) {
+		static Fit no(String why) {
+			return new Fit(null, why);
+		}
+	}
+
+	public static Fit fromShared(ConfigMap.Option o, Value v) {
+		ConfigMap.Share sh = o.share;
+		Object typed;
+		switch (o.kind) {
+			case BOOL -> {
+				if (v.type() != Value.Type.BOOL) {
+					return Fit.no("it is " + v.type().id() + ", here it is true/false");
+				}
+				typed = v.asBool();
+			}
+			case INT, FLOAT -> {
+				if (v.type() != Value.Type.NUMBER) {
+					return Fit.no("it is " + v.type().id() + ", here it is a number");
+				}
+				double x = (v.asNumber() - sh.offset()) / sh.scale();
+				if (o.kind == ConfigMap.Kind.INT) {
+					double r = Math.rint(x);
+					if (Math.abs(x - r) > 1e-6) {
+						return Fit.no(v.display() + " isn't a whole number here");
+					}
+					typed = (long) r;
+				} else {
+					typed = x;
+				}
+			}
+			case STRING -> {
+				if (v.type() != Value.Type.TEXT) {
+					return Fit.no("it is " + v.type().id() + ", here it is a text");
+				}
+				typed = v.asText();
+			}
+			case COLOUR -> {
+				if (v.type() != Value.Type.COLOUR) {
+					return Fit.no("it is " + v.type().id() + ", here it is a colour");
+				}
+				typed = o.alpha ? v.argb() : v.argb() & 0xFFFFFF;
+			}
+			case ENUM -> {
+				typed = null;
+				for (ConfigMap.Choice c : o.choices) {
+					if (v.same(toShared(o, c.value()))) {
+						typed = c.value();
+						break;
+					}
+				}
+				if (typed == null) {
+					return Fit.no(v.display() + " isn't one of this version's choices");
+				}
+			}
+			default -> {
+				return Fit.no("unknown kind");
+			}
+		}
+		if (!o.allows(typed)) {
+			return Fit.no(v.display() + " is outside this version's range"
+					+ (o.min != null || o.max != null ? " (" + range(o) + ")" : ""));
+		}
+		return new Fit(typed, null);
+	}
+
+	private static String range(ConfigMap.Option o) {
+		ConfigMap.Share sh = o.share;
+		String lo = o.min == null ? "…" : J5.number(o.min * sh.scale() + sh.offset());
+		String hi = o.max == null ? "…" : J5.number(o.max * sh.scale() + sh.offset());
+		return sh.scale() < 0 ? hi + "–" + lo : lo + "–" + hi;
+	}
+}

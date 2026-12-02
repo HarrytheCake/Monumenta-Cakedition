@@ -1,0 +1,494 @@
+package io.github.harrythecake.cakeconfighub.shared;
+
+import io.github.harrythecake.cakeconfighub.CakeConfighub;
+import io.github.harrythecake.cakeconfighub.configmap.ConfigHub;
+import io.github.harrythecake.cakeconfighub.configmap.ConfigMap;
+import io.github.harrythecake.cakeconfighub.configmap.ConfigMaps;
+import io.github.harrythecake.cakeconfighub.configmap.PackDefaults;
+import io.github.harrythecake.cakeconfighub.platform.Platform;
+import io.github.harrythecake.cakeconfighub.platform.Services;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
+/**
+ * Shared settings for this instance (ADR 0018), loader-free: the state file, the storage, the file settings through
+ * maps, the run points and the page's actions. The loader parts add key bindings ({@link KeySettings}) and the live
+ * reloads, and call {@link #preLaunch} (files, before the game reads them), {@link #sync} (first tick, Pull now,
+ * exit). Nothing here throws into the game: problems go to the log and the sync log.
+ */
+public final class SharedSettings {
+	private static final DateTimeFormatter LOG_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
+	private static final int LOG_LINES = 400;
+	private static InstanceState state;
+	/** options.txt's time before this start: when key bindings last changed here at the latest. */
+	private static Instant optionsTimeAtStart;
+
+	private SharedSettings() {
+	}
+
+	// ---- places ----
+
+	public static Path folder() {
+		return Services.PLATFORM.configDir().resolve(CakeConfighub.MOD_ID);
+	}
+
+	public static Path stateFile() {
+		return folder().resolve("shared.json5");
+	}
+
+	public static Path logFile() {
+		return folder().resolve("shared-log.txt");
+	}
+
+	public static Backups backups() {
+		return new Backups(Services.PLATFORM.gameDir(), folder().resolve("backups"));
+	}
+
+	// ---- state ----
+
+	public static synchronized InstanceState state() {
+		if (state == null) {
+			List<String> problems = new ArrayList<>();
+			state = InstanceState.read(stateFile(), problems);
+			problems.forEach(p -> log("problem: " + p));
+		}
+		return state;
+	}
+
+	public static synchronized boolean enabled() {
+		return state().enabled;
+	}
+
+	public static synchronized void saveState() {
+		try {
+			state().write(stateFile());
+		} catch (IOException e) {
+			log("problem: can't write " + stateFile().getFileName() + ": " + e.getMessage());
+		}
+	}
+
+	/** The instance's label: the player's, else the instance folder's name (Prism names it after the instance). */
+	public static synchronized String label() {
+		String l = state().label;
+		if (!l.isBlank()) {
+			return l;
+		}
+		Path game = Services.PLATFORM.gameDir().toAbsolutePath().normalize();
+		Path name = game.getFileName();
+		if (name != null && (name.toString().equals(".minecraft") || name.toString().equals("minecraft")) && game.getParent() != null
+				&& game.getParent().getFileName() != null) {
+			name = game.getParent().getFileName();
+		}
+		return name == null ? "instance" : name.toString();
+	}
+
+	/** {@code by} in the profile: the label, loader and version ("Star Technology (Forge 1.20.1)"). */
+	public static String by() {
+		Platform p = Services.PLATFORM;
+		String loader = p.loader();
+		loader = loader.isEmpty() ? loader : Character.toUpperCase(loader.charAt(0)) + loader.substring(1);
+		if (loader.equals("Neoforge")) {
+			loader = "NeoForge";
+		}
+		String mc = p.modVersion("minecraft");
+		return label() + " (" + loader + (mc == null ? "" : " " + mc) + ")";
+	}
+
+	/** The instance's storage. */
+	public static Storage storage() throws ProfileException {
+		InstanceState s = state();
+		return Storages.open(s.storage, s.folder);
+	}
+
+	/** Where the default storage's Cake folder is and why (property, picked, default). */
+	public static SharedDirs.Resolved cakeFolder() {
+		return SharedDirs.resolve(state().folder);
+	}
+
+	// ---- maps ----
+
+	/** Every shared option of the loaded maps (problems are logged). */
+	public static List<MapSettings.Spec> specs() {
+		List<String> problems = new ArrayList<>();
+		ConfigMaps.Loaded maps = ConfigHub.loadMaps();
+		problems.addAll(maps.problems());
+		List<MapSettings.Spec> specs = MapSettings.specs(maps.maps(), Services.PLATFORM::isModLoaded, Services.PLATFORM::modVersion, problems);
+		problems.forEach(p -> CakeConfighub.LOGGER.warn("CakeConfighub shared settings: {}", p));
+		return specs;
+	}
+
+	/** The key aliases of every loaded map (bindings renamed between versions). */
+	public static Map<String, String> keyAliases() {
+		Map<String, String> out = new HashMap<>();
+		for (ConfigMap m : ConfigHub.loadMaps().maps().values()) {
+			if (m.loadedId(Services.PLATFORM::isModLoaded) != null && m.versions.contains(Services.PLATFORM.modVersion(m.loadedId(Services.PLATFORM::isModLoaded)))) {
+				out.putAll(m.keyAliases);
+			}
+		}
+		return out;
+	}
+
+	/** The file side: every shared option in its file. {@code reloader} null = before the game reads its files. */
+	public static MapSettings files(MapSettings.Reloader reloader) {
+		return MapSettings.open(specs(), Services.PLATFORM.gameDir(), reloader);
+	}
+
+	/** Whether a setting is device-only by default (for exports). */
+	public static Predicate<String> deviceByDefault() {
+		Map<String, Boolean> d = new HashMap<>();
+		for (MapSettings.Spec s : specs()) {
+			d.put(s.id(), s.option().share.device());
+		}
+		return id -> d.getOrDefault(id, false);
+	}
+
+	/** For pack defaults: options whose value came from the profile stay the player's (ADR 0018). */
+	public static PackDefaults.Keep packDefaultsKeep() {
+		InstanceState s = state();
+		if (!s.enabled) {
+			return (id, map, option) -> false;
+		}
+		return (id, map, option) -> {
+			if (!map.share || !option.share.on()) {
+				return false;
+			}
+			String sid = MapSettings.idOf(id, map, option);
+			return s.synced.containsKey(sid) && !s.pins.contains(sid);
+		};
+	}
+
+	// ---- run points ----
+
+	/** Fabric preLaunch (after pack defaults): sync the files before the game and mods read them. Never throws. */
+	public static synchronized void preLaunch() {
+		try {
+			Path options = Services.PLATFORM.gameDir().resolve("options.txt");
+			optionsTimeAtStart = Files.isRegularFile(options) ? Files.getLastModifiedTime(options).toInstant() : null;
+			if (!enabled()) {
+				return;
+			}
+			sync(SyncEngine.Mode.FULL, List.of(files(null)), "start");
+		} catch (IOException | RuntimeException e) {
+			log("problem: shared settings at start failed: " + e);
+		}
+	}
+
+	public static Instant optionsTimeAtStart() {
+		return optionsTimeAtStart;
+	}
+
+	/** Runs a sync with these sides, saves the state and writes the sync log. Never throws. */
+	public static synchronized SyncEngine.Result sync(SyncEngine.Mode mode, List<? extends LocalSettings> sides, String why) {
+		SyncEngine.Result r;
+		try {
+			if (!enabled() && mode != SyncEngine.Mode.JOIN_PUT && mode != SyncEngine.Mode.JOIN_USE) {
+				r = new SyncEngine.Result();
+				r.profile = state().profile;
+				r.problems.add("shared settings are off in this instance");
+				return r;
+			}
+			r = SyncEngine.run(mode, storage(), state(), sides, Instant.now(), by());
+		} catch (ProfileException | RuntimeException e) {
+			r = new SyncEngine.Result();
+			r.profile = state().profile;
+			r.problems.add(e.getMessage() == null ? e.toString() : e.getMessage());
+		}
+		saveState();
+		logResult(why, r);
+		return r;
+	}
+
+	// ---- joining ----
+
+	/**
+	 * Joins a profile (Q6): backs up the files shared settings touch, then "use" applies the profile here, "put" puts
+	 * this instance's settings into it (making the profile when it doesn't exist).
+	 */
+	public static synchronized SyncEngine.Result join(String profile, boolean use, List<? extends LocalSettings> sides, List<Path> touched) {
+		InstanceState s = state();
+		try {
+			Storage st = storage();
+			if (st.read(profile) == null) {
+				if (use) {
+					throw new ProfileException("there is no profile \"" + profile + "\"");
+				}
+				st.create(new Profile(profile));
+			}
+			backups().make(touched, "join " + profile, Instant.now());
+		} catch (IOException e) {
+			SyncEngine.Result r = new SyncEngine.Result();
+			r.profile = profile;
+			r.problems.add("not joined: " + e.getMessage());
+			logResult("join", r);
+			return r;
+		}
+		s.enabled = true;
+		s.profile = profile;
+		s.joinedAs = use ? "use" : "put";
+		s.joinedAt = J5.ms(Instant.now());
+		s.synced.clear();
+		log("joined " + profile + " (" + (use ? "use the profile's settings here" : "put this instance's settings into the profile") + ")");
+		return sync(use ? SyncEngine.Mode.JOIN_USE : SyncEngine.Mode.JOIN_PUT, sides, "join");
+	}
+
+	/** Turns shared settings off here; the instance keeps its current values (Q6). */
+	public static synchronized void leave() {
+		state().enabled = false;
+		state().synced.clear();
+		saveState();
+		log("shared settings turned off in this instance (its values stay as they are)");
+	}
+
+	/**
+	 * Puts a backup's files back and turns shared settings off here, so the restored values aren't put into the
+	 * profile at the next sync. Returns the files restored.
+	 */
+	public static synchronized List<Path> restore(Backups.Backup b) throws IOException {
+		List<Path> done = backups().restore(b);
+		if (state().enabled) {
+			state().enabled = false;
+			state().synced.clear();
+			saveState();
+		}
+		log("restored the backup from " + LOG_TIME.format(b.made()) + " (" + b.reason() + "), " + done.size()
+				+ " file(s); shared settings are off here until joined again");
+		return done;
+	}
+
+	// ---- profiles ----
+
+	public static synchronized void createProfile(String name) throws ProfileException {
+		storage().create(new Profile(name));
+		log("profile " + name + " made");
+	}
+
+	public static synchronized void renameProfile(String from, String to) throws ProfileException {
+		storage().rename(from, to);
+		if (state().profile.equalsIgnoreCase(from)) {
+			state().profile = to;
+			saveState();
+		}
+		log("profile " + from + " renamed to " + to);
+	}
+
+	public static synchronized void duplicateProfile(String from, String to) throws ProfileException {
+		Storage st = storage();
+		Profile p = st.read(from);
+		if (p == null) {
+			throw new ProfileException("there is no profile \"" + from + "\"");
+		}
+		Profile copy = p.copy();
+		copy.name = to;
+		st.create(copy);
+		log("profile " + from + " copied as " + to);
+	}
+
+	public static synchronized void deleteProfile(String name) throws ProfileException {
+		if (state().enabled && state().profile.equalsIgnoreCase(name)) {
+			leave();
+		}
+		storage().delete(name);
+		log("profile " + name + " deleted");
+	}
+
+	public static synchronized void setGroup(Group g, boolean on) throws ProfileException {
+		storage().update(state().profile, p -> p.groups.put(g, on));
+		log("group " + g.id() + " " + (on ? "on" : "off") + " in " + state().profile);
+	}
+
+	/** Marks a setting device-only (true), shared (false) or back to its default (null) in the profile. */
+	public static synchronized void setDeviceOnly(String id, Boolean mark) throws ProfileException {
+		storage().update(state().profile, p -> {
+			if (mark == null) {
+				p.deviceOnly.remove(id);
+			} else {
+				p.deviceOnly.put(id, mark);
+			}
+		});
+	}
+
+	public static synchronized void setPinned(String id, boolean pinned) {
+		if (pinned) {
+			state().pins.add(id);
+		} else {
+			state().pins.remove(id);
+		}
+		saveState();
+	}
+
+	/** Writes the profile as an export (no device-only settings, marks, labels) to the file the player picked. */
+	public static synchronized void exportProfile(String name, Path to) throws IOException {
+		Profile p = storage().read(name);
+		if (p == null) {
+			throw new ProfileException("there is no profile \"" + name + "\"");
+		}
+		J5.writeAtomically(to, ProfileTransfer.export(p, deviceByDefault()));
+		log("profile " + name + " exported (" + p.settings.size() + " setting(s) before leaving out device-only ones)");
+	}
+
+	/** Imports a profile file as a new profile (a free name); returns its name. */
+	public static synchronized String importProfile(Path from) throws IOException {
+		Profile p = ProfileTransfer.importText(Files.readString(from, StandardCharsets.UTF_8), from.getFileName().toString());
+		Storage st = storage();
+		p.name = ProfileTransfer.freeName(p.name, st.list());
+		st.create(p);
+		log("profile " + p.name + " imported (" + p.settings.size() + " setting(s))");
+		return p.name;
+	}
+
+	// ---- status and log ----
+
+	/** The lines of {@code /cakeconfighub status} and the page's header. */
+	public static synchronized List<String> status() {
+		InstanceState s = state();
+		List<String> out = new ArrayList<>();
+		if (!s.enabled) {
+			out.add("off in this instance");
+		} else {
+			out.add("on: profile " + s.profile + " (" + (s.joinedAs.equals("put") ? "joined putting this instance's settings in" : "joined using the profile's settings") + ")");
+		}
+		try {
+			Storage st = storage();
+			out.add("storage: " + st.describe());
+			if (s.enabled) {
+				Profile p = st.read(s.profile);
+				if (p == null) {
+					out.add("the profile is missing");
+				} else {
+					Profile.Entry newest = p.newest(st.deviceId());
+					out.add(p.settings.size() + " shared setting(s)" + (newest == null || newest.changed() == null ? ""
+							: "; last changed in " + (newest.by() == null ? "another instance" : newest.by()) + " " + ago(newest.changed())));
+				}
+			}
+		} catch (ProfileException e) {
+			out.add("storage problem: " + e.getMessage());
+		}
+		if (s.lastSync != null) {
+			out.add("last sync " + ago(s.lastSync) + ": " + s.lastSummary);
+		}
+		if (!s.pins.isEmpty()) {
+			out.add(s.pins.size() + " pinned (this instance only)");
+		}
+		return out;
+	}
+
+	/** "2 h ago", "5 min ago", "just now". */
+	public static String ago(Instant t) {
+		Duration d = Duration.between(t, Instant.now());
+		if (d.isNegative() || d.toSeconds() < 60) {
+			return "just now";
+		}
+		if (d.toMinutes() < 60) {
+			return d.toMinutes() + " min ago";
+		}
+		if (d.toHours() < 48) {
+			return d.toHours() + " h ago";
+		}
+		return d.toDays() + " days ago";
+	}
+
+	private static void logResult(String why, SyncEngine.Result r) {
+		log(why + ": " + r.summary() + (r.restartNeeded ? " (some changes take effect after a restart)" : ""));
+		for (String l : r.applied) {
+			log("  applied " + l);
+		}
+		for (String l : r.pushed) {
+			log("  put in " + l);
+		}
+		for (String l : r.notFit) {
+			log("  kept " + l);
+		}
+		for (String l : r.lost) {
+			log("  newer in the profile: " + l);
+		}
+		for (String l : r.problems) {
+			log("  problem: " + l);
+		}
+	}
+
+	/** One line to the sync log ({@code shared-log.txt}, the newest {@value #LOG_LINES} lines) and the game log. */
+	public static synchronized void log(String line) {
+		CakeConfighub.LOGGER.info("CakeConfighub shared settings: {}", line);
+		try {
+			Path f = logFile();
+			Files.createDirectories(f.getParent());
+			Files.writeString(f, LOG_TIME.format(Instant.now()) + "  " + line + System.lineSeparator(), StandardCharsets.UTF_8,
+					StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+			if (Files.size(f) > LOG_LINES * 160L) {
+				List<String> lines = Files.readAllLines(f, StandardCharsets.UTF_8);
+				if (lines.size() > LOG_LINES) {
+					J5.writeAtomically(f, String.join(System.lineSeparator(), lines.subList(lines.size() - LOG_LINES, lines.size())) + System.lineSeparator());
+				}
+			}
+		} catch (IOException ignored) {
+			// the game log has it
+		}
+	}
+
+	/** The sync log's newest lines, newest last. */
+	public static List<String> logTail(int n) {
+		try {
+			List<String> lines = Files.readAllLines(logFile(), StandardCharsets.UTF_8);
+			return lines.subList(Math.max(0, lines.size() - n), lines.size());
+		} catch (IOException e) {
+			return List.of();
+		}
+	}
+
+	/** For the page's list: each setting here with its profile entry. */
+	public record Row(LocalSettings.Local local, Profile.Entry entry, boolean deviceOnly, boolean pinned) {
+	}
+
+	public static synchronized List<Row> rows(List<? extends LocalSettings> sides) {
+		Map<String, Row> out = new LinkedHashMap<>();
+		Profile p = null;
+		String dev = "";
+		try {
+			Storage st = storage();
+			dev = st.deviceId();
+			p = state().profile.isBlank() ? null : st.read(state().profile);
+		} catch (ProfileException e) {
+			// list without the profile's values
+		}
+		for (LocalSettings side : sides) {
+			for (LocalSettings.Local l : side.list()) {
+				boolean device = p != null ? p.isDeviceOnly(l.id(), l.device()) : l.device();
+				out.putIfAbsent(l.id(), new Row(l, p == null ? null : p.entry(l.id(), dev, device), device, state().pins.contains(l.id())));
+			}
+		}
+		return new ArrayList<>(out.values());
+	}
+
+	private static volatile boolean pullRequested;
+
+	/** Asks for a Pull at the next game tick (API: another mod's "Sync now" after it refreshed its storage). */
+	public static void requestPull() {
+		pullRequested = true;
+	}
+
+	/** Whether a Pull was asked for since the last call (the loader part checks it every tick). */
+	public static boolean takePullRequest() {
+		boolean r = pullRequested;
+		pullRequested = false;
+		return r;
+	}
+
+	/** For the self-test: forget the cached state (read the file again). */
+	public static synchronized void forget() {
+		state = null;
+	}
+}

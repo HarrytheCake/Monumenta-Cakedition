@@ -3,8 +3,10 @@ package io.github.harrythecake.cakeconfighub.configmap;
 import io.github.harrythecake.cakeconfighub.json.JValue;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * A config map: one JSON5 file describing another mod's config file for CakeConfighub (ADR 0011, glossary "Config map").
@@ -19,9 +21,18 @@ import java.util.Locale;
  *   reload: "auto",              // auto (the mod's reload hook, else after a restart) | restart
  *   hub: true,                   // false = pack defaults only, not on the hub page
  *   title: "Zoomify",            // text or a translation key
+ *   share: true,                 // shared settings (ADR 0018): false = never shared
+ *   shareAs: "zoomify",          // the setting ids' namespace (default: the map id)
+ *   group: "mods",               // vanilla | mods (default: vanilla for "minecraft", else mods)
  *   sections: [ { title: "…", options: [ { key: "initialZoom", type: "int", min: 1, max: 10, label: "…" } ] } ],
  * }
  * </pre>
+ *
+ * Shared settings per option: {@code shareId} (the id's part after the namespace, for a key the mod renamed; a full id
+ * with ":" replaces the whole id), {@code share: false}, {@code device: true} (device-only by default),
+ * {@code scale}/{@code offset} (numbers: shared value = file value × scale + offset) and {@code rename} (enums: the
+ * file's value as written in {@code values} → the shared name). A map may give {@code keyAliases}
+ * ({ "<binding name here>": "<binding name in the profile>" }) for key bindings renamed between versions.
  *
  * Option types: bool, int, float (min, max, step), enum (values: scalars or {value, label}), string, colour
  * (colourAs: "string" = "#RRGGBB" / "#AARRGGBB" with alpha: true, or "int"). Option keys are dotted paths
@@ -40,6 +51,14 @@ public final class ConfigMap {
 	public final boolean hub;
 	public final String title;
 	public final List<Section> sections;
+	/** Shared settings (ADR 0018): whether this map's options are shared at all. */
+	public final boolean share;
+	/** The setting ids' namespace, or null for the map id. */
+	public final String shareAs;
+	/** "vanilla", "mods", or null for the default (vanilla for the "minecraft" mod). */
+	public final String group;
+	/** Key binding names here → the name the profile uses (bindings renamed between versions). */
+	public final Map<String, String> keyAliases;
 
 	public record Section(String title, List<Option> options) {
 	}
@@ -64,7 +83,7 @@ public final class ConfigMap {
 	}
 
 	private ConfigMap(String source, List<String> mods, VersionRange versions, String file, Format type, boolean reloadable,
-			boolean hub, String title, List<Section> sections) {
+			boolean hub, String title, List<Section> sections, boolean share, String shareAs, String group, Map<String, String> keyAliases) {
 		this.source = source;
 		this.mods = mods;
 		this.mod = mods.get(0);
@@ -75,6 +94,10 @@ public final class ConfigMap {
 		this.hub = hub;
 		this.title = title;
 		this.sections = sections;
+		this.share = share;
+		this.shareAs = shareAs;
+		this.group = group;
+		this.keyAliases = keyAliases;
 	}
 
 	/** The first of {@link #mods} that is loaded, or null. */
@@ -177,8 +200,31 @@ public final class ConfigMap {
 		} else {
 			problems.add(o.where() + ": no \"sections\" (or \"options\")");
 		}
+		boolean share = !(o.get("share") instanceof JValue.JBool sb) || sb.value;
+		String shareAs = str(o, "shareAs");
+		if (shareAs != null && (shareAs.isBlank() || shareAs.contains(":"))) {
+			problems.add(o.get("shareAs").where() + ": \"shareAs\" is a namespace without \":\"");
+			shareAs = null;
+		}
+		String group = str(o, "group");
+		if (group != null && !group.equals("vanilla") && !group.equals("mods")) {
+			problems.add(o.get("group").where() + ": \"group\" is vanilla or mods");
+			group = null;
+		}
+		Map<String, String> aliases = new LinkedHashMap<>();
+		if (o.get("keyAliases") instanceof JValue.JObject ka) {
+			for (Map.Entry<String, JValue> a : ka.map.entrySet()) {
+				if (a.getValue() instanceof JValue.JString as && !as.value.isBlank()) {
+					aliases.put(a.getKey(), as.value);
+				} else {
+					problems.add(a.getValue().where() + ": keyAliases: \"" + a.getKey() + "\" needs the binding's name in the profile");
+				}
+			}
+		} else if (o.get("keyAliases") != null) {
+			problems.add(o.get("keyAliases").where() + ": \"keyAliases\" is { \"<name here>\": \"<name in the profile>\" }");
+		}
 		return new Read(new ConfigMap(source, List.copyOf(mods), versions, file, type, !"restart".equals(reload), hub, title,
-				List.copyOf(sections)), problems);
+				List.copyOf(sections), share, shareAs, group, Map.copyOf(aliases)), problems);
 	}
 
 	private static List<Option> options(JValue v, Format type, List<String> problems) {
@@ -202,6 +248,15 @@ public final class ConfigMap {
 		return o.get(key) instanceof JValue.JString s ? s.value : null;
 	}
 
+	/**
+	 * How an option is shared (ADR 0018): {@code id} = shareId (null = the key), {@code on} = shared at all,
+	 * {@code device} = device-only by default, numbers as file × scale + offset, enum values renamed (file value as
+	 * written in the map → shared name).
+	 */
+	public record Share(String id, boolean on, boolean device, double scale, double offset, Map<String, String> rename) {
+		public static final Share DEFAULT = new Share(null, true, false, 1, 0, Map.of());
+	}
+
 	/** One mapped option of the file. */
 	public static final class Option {
 		public final String key;
@@ -217,9 +272,10 @@ public final class ConfigMap {
 		public final Object fallback;
 		public final boolean colourAsInt;
 		public final boolean alpha;
+		public final Share share;
 
 		private Option(String key, List<String> path, Kind kind, Format format, String label, Double min, Double max,
-				Double step, List<Choice> choices, Object fallback, boolean colourAsInt, boolean alpha) {
+				Double step, List<Choice> choices, Object fallback, boolean colourAsInt, boolean alpha, Share share) {
 			this.key = key;
 			this.path = path;
 			this.kind = kind;
@@ -232,6 +288,7 @@ public final class ConfigMap {
 			this.fallback = fallback;
 			this.colourAsInt = colourAsInt;
 			this.alpha = alpha;
+			this.share = share;
 		}
 
 		static Option read(JValue v, Format format, List<String> problems) {
@@ -295,14 +352,69 @@ public final class ConfigMap {
 			}
 			String colourAs = str(o, "colourAs") != null ? str(o, "colourAs") : str(o, "colorAs");
 			boolean alpha = o.get("alpha") instanceof JValue.JBool b && b.value;
+			Share share = share(o, key, kind, choices, problems);
 			Option opt = new Option(key, path, kind, format, str(o, "label") != null ? str(o, "label") : key, min, max, step,
-					List.copyOf(choices), null, "int".equals(colourAs), alpha);
+					List.copyOf(choices), null, "int".equals(colourAs), alpha, share);
 			Object fallback = o.get("default") == null ? null : opt.read(fileValue(scalar(o.get("default")), format));
 			if (o.get("default") != null && fallback == null) {
 				problems.add(o.get("default").where() + ": option " + key + ": the default doesn't fit the option's type");
 			}
 			return fallback == null ? opt : new Option(key, path, kind, format, opt.label, min, max, step, opt.choices,
-					fallback, opt.colourAsInt, alpha);
+					fallback, opt.colourAsInt, alpha, share);
+		}
+
+		private static Share share(JValue.JObject o, String key, Kind kind, List<Choice> choices, List<String> problems) {
+			if (o.get("shareId") == null && o.get("share") == null && o.get("device") == null && o.get("scale") == null
+					&& o.get("offset") == null && o.get("rename") == null) {
+				return Share.DEFAULT;
+			}
+			String id = str(o, "shareId");
+			if (o.get("shareId") != null && (id == null || id.isBlank())) {
+				problems.add(o.get("shareId").where() + ": option " + key + ": \"shareId\" is a text");
+				id = null;
+			}
+			boolean on = !(o.get("share") instanceof JValue.JBool b) || b.value;
+			boolean device = o.get("device") instanceof JValue.JBool d && d.value;
+			double scale = 1, offset = 0;
+			if (o.get("scale") != null || o.get("offset") != null) {
+				if (kind != Kind.INT && kind != Kind.FLOAT) {
+					problems.add(o.where() + ": option " + key + ": \"scale\"/\"offset\" are for int and float options");
+				} else {
+					Double sc = num(o, "scale"), of = num(o, "offset");
+					if (sc != null && sc != 0) {
+						scale = sc;
+					} else if (o.get("scale") != null) {
+						problems.add(o.get("scale").where() + ": option " + key + ": \"scale\" is a number other than 0");
+					}
+					if (of != null) {
+						offset = of;
+					}
+				}
+			}
+			Map<String, String> rename = new LinkedHashMap<>();
+			if (o.get("rename") instanceof JValue.JObject r) {
+				if (kind != Kind.ENUM) {
+					problems.add(r.where() + ": option " + key + ": \"rename\" is for enum options");
+				} else {
+					for (Map.Entry<String, JValue> e : r.map.entrySet()) {
+						boolean known = choices.stream().anyMatch(c -> display(c.value).equals(e.getKey()));
+						if (!known || !(e.getValue() instanceof JValue.JString to) || to.value.isBlank() || rename.containsValue(to.value)) {
+							problems.add(e.getValue().where() + ": option " + key + ": rename \"" + e.getKey()
+									+ "\" needs one of the values and a new name of its own");
+							continue;
+						}
+						rename.put(e.getKey(), to.value);
+					}
+				}
+			} else if (o.get("rename") != null) {
+				problems.add(o.get("rename").where() + ": option " + key + ": \"rename\" is { \"<value>\": \"<shared name>\" }");
+			}
+			return new Share(id, on, device, scale, offset, Map.copyOf(rename));
+		}
+
+		/** A choice's value as written in the map (the key {@code rename} uses). */
+		public static String choiceText(Object value) {
+			return display(value);
 		}
 
 		private static Double num(JValue.JObject o, String k) {
