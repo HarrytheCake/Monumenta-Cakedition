@@ -1,6 +1,6 @@
 # CakeCloud: agent reference
 
-**Prototype** (design `docs/cakecloud-design.md`, decisions C1–C7; hand-over notes and status in `PROGRESS.md`). It syncs the player's own CakeConfighub profiles (ADR 0018, `docs/cakeconfighub-shared-settings-design.md`) through a CakeCloud server, **only on a press**. It is Apache-2.0, and its folder is **not committed and not on the `.gitignore` whitelist** (the author decides). Never push.
+**Prototype** (design `docs/cakecloud-design.md`, decisions C1–C7; hand-over notes and status in `PROGRESS.md`). It syncs the player's own CakeConfighub profiles (ADR 0018, `docs/cakeconfighub-shared-settings-design.md`) through a CakeCloud server, **only on a press**. It is Apache-2.0. The folder is committed and whitelisted (`65317ad`); its public mirror is `HarrytheCake/CakeCloud` (remote `cakecloud`, in `tools/push_all.py` TARGETS), whose CI releases `v<mod_version>`. Never push yourself: the author pushes through `push_all`.
 
 ## Rules
 
@@ -15,25 +15,27 @@
 
 ```
 settings.gradle / build.gradle / gradle.properties / buildSrc/   Cake kit (copy), one version: 1.20.4
-confighub-api/   CakeConfighub's core from git (compile-only + tests + dev-client runtime; never in cakecloud's jar)
+confighub-api/   CakeConfighub 0.2.0's API, compile-only (+ unit tests): its core from git, or stub/ in CI; never in cakecloud's jar
 core/            plain Java: json/, protocol/Api, client/HttpCloud, local/ (CakePaths, CloudConfig, SyncState),
                  sync/ (ProfileMerge, Sync, LocalProfiles), confighub/ (Confighub, ConfighubProfiles), CloudService
 server/          the test server (JDK HttpServer, no libraries); compiles core's json/ + protocol/ into its own jar
 1.20.4/common/   mc/: CakeCloudClient (one worker thread), CloudScreen, HelpLines
 1.20.4/fabric/   CakeCloudFabric, CakeCloudCommands (/cakecloud), ModMenuEntry, SelfTest
 tools/twopc_test.py   the two-PC test (C7)
+.github/workflows/build.yml   the mirror's CI: build (stub mode) + release v<mod_version> (mod jars + server jar)
 ```
 
 ## CakeConfighub link (`core/.../confighub/`)
 
 - `Confighub` loads without CakeConfighub. It reads `CakeConfighubApi.API_VERSION` **by reflection**, because a compile-time constant would be baked in. It needs API ≥ 2 (CakeConfighub 0.2.0). Only its nested `Linked` class names CakeConfighub types.
-- Profiles: `Storages.open("folder", <Cake folder>)` → CakeConfighub's `FolderStorage`, wrapped by `ConfighubProfiles implements LocalProfiles`. Profiles reach the merge as plain maps through `Profile.text()` / `Profile.read()`, so entries and fields a CakeConfighub can't read still travel unchanged.
-  - Writes go through `Storage.update` (CakeConfighub's OS file lock, re-read, atomic write) and `Storage.create` for a profile that is new here.
-  - `Profile.unreadable` / `extra` are package-private, so `copyInto` sets them **by reflection** (missing hook, see PROGRESS).
+- Only CakeConfighub's **public hooks** (author, 2026-12-03, Q14): `CakeConfighubApi.cakeFolder()`, `folderStorage()`, `addSharedSettingsAction`, `requestPull()`, and `Profile.replaceWith`. No internal class, no reflection on its fields. (The self-test alone reaches its page and `join` by reflection, to drive them like a player.)
+- The Cake folder: `CakeConfighubApi.cakeFolder()` (`Confighub.cakeFolder()` → `CakePaths.of`). `CakePaths.forGame` resolves it the same way only when CakeConfighub 0.2.0 isn't installed.
+- Profiles: `CakeConfighubApi.folderStorage()` (the shared folder in that Cake folder, whatever storage the instance picked), wrapped by `ConfighubProfiles implements LocalProfiles`. Profiles reach the merge as plain maps through `Profile.text()` / `Profile.read()`, so entries and fields a CakeConfighub can't read still travel unchanged.
+  - Writes go through `Storage.update` (CakeConfighub's OS file lock, re-read, atomic write; it writes only when the text changed) with `Profile.replaceWith(merged)`, and `Storage.create` for a profile that is new here.
 - "Sync now" on the Shared settings page: `CakeConfighubApi.addSharedSettingsAction("cakecloud", "cakecloud.action.sync", …)`, registered at client start (`CakeCloudClient.init`). Its answer shows as a toast, and in chat when in a world.
-- After a sync that changed this PC's profiles: `CakeConfighubApi.requestPull()` on the render thread, so CakeConfighub applies the values at its next tick.
-- **`registerStorage` is deliberately not used.** A storage the instance reads at game start would mean network at start (against C5). It would also need CakeCloud in every instance, and CakeCloud is Fabric 1.20.4 only. Instead CakeCloud syncs the shared folder that every instance already uses.
-- `CakePaths` finds the Cake folder exactly like `SharedDirs`: `-Dcakeconfighub.sharedDir`, then the instance's `config/cakeconfighub/shared.json5` `folder`, then the OS default. `CakePathsTest` checks that both agree.
+- After a sync that changed this PC's profiles: `CakeConfighubApi.requestPull()` on the render thread; CakeConfighub's client tick takes it and runs Pull now, so a joined instance gets the values live.
+- **Press only, on top of the shared folder (author, 2026-12-03, Q12):** CakeCloud is an extra that syncs the local shared folder with the server on a press. **`registerStorage` is deliberately not used.** A storage the instance reads at game start would mean network at start (against C5). It would also need CakeCloud in every instance, and CakeCloud is Fabric 1.20.4 only. Instead CakeCloud syncs the shared folder that every instance already uses.
+- `CakePaths.resolve` (fallback without CakeConfighub) finds the Cake folder exactly like `SharedDirs`: `-Dcakeconfighub.sharedDir`, then the instance's `config/cakeconfighub/shared.json5` `folder`, then the OS default. `CakePathsTest` checks that both agree.
 
 ## Sync (`sync/`)
 
@@ -68,9 +70,13 @@ tools/twopc_test.py   the two-PC test (C7)
 - `./gradlew build` (JDK 25) builds everything and runs all unit tests.
   - `core`: `ApiJsonTest`, `ProfileMergeTest`, `CakePathsTest` (agrees with `SharedDirs`), `SyncTest` (two Cake folders with the real `FolderStorage` + the real server in-process on a free port: travel both ways, newest wins, server down, revoked token, 409 race, groups/marks, unreadable entries, newer format, no CakeConfighub), `LangTest`.
   - `server`: `ServerTest` (pairing once, rate limit, tokens, 409, accounts apart, names, 413, unpair, restart, one server per folder, Host check, loopback-only bind, console).
-- Dev-client self-test: `-Dcakecloud.selftest=commands|pcA|pcB|pcA2` (see `SelfTest` javadoc), with `-Dcakecloud.testserver`, `-Dcakecloud.testcode`, `-Dcakeconfighub.sharedDir`, `-Dcakecloud.dir`. It needs a world (`--world=docs/multiloader/smoke-world`); done line `cakecloud self-test done: PASS|FAIL`.
+- Dev-client self-test: `-Dcakecloud.selftest=commands|pcA|pcB|pcA2` (see `SelfTest` javadoc), with `-Dcakecloud.testserver`, `-Dcakecloud.testcode`, `-Dcakeconfighub.sharedDir`, `-Dcakecloud.dir`. It needs a world (`--world=docs/multiloader/smoke-world`); done line `cakecloud self-test done: PASS|FAIL`. Every mode opens CakeConfighub's real Shared settings page and finds the "CakeCloud: Sync now" button; pcB joins "Main" and checks that a server-side change arrives live through `requestPull()`; pcA2 clicks the page's button.
+- **The dev client runs CakeConfighub's real Fabric mod:** `runClient` first copies `confighub-api`'s `buildConfighubMod` output (CakeConfighub's Fabric 1.20.4 jar, built from the same git ref under `confighub-api/build/confighub-mod/<commit>/`, its own Gradle via its wrapper) to `1.20.4/fabric/run/mods/cakeconfighub-dev.jar`. CakeConfighub's core is no longer put on the dev classpath (`folderStorage()`/`cakeFolder()` need its platform service, i.e. the whole mod).
 - **Two-PC test:** `python cakecloud/tools/twopc_test.py`. It starts the server, then runs three dev clients (pcA, pcB, pcA2), each with its own run folder, Cake folder and cloud folder, checks the files, stops the server and puts `1.20.4/fabric/run` back. Scratch: `%TEMP%/cakecloud-twopc` (no spaces allowed).
-- **`confighub-api`** takes CakeConfighub's core from `git archive cakeconfighub-shared` (override: `-Pconfighub_ref=<branch|commit>`) and builds it under `confighub-api/build/`. It never runs Gradle in CakeConfighub's worktree. Switch to CakeConfighub 0.2.0's release jar once one exists.
+- **`confighub-api`** has two modes (`confighub-api/build.gradle`):
+  - **real** (Cakedition repo): CakeConfighub's core from `git archive cakeconfighub-shared` (override: `-Pconfighub_ref=<branch|commit>`), built under `confighub-api/build/`; never runs Gradle in CakeConfighub's worktree. `checkConfighubStub` (part of `build`) checks every member of the stub against these real classes, so a CakeConfighub API change that breaks the stub fails the build here, not in the mirror's CI.
+  - **stub** (`-Pconfighub_stub=true`, or automatically when the ref isn't found): `confighub-api/stub/src/main/java`, only the members CakeCloud's main code uses, with the real signatures and no bodies. `SyncTest` and `CakePathsTest` are left out (they need the real `FolderStorage`/`SharedDirs`). The mirror's CI builds this way. **When CakeCloud starts using another CakeConfighub member, add it to the stub** (the check tells you when it's missing or differs).
+  - Switch to CakeConfighub 0.2.0's release jar once one exists, and drop the stub.
 
 ## i18n
 

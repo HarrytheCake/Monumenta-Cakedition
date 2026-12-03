@@ -2,7 +2,10 @@
 
 Syncs your **CakeConfighub profiles** (shared settings: key bindings, options, mods' settings) between your PCs through a CakeCloud server. It syncs **only when you press Sync now**. Pins and device-only settings never leave the PC.
 
-**Prototype:** the only server is a local test server that runs on this PC (`127.0.0.1`, plain HTTP). There is no real service yet.
+> **This is a prototype, not a finished mod.** There is no CakeCloud service yet. The only server is the **local
+> test server** in `server/`, and it is **for local testing only**: it listens on `127.0.0.1` (this PC) and nothing
+> else, talks plain HTTP without encryption, and its accounts are pairing codes, not Minecraft accounts. Don't put it
+> on a network or use it to keep anything you care about.
 
 - Minecraft 1.20.4, Fabric. Needs Fabric API. Syncs nothing without **CakeConfighub 0.2.0** (shared settings), which isn't released yet.
 - Licence: Apache-2.0 (see `LICENSE`, `NOTICE`).
@@ -24,6 +27,14 @@ The newest change per setting wins. If the server is down, nothing changes on yo
 | `/cakecloud sync` | Sync now |
 | `/cakecloud status` | shows the server, the account and the last sync |
 | `/cakecloud help` | lists these commands |
+
+## Building
+
+`JAVA_HOME=<JDK 25> ./gradlew build` builds the mod (`build/libs/cakecloud-<version>.jar`) and the test server
+(`server/build/libs/cakecloud-server-<version>.jar`) and runs the tests. CakeCloud compiles against CakeConfighub
+0.2.0's API, which isn't released yet: inside the Cakedition repo it takes CakeConfighub's sources from git; anywhere
+else (this mirror, its CI) it uses the compile-only stub in `confighub-api/stub` (`-Pconfighub_stub=true`), which never
+ends up in the jar. Releases (`v<version>` on GitHub) are built that way.
 
 ## Where things are
 
