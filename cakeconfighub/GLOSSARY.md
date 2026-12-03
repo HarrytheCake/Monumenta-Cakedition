@@ -36,6 +36,14 @@ _Avoid_: Global folder, AppData (the place, not the term)
 The neutral name of one setting, the same in every version and loader (`minecraft:key.jump`, `minecraft:fov`, `zoomify:initialZoom`); maps say where it lives in each version's files.
 _Avoid_: Key (ambiguous with key bindings and file keys), path
 
+**Share map**:
+A config map with `hub: false` that exists only so a mod's options get setting ids and travel through profiles (Sodium Extra, Mouse Tweaks, JEI, …); the hub page doesn't list it. Maps for the same mod in other versions or file layouts give the same ids through `shareAs` / `shareId`.
+_Avoid_: Sync map, adapter
+
+**Sync log** (同步日志 / 同步日誌):
+`config/cakeconfighub/shared-log.txt` and the page's log tab: one line per sync and per change, each in the game's language at the time it was written.
+_Avoid_: Debug log, latest.log (the game's own log)
+
 **Join**:
 Turning shared settings on in an instance: pick a profile and a direction, "use the profile's settings here" or "put this instance's settings into the profile"; the touched files are backed up first.
 _Avoid_: Link, subscribe

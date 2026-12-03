@@ -4,14 +4,43 @@ Branch `cakeconfighub-shared` (worktree `F:/cake-worktrees/cakeconfighub-shared`
 Design: the main folder's `docs/cakeconfighub-shared-settings-design.md`, ADR 0018 (amends 0011, 0014), `GLOSSARY.md`.
 Reference for everything built: `AGENTS.md` "Shared settings". This file is for whoever takes over; delete it when 0.2.0 is merged.
 
-## Status (2026-12-03)
+## Status (2026-12-04)
 
 | Milestone | State |
 |---|---|
 | **S1 core** | **Done** (`4fbb1d1`), 66 core tests PASS (41 old + 25 shared) |
 | **S2 Fabric 1.20.4** | **Built** (`c7a6604` + the commit after it): key bindings, start/pull/exit syncs, page, commands, lang, self-test `shared`. Full six-target build OK. **Dev-client self-tests all PASS** (shared A/B, modes 1, world, commands, list) |
 | **S3** | **Done 2026-12-03** (author's go 2026-12-03): Forge in the kit + Forge 1.20.1, Fabric 1.20.1, Fabric 1.21.11 (nine targets build, 70 core tests PASS); shared settings on every version; early hook on all loaders; exit sync on Forge/NeoForge; native modifiers; held values (CakeCloud's clamp bug). **Dev-client self-tests PASS**: Forge 1.20.1, NeoForge 1.21.1, both cross-version directions, Fabric 1.20.4 regression. See "S3 work log" and "Self-test results" |
-| S4, S5 | not started (S5 now includes zh_cn/zh_tw for the sync log, `status` and summaries) |
+| **S4 first-wave maps** | **Done 2026-12-04** (`876c1f2` ini format, `db1c3f3` maps + `ModMapsTest`): Sodium/Embeddium, Sodium Extra, Iris/Oculus, Mouse Tweaks, AppleSkin, JEI, Jade, Zoomify for the author's versions (table in "S4 work log"); 1.20.4 bundled maps reviewed. 78 core tests, nine targets build |
+| **S5 (buildable part)** | **Done 2026-12-04** (`c232b78`): sync log, `/cakeconfighub status`, summaries and misfit reasons in en_us/zh_cn/zh_tw (93 keys). 84 core tests, nine targets build, Fabric 1.20.4 self-tests shared A/B (zh_tw, then zh_cn) + `commands` (zh_cn) PASS. **Left for the author:** the real-instance test ("Author test checklist" below), then release |
+
+## S4 work log (2026-12-04)
+
+New format **`ini`** (JEI's `jei-client.ini`: `[section]` + `key = value`, values untyped like properties, path = `section.key`; a key that isn't there yet is added at the end of its section, a new section at the end of the file; `IniDoc`, `ConfigDocTest`). All new maps are **`hub: false`** (sharing only; the hub page lists only what it listed before). Setting ids = `<map id>:<key>` unless `shareId`; maps for another file layout use `shareAs` so ids meet.
+
+| Mod | Map id(s) | Versions | Notes |
+|---|---|---|---|
+| Sodium / Embeddium | `sodium`; `embeddium` (`embeddium-options.json`, shareAs sodium); `sodium-0.8` (1.21.1, shareAs sodium) | 1.20.1 Sodium 0.5 + Embeddium 0.3; 1.20.4 (existing map); 1.21.1 Sodium 0.6, 0.8 + Embeddium 1.x; 1.21.11 Sodium 0.8; 26.1.2 Sodium 0.9 | **map-level device-only** (video settings follow the PC); Embeddium extras (quad normals, compact vertex, translucent sorting, render-pass optimisation) under `sodium:` too |
+| Sodium Extra | `sodium-extra` (mod list incl. `embeddium_extra`) | 1.20.1 0.5, 1.20.4 (reviewed), 1.21.1 0.6 (no sample: only keys in both 0.5 and 0.9), 1.21.11 0.9 | animation/particle/detail/render toggles + FPS/coords overlay, toasts, instant sneak **shared**; `use_adaptive_sync`, `reduce_resolution_on_mac`, `cloud_distance` (1.20.4) device-only |
+| Iris / Oculus | `iris` (`iris.properties`); `oculus` (shareAs iris) | 1.20.1, 1.20.4, 1.21.1, 1.21.11, 26.1.2 (Iris >=1.6 <2) | map device-only; `enableShaders` **not shared**; `shaderPack` **not mapped**; `disableUpdateMessage` shared |
+| Mouse Tweaks | `mousetweaks` (`MouseTweaks.cfg`) | 1.20.1, 1.20.4, 1.21.1, 1.21.11 (>=2.20 <3) | 7 options, enum ordinals checked in the 2.30 jar; `Debug` not mapped |
+| AppleSkin | `appleskin`, **loader parts**: Fabric `appleskin.json5`, Forge/NeoForge `appleskin-client.toml` (`client.*`, shareId = bare key) | 1.20.1 Fabric + Forge (2.5), 1.21.1 NeoForge (3.x), 26.1.2 NeoForge (3.x, no debug option) | Forge's `showFoodStatsInDebugOverlay` meets Fabric's `showFoodDebugInfo` |
+| JEI | `jei` (`config/jei/client/default/jei-client.ini`); `jei-legacy` (`config/jei/jei-client.ini`, shareAs jei); `jei-1520` (15.20's capitalised layout) | 1.20.1 15.20, 15.59-15.61, >=15.62; 1.21.1 19.25-19.54, >=19.55; 26.1.2 29.x | cutoffs = JEI's "Migrate JEI configuration to MezzConfig" (15.62.0.214, 19.55.0.431); 26.1.2's `identifierSearchMode` meets `search.resourceLocationSearchMode` |
+| Jade | `jade` (`jade/jade.json`) | 1.20.1 (11.x), 1.21.1 (15.x) | 11.x `reachDistance` meets `general.extendedReach`; enums as strings |
+| Zoomify | `zoomify`; 1.20.4 `zoomify-shared` + `zoomify-2.14` (shareAs zoomify); 1.20.1 `zoomify-legacy` (2.11 keys, shareIds) | 1.20.1 2.11 + >=2.15, 1.20.4 2.14 + >=2.15, 1.21.11 >=2.15 | 22 options; 2.11's key behaviour 0/1 renamed to hold/toggle |
+
+**1.20.4 bundled maps reviewed:** `sodium-extra.json5` (cloud distance + adaptive sync + Mac resolution device-only, sun/moon and the extra-settings options added for sharing), `lambdynlights.json5` and `entity_model_features.json5` map-level device-only, `entity_texture_features.json5` emissive block entities device-only.
+
+**Tests:** `ModMapsTest` (6 tests) reads 48 real config samples taken read-only from the author's instances (`core/src/test/resources/modconfigs/<mc>-<loader>-<mod>-<version>/`; comments, shader-pack names and per-particle lists stripped, nothing personal): every bundled map parses (common + each loader part), every sample is read by its map with a value for every option, ids meet across versions/loaders (each id from >= 2 maps unless listed as single-version, each mod on >= 2 Minecraft versions), video maps device-only and instance state (`enableShaders`) not shared, Zoomify's old key behaviour meets the new name, no personal data in any map.
+
+## S5 work log (2026-12-04)
+
+- Core `shared/SharedText`: reads `assets/cakeconfighub/lang/<code>.json` itself (core has no Minecraft I18n, and the start sync runs before the game loads languages). Language: the running game's (`SharedSettingsClient` sets a supplier: `LanguageManager.getSelected()`), before that options.txt's `lang:` (options.txt alone can't follow a live change: the sync keeps that file's time); missing key falls back to en_us, then the key. Positional `%1$s` works (Chinese word order).
+- Everything that ends up in `shared-log.txt`, `/cakeconfighub status`, the page's summary line and the misfit reasons goes through 93 `cakeconfighub.log.*` keys (SyncEngine, SharedSettings, Convert, KeySettings, MapSettings, EarlyStart, and the five versions' SharedKeyAccess / SharedSettingsClient / SharedSettingsScreen). en_us = the old English word for word (the existing tests still compare it). The log tab colours a line red if it has "problem" or the current language's word for it.
+- Each log line stays in the language it was written in. During a join that brings `minecraft:lang` along, the lines before the live language switch are in the old language and the summary in the new one (seen in self-test B: zh_cn lines, zh_tw summary).
+- `SharedTextTest` (6): same keys and same arguments in all three files (whole file, not only the log keys), every pattern formats, every `cakeconfighub.log.*` key used by core and 1.20.4 common exists, English = old text, summary follows the language (en/zh_cn/zh_tw/unknown = en), positional arguments, fallbacks.
+- Shared self-test: the "log says why" check now looks for the misfit lines themselves (any language), plus a new check "status in the game's language".
+- **Self-tests 2026-12-04 (Fabric 1.20.4, dev-client lock, scratch Cake folder):** shared A in **zh_tw** all PASS, shared B started in **zh_cn** all PASS (the profile's `lang` zh_tw arrived live; status then in zh_tw), `commands` in zh_cn all PASS (help, `status` "本实例未开启", `sync`, `reload`). An earlier pair (A en_us, B zh_cn) also PASS. The real `%APPDATA%/.cake` was checked afterwards: not created. Run folders and the scratch folder deleted.
 
 ## S3 work log (2026-12-03)
 
@@ -42,11 +71,15 @@ Reference for everything built: `AGENTS.md` "Shared settings". This file is for 
 - `0834d1e` API `cakeFolder()` / `profileStorage()`, AGENTS.md shared section, these notes.
 - `90ad5ee` CakeCloud requests: `folderStorage()`, `Profile.replaceWith`, no-op updates don't write.
 - the commit after it: page fixes from the screenshots, self-test results.
+- S3: `35a6f96`..`b712927` (see S3 work log), `5a8c844` author's answers.
+- `876c1f2` S4: `ini` format. `db1c3f3` S4: first-wave share maps + `ModMapsTest` + 48 samples.
+- `c232b78` S5: translations (`SharedText`, 93 keys x 3, `SharedTextTest`).
+- the commit after it: these notes, AGENTS.md, GLOSSARY.md.
 
 ## Tests
 
-- Core unit tests (`./gradlew :core:test -Pcake.versions=1.20.4`): 66, 0 failed. New since S1: `MapSettingsTest.mapLevelDeviceMakesEveryOptionDeviceOnlyUnlessTheOptionSaysOtherwise`, `ProfileTest.replaceWithCopiesEverythingButTheName`, `FolderStorageTest.anUpdateThatChangesNothingDoesNotWrite`; `CommandHelpTest` covers the shared lines and their translations.
-- Full `./gradlew build` (six targets + unit tests): OK 2026-12-03 (after the last change too).
+- Core unit tests (`./gradlew :core:test -Pcake.versions=1.20.4`): **84, 0 failed (2026-12-04)** (70 after S3, + `ConfigDocTest` ini 2, `ModMapsTest` 6, `SharedTextTest` 6). After S2: 66. New since S1: `MapSettingsTest.mapLevelDeviceMakesEveryOptionDeviceOnlyUnlessTheOptionSaysOtherwise`, `ProfileTest.replaceWithCopiesEverythingButTheName`, `FolderStorageTest.anUpdateThatChangesNothingDoesNotWrite`; `CommandHelpTest` covers the shared lines and their translations.
+- Full `./gradlew build` (nine targets + unit tests): OK 2026-12-04 after S5.
 
 ### Self-test results
 
@@ -79,11 +112,46 @@ Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dca
 
 ## What is left
 
-- S2 polish (not blocking): the sync log, `/cakeconfighub status` lines and the summary after a sync are English (core strings); everything else on the page is translated. Never run with Amecs installed (the reflection path was checked against Amecs 1.6.3's jar with javap: `AmecsKeyModifiersApi.getBoundModifiers` returns the live `AmecsKeyModifierCombination`; Amecs saves modifiers inside `Options.save`).
+- S2 polish: the sync log, `status` lines and summaries were English: translated in S5. Never run with Amecs installed (the reflection path was checked against Amecs 1.6.3's jar with javap: `AmecsKeyModifiersApi.getBoundModifiers` returns the live `AmecsKeyModifierCombination`; Amecs saves modifiers inside `Options.save`).
 - NeoForge 1.20.4 still has no client command (would need a client-command mixin); its early hook and exit sync exist since S3.
-- S5: translate the sync log, `status` lines and sync summaries (zh_cn, zh_tw), the author's answer of 2026-12-03.
-- S4 (first-wave mod maps) and S5 (translations, the author's real-instance test, release) as in the design.
+- S5's author parts: the real-instance test (checklist below), then the release (merge order `cakeupdater-setup` -> `cakeui-mixing` -> `cakeconfighub-shared`; before merging, `git checkout -- cakeconfighub/GLOSSARY.md` in the main folder). Agents put no jar into any real instance and released nothing.
+- Strings still English: `ProfileException` messages from `FolderStorage`/`Storages` (file and lock errors, shown after the translated "problem:"), the backup reason inside the "restored" line (`join SelfTest`).
 - CakeCloud gaps 5 (profile deletions/renames don't travel: needs tombstones) and 6a (no "profiles changed" event, so the Shared settings page shows synced values only after a tab change): recorded, not built (see the table above).
+
+## Author test checklist (S4-S5)
+
+Jars are in `F:/cake-worktrees/cakeconfighub-shared/cakeconfighub/build/libs/` (built 2026-12-04 from `c232b78`). **Test in a Prism copy of each instance** (right click, Copy), so a real world's settings stay as they are. Close the game before swapping jars, and remove any older `cakeconfighub-*.jar` from the copy's `mods/`.
+
+| Instance (copy of) | Jar | Has (for S4) |
+|---|---|---|
+| Monumenta Cakedition 2.0.0Test (Fabric 1.20.4) | `cakeconfighub-fabric-1.20.4-0.2.0.jar` (replaces the 0.2.0 jar from 2026-12-03; this one is the real test instance, it already has a 0.2.0 jar) | Sodium 0.5, Sodium Extra, Iris, Mouse Tweaks, AppleSkin, Zoomify 2.15 |
+| Homestead (Fabric 1.20.1) | `cakeconfighub-fabric-1.20.1-0.2.0.jar` | Sodium 0.5, Sodium Extra, Iris, AppleSkin (json5), Jade 11, Zoomify 2.15 |
+| Star Technology CE (Forge 1.20.1) | `cakeconfighub-forge-1.20.1-0.2.0.jar` | Embeddium 0.3, Oculus, Jade 11, JEI 15.75 |
+| ATPfixed (NeoForge 1.21.1) | `cakeconfighub-neoforge-1.21.1-0.2.0.jar` | Sodium 0.8, Mouse Tweaks, AppleSkin (toml), Jade 15, JEI 19.70 |
+| Wynncraft Plus (Fabric 1.21.11) | `cakeconfighub-fabric-1.21.11-0.2.0.jar` | Sodium 0.8, Sodium Extra 0.9, Iris, Mouse Tweaks, Zoomify |
+
+What to try, in order:
+1. **Cakedition test (1.20.4):** Config hub, Shared settings, Profiles: new profile "Test", Join with "put this instance's settings into the profile". *Expect:* the summary "N put into Test"; the Settings tab lists Minecraft options and keys, and now also Sodium Extra / Iris / Mouse Tweaks / AppleSkin / Zoomify rows; Sodium and Iris rows show **This PC only**.
+2. In that game change a few: Mouse Tweaks wheel tweak off, Zoomify zoom speed, AppleSkin saturation overlay off, Sodium Extra "show FPS" on, one key binding. Close the game (exit sync).
+3. **Homestead copy (Fabric 1.20.1):** join "Test" with "use the profile's settings here". *Expect:* those Mouse Tweaks / Zoomify / AppleSkin / Sodium Extra / key values arrive (check in Mod Menu or the mods' screens); Sodium video settings and Iris stay as that instance had them (device-only: shared per PC only). Values that don't fit are under "kept" in the Sync log tab, with a reason.
+4. **Star Technology copy (Forge 1.20.1):** join "Test" with "use". Change Jade's extended reach or a JEI search option, close. Then the **ATPfixed copy (NeoForge 1.21.1)**: join with "use". *Expect:* the Jade/JEI change arrives there (JEI moved its file in 19.55; the maps know both places). Embeddium/Sodium video settings never overwrite anything.
+5. **Wynncraft Plus copy (1.21.11):** join "use". *Expect:* Mouse Tweaks / Zoomify / Sodium Extra preferences from the others.
+6. **Language:** in any copy switch the game to 简体中文 or 繁體中文, then `/cakeconfighub status` and Pull now. *Expect:* status lines, the summary after Pull now and new Sync log lines in that language; older log lines stay in the language they were written in. `lang` itself is a shared vanilla option, so the other copies switch language at their next sync (pin it to keep one).
+7. Afterwards in each copy: Shared settings, Turn off (values stay), or Backups, Restore the join backup. Delete the "Test" profile on the Profiles tab when done (profiles live in `%APPDATA%/.cake/confighub/profiles/`).
+
+Report: anything that arrived where it shouldn't (video/shader settings above all), a missing mod row, a value a mod only showed after a restart (expected for some; the summary says "some changes take effect after a restart"), and the wording of the Chinese lines.
+
+## Questions for the author (S4-S5)
+
+Picked the safest option and went on; each can change on request:
+1. **New mod maps are `hub: false`** (sharing only: the hub page doesn't list Sodium Extra 1.21.11, JEI, Jade, ... as editable). *Recommendation:* keep until your real-instance test; `hub: true` later is one line per map.
+2. **Iris:** `enableShaders` not shared, `shaderPack` not mapped (a shader name means nothing on a PC that lacks it; shaders on/off is a per-PC performance choice); the rest of Iris is device-only. *Recommendation:* keep.
+3. **Sodium Extra split:** animation, particle, detail and render toggles + overlay/toast/sneak options **shared** (like vanilla's particles option); `use_adaptive_sync`, `reduce_resolution_on_mac`, `cloud_distance` (1.20.4) device-only. *Recommendation:* keep; name any toggle that should follow the PC instead.
+4. **1.20.4 bundled maps now device-only:** LambDynamicLights (whole map), EMF (whole map), ETF emissive block entities: cost/quality choices tied to the hardware. Pack defaults are unaffected (device-only only changes how sharing stores them). *Recommendation:* keep.
+5. **Not covered (no map, nothing shared):** JEI 15.21-15.58 (1.20.1) and 19.0-19.24 (1.21.1), Sodium 0.7, Zoomify 2.12-2.13, Jade on 1.20.4/1.21.11/26.1.2, Mouse Tweaks on 26.1.2 (none of your instances had them). The Sodium Extra 0.6 map (1.21.1) has no real sample: only keys present in both 0.5 and 0.9. *Recommendation:* add when an instance with them shows up (one map file + a sample under `core/src/test/resources/modconfigs/`).
+6. **Log language:** each line keeps the language it was written in (the file isn't re-translated); a sync that brings `minecraft:lang` along switches language partway through its own lines. *Recommendation:* keep (re-translating would mean storing keys + arguments instead of text).
+7. **Still English:** storage/lock error messages from `FolderStorage` and the backup reason inside the "restored" line. *Recommendation:* leave (rare, technical, after a translated "问题：").
+8. **`minecraft:lang` is shared** (S1's vanilla map), so joining a profile can switch another instance's language. *Recommendation:* keep; pin it where an instance should keep its own.
 
 ## Questions for the author (S3)
 
