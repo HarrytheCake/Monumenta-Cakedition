@@ -10,14 +10,29 @@ Reference for everything built: `AGENTS.md` "Shared settings". This file is for 
 |---|---|
 | **S1 core** | **Done** (`4fbb1d1`), 66 core tests PASS (41 old + 25 shared) |
 | **S2 Fabric 1.20.4** | **Built** (`c7a6604` + the commit after it): key bindings, start/pull/exit syncs, page, commands, lang, self-test `shared`. Full six-target build OK. **Dev-client self-tests all PASS** (shared A/B, modes 1, world, commands, list) |
-| **S3** | **In progress** (author's go 2026-12-03). Done: kit Forge + 1.20.1 (`35a6f96`), Forge 1.20.1 + Fabric 1.20.1 build, early start in the Options constructor (all loaders), NeoForge 1.20.4 exit sync, per-version vanilla maps. Next: CakeCloud's clamp bug, shared code on 1.21.1/26.1.2, Fabric 1.21.11, self-tests (Fabric 1.20.4 again, Forge 1.20.1, NeoForge 1.21.1, cross-version). See "S3 work log" below |
-| S4, S5 | not started |
+| **S3** | **Done 2026-12-03** (author's go 2026-12-03): Forge in the kit + Forge 1.20.1, Fabric 1.20.1, Fabric 1.21.11 (nine targets build, 70 core tests PASS); shared settings on every version; early hook on all loaders; exit sync on Forge/NeoForge; native modifiers; held values (CakeCloud's clamp bug). **Dev-client self-tests PASS**: Forge 1.20.1, NeoForge 1.21.1, both cross-version directions, Fabric 1.20.4 regression. See "S3 work log" and "Self-test results" |
+| S4, S5 | not started (S5 now includes zh_cn/zh_tw for the sync log, `status` and summaries) |
 
 ## S3 work log (2026-12-03)
 
 - `35a6f96`: kit Forge (`cake-forge.gradle`, ModDevGradle `legacyforge`; `cake-common` in MCP vanilla mode for 1.20.1), `versions/1.20.1.properties`; cakeconfighub `1.20.1/{common,fabric,forge}`; core `EarlyStart` (Fabric preLaunch → else common `OptionsMixin` before options.txt is read (before mod construction on Forge/NeoForge, checked in each version's Minecraft constructor) → else first-tick fallback `EarlyStart.late`); NeoForge 1.20.4 `GameShuttingDownEvent` exit sync; NeoForge/Forge platforms read `LoadingModList` before `ModList` exists; NeoForge 26.1.2 now finds mod-jar asset folders; vanilla maps per version + `VanillaMapsTest` (68 core tests PASS). Seven targets build.
 
 - **CakeCloud's clamp bug** (two-PC test, 2026-12-03: GUI scale 3 from the profile was clamped to 2 in a small window and put back as this instance's change, overwriting 3 everywhere): fixed. `InstanceState.Base.held` = the value the game turned an applied value into here; `SyncEngine.noteHeld` marks it once the game has the value (first tick after the start run: options.txt saved with its old time kept, then `SharedSettings.afterGameLoaded`; after a live apply: `reloadVanilla` saves options.txt after `Options.load()`, `SharedSettings.sync` re-reads). A held value is no change of this instance's (never pushed, Pull/exit leave it); new mode `START` (the start run) tries the profile's value again each start; a newer profile value still arrives; a real change (another value) still goes in. Sync log line `held …`. Limit: a mod (not vanilla) that clamps in memory without rewriting its file is only seen when it saves. Tests `SyncEngineTest.aValueTheGameChangedOnApplyIsHeldNotPutIn`, `aHeldValueYieldsToANewerProfileValueAndSurvivesTheStateFile` (70 core tests PASS).
+  Commit `1c7687e`.
+- `9661c30`: shared settings on 1.21.1 (Fabric + NeoForge): the page, the syncs, `/cakeconfighub sync|status`, NeoForge exit sync (`GameShuttingDownEvent`); 1.21.1 common is now a copy of 1.20.4's shared code.
+- `de2b68d`: shared settings on 26.1.2 (Fabric + NeoForge; `GuiGraphicsExtractor`, ARGB colours, 26.1 widgets, `resizeGui`); the self-test files are written by the start run on every loader. No `CommandSelfTest` on 26.1.2 (no Fabric client command API there).
+- `9c3f46f`: Fabric 1.21.11 target (from 26.1.2's code with `GuiGraphics` names, `KeyBindingHelper`, `resizeDisplay`); vanilla maps for 1.21.11; new 1.21.11+ preferences `invertXMouse`, `rotateWithMinecart`, `saveChatDrafts`, `vignette`. **All nine targets build.**
+- `031ee98`: native key modifiers on Forge/NeoForge (`KeyModifier`, one at most) through `SharedKeyAccess.useNativeModifiers`; Amecs stays the Fabric path. The shared self-test's misfit key is now Ctrl+Shift+left click (two modifiers fit nowhere without Amecs).
+- the last S3 commit ("cakeconfighub S3 done"): found by the first Forge runs: Forge `mods.toml` `mandatory = true` (FML 47 refused `type = "required"`); Forge `pack.mcmeta` (else "Missing metadata in pack mod:cakeconfighub", no lang); the early hook moved from an INVOKE injection in the `Options` constructor to the **head of `Options.load()`** (Forge 1.20.1's Mixin 0.8.5 allows only RETURN in constructors: "Found @Inject targetting a constructor"; the first `load()` call is still the constructor's, before mod construction); 1.20.1 self-tests close vanilla's accessibility screen (shown on a fresh options.txt). CI checks the nine jars. Docs (AGENTS.md, kit README), self-test results.
+
+### Kit changes outside `cakeconfighub/` (on this branch, `tools/multiloader/`)
+
+- `kit/versions/1.20.1.properties` (new): Minecraft 1.20.1, Java 17, Fabric Loader 0.18.6, Fabric API 0.92.6+1.20.1, Mod Menu 7.2.2, Forge 1.20.1-47.4.10, `mcp_version`, `forge_*` ranges.
+- `kit/buildSrc/src/main/groovy/cake-forge.gradle` (new): ModDevGradle `legacyforge`, run `client`, `reobfJar` → `<mod_id>-forge-<mc>-<v>.jar`, mixin refmap/manifest/annotation processor when `cake_mixins` is set.
+- `cake-common.gradle`: `legacyForge { mcpVersion }` when a version has no `neo_form_version` (1.20.1).
+- `kit/settings.gradle` + `kit/build.gradle`: part `forge` (included and shipped; jar task `remapJar ?: reobfJar ?: jar`).
+- `apply_kit.py`: part `forge`. `smoke.py`: usage line names `forge`. `README.md`: Forge, 1.20.1, mods.toml `mandatory`.
+- Checked: CakeFixes (a ported mod, scratch copy with the new kit applied) still configures and builds 1.20.4. Other mods get the new kit only when someone runs `apply_kit.py` on them after the merge.
 
 ## Commits on this branch
 
@@ -34,6 +49,13 @@ Reference for everything built: `AGENTS.md` "Shared settings". This file is for 
 - Full `./gradlew build` (six targets + unit tests): OK 2026-12-03 (after the last change too).
 
 ### Self-test results
+
+- **2026-12-03, S3 (`smoke.py` verdict + every check line; lock taken; scratch `sharedDir`, never `%APPDATA%/.cake`): all PASS.**
+  - Forge 1.20.1: mode `1` 7/7 (pack defaults through the early hook: log `CakeConfighub early start: options (before options.txt is read)`), shared A 12/12, shared B 17/17.
+  - NeoForge 1.21.1: mode `1` 7/7 (with both hook versions), shared A 12/12, shared B 17/17.
+  - **Cross-version two-run test**: A on Forge 1.20.1 → B on NeoForge 1.21.1 (12/12, 17/17: J + FOV 95 arrived live, Ctrl+Shift+click and sensitivity 5 kept out, `requestPull`, status, Turn off, Restore), and back: A on NeoForge 1.21.1 → B on Forge 1.20.1 (12/12, 17/17).
+  - Fabric 1.20.4 regression on the final code: mode `1` 7/7, shared A 12/12, B 17/17 (start run from `preLaunch`).
+  - Not run in a client: Fabric 1.20.1, Fabric 1.21.1, Fabric 1.21.11, NeoForge 1.20.4, Fabric/NeoForge 26.1.2 (build + unit tests). Modes world/commands/list were not rerun on 1.20.4 (their code didn't change).
 
 - **2026-12-03, first run (build `90ad5ee`): shared A all PASS (12 checks), shared B all PASS (17 checks).** A: scratch folder, API storage registered, off before joining, join "put" (123 put, 114 shared + 9 device-only), profile holds keys + options, no game path in it, backup of options.txt, page lists 123 rows with the pin, API action button runs, exit sync put J and FOV 95, pinned key.sneak stayed out. B: off in the new instance, join "use" (2 applied, 2 kept: doesn't fit), J and FOV 95 live and in options.txt, pinned key.drop kept X, Shift+click and sensitivity 5 kept out with the reason in the log, `requestPull` brought key.chat = Y, status, Turn off keeps values, Restore put space/FOV 70 back live and left sharing off.
 - Seen in B's log: Minecraft logs `Illegal option value  for options.audioDevice` on each live `Options.load()`. Vanilla quirk (its soundDevice check compares `s != ""` by identity, so the `""` read from the file fails once the game runs); the value stays `""`. Harmless, but the line shows up after every live apply of options.txt.
@@ -58,12 +80,24 @@ Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dca
 ## What is left
 
 - S2 polish (not blocking): the sync log, `/cakeconfighub status` lines and the summary after a sync are English (core strings); everything else on the page is translated. Never run with Amecs installed (the reflection path was checked against Amecs 1.6.3's jar with javap: `AmecsKeyModifiersApi.getBoundModifiers` returns the live `AmecsKeyModifierCombination`; Amecs saves modifiers inside `Options.save`).
-- NeoForge 1.20.4 runs the same common code (its first tick syncs, the page is there) but has no early hook, exit hook or client command: S3.
-- S3, S4, S5 as in the design.
-- CakeCloud gaps 5 (deletions/renames don't travel) and 6a (a "sync finished / profiles changed" event): see the table above.
+- NeoForge 1.20.4 still has no client command (would need a client-command mixin); its early hook and exit sync exist since S3.
+- S5: translate the sync log, `status` lines and sync summaries (zh_cn, zh_tw), the author's answer of 2026-12-03.
+- S4 (first-wave mod maps) and S5 (translations, the author's real-instance test, release) as in the design.
+- CakeCloud gaps 5 (profile deletions/renames don't travel: needs tombstones) and 6a (no "profiles changed" event, so the Shared settings page shows synced values only after a tab change): recorded, not built (see the table above).
+
+## Questions for the author (S3)
+
+Picked the safest option and went on; change on request:
+1. **Early hook = a mixin on the `Options` constructor** (before options.txt is read; on Forge 1.20.1 and NeoForge 1.20.4/1.21.1 before any mod is constructed) rather than an FML early-loading service (a separate jar on the service layer). Fewer parts; the only gap is NeoForge 26.1.2, where mods may be constructed first (files are re-read on the first tick anyway).
+2. **New 1.21.11+ vanilla options shared:** only the four plain preferences (`invertXMouse`, `rotateWithMinecart`, `saveChatDrafts`, `vignette`). `graphicsPreset` (replaces `graphicsMode`) is not mapped: it bundles several settings, and `graphicsMode` doesn't exist on 1.21.11+.
+3. **Held values:** a player who sets exactly the clamped value on purpose (e.g. GUI scale 2 while the profile has 3 and the window only allows 2) isn't told apart from the clamp: it stays this PC's value and isn't pushed until it differs.
 - The bundled pack maps (sodium-extra, lambdynlights, EMF/ETF, …) share by default; only `sodium.json5` is device-only now. S4 reviews them.
 
 ## Author's answers (2026-12-03)
+
+**Second set (2026-12-03, through the coordinator):** (1) the sync log, `/cakeconfighub status` lines and sync summaries get **zh_cn and zh_tw translations in S5**, before the release; (2) **merge order** after the author's game tests: `cakeupdater-setup` → `cakeui-mixing` → `cakeconfighub-shared`.
+
+**First set:**
 
 All of the points below were **accepted as built** ("q1~q6 is all ok"): hand-made device-only marks stay in the profile; `sharedDir` and the picker point at the Cake folder; Restore turns sharing off; a renamed profile shows "missing" elsewhere until the rename/delete tombstones (with gap 5); bundled maps share by default; key times come from options.txt's save time. The Amecs rule (no keys shared without its API) stays as well. S3 still waits on the author's go.
 
@@ -82,7 +116,7 @@ All of the points below were **accepted as built** ("q1~q6 is all ok"): hand-mad
 ```
 cd F:/cake-worktrees/cakeconfighub-shared/cakeconfighub
 JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew :core:test -Pcake.versions=1.20.4   # unit tests
-JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build                                # all six targets
+JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build                                # all nine targets
 # self-tests: AGENTS.md "Build, test, run" (modes 1, world, commands, list, shared A/B); take the dev-client lock first
 ```
 

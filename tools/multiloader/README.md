@@ -21,7 +21,8 @@ there; folder per version here).
     ├── common/              Minecraft-facing code for both loaders (Mojang names): screens, mixins, rendering
     │   └── src/main/{java,resources}   (mixin configs live here: <mod>.mixins.json, no "refmap" key)
     ├── fabric/              Fabric-only: entrypoints, Mod Menu, Fabric API events, fabric.mod.json
-    └── neoforge/            NeoForge-only: @Mod class, events, config screen, META-INF/(neoforge.)mods.toml
+    ├── neoforge/            NeoForge-only: @Mod class, events, config screen, META-INF/(neoforge.)mods.toml
+    └── forge/               Forge-only (1.20.1 so far): @Mod class, events, config screen, META-INF/mods.toml
 ```
 
 - Each part has a `build.gradle` with `plugins { id 'cake-<part>' }`; extra dependencies go below it.
@@ -42,7 +43,20 @@ there; folder per version here).
   1.21+ `container.registerExtensionPoint(IConfigScreenFactory.class, …)`.
 - `fabric_mc_dep` is the **exact** Minecraft version (`1.21.1`, never `~1.21.1`: Fabric reads the tilde as
   "up to 1.22", so a 1.21.1 jar loaded on 1.21.11 and crashed on its mixin).
-- Extra version file `versions/1.21.11.properties` (2026-11-11, CakeWiki only, for Wynncraft; not one of ADR 0009's
+- **Forge** (part `forge`, plugin `cake-forge`, ModDevGradle's `legacyforge`; added 2026-12-03 for CakeConfighub's
+  shared settings, ADR 0018): only `versions/1.20.1.properties` has `forge_*` keys (`forge_version`, `mcp_version`,
+  `forge_mc_range`, `forge_range`, `forge_loader_range`). On 1.20.1 the `common` project compiles against vanilla
+  with `legacyForge { mcpVersion }` (no NeoForm). Forge runs on SRG names: the jar is `reobfJar`'s output, and
+  mixins need a refmap: set `cake_mixins=<mod>.mixins.json` in the mod's `gradle.properties` and the plugin adds the
+  mixin annotation processor, the `MixinConfigs` manifest entry and `"refmap": "<mod_id>.refmap.json"` (put after
+  the `"package"` line of the mixin config at build time; keep the source file without it). Fabric 1.20.1 uses
+  Fabric API `0.92.6+1.20.1`, Mod Menu 7.2.2. API differences from 1.20.4: `Screen.mouseScrolled(x, y, delta)`,
+  `Screen.render` draws no background (call `renderBackground(g)` first), no `hideSplashTexts`/`narratorHotkey`.
+  Forge 1.20.1 `META-INF/mods.toml` dependencies take `mandatory = true` (not NeoForge's `type = "required"`; FML
+  refuses the jar without it); client-only: an `FMLEnvironment.dist` check in the `@Mod` constructor. Forge 1.20.1
+  also needs `forge/src/main/resources/pack.mcmeta` (`pack_format` 15), else its lang files and assets aren't loaded
+  ("Missing metadata in pack mod:<id>"); NeoForge makes one itself.
+- Extra version file `versions/1.21.11.properties` (2026-11-11, CakeWiki for Wynncraft; CakeConfighub since 2026-12-03, Fabric only; not one of ADR 0009's
   three targets; its `neoforge_*` values are unverified).
 - Names: Mojang's everywhere (no Yarn). 1.20.4 and 1.21.1 are obfuscated, Loom remaps the Fabric jar
   (mixin targets are remapped inside the classes; no refmap). NeoForge runs on Mojang's names since 20.2.
@@ -64,13 +78,13 @@ JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build                    
 JAVA_HOME="C:/Program Files/Java/jdk-25.0.4" ./gradlew build -Pcake.versions=1.21.1   # one version (+ core)
 ```
 
-Jars land in `<mod>/build/libs/`: `<mod_id>-<fabric|neoforge>-<mc>-<mod_version>.jar`, plus
+Jars land in `<mod>/build/libs/`: `<mod_id>-<fabric|neoforge|forge>-<mc>-<mod_version>.jar`, plus
 `<mod_id>-<mod_version>.jar` = the Fabric 1.20.4 jar (the name the Cakedition pack and the old release CI use).
 
 **Smoke test** (one dev client; at most two run at once on this machine, the script waits for a slot):
 
 ```
-python tools/multiloader/smoke.py <mod> <mc> <fabric|neoforge>                  # title screen, log check
+python tools/multiloader/smoke.py <mod> <mc> <fabric|neoforge|forge>                # title screen, log check
 python tools/multiloader/smoke.py <mod> <mc> <loader> --world=<world dir>        # also opens a world (quick play)
 python tools/multiloader/smoke.py <mod> <mc> <loader> --jvm=-Dcakemap.selftest=world --done="self-test done"
 ```

@@ -48,6 +48,13 @@ public final class CakeConfighubClient {
 	}
 
 	public static void endClientTick(Minecraft client) {
+		if (System.getProperty("cakeconfighub.selftest") != null
+				&& client.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) {
+			// 1.20.1 shows the accessibility screen on a fresh options.txt (later versions skip it in a dev run):
+			// the self-tests start from the title screen
+			client.options.onboardAccessibility = false;
+			client.setScreen(new net.minecraft.client.gui.screens.TitleScreen(true));
+		}
 		if (openNextTick) {
 			openNextTick = false;
 			client.setScreen(hubScreen(client.screen));

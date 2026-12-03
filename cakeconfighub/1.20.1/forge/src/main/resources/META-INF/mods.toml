@@ -14,14 +14,14 @@ description = '''One screen for the UI and HUD options of many mods, written str
 
 [[dependencies.cakeconfighub]]
 modId = "forge"
-type = "required"
+mandatory = true
 versionRange = "${forge_range}"
 ordering = "NONE"
 side = "CLIENT"
 
 [[dependencies.cakeconfighub]]
 modId = "minecraft"
-type = "required"
+mandatory = true
 versionRange = "${forge_mc_range}"
 ordering = "NONE"
 side = "CLIENT"

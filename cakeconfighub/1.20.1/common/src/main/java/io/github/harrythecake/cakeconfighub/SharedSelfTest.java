@@ -128,10 +128,10 @@ final class SharedSelfTest {
 			SharedSettings.setPinned("minecraft:key.sneak", true);
 			setKey(mc.options.keyShift, "key.keyboard.k");
 			mc.options.save();
-			// values "another instance" put in that don't fit here (no Amecs; out of range)
+			// values "another instance" put in that don't fit here (two modifiers: no Amecs on Fabric, one native modifier on Forge/NeoForge; out of range)
 			Instant later = Instant.now().plusSeconds(1);
 			storage().update(PROFILE, pr -> {
-				pr.put("minecraft:key.attack", new Profile.Entry(Value.key("key.mouse.left", List.of("shift")), later, "Self-test other (Fabric 1.20.4)"), "", false);
+				pr.put("minecraft:key.attack", new Profile.Entry(Value.key("key.mouse.left", List.of("control", "shift")), later, "Self-test other (Fabric 1.20.4)"), "", false);
 				pr.put("minecraft:mouseSensitivity", new Profile.Entry(Value.number(5), later, "Self-test other (Fabric 1.20.4)"), "", false);
 			});
 			page = new SharedSettingsScreen(mc.screen);
@@ -183,7 +183,7 @@ final class SharedSelfTest {
 			String options = Files.readString(mc.gameDirectory.toPath().resolve("options.txt"), StandardCharsets.UTF_8);
 			check("options.txt saved with both", options.contains("key_key.jump:key.keyboard.j") && options.contains("fov:0.625"), "");
 			check("pinned key.drop kept X", mc.options.keyDrop.saveString().equals("key.keyboard.x"), mc.options.keyDrop.saveString());
-			check("Shift+click didn't fit (no Amecs): kept its own", mc.options.keyAttack.saveString().equals("key.mouse.left")
+			check("Ctrl+Shift+click didn't fit: kept its own", mc.options.keyAttack.saveString().equals("key.mouse.left")
 					&& r.notFit.stream().anyMatch(l -> l.startsWith("minecraft:key.attack")), r.notFit);
 			check("sensitivity 5 didn't fit: kept its own", mc.options.sensitivity().get() <= 1
 					&& r.notFit.stream().anyMatch(l -> l.startsWith("minecraft:mouseSensitivity")), mc.options.sensitivity().get());

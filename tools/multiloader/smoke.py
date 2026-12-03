@@ -1,7 +1,7 @@
 """Smoke test: start one dev client of a Cake mod, wait for the title screen (or for the mod's own
 self-test to finish), check the log, close the game.
 
-usage: python tools/multiloader/smoke.py <mod folder> <mc version> <fabric|neoforge>
+usage: python tools/multiloader/smoke.py <mod folder> <mc version> <fabric|neoforge|forge>
            [--jvm=-Dfoo=bar ...] [--done=REGEX] [--timeout=SECONDS] [--linger=SECONDS] [--keep-open]
 
   --done      log line that means "finished" (default: the title screen is up: "Sound engine started")
