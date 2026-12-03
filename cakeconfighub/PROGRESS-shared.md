@@ -143,6 +143,8 @@ Report: anything that arrived where it shouldn't (video/shader settings above al
 
 ## Questions for the author (S4-S5)
 
+**Author's answer 2026-12-04: all eight kept as built** ("all yes": new maps stay `hub: false`, Iris as is, Sodium Extra split, 1.20.4 LambDynamicLights/EMF/ETF-emissive device-only, missing versions added when an instance has them, log lines keep their language, storage/lock texts stay English, `minecraft:lang` shared (pin it per instance)).
+
 Picked the safest option and went on; each can change on request:
 1. **New mod maps are `hub: false`** (sharing only: the hub page doesn't list Sodium Extra 1.21.11, JEI, Jade, ... as editable). *Recommendation:* keep until your real-instance test; `hub: true` later is one line per map.
 2. **Iris:** `enableShaders` not shared, `shaderPack` not mapped (a shader name means nothing on a PC that lacks it; shaders on/off is a per-PC performance choice); the rest of Iris is device-only. *Recommendation:* keep.
