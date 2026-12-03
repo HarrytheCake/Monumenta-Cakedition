@@ -49,7 +49,10 @@ public final class ConfigHubScreen extends Screen {
 						: Component.literal(mod.unavailable)));
 			}
 		}
-		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 100, height - 27, 200, 20).build());
+		// shared settings (ADR 0018): their own page
+		addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.hub.shared"), b -> minecraft.setScreen(new SharedSettingsScreen(this)))
+				.bounds(width / 2 - 155, height - 27, 150, 20).build());
+		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 + 5, height - 27, 150, 20).build());
 	}
 
 	@Override
