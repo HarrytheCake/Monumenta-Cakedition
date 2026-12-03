@@ -87,6 +87,8 @@ Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dca
 
 ## Questions for the author (S3)
 
+**Author's answer 2026-12-03: all three kept as built** (Q25–Q27 in the coordinator's list), with the go for S4–S5.
+
 Picked the safest option and went on; change on request:
 1. **Early hook = a mixin on the `Options` constructor** (before options.txt is read; on Forge 1.20.1 and NeoForge 1.20.4/1.21.1 before any mod is constructed) rather than an FML early-loading service (a separate jar on the service layer). Fewer parts; the only gap is NeoForge 26.1.2, where mods may be constructed first (files are re-read on the first tick anyway).
 2. **New 1.21.11+ vanilla options shared:** only the four plain preferences (`invertXMouse`, `rotateWithMinecart`, `saveChatDrafts`, `vignette`). `graphicsPreset` (replaces `graphicsMode`) is not mapped: it bundles several settings, and `graphicsMode` doesn't exist on 1.21.11+.
