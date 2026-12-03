@@ -1,0 +1,11 @@
+{
+  "pack.name": "Hello",
+  "pack.description": "CakeLua's example script pack: settings, storage, waiting, exports and pack events.",
+  "setting.greeting": "Greeting word",
+  "setting.greeting.tooltip": "The word Hello prints before \", world!\".",
+  "setting.loud": "Loud",
+  "setting.repeats": "Times to greet",
+  "setting.style": "Style",
+  "setting.style.plain": "Plain",
+  "setting.style.fancy": "Fancy"
+}

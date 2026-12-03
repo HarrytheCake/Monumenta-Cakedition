@@ -1,0 +1,11 @@
+{
+  "pack.name": "你好",
+  "pack.description": "CakeLua 的範例腳本包：設定、儲存、等待、匯出模組和腳本包事件。",
+  "setting.greeting": "問候詞",
+  "setting.greeting.tooltip": "Hello 在「, world!」前面印出的詞。",
+  "setting.loud": "大聲",
+  "setting.repeats": "問候次數",
+  "setting.style": "樣式",
+  "setting.style.plain": "樸素",
+  "setting.style.fancy": "花俏"
+}

@@ -18,19 +18,25 @@ Written so another agent can take over from the files alone. The full reference 
 Slices, each committed when its tests pass:
 
 - [x] **S1 core loading** (done 2026-12-03; `ManifestTest` 7 + `DiscoveryTest` 8 PASS): `json/` (JSON5 reader copied from CakeConfighub, same author, + depth/size caps), `packs/Manifest` (+ parser, errors with file:line), `Version`/`VersionRange`, `PathPackFiles` (folder, `.zip` via zipfs, mod jars; paths checked, no symlinks out, size caps), `PackDiscovery` (`<game>/cakelua/packs/` + mod jars' `cakelua/packs/<id>/`; never resource packs), `LoadOrder` (dependencies, versions, cycles), `PackConfig` (`config/cakelua/config.json5`).
-- [ ] **S2 core running:** `PackManager` (discover → order → engine; reload all / one; on/off), export resolver (`require("pack:module")` only for declared `requires.packs`), permissions (declared set; undeclared calls fail), pack events (`events.on/off/emit`, `pack:name` only, data copied), `storage` (global + server, ~1 MB, JSON in `<game>/cakelua/storage/`), `settings` (switch/slider/choice/text, `config/cakelua/settings/<pack>.json`), pack lang (`assets/lang/<code>.json`), `logs/cakelua.log`. Example pack `examples/hello/` loaded by a unit test.
+- [x] **S2 core running** (done 2026-12-03; `PackManagerTest` 7 PASS, all 125 core tests PASS): `PackManager` (discover → order → engine; reload all / one; on/off), export resolver (`require("pack:module")` only for declared `requires.packs`), permissions (declared set; undeclared calls fail), pack events (`events.on/off/emit`, `pack:name` only, data copied), `storage` (global + server, ~1 MB, JSON in `<game>/cakelua/storage/`), `settings` (switch/slider/choice/text, `config/cakelua/settings/<pack>.json`), pack lang (`assets/lang/<code>.json`), `logs/cakelua.log`. Example pack `examples/hello/` loaded by a unit test.
 - [ ] **S3 API docs:** `api/ApiDocs` model of every global/library → generated `api/cakelua.lua` (LuaLS `---@meta`) + `api/API.md`; `./gradlew :core:generateApi`; a test checks the docs match the real globals and the files are current.
 - [ ] **S4 Fabric 1.20.4:** start packs at client start, tick, flush storage, close; `/cakelua`, `/cakelua reload [pack]`, `/cakelua help`; pack list screen (on/off, ⟳, ⚙, permissions with ⚠ on `send`, cost, errors), permission screen once on turn-on, settings screen, error screen, toasts; Mod Menu; lang en_us/zh_cn/zh_tw; self-test `-Dcakelua.selftest=packs`.
 
 ## M1 status
 
-- S1 done: `json/`, `packs/{Permission, Version, VersionRange, SettingDef, Manifest, ManifestParser, ManifestException, PackPaths, PathPackFiles, ZipPackFiles, Reason, PackDiscovery, LoadOrder, PackConfig}`. Next: S2.
+- S1 done: `json/`, `packs/{Permission, Version, VersionRange, SettingDef, Manifest, ManifestParser, ManifestException, PackPaths, PathPackFiles, ZipPackFiles, Reason, PackDiscovery, LoadOrder, PackConfig}`. 
+- S2 done: `lib/{LuaData, PackStorage, PackSettings, PackLang}`, `packs/{PackManager, PackLibraries, PackEvents, CakeLuaLog}`, `examples/hello/` (tests read it through `-Dcakelua.examples`). Next: S3.
 
 ## M1 decisions (flag to the author)
 
 - **Which packs start on:** a pack in a mod's jar, or listed by the modpack in `config/cakelua/defaults.json5` (`startOn: [...]`, a pack-owned file), starts on. A pack the player drops into `<game>/cakelua/packs/` starts **off**, so its permissions are shown before it runs. A pack the player turned on whose update asks for more permissions stays off until they allow them.
 - **Duplicate ids:** the first found wins (mod jars by mod id, then the packs folder by file name); the others are listed with the reason.
 - **Zips are read whole into memory** (caps: 1 MiB per file, 16 MiB in all, 4 096 entries), so the game never locks the file; a zip with one top folder holding the manifest uses that folder as the root.
+- **Pack events are queued and delivered at the next tick** as one task per listener (`fn(data, fromPack)`), inside the tick budget; names must be `<pack>:<event>`, a pack emits only under its own id; limits 256 listeners per pack, 64 emits per pack per tick, 1 024 queued, 64 KiB data. Game events (`tick`, keys, …) are M2.
+- **Storage:** values are plain data (nil, booleans, finite numbers, strings, tables with all-string keys or exactly 1..n), read raw (no metamethod runs), depth 32, 100 k values; keys 1–128 characters; the 1 MiB counts `storage.global` plus the `storage.server` in use (each server's file on its own); saved every 30 s, on reload and at close; a broken file is left alone and the pack starts empty. `storage.server` errors when no server or world is loaded (`storage.server.available()`).
+- **Settings files** hold only changed values; hand edits are checked against the manifest (out-of-range sliders clamped, unknown choices → default).
+- **M1 globals:** `cakelua` (`api`, `version`, `pack`, `hasPermission`), `settings`, `storage`, `events`. Lua error texts made in Java stay ASCII (Cobalt's `LuaError(String)` keeps only Latin-1).
+- **Not in M1 (left for later):** dev mode (reload on save, `/cakelua eval`) and the scripts' `i18n` library (Q17, M2); a pack's own lang files are used by the pack list only.
 - **Version ranges:** `*`, `>=`, `>`, `<=`, `<`, `=`/bare, `^`, `~`, space = and. Unknown manifest keys are warnings, not errors.
 
 ## Questions for the author

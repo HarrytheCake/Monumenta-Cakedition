@@ -471,8 +471,8 @@ public final class ScriptPack {
 			} else {
 				ExportResolver.Source source = engine.exportResolver().resolve(id, parsed.pack(), parsed);
 				if (source == null) {
-					return varargsOf(Constants.NIL, valueOf("module '" + shown + "' not found: script pack '"
-							+ parsed.pack() + "' has no such export (other script packs' exports come with CakeLua's pack loader)"));
+					return varargsOf(Constants.NIL, valueOf("module '" + shown + "' not found: script pack '" + parsed.pack()
+							+ "' must be in requires.packs of cakelua.json5, be running, and have the file " + parsed.file()));
 				}
 				chunkName = source.chunkName();
 				bytes = source.bytes();

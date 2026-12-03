@@ -10,6 +10,9 @@ dependencies {
 tasks.named('test', Test) {
 	// the hostile-pack suite: deep recursion needs the same stack the game's client thread has (1 MB default)
 	jvmArgs '-Xss1m'
+	// the example script packs (examples/), loaded by PackManagerTest
+	systemProperty 'cakelua.examples', rootProject.file('examples').absolutePath
+	inputs.dir(rootProject.file('examples'))
 	maxHeapSize = '1g'
 	testLogging {
 		events 'failed'

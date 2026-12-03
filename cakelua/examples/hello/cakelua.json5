@@ -1,0 +1,19 @@
+// CakeLua's example script pack. To try it: copy this folder into <game>/cakelua/packs/, then turn it on with /cakelua.
+// The manifest: who the pack is, which CakeLua API it was written for, what it needs and what it may do.
+{
+  id: "hello",
+  name: "Hello",
+  version: "1.0.0",
+  authors: ["HarrytheCake"],
+  description: "CakeLua's example script pack: settings, storage, waiting, exports and pack events.",
+  api: 1,
+  // Abilities that need the player's OK: shown in the pack list before the pack is turned on.
+  permissions: ["storage"],
+  // Shown behind ⚙ in the pack list; scripts read them with settings.get("id").
+  settings: [
+    { id: "greeting", type: "text", default: "Hello", maxLength: 32 },
+    { id: "loud", type: "switch", default: false },
+    { id: "repeats", type: "slider", min: 1, max: 5, step: 1, default: 2 },
+    { id: "style", type: "choice", options: ["plain", "fancy"], default: "plain" },
+  ],
+}
