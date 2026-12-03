@@ -14,11 +14,12 @@ import java.util.List;
 /**
  * The game's key bindings for shared settings (ADR 0018, Q10): every {@link KeyMapping} in {@code options.keyMappings}
  * (vanilla and mods'), key = Minecraft's key name, modifiers through Amecs when it is installed (read and set by
- * reflection, so CakeConfighub doesn't depend on it). Without Amecs a binding has no modifiers here, so a profile value
+ * reflection, so CakeConfighub doesn't depend on it), or the loader's own on Forge/NeoForge ({@link NativeModifiers}, one
+ * per binding). Without either a binding has no modifiers here, so a profile value
  * with modifiers doesn't fit (the instance keeps its own). With Amecs installed but its API not found, no key binding
  * is shared at all (reading them without their modifiers would put G into the profile for what is Shift+G).
  */
-final class SharedKeyAccess implements KeySettings.KeyAccess {
+public final class SharedKeyAccess implements KeySettings.KeyAccess {
 	private static final String[] AMECS_IDS = {"amecs_key_modifiers", "amecsapi", "amecs"};
 	private static final String[][] AMECS_APIS = {
 			{"de.siphalor.amecs.key_modifiers.api.AmecsKeyModifiersApi", "getBoundModifiers"},
@@ -27,7 +28,27 @@ final class SharedKeyAccess implements KeySettings.KeyAccess {
 	private static boolean amecsLooked;
 	private static Method amecsBound;
 	private static boolean amecsBroken;
+	private static NativeModifiers nativeModifiers;
 	private final Minecraft mc;
+
+	/**
+	 * The loader's own modifier keys (Forge and NeoForge: one per binding, saved in options.txt as
+	 * {@code key_x:key.keyboard.g:SHIFT}). Fabric has none (Amecs is read by reflection instead).
+	 */
+	public interface NativeModifiers {
+		/** The binding's modifier ("alt", "control", "shift"), or an empty list. */
+		List<String> get(KeyMapping k);
+
+		/** Sets key and modifier together ({@code modifiers} has at most {@link #max()} entries). */
+		void set(KeyMapping k, InputConstants.Key key, List<String> modifiers);
+
+		int max();
+	}
+
+	/** Called by the Forge/NeoForge part at construction, before any sync reads key bindings. */
+	public static void useNativeModifiers(NativeModifiers n) {
+		nativeModifiers = n;
+	}
 
 	SharedKeyAccess(Minecraft mc) {
 		this.mc = mc;
@@ -35,7 +56,7 @@ final class SharedKeyAccess implements KeySettings.KeyAccess {
 	}
 
 	private static synchronized void lookForAmecs() {
-		if (amecsLooked) {
+		if (amecsLooked || nativeModifiers != null) {
 			return;
 		}
 		amecsLooked = true;
@@ -83,6 +104,9 @@ final class SharedKeyAccess implements KeySettings.KeyAccess {
 
 	/** The binding's modifiers (alt, control, shift), empty without Amecs; null when Amecs couldn't be read. */
 	private static List<String> modifiers(KeyMapping k) {
+		if (nativeModifiers != null) {
+			return new ArrayList<>(nativeModifiers.get(k));
+		}
 		List<String> out = new ArrayList<>();
 		if (amecsBound == null) {
 			return out;
@@ -103,7 +127,7 @@ final class SharedKeyAccess implements KeySettings.KeyAccess {
 
 	@Override
 	public int maxModifiers() {
-		return amecsBound == null ? 0 : 3;
+		return nativeModifiers != null ? nativeModifiers.max() : amecsBound == null ? 0 : 3;
 	}
 
 	@Override
@@ -123,6 +147,10 @@ final class SharedKeyAccess implements KeySettings.KeyAccess {
 			k = InputConstants.getKey(key);
 		} catch (IllegalArgumentException e) {
 			return "there is no key " + key + " here";
+		}
+		if (nativeModifiers != null) {
+			nativeModifiers.set(mapping, k, modifiers);
+			return null;
 		}
 		if (amecsBound != null) {
 			try {

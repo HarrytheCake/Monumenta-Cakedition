@@ -3,6 +3,7 @@ package io.github.harrythecake.cakeconfighub.forge;
 import io.github.harrythecake.cakeconfighub.CakeConfighub;
 import io.github.harrythecake.cakeconfighub.CakeConfighubClient;
 import io.github.harrythecake.cakeconfighub.CakeConfighubCommand;
+import io.github.harrythecake.cakeconfighub.SharedKeyAccess;
 import io.github.harrythecake.cakeconfighub.SharedSettingsClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
@@ -30,6 +31,8 @@ public final class CakeConfighubForge {
 		if (FMLEnvironment.dist != Dist.CLIENT) {
 			return;
 		}
+		// shared settings: key bindings with this loader's own modifier keys
+		SharedKeyAccess.useNativeModifiers(nativeModifiers());
 		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 		ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
 				() -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> CakeConfighubClient.hubScreen(parent)));
@@ -44,5 +47,37 @@ public final class CakeConfighubForge {
 				CakeConfighubCommand.<CommandSourceStack>build((source, line) -> source.sendSuccess(() -> line, false))));
 		// shared settings (ADR 0018): put this instance's changes into the profile when the game closes
 		MinecraftForge.EVENT_BUS.addListener((GameShuttingDownEvent e) -> SharedSettingsClient.exit(Minecraft.getInstance()));
+	}
+
+	/** Forge/NeoForge's own modifier keys for shared settings (one per binding). */
+	private static SharedKeyAccess.NativeModifiers nativeModifiers() {
+		return new SharedKeyAccess.NativeModifiers() {
+			@Override
+			public java.util.List<String> get(net.minecraft.client.KeyMapping k) {
+				return switch (k.getKeyModifier()) {
+					case CONTROL -> java.util.List.of("control");
+					case SHIFT -> java.util.List.of("shift");
+					case ALT -> java.util.List.of("alt");
+					default -> java.util.List.of();
+				};
+			}
+
+			@Override
+			public void set(net.minecraft.client.KeyMapping k, com.mojang.blaze3d.platform.InputConstants.Key key, java.util.List<String> modifiers) {
+				String m = modifiers.isEmpty() ? "" : modifiers.get(0);
+				net.minecraftforge.client.settings.KeyModifier mod = switch (m) {
+					case "control" -> net.minecraftforge.client.settings.KeyModifier.CONTROL;
+					case "shift" -> net.minecraftforge.client.settings.KeyModifier.SHIFT;
+					case "alt" -> net.minecraftforge.client.settings.KeyModifier.ALT;
+					default -> net.minecraftforge.client.settings.KeyModifier.NONE;
+				};
+				k.setKeyModifierAndCode(mod, key);
+			}
+
+			@Override
+			public int max() {
+				return 1;
+			}
+		};
 	}
 }

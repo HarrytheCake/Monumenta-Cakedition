@@ -3,6 +3,7 @@ package io.github.harrythecake.cakeconfighub.neoforge;
 import io.github.harrythecake.cakeconfighub.CakeConfighub;
 import io.github.harrythecake.cakeconfighub.CakeConfighubClient;
 import io.github.harrythecake.cakeconfighub.CakeConfighubCommand;
+import io.github.harrythecake.cakeconfighub.SharedKeyAccess;
 import io.github.harrythecake.cakeconfighub.SharedSettingsClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
@@ -25,6 +26,8 @@ import net.neoforged.neoforge.event.GameShuttingDownEvent;
 @Mod(value = CakeConfighub.MOD_ID, dist = Dist.CLIENT)
 public final class CakeConfighubNeoForge {
 	public CakeConfighubNeoForge(IEventBus modBus, ModContainer container) {
+		// shared settings: key bindings with this loader's own modifier keys
+		SharedKeyAccess.useNativeModifiers(nativeModifiers());
 		container.registerExtensionPoint(IConfigScreenFactory.class, (mc, parent) -> CakeConfighubClient.hubScreen(parent));
 		modBus.addListener(RegisterKeyMappingsEvent.class, e -> e.register(CakeConfighubClient.OPEN_KEY));
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> CakeConfighubClient.endClientTick(Minecraft.getInstance()));
@@ -33,5 +36,37 @@ public final class CakeConfighubNeoForge {
 				CakeConfighubCommand.<CommandSourceStack>build((source, line) -> source.sendSuccess(() -> line, false))));
 		// shared settings (ADR 0018): put this instance's changes into the profile when the game closes
 		NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> SharedSettingsClient.exit(Minecraft.getInstance()));
+	}
+
+	/** Forge/NeoForge's own modifier keys for shared settings (one per binding). */
+	private static SharedKeyAccess.NativeModifiers nativeModifiers() {
+		return new SharedKeyAccess.NativeModifiers() {
+			@Override
+			public java.util.List<String> get(net.minecraft.client.KeyMapping k) {
+				return switch (k.getKeyModifier()) {
+					case CONTROL -> java.util.List.of("control");
+					case SHIFT -> java.util.List.of("shift");
+					case ALT -> java.util.List.of("alt");
+					default -> java.util.List.of();
+				};
+			}
+
+			@Override
+			public void set(net.minecraft.client.KeyMapping k, com.mojang.blaze3d.platform.InputConstants.Key key, java.util.List<String> modifiers) {
+				String m = modifiers.isEmpty() ? "" : modifiers.get(0);
+				net.neoforged.neoforge.client.settings.KeyModifier mod = switch (m) {
+					case "control" -> net.neoforged.neoforge.client.settings.KeyModifier.CONTROL;
+					case "shift" -> net.neoforged.neoforge.client.settings.KeyModifier.SHIFT;
+					case "alt" -> net.neoforged.neoforge.client.settings.KeyModifier.ALT;
+					default -> net.neoforged.neoforge.client.settings.KeyModifier.NONE;
+				};
+				k.setKeyModifierAndCode(mod, key);
+			}
+
+			@Override
+			public int max() {
+				return 1;
+			}
+		};
 	}
 }
