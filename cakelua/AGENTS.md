@@ -55,4 +55,4 @@ LICENSE, NOTICE  → jar LICENSE_cakelua, NOTICE_cakelua
 
 ## Status
 
-M0 done 2026-12-03 (see `PROGRESS.md`): local only, **not committed** (`cakelua/` isn't on the root `.gitignore` whitelist; leave it until the author says), no repo/mirror (`HarrytheCake/CakeLua` only when the author says), not in the pack (joins with the first easter eggs, Q22).
+M0 done 2026-12-03, committed `65317ad` (`cakelua/` whitelisted). The author accepted the M0 decisions 2026-12-03: limits stay (1 M instructions + 50 ms per call, 100 k sort/unpack; tuned in M2 on the low-tier PC), the tick budget only delays, a per-pack memory count comes in M2, the icon stays a placeholder. **M1 (script packs) in progress since 2026-12-03:** see `PROGRESS.md`. No repo/mirror (`HarrytheCake/CakeLua` only when the author says), not in the pack (joins with the first easter eggs, Q22).
