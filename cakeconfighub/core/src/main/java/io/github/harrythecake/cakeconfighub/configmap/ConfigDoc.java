@@ -9,7 +9,7 @@ import java.util.List;
  *
  * <p>Values read back are {@link Boolean}, {@link Double} (every number), {@link String}, or {@link #OTHER} (lists,
  * tables, null, anything else); a missing key reads as {@code null}. The line formats ({@code options.txt},
- * {@code .properties}) have no types: their values read back as the raw {@link String}. {@link #set} takes Boolean,
+ * {@code .properties}, {@code .ini}) have no types: their values read back as the raw {@link String}. {@link #set} takes Boolean,
  * Long (written without a decimal point), Double (written with one) or String.
  */
 public abstract class ConfigDoc {
@@ -35,6 +35,7 @@ public abstract class ConfigDoc {
 			case TOML -> new TomlDoc(t);
 			case OPTIONS -> new LineDoc(t, false);
 			case PROPERTIES -> new LineDoc(t, true);
+			case INI -> new IniDoc(t);
 		};
 	}
 

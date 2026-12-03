@@ -183,4 +183,37 @@ class ConfigDocTest {
 		d.set(List.of("mixin.new"), false);
 		assertEquals("# Sodium Extra\nmixin.foo=true\nmixin.bar : true\n! old comment\nmixin.new=false\n", d.text());
 	}
+
+	@Test
+	void iniHasSectionsAndRawValues() {
+		String t = "[appearance]\n\t# Valid Values: [true, false]\n\tcenterSearch = false\n\n[cheating]\n\tgiveMode = MOUSE_PICKUP\n\n[bookmarkList]\n\tmaxRows = 16\n";
+		ConfigDoc d = ConfigDoc.parse(Format.INI, t);
+		assertEquals("false", d.get(List.of("appearance", "centerSearch")));
+		assertEquals("MOUSE_PICKUP", d.get(List.of("cheating", "giveMode")));
+		assertEquals("16", d.get(List.of("bookmarkList", "maxRows")));
+		assertNull(d.get(List.of("cheating", "maxRows")));
+		d.set(List.of("cheating", "giveMode"), "INVENTORY");
+		d.set(List.of("appearance", "recipeGuiHeight"), 300L);
+		d.set(List.of("bookmarkList", "maxColumns"), 9L);
+		d.set(List.of("search", "searchModIds"), "true");
+		assertEquals("[appearance]\n\t# Valid Values: [true, false]\n\tcenterSearch = false\n\trecipeGuiHeight = 300\n\n[cheating]\n\tgiveMode = INVENTORY\n\n"
+				+ "[bookmarkList]\n\tmaxRows = 16\n\tmaxColumns = 9\n\n[search]\n\tsearchModIds = true\n", d.text());
+		assertThrows(ConfigDocException.class, () -> d.set(List.of("a", "b"), "two\nlines"));
+	}
+
+	@Test
+	void iniOptionsUseSectionDotKey() {
+		ConfigMap.Read r = ConfigMap.read(io.github.harrythecake.cakeconfighub.json.Json5.parse(
+				"{ format: 1, mod: 'jei', versions: '*', file: 'config/jei/jei-client.ini', type: 'ini', options: ["
+						+ "{ key: 'cheating.giveMode', type: 'string' }, { key: 'ingredientList.maxRows', type: 'int', min: 1, max: 100 },"
+						+ "{ key: 'search.searchModIds', type: 'bool' } ] }", "t"), "t");
+		assertEquals(List.of(), r.problems());
+		ConfigDoc d = ConfigDoc.parse(Format.INI, "[cheating]\n\tgiveMode = MOUSE_PICKUP\n[ingredientList]\n\tmaxRows = 16\n[search]\n\tsearchModIds = false\n");
+		List<ConfigMap.Option> os = r.map().options();
+		assertEquals("MOUSE_PICKUP", os.get(0).read(d.get(os.get(0).path)));
+		assertEquals(16L, os.get(1).read(d.get(os.get(1).path)));
+		assertEquals(Boolean.FALSE, os.get(2).read(d.get(os.get(2).path)));
+		d.set(os.get(2).path, os.get(2).toFile(Boolean.TRUE));
+		assertTrue(d.text().contains("searchModIds = true"), d.text());
+	}
 }

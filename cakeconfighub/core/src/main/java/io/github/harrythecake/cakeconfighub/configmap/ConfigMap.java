@@ -17,7 +17,7 @@ import java.util.Map;
  *   mod: "zoomify",              // mod id ("minecraft" for options.txt); a list when loaders use different ids
  *   versions: ">=2.13 &lt;3",      // mod versions it fits (VersionRange); others are skipped
  *   file: "config/zoomify.json", // relative to the game folder
- *   type: "json",                // json | json5 | toml | options | properties
+ *   type: "json",                // json | json5 | toml | options | properties | ini
  *   reload: "auto",              // auto (the mod's reload hook, else after a restart) | restart
  *   hub: true,                   // false = pack defaults only, not on the hub page
  *   title: "Zoomify",            // text or a translation key
@@ -167,7 +167,7 @@ public final class ConfigMap {
 			file = null;
 		}
 		if (type == null) {
-			problems.add(o.where() + ": \"type\" must be one of json, json5, toml, options, properties");
+			problems.add(o.where() + ": \"type\" must be one of json, json5, toml, options, properties, ini");
 		}
 		VersionRange versions = VersionRange.ANY;
 		if (str(o, "versions") != null) {
@@ -317,7 +317,7 @@ public final class ConfigMap {
 				key = String.join(".", parts);
 			} else if (str(o, "key") != null && !str(o, "key").isEmpty()) {
 				key = str(o, "key");
-				path = format.untyped() ? List.of(key) : ConfigDoc.path(key);
+				path = format.flatKeys() ? List.of(key) : ConfigDoc.path(key);
 			} else {
 				problems.add(o.where() + ": missing \"key\"");
 				return null;

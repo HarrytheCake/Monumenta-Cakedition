@@ -8,7 +8,9 @@ public enum Format {
 	/** Vanilla's options.txt: one {@code key:value} per line. */
 	OPTIONS("options"),
 	/** Java .properties: {@code key=value} (or {@code key: value}), # comments. */
-	PROPERTIES("properties");
+	PROPERTIES("properties"),
+	/** .ini: {@code [section]} headers and {@code key = value} lines (JEI); keys are {@code section.key}. */
+	INI("ini");
 
 	public final String id;
 
@@ -28,6 +30,11 @@ public enum Format {
 
 	/** Whether values in this format carry no type (everything is the raw text of the line). */
 	public boolean untyped() {
+		return this == OPTIONS || this == PROPERTIES || this == INI;
+	}
+
+	/** Whether a key is one key with any dots in it (options.txt, .properties), not a dotted path. */
+	public boolean flatKeys() {
 		return this == OPTIONS || this == PROPERTIES;
 	}
 }
