@@ -1,5 +1,6 @@
 package io.github.harrythecake.cakeconfighub.fabric;
 
+import io.github.harrythecake.cakeconfighub.SharedSettingsClient;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -19,6 +20,8 @@ public final class CakeConfighubFabric implements ClientModInitializer {
 			if (loader.isModLoaded("fabric-command-api-v2")) {
 				FabricApiHooks.command();
 			}
+		} else {
+			SharedSettingsClient.noTick();
 		}
 	}
 }

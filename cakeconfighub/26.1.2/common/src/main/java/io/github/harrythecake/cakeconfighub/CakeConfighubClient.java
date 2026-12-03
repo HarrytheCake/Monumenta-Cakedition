@@ -21,6 +21,7 @@ public final class CakeConfighubClient {
 	public static final Identifier KEY_CATEGORY = Identifier.fromNamespaceAndPath(CakeConfighub.MOD_ID, "main");
 	private static @Nullable KeyMapping openKey;
 	private static boolean openNextTick;
+	private static int reloads;
 
 	private CakeConfighubClient() {
 	}
@@ -47,7 +48,18 @@ public final class CakeConfighubClient {
 	/** {@code /cakeconfighub reload}: reads the config maps again (pack defaults stay a startup thing). */
 	public static Component reloadMaps() {
 		ConfigMaps.Loaded maps = ConfigHub.reloadMaps();
+		reloads++;
 		return Component.translatable("cakeconfighub.command.reloaded", maps.maps().size(), maps.problems().size());
+	}
+
+	/** How many times {@code /cakeconfighub reload} ran (the self-test checks it). */
+	static int reloads() {
+		return reloads;
+	}
+
+	/** The open key (null before the loader made it), for the self-test. */
+	static @Nullable KeyMapping openKey() {
+		return openKey;
 	}
 
 	public static void endClientTick(Minecraft client) {
@@ -60,6 +72,8 @@ public final class CakeConfighubClient {
 				client.setScreen(hubScreen(null));
 			}
 		}
+		SharedSettingsClient.tick(client);
 		ConfigHubSelfTest.tick(client);
+		SharedSelfTest.tick(client);
 	}
 }

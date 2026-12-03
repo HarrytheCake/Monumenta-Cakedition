@@ -1,0 +1,742 @@
+package io.github.harrythecake.cakeconfighub;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.harrythecake.cakeconfighub.shared.Backups;
+import io.github.harrythecake.cakeconfighub.shared.Group;
+import io.github.harrythecake.cakeconfighub.shared.InstanceState;
+import io.github.harrythecake.cakeconfighub.shared.LocalSettings;
+import io.github.harrythecake.cakeconfighub.shared.Profile;
+import io.github.harrythecake.cakeconfighub.shared.ProfileException;
+import io.github.harrythecake.cakeconfighub.shared.SharedDirs;
+import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
+import io.github.harrythecake.cakeconfighub.shared.Storage;
+import io.github.harrythecake.cakeconfighub.shared.Storages;
+import io.github.harrythecake.cakeconfighub.shared.SyncEngine;
+import io.github.harrythecake.cakeconfighub.shared.Value;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import org.lwjgl.util.tinyfd.TinyFileDialogs;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+
+/**
+ * The Shared settings page (ADR 0018, Q14), opened from the hub's first screen. Four tabs: <b>Settings</b> (off: pick
+ * a profile and join it, "use" or "put"; on: Pull now, Turn off, the profile's three groups, and a searchable list of
+ * every setting this instance shares with a pin and a device-only switch each), <b>Profiles</b> (storage, Cake folder,
+ * this instance's label; new, rename, duplicate, delete, export, import), <b>Backups</b> (Restore) and <b>Sync
+ * log</b>. Buttons other mods add through {@code CakeConfighubApi.addSharedSettingsAction} sit in a row above the tabs.
+ * Nothing is written without a press.
+ */
+public final class SharedSettingsScreen extends Screen {
+	enum Tab { SETTINGS, PROFILES, BACKUPS, LOG }
+
+	private static final int ROW = 22;
+	private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
+	private static boolean picking;
+	private final Screen parent;
+	Tab tab = Tab.SETTINGS;
+	private int scroll;
+	private Component message;
+	private int messageColor = 0xFFA0A0A0;
+	private String search = "";
+	/** The profile picked on the off page / the Profiles tab ("" = a new one). */
+	private String picked;
+	private String nameText = "";
+	private List<SharedSettings.Row> rows;
+	private List<String> profiles = List.of();
+	private Profile profile;
+	private String storageProblem;
+	private List<Backups.Backup> backups = List.of();
+	private List<String> logLines = List.of();
+	private boolean loaded;
+
+	public SharedSettingsScreen(Screen parent) {
+		super(Component.translatable("cakeconfighub.shared.title"));
+		this.parent = parent;
+	}
+
+	static Component text(String keyOrText) {
+		return Component.translatableWithFallback(keyOrText, keyOrText);
+	}
+
+	// ---- data ----
+
+	/** Reads the storage, the profile and (Settings tab, on) the rows again. */
+	private void refresh() {
+		InstanceState s = SharedSettings.state();
+		storageProblem = null;
+		profile = null;
+		try {
+			Storage st = SharedSettings.storage();
+			profiles = st.list();
+			if (s.enabled) {
+				profile = st.read(s.profile);
+			}
+		} catch (ProfileException e) {
+			profiles = List.of();
+			storageProblem = e.getMessage();
+		}
+		if (picked == null || (!picked.isEmpty() && profiles.stream().noneMatch(p -> p.equalsIgnoreCase(picked)))) {
+			picked = s.enabled && !s.profile.isBlank() ? s.profile : profiles.isEmpty() ? "" : profiles.get(0);
+		}
+		rows = null;
+		if (tab == Tab.SETTINGS && s.enabled) {
+			rows = SharedSettings.rows(SharedSettingsClient.sides(minecraft, false, null));
+		} else if (tab == Tab.BACKUPS) {
+			backups = SharedSettings.backups().list();
+		} else if (tab == Tab.LOG) {
+			logLines = SharedSettings.logTail(300);
+		}
+	}
+
+	private List<SharedSettings.Row> shownRows() {
+		if (rows == null) {
+			return List.of();
+		}
+		String q = search.toLowerCase(Locale.ROOT).trim();
+		if (q.isEmpty()) {
+			return rows;
+		}
+		List<SharedSettings.Row> out = new ArrayList<>();
+		for (SharedSettings.Row r : rows) {
+			if (r.local().id().toLowerCase(Locale.ROOT).contains(q) || text(r.local().label()).getString().toLowerCase(Locale.ROOT).contains(q)) {
+				out.add(r);
+			}
+		}
+		return out;
+	}
+
+	// ---- layout ----
+
+	private int left() {
+		return width / 2 - 155;
+	}
+
+	private int listTop() {
+		return tab == Tab.SETTINGS ? 80 : 34;
+	}
+
+	private int listBottom() {
+		return height - (Storages.actions().isEmpty() ? 32 : 54);
+	}
+
+	private int visibleRows() {
+		return Math.max(1, (listBottom() - listTop()) / ROW);
+	}
+
+	private int listSize() {
+		return switch (tab) {
+			case SETTINGS -> shownRows().size();
+			case BACKUPS -> backups.size();
+			case LOG -> logLines.size();
+			default -> 0;
+		};
+	}
+
+	@Override
+	protected void init() {
+		if (!loaded) {
+			loaded = true;
+			refresh();
+		}
+		int x = left();
+		switch (tab) {
+			case SETTINGS -> {
+				if (SharedSettings.enabled()) {
+					initOn(x);
+				} else {
+					initOff(x);
+				}
+			}
+			case PROFILES -> initProfiles(x);
+			case BACKUPS -> initBackups(x);
+			case LOG -> {
+				int max = Math.max(0, logLines.size() - visibleRows());
+				scroll = Math.max(0, Math.min(scroll, max));
+			}
+		}
+		// other mods' buttons (CakeCloud's "Sync now", …)
+		List<Storages.Action> actions = Storages.actions();
+		if (!actions.isEmpty()) {
+			int w = Math.min(150, (310 - 4 * (actions.size() - 1)) / actions.size());
+			for (int i = 0; i < actions.size(); i++) {
+				Storages.Action a = actions.get(i);
+				addRenderableWidget(Button.builder(text(a.label()), b -> runAction(a)).bounds(x + i * (w + 4), height - 50, w, 20).build());
+			}
+		}
+		// tabs + Done
+		Tab[] tabs = Tab.values();
+		for (int i = 0; i < tabs.length; i++) {
+			Tab t = tabs[i];
+			Button b = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.tab." + t.name().toLowerCase(Locale.ROOT)), btn -> {
+				tab = t;
+				scroll = 0;
+				refresh();
+				rebuildWidgets();
+			}).bounds(x + i * 64, height - 27, 60, 20).build());
+			b.active = tab != t;
+		}
+		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(x + 4 * 64, height - 27, 310 - 4 * 64, 20).build());
+	}
+
+	private void initOff(int x) {
+		List<String> choices = new ArrayList<>(profiles);
+		choices.add("");
+		addRenderableWidget(CycleButton.<String>builder(p -> p.isEmpty() ? Component.translatable("cakeconfighub.shared.profile.new") : Component.literal(p), choices.contains(picked) ? picked : "")
+				.withValues(choices)
+				.create(x, 48, 150, 20, Component.translatable("cakeconfighub.shared.profile.label"), (b, v) -> {
+					picked = v;
+					rebuildWidgets();
+				}));
+		if (picked.isEmpty()) {
+			EditBox name = new EditBox(font, x + 156, 48, 154, 20, Component.translatable("cakeconfighub.shared.name"));
+			name.setHint(Component.translatable("cakeconfighub.shared.name").withStyle(ChatFormatting.DARK_GRAY));
+			name.setMaxLength(64);
+			name.setValue(nameText.isEmpty() && profiles.isEmpty() ? "Main" : nameText);
+			nameText = name.getValue();
+			name.setResponder(v -> nameText = v);
+			addRenderableWidget(name);
+		}
+		Button use = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.join.use"), b -> join(true))
+				.bounds(x, 72, 310, 20).build());
+		use.active = !picked.isEmpty() && storageProblem == null;
+		Button put = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.join.put"), b -> join(false))
+				.bounds(x, 96, 310, 20).build());
+		put.active = storageProblem == null;
+	}
+
+	private void initOn(int x) {
+		addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.pull"), b -> {
+			SyncEngine.Result r = SharedSettingsClient.pullNow(minecraft);
+			say(result("cakeconfighub.shared.pulled", r), r.problems.isEmpty() ? 0xFF80FF80 : 0xFFFF8080);
+			refresh();
+			rebuildWidgets();
+		}).bounds(x, 34, 100, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.pull.tip"))).build());
+		addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.leave"), b -> {
+			SharedSettings.leave();
+			say(Component.translatable("cakeconfighub.shared.left"), 0xFFA0A0A0);
+			refresh();
+			rebuildWidgets();
+		}).bounds(x + 104, 34, 100, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.leave.tip"))).build());
+		EditBox box = new EditBox(font, x + 208, 34, 102, 20, Component.translatable("cakeconfighub.shared.search"));
+		box.setHint(Component.translatable("cakeconfighub.shared.search").withStyle(ChatFormatting.DARK_GRAY));
+		box.setValue(search);
+		box.setResponder(v -> {
+			if (!v.equals(search)) {
+				search = v;
+				scroll = 0;
+				rebuildWidgets();
+			}
+		});
+		addRenderableWidget(box);
+		if (!search.isEmpty()) {
+			setInitialFocus(box);  // keep typing after the list was rebuilt
+		}
+		Group[] groups = Group.values();
+		for (int i = 0; i < groups.length; i++) {
+			Group g = groups[i];
+			CycleButton<Boolean> c = addRenderableWidget(CycleButton.onOffBuilder(profile == null || profile.group(g))
+					.create(x + i * 104, 56, 102, 20, Component.translatable("cakeconfighub.shared.group." + g.id()), (b, v) -> {
+						try {
+							SharedSettings.setGroup(g, v);
+						} catch (ProfileException e) {
+							problem(e);
+						}
+						refresh();
+						rebuildWidgets();
+					}));
+			c.active = profile != null;
+			c.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.group.tip")));
+		}
+		List<SharedSettings.Row> shown = shownRows();
+		scroll = Math.max(0, Math.min(scroll, shown.size() - visibleRows()));
+		for (int i = scroll; i < Math.min(shown.size(), scroll + visibleRows()); i++) {
+			SharedSettings.Row r = shown.get(i);
+			int y = listTop() + (i - scroll) * ROW;
+			addRenderableWidget(Button.builder(Component.translatable(r.pinned() ? "cakeconfighub.shared.pinned" : "cakeconfighub.shared.pin")
+							.withStyle(r.pinned() ? ChatFormatting.GOLD : ChatFormatting.WHITE), b -> {
+						SharedSettings.setPinned(r.local().id(), !r.pinned());
+						refresh();
+						rebuildWidgets();
+					}).bounds(x + 196, y, 50, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.pin.tip"))).build());
+			Button dev = addRenderableWidget(Button.builder(Component.translatable(r.deviceOnly() ? "cakeconfighub.shared.device.only" : "cakeconfighub.shared.device.shared"), b -> {
+				boolean next = !r.deviceOnly();
+				try {
+					SharedSettings.setDeviceOnly(r.local().id(), next == r.local().device() ? null : next);
+				} catch (ProfileException e) {
+					problem(e);
+				}
+				refresh();
+				rebuildWidgets();
+			}).bounds(x + 250, y, 60, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.device.tip"))).build());
+			dev.active = profile != null;
+		}
+	}
+
+	private void initProfiles(int x) {
+		InstanceState s = SharedSettings.state();
+		List<Storages.Kind> kinds = Storages.kinds();
+		Storages.Kind current = kinds.stream().filter(k -> k.id().equals(s.storage)).findFirst().orElse(kinds.get(0));
+		CycleButton<Storages.Kind> storage = addRenderableWidget(CycleButton.<Storages.Kind>builder(k -> text(k.label()), current)
+				.withValues(kinds)
+				.create(x, 34, 150, 20, Component.translatable("cakeconfighub.shared.storage"), (b, v) -> {
+					s.storage = v.id();
+					SharedSettings.saveState();
+					picked = null;
+					refresh();
+					rebuildWidgets();
+				}));
+		storage.active = !s.enabled && kinds.size() > 1;
+		if (s.enabled) {
+			storage.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.storage.locked")));
+		}
+		boolean folder = Storages.FOLDER.equals(current.id());
+		Button pick = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.folder.pick"), b -> pickFolder())
+				.bounds(x + 156, 34, 75, 20).build());
+		pick.active = folder && !s.enabled && !picking;
+		Button def = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.folder.default"), b -> {
+			s.folder = "";
+			SharedSettings.saveState();
+			picked = null;
+			refresh();
+			rebuildWidgets();
+		}).bounds(x + 235, 34, 75, 20).build());
+		def.active = folder && !s.enabled && !s.folder.isBlank();
+		if (s.enabled) {
+			pick.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.storage.locked")));
+			def.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.storage.locked")));
+		}
+		EditBox label = new EditBox(font, x + 156, 70, 154, 20, Component.translatable("cakeconfighub.shared.label"));
+		label.setMaxLength(48);
+		label.setValue(s.label);
+		label.setHint(Component.literal(SharedSettings.label()).withStyle(ChatFormatting.DARK_GRAY));
+		label.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.label.tip")));
+		label.setResponder(v -> {
+			s.label = v.strip();
+			SharedSettings.saveState();
+		});
+		addRenderableWidget(label);
+
+		List<String> choices = new ArrayList<>(profiles);
+		if (choices.isEmpty()) {
+			choices.add("");
+		}
+		if (!choices.contains(picked)) {
+			picked = choices.get(0);
+		}
+		addRenderableWidget(CycleButton.<String>builder(p -> p.isEmpty() ? Component.translatable("cakeconfighub.shared.profile.none") : Component.literal(p), picked)
+				.withValues(choices)
+				.create(x, 98, 150, 20, Component.translatable("cakeconfighub.shared.profile.label"), (b, v) -> {
+					picked = v;
+					rebuildWidgets();
+				}));
+		EditBox name = new EditBox(font, x + 156, 98, 154, 20, Component.translatable("cakeconfighub.shared.name"));
+		name.setHint(Component.translatable("cakeconfighub.shared.name").withStyle(ChatFormatting.DARK_GRAY));
+		name.setMaxLength(64);
+		name.setValue(nameText);
+		name.setResponder(v -> nameText = v);
+		name.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.profiles.hint")));
+		addRenderableWidget(name);
+		boolean ok = storageProblem == null;
+		boolean has = !picked.isEmpty();
+		addButton(x, 122, "cakeconfighub.shared.new", ok, () -> {
+			SharedSettings.createProfile(nameText.strip());
+			say(Component.translatable("cakeconfighub.shared.made", nameText.strip()), 0xFF80FF80);
+			picked = nameText.strip();
+			nameText = "";
+		});
+		addButton(x + 104, 122, "cakeconfighub.shared.rename", ok && has, () -> {
+			SharedSettings.renameProfile(picked, nameText.strip());
+			say(Component.translatable("cakeconfighub.shared.renamed", picked, nameText.strip()), 0xFF80FF80);
+			picked = nameText.strip();
+			nameText = "";
+		});
+		addButton(x + 208, 122, "cakeconfighub.shared.duplicate", ok && has, () -> {
+			SharedSettings.duplicateProfile(picked, nameText.strip());
+			say(Component.translatable("cakeconfighub.shared.duplicated", picked, nameText.strip()), 0xFF80FF80);
+			picked = nameText.strip();
+			nameText = "";
+		});
+		Button delete = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.delete"), b -> {
+			String which = picked;
+			minecraft.setScreen(new ConfirmScreen(yes -> {
+				if (yes) {
+					try {
+						SharedSettings.deleteProfile(which);
+						say(Component.translatable("cakeconfighub.shared.deleted", which), 0xFFA0A0A0);
+						picked = null;
+					} catch (ProfileException e) {
+						problem(e);
+					}
+				}
+				refresh();
+				minecraft.setScreen(this);
+			}, Component.translatable("cakeconfighub.shared.delete.confirm", which), Component.translatable("cakeconfighub.shared.delete.confirm2")));
+		}).bounds(x, 146, 100, 20).build());
+		delete.active = ok && has;
+		Button export = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.export"), b -> exportProfile(picked))
+				.bounds(x + 104, 146, 100, 20).build());
+		export.active = ok && has && !picking;
+		export.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.export.title")));
+		Button imp = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.import"), b -> importProfile())
+				.bounds(x + 208, 146, 100, 20).build());
+		imp.active = ok && !picking;
+		imp.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.profiles.hint")));
+	}
+
+	private interface Action {
+		void run() throws IOException;
+	}
+
+	private void addButton(int x, int y, String key, boolean active, Action action) {
+		Button b = addRenderableWidget(Button.builder(Component.translatable(key), btn -> {
+			try {
+				action.run();
+			} catch (IOException e) {
+				problem(e);
+			}
+			refresh();
+			rebuildWidgets();
+		}).bounds(x, y, 100, 20).build());
+		b.active = active;
+	}
+
+	private void initBackups(int x) {
+		scroll = Math.max(0, Math.min(scroll, backups.size() - visibleRows()));
+		for (int i = scroll; i < Math.min(backups.size(), scroll + visibleRows()); i++) {
+			Backups.Backup bk = backups.get(i);
+			int y = listTop() + (i - scroll) * ROW;
+			addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.restore"), b -> {
+				minecraft.setScreen(new ConfirmScreen(yes -> {
+					if (yes) {
+						try {
+							boolean live = SharedSettingsClient.restore(minecraft, bk);
+							say(Component.translatable("cakeconfighub.shared.restored", bk.files().size()).append(live ? Component.empty()
+									: Component.literal(" ").append(Component.translatable("cakeconfighub.shared.restartNeeded"))), 0xFF80FF80);
+						} catch (IOException e) {
+							problem(e);
+						}
+					}
+					refresh();
+					minecraft.setScreen(this);
+				}, Component.translatable("cakeconfighub.shared.restore.confirm", WHEN.format(bk.made())),
+						Component.translatable("cakeconfighub.shared.restore.confirm2")));
+			}).bounds(x + 250, y, 60, 20).build());
+		}
+	}
+
+	// ---- actions ----
+
+	private void join(boolean use) {
+		String name = picked.isEmpty() ? nameText.strip() : picked;
+		if (picked.isEmpty()) {
+			String why = Storage.nameProblem(name);
+			if (why != null) {
+				say(Component.translatable("cakeconfighub.shared.problem", why), 0xFFFF8080);
+				return;
+			}
+		}
+		SyncEngine.Result r = SharedSettingsClient.join(minecraft, name, use);
+		say(result(SharedSettings.enabled() ? "cakeconfighub.shared.joined" : "cakeconfighub.shared.notJoined", r),
+				r.problems.isEmpty() ? 0xFF80FF80 : 0xFFFF8080);
+		picked = null;
+		refresh();
+		rebuildWidgets();
+	}
+
+	private static Component result(String key, SyncEngine.Result r) {
+		Component c = Component.translatable(key, r.profile == null ? "" : r.profile, r.summary());
+		if (r.restartNeeded) {
+			c = c.copy().append(" ").append(Component.translatable("cakeconfighub.shared.restartNeeded"));
+		}
+		return c;
+	}
+
+	private void runAction(Storages.Action a) {
+		try {
+			a.run().run();
+		} catch (RuntimeException e) {
+			say(Component.translatable("cakeconfighub.shared.problem", a.modId() + ": " + e), 0xFFFF8080);
+		}
+		refresh();
+		rebuildWidgets();
+	}
+
+	private void pickFolder() {
+		String start = SharedSettings.cakeFolder().root().toAbsolutePath().toString();
+		pickPath(() -> TinyFileDialogs.tinyfd_selectFolderDialog(Component.translatable("cakeconfighub.shared.folder.title").getString(), start), p -> {
+			SharedSettings.state().folder = p;
+			SharedSettings.saveState();
+			SharedSettings.log("Cake folder picked: " + p);
+			picked = null;
+		});
+	}
+
+	private void exportProfile(String name) {
+		String start = Path.of(System.getProperty("user.home"), name + ".json5").toString();
+		pickPath(() -> TinyFileDialogs.tinyfd_saveFileDialog(Component.translatable("cakeconfighub.shared.export.title").getString(), start, null, null), p -> {
+			try {
+				SharedSettings.exportProfile(name, Path.of(p));
+				say(Component.translatable("cakeconfighub.shared.exported", name, p), 0xFF80FF80);
+			} catch (IOException e) {
+				problem(e);
+			}
+		});
+	}
+
+	private void importProfile() {
+		String start = System.getProperty("user.home") + java.io.File.separator;
+		pickPath(() -> TinyFileDialogs.tinyfd_openFileDialog(Component.translatable("cakeconfighub.shared.import.title").getString(), start, null, null, false), p -> {
+			try {
+				String made = SharedSettings.importProfile(Path.of(p));
+				say(Component.translatable("cakeconfighub.shared.imported", made), 0xFF80FF80);
+				picked = made;
+			} catch (IOException e) {
+				problem(e);
+			}
+		});
+	}
+
+	/**
+	 * Opens a system file window on its own thread (the game keeps drawing) and hands the chosen path to {@code then}
+	 * on the game thread. Fullscreen is left while it is open, so the window can't hide behind the game.
+	 */
+	private void pickPath(java.util.function.Supplier<String> dialog, Consumer<String> then) {
+		if (picking) {
+			return;
+		}
+		picking = true;
+		Minecraft mc = minecraft;
+		boolean wasFullscreen = mc.getWindow().isFullscreen();
+		if (wasFullscreen) {
+			mc.getWindow().toggleFullScreen();
+		}
+		say(Component.translatable("cakeconfighub.shared.picking"), 0xFFFFFF80);
+		rebuildWidgets();
+		Thread t = new Thread(() -> {
+			String chosen = null;
+			try {
+				chosen = dialog.get();
+			} catch (Throwable e) {
+				SharedSettings.log("problem: the file window didn't open: " + e);
+			}
+			String result = chosen;
+			mc.execute(() -> {
+				picking = false;
+				if (wasFullscreen && !mc.getWindow().isFullscreen()) {
+					mc.getWindow().toggleFullScreen();
+				}
+				message = null;
+				if (result != null && !result.isBlank()) {
+					then.accept(result);
+				}
+				refresh();
+				if (mc.screen == this) {
+					rebuildWidgets();
+				}
+			});
+		}, "CakeConfighub file window");
+		t.setDaemon(true);
+		t.start();
+	}
+
+	private void say(Component c, int color) {
+		message = c;
+		messageColor = color;
+	}
+
+	private void problem(IOException e) {
+		say(Component.translatable("cakeconfighub.shared.problem", e.getMessage() == null ? e.toString() : e.getMessage()), 0xFFFF8080);
+	}
+
+	// ---- drawing ----
+
+	/** A value for the list: key bindings by the key's own name ("Shift + G"), the rest as stored. */
+	static String show(Value v) {
+		if (v == null) {
+			return "-";
+		}
+		if (v.type() == Value.Type.KEY) {
+			Value.Key k = v.asKey();
+			StringBuilder sb = new StringBuilder();
+			for (String m : k.modifiers()) {
+				sb.append(Character.toUpperCase(m.charAt(0))).append(m.substring(1)).append(" + ");
+			}
+			try {
+				sb.append(InputConstants.getKey(k.key()).getDisplayName().getString());
+			} catch (IllegalArgumentException e) {
+				sb.append(k.key());
+			}
+			return sb.toString();
+		}
+		return v.display();
+	}
+
+	private Component statusLine() {
+		InstanceState s = SharedSettings.state();
+		if (storageProblem != null) {
+			return Component.translatable("cakeconfighub.shared.problem", storageProblem).withStyle(ChatFormatting.RED);
+		}
+		if (!s.enabled) {
+			return Component.translatable("cakeconfighub.shared.off").withStyle(ChatFormatting.GRAY);
+		}
+		if (profile == null) {
+			return Component.translatable("cakeconfighub.shared.missing", s.profile).withStyle(ChatFormatting.RED);
+		}
+		return (s.lastSync == null ? Component.translatable("cakeconfighub.shared.on.never", s.profile)
+				: Component.translatable("cakeconfighub.shared.on", s.profile, SharedSettings.ago(s.lastSync), s.lastSummary)).withStyle(ChatFormatting.GRAY);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+		super.extractRenderState(g, mouseX, mouseY, delta);
+		int x = left();
+		g.centeredText(font, title, width / 2, 6, 0xFFFFFFFF);
+		Component line = message != null ? message : statusLine();
+		int color = message != null ? messageColor : 0xFFFFFFFF;
+		g.centeredText(font, Component.literal(font.plainSubstrByWidth(line.getString(), width - 20)).withStyle(line.getStyle()), width / 2, 20, color);
+		switch (tab) {
+			case SETTINGS -> {
+				if (!SharedSettings.enabled()) {
+					g.text(font, Component.translatable("cakeconfighub.shared.join.title"), x, 36, 0xFFFFFFFF);
+					int y = 122;
+					for (var l : font.split(Component.translatable("cakeconfighub.shared.join.hint"), 310)) {
+						if (y > listBottom() - 10) {
+							break;
+						}
+						g.text(font, l, x, y, 0xFFA0A0A0);
+						y += 10;
+					}
+				} else {
+					renderRows(g, x, mouseX, mouseY);
+				}
+			}
+			case PROFILES -> {
+				SharedDirs.Resolved where = SharedSettings.cakeFolder();
+				String folder = Storages.FOLDER.equals(SharedSettings.state().storage)
+						? Component.translatable("cakeconfighub.shared.folder", where.root().toString(),
+						Component.translatable("cakeconfighub.shared.folder.source." + where.source().name().toLowerCase(Locale.ROOT))).getString()
+						: "";
+				// a long path keeps its end (the folder's own name)
+				String shown = font.width(folder) <= 310 ? folder : "…" + font.plainSubstrByWidth(folder, 300, true);
+				g.text(font, shown, x, 58, 0xFFA0A0A0);
+				g.text(font, font.plainSubstrByWidth(Component.translatable("cakeconfighub.shared.label").getString(), 152), x, 76, 0xFFFFFFFF);
+			}
+			case BACKUPS -> {
+				if (backups.isEmpty()) {
+					g.text(font, Component.translatable("cakeconfighub.shared.backups.none"), x, listTop() + 6, 0xFFA0A0A0);
+				}
+				for (int i = scroll; i < Math.min(backups.size(), scroll + visibleRows()); i++) {
+					Backups.Backup b = backups.get(i);
+					int y = listTop() + (i - scroll) * ROW;
+					String t = Component.translatable("cakeconfighub.shared.backup.row", WHEN.format(b.made()), b.reason(), b.files().size()).getString();
+					g.text(font, font.plainSubstrByWidth(t, 244), x, y + 6, 0xFFFFFFFF);
+					if (mouseX >= x && mouseX < x + 244 && mouseY >= y && mouseY < y + 20 && !b.files().isEmpty()) {
+						List<Component> tip = new ArrayList<>();
+						b.files().forEach(f -> tip.add(Component.literal(f)));
+						g.setTooltipForNextFrame(font, tip, java.util.Optional.empty(), mouseX, mouseY);
+					}
+				}
+				ConfigHubModScreen.scrollbar(g, x + 314, listTop(), visibleRows() * ROW - 2, scroll, visibleRows(), backups.size());
+			}
+			case LOG -> {
+				if (logLines.isEmpty()) {
+					g.text(font, Component.translatable("cakeconfighub.shared.log.empty"), x, listTop() + 6, 0xFFA0A0A0);
+				}
+				int lines = (listBottom() - listTop()) / 10;
+				int max = Math.max(0, logLines.size() - lines);
+				int first = Math.max(0, max - scroll);
+				for (int i = 0; i < lines && first + i < logLines.size(); i++) {
+					String l = logLines.get(first + i);
+					g.text(font, font.plainSubstrByWidth(l, width - 20), 10, listTop() + i * 10, l.contains("problem") ? 0xFFFF8080 : 0xFFD0D0D0);
+				}
+			}
+		}
+	}
+
+	private void renderRows(GuiGraphicsExtractor g, int x, int mouseX, int mouseY) {
+		List<SharedSettings.Row> shown = shownRows();
+		if (shown.isEmpty()) {
+			g.text(font, Component.translatable("cakeconfighub.shared.none"), x, listTop() + 6, 0xFFA0A0A0);
+		}
+		for (int i = scroll; i < Math.min(shown.size(), scroll + visibleRows()); i++) {
+			SharedSettings.Row r = shown.get(i);
+			int y = listTop() + (i - scroll) * ROW;
+			boolean off = profile != null && !profile.group(r.local().group());
+			String value = show(r.local().value());
+			boolean differs = r.entry() != null && !r.entry().value().same(r.local().value());
+			int valueW = Math.min(80, font.width(value) + (differs ? 8 : 0));
+			g.text(font, font.plainSubstrByWidth(text(r.local().label()).getString(), 190 - valueW - 6), x, y + 6,
+					r.pinned() || off ? 0xFF808080 : 0xFFFFFFFF);
+			g.text(font, font.plainSubstrByWidth(value, 80) + (differs ? " ≠" : ""), x + 190 - valueW, y + 6, differs ? 0xFFFFD060 : 0xFFA0E0A0);
+			if (mouseX >= x && mouseX < x + 190 && mouseY >= y && mouseY < y + 20) {
+				List<Component> tip = new ArrayList<>();
+				tip.add(text(r.local().label()));
+				tip.add(Component.literal(r.local().id()).withStyle(ChatFormatting.DARK_GRAY));
+				tip.add(Component.translatable("cakeconfighub.shared.row.here", show(r.local().value())));
+				if (r.entry() == null) {
+					tip.add(Component.translatable("cakeconfighub.shared.row.noProfile").withStyle(ChatFormatting.GRAY));
+				} else {
+					tip.add(Component.translatable("cakeconfighub.shared.row.profile", show(r.entry().value()),
+							r.entry().by() == null ? "?" : r.entry().by(), r.entry().changed() == null ? "?" : SharedSettings.ago(r.entry().changed())));
+				}
+				if (off) {
+					tip.add(Component.translatable("cakeconfighub.shared.row.groupOff").withStyle(ChatFormatting.GRAY));
+				}
+				g.setTooltipForNextFrame(font, tip, java.util.Optional.empty(), mouseX, mouseY);
+			}
+		}
+		ConfigHubModScreen.scrollbar(g, x + 314, listTop(), visibleRows() * ROW - 2, scroll, visibleRows(), shown.size());
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (tab == Tab.LOG) {
+			int lines = (listBottom() - listTop()) / 10;
+			int max = Math.max(0, logLines.size() - lines);
+			scroll = Math.max(0, Math.min(max, scroll + (int) Math.signum(scrollY) * 3));
+			return true;
+		}
+		int max = Math.max(0, listSize() - visibleRows());
+		int next = Math.max(0, Math.min(max, scroll - (int) Math.signum(scrollY)));
+		if (next != scroll) {
+			scroll = next;
+			rebuildWidgets();
+		}
+		return true;
+	}
+
+	@Override
+	public void onClose() {
+		minecraft.setScreen(parent);
+	}
+
+	// ---- for the self-test ----
+
+	List<SharedSettings.Row> rowsForTest() {
+		return rows == null ? List.of() : rows;
+	}
+
+	void showTab(Tab t) {
+		tab = t;
+		scroll = 0;
+		refresh();
+		rebuildWidgets();
+	}
+}

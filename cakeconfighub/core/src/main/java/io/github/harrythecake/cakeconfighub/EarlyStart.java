@@ -1,6 +1,8 @@
 package io.github.harrythecake.cakeconfighub;
 
 import io.github.harrythecake.cakeconfighub.configmap.ConfigHub;
+import io.github.harrythecake.cakeconfighub.configmap.HubSelfTestFiles;
+import io.github.harrythecake.cakeconfighub.platform.Services;
 import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
 
 /**
@@ -25,6 +27,14 @@ public final class EarlyStart {
 		}
 		ranAt = point;
 		CakeConfighub.LOGGER.info("CakeConfighub early start: {}", point);
+		if (CakeConfighub.SELF_TEST_FILES) {
+			try {
+				// the self-test's made-up map, file and pack defaults, so it can check this run and the hub screen
+				HubSelfTestFiles.write(Services.PLATFORM.configDir());
+			} catch (Exception e) {
+				CakeConfighub.LOGGER.warn("CakeConfighub self-test: hub files not written: {}", e.toString());
+			}
+		}
 		ConfigHub.applyPackDefaults();
 		// shared settings (ADR 0018): after the pack defaults, before the game and mods read their files
 		SharedSettings.preLaunch();
