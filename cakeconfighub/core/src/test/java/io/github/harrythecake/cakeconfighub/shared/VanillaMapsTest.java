@@ -27,10 +27,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class VanillaMapsTest {
 	/** Options a version doesn't have (checked against each version's Options.processOptions, 2026-12-03). */
+	private static final Set<String> NEW_IN_1_21_11 = Set.of("minecraft:invertXMouse", "minecraft:rotateWithMinecart", "minecraft:saveChatDrafts",
+			"minecraft:vignette");
 	private static final Map<String, Set<String>> MISSING = Map.of(
-			"1.20.1", Set.of("minecraft:hideSplashTexts", "minecraft:narratorHotkey", "minecraft:menuBackgroundBlurriness", "minecraft:japaneseGlyphVariants"),
-			"1.20.4", Set.of("minecraft:menuBackgroundBlurriness", "minecraft:japaneseGlyphVariants"),
+			"1.20.1", union(NEW_IN_1_21_11, Set.of("minecraft:hideSplashTexts", "minecraft:narratorHotkey", "minecraft:menuBackgroundBlurriness",
+					"minecraft:japaneseGlyphVariants")),
+			"1.20.4", union(NEW_IN_1_21_11, Set.of("minecraft:menuBackgroundBlurriness", "minecraft:japaneseGlyphVariants")),
+			"1.21.1", NEW_IN_1_21_11,
+			"1.21.11", Set.of("minecraft:graphicsMode"),
 			"26.1.2", Set.of("minecraft:graphicsMode"));
+
+	private static Set<String> union(Set<String> a, Set<String> b) {
+		Set<String> out = new TreeSet<>(a);
+		out.addAll(b);
+		return out;
+	}
 
 	private static Map<String, List<MapSettings.Spec>> specsPerVersion() throws IOException {
 		Path mod = Path.of("").toAbsolutePath().getParent();  // core/ → the mod folder
@@ -63,7 +74,7 @@ class VanillaMapsTest {
 	@Test
 	void everyVersionHasVanillaMapsThatParseAndMatchOnlyItself() throws IOException {
 		Map<String, List<MapSettings.Spec>> per = specsPerVersion();
-		assertTrue(per.keySet().containsAll(List.of("1.20.1", "1.20.4", "1.21.1", "26.1.2")), "versions: " + per.keySet());
+		assertTrue(per.keySet().containsAll(List.of("1.20.1", "1.20.4", "1.21.1", "1.21.11", "26.1.2")), "versions: " + per.keySet());
 	}
 
 	@Test
