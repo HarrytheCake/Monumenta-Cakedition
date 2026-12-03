@@ -1,0 +1,39 @@
+{
+	"schemaVersion": 1,
+	"id": "cakesnapshot",
+	"version": "${version}",
+	"name": "CakeSnapshot",
+	"description": "See several screens at once: groups of shulker boxes (ender chest or inventory), command screens such as /ps, and your inventory, shown around the screen you have open. A click on a snapshot switches to it; CakeSnapshot only opens screens for you, it never moves items.",
+	"authors": [
+		"HarrytheCake"
+	],
+	"license": "MIT",
+	"icon": "assets/cakesnapshot/icon.png",
+	"contact": {
+		"sources": "https://github.com/HarrytheCake/CakeSnapshot"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.harrythecake.cakesnapshot.fabric.CakeSnapshotFabric"
+		],
+		"modmenu": [
+			"io.github.harrythecake.cakesnapshot.fabric.ModMenuEntry"
+		]
+	},
+	"mixins": [
+		"cakesnapshot.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.15.0",
+		"fabric-api": "*",
+		"minecraft": "${fabric_mc_dep}",
+		"java": ">=${java_version}"
+	},
+	"suggests": {
+		"cakeui": ">=0.3.0"
+	},
+	"custom": {
+		"cakeconfighub:reload": "io.github.harrythecake.cakesnapshot.ConfigReload"
+	}
+}

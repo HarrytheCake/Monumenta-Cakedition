@@ -1,0 +1,12 @@
+// CakeSnapshot's settings on CakeConfighub (ADR 0013). Shipped in CakeSnapshot's jar.
+{
+  format: 1, mod: "cakesnapshot", versions: "*", file: "config/cakesnapshot/config.json5", type: "json5",
+  title: "cakesnapshot.config.title",
+  options: [
+    { key: "minScale", type: "float", label: "cakesnapshot.config.minScale", default: 0.5, min: 0.3, max: 1, step: 0.05 },
+    { key: "tileOrder", type: "enum", label: "cakesnapshot.config.tileOrder", default: "right,left,below",
+      values: [ { value: "right,left,below", label: "cakesnapshot.config.order.rlb" },
+                { value: "left,right,below", label: "cakesnapshot.config.order.lrb" },
+                { value: "below,right,left", label: "cakesnapshot.config.order.brl" } ] },
+  ],
+}

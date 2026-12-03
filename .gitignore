@@ -19,6 +19,7 @@
 !/cakedisplay/
 !/cakelua/
 !/cakecloud/
+!/cakesnapshot/
 !/.github/
 # docs/ and GLOSSARY-MAP.md (roadmap, glossary, ADRs, benchmark reports) stay local: never pushed (user's rule, 2026-10-28)
 __pycache__/
@@ -37,3 +38,5 @@ tools/bench/mod/run/
 tools/bench/mod/bin/
 # Gradle caches anywhere (e.g. tools/multiloader/kit/.gradle/)
 .gradle/
+# Eclipse launch configs the IDE writes into NeoForge subprojects
+.eclipse/
