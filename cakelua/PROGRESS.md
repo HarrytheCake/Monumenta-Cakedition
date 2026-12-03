@@ -3,7 +3,7 @@
 Written so another agent can take over from the files alone. The full reference is [`AGENTS.md`](AGENTS.md); the design is `../docs/cakelua-design.md` (local), sandbox ADR 0016, fair play ADR 0017.
 
 - **M0 (engine): done 2026-12-03**, committed `65317ad` (`cakelua/` is whitelisted). Notes kept below.
-- **M1 (script packs): started 2026-12-03** on the author's go (third agent). Nothing pushed, ever; commits path-limited (`git commit -- cakelua`).
+- **M1 (script packs): done 2026-12-03** on the author's go (S1-S4 below). Nothing pushed, ever; commits path-limited (`git commit -- cakelua`). Next: the author's look in game, then M2 on their go.
 
 ## Author's answers to the M0 questions (2026-12-03)
 
@@ -20,13 +20,15 @@ Slices, each committed when its tests pass:
 - [x] **S1 core loading** (done 2026-12-03; `ManifestTest` 7 + `DiscoveryTest` 8 PASS): `json/` (JSON5 reader copied from CakeConfighub, same author, + depth/size caps), `packs/Manifest` (+ parser, errors with file:line), `Version`/`VersionRange`, `PathPackFiles` (folder, `.zip` via zipfs, mod jars; paths checked, no symlinks out, size caps), `PackDiscovery` (`<game>/cakelua/packs/` + mod jars' `cakelua/packs/<id>/`; never resource packs), `LoadOrder` (dependencies, versions, cycles), `PackConfig` (`config/cakelua/config.json5`).
 - [x] **S2 core running** (done 2026-12-03; `PackManagerTest` 7 PASS, all 125 core tests PASS): `PackManager` (discover → order → engine; reload all / one; on/off), export resolver (`require("pack:module")` only for declared `requires.packs`), permissions (declared set; undeclared calls fail), pack events (`events.on/off/emit`, `pack:name` only, data copied), `storage` (global + server, ~1 MB, JSON in `<game>/cakelua/storage/`), `settings` (switch/slider/choice/text, `config/cakelua/settings/<pack>.json`), pack lang (`assets/lang/<code>.json`), `logs/cakelua.log`. Example pack `examples/hello/` loaded by a unit test.
 - [x] **S3 API docs** (done 2026-12-03; `ApiDocsTest` 3 PASS): `api/ApiDocs` model of every global/library → generated `api/cakelua.lua` (LuaLS `---@meta`) + `api/API.md`; `./gradlew :core:generateApi`; a test checks the docs match the real globals and the files are current.
-- [ ] **S4 Fabric 1.20.4:** start packs at client start, tick, flush storage, close; `/cakelua`, `/cakelua reload [pack]`, `/cakelua help`; pack list screen (on/off, ⟳, ⚙, permissions with ⚠ on `send`, cost, errors), permission screen once on turn-on, settings screen, error screen, toasts; Mod Menu; lang en_us/zh_cn/zh_tw; self-test `-Dcakelua.selftest=packs`.
+- [x] **S4 Fabric 1.20.4** (done 2026-12-03; `LangTest` 2 PASS, packs self-test 30 checks PASS, engine self-test PASS): start packs at client start, tick, flush storage, close; `/cakelua`, `/cakelua reload [pack]`, `/cakelua help`; pack list screen (on/off, ⟳, ⚙, permissions with ⚠ on `send`, cost, errors), permission screen once on turn-on, settings screen, error screen, toasts; Mod Menu; lang en_us/zh_cn/zh_tw; self-test `-Dcakelua.selftest=packs`.
 
 ## M1 status
 
 - S1 done: `json/`, `packs/{Permission, Version, VersionRange, SettingDef, Manifest, ManifestParser, ManifestException, PackPaths, PathPackFiles, ZipPackFiles, Reason, PackDiscovery, LoadOrder, PackConfig}`. 
 - S2 done: `lib/{LuaData, PackStorage, PackSettings, PackLang}`, `packs/{PackManager, PackLibraries, PackEvents, CakeLuaLog}`, `examples/hello/` (tests read it through `-Dcakelua.examples`). 
-- S3 done: `api/ApiDocs` → `cakelua/api/cakelua.lua` + `cakelua/api/API.md` (`./gradlew :core:generateApi`); `ApiDocsTest` checks globals and every library member against a running pack and that the files are current. Next: S4 (Fabric).
+- S3 done: `api/ApiDocs` → `cakelua/api/cakelua.lua` + `cakelua/api/API.md` (`./gradlew :core:generateApi`); `ApiDocsTest` checks globals and every library member against a running pack and that the files are current.
+- S4 done: core `CommandHelp` + lang en_us/zh_cn/zh_tw (68 keys) + `LangTest`; `1.20.4/common/client/` (`CakeLuaClient`, `CakeLuaCommand`, `PackListScreen`, `PermissionScreen`, `PackSettingsScreen`, `PackDetailsScreen`); Fabric `CakeLuaFabric` (Host, lifecycle, command), `ModMenuIntegration`, `PacksSelfTest` (`-Dcakelua.selftest=packs`, how to run in `AGENTS.md`). Screenshots looked at: list, permission, settings, details all readable at GUI scale 2; the toast covers the centred title of a screen while it shows (vanilla toast placement, left alone).
+- All core tests PASS (130); `./gradlew build` PASS.
 
 ## M1 decisions (flag to the author)
 
@@ -42,7 +44,13 @@ Slices, each committed when its tests pass:
 
 ## Questions for the author
 
-(Filled in as they come.)
+Each was decided the safe way so M1 could finish; say if one should change.
+
+1. **Dropped-in packs start off** (the permission screen comes first); packs in a mod's jar and packs the modpack lists in `config/cakelua/defaults.json5` start on. OK?
+2. **CakeLua now needs Fabric API** (client command, tick and start/stop events). The pack ships it; CakeConfighub-style "works without it" would cost a second code path. OK to require it?
+3. **The example pack `examples/hello/` is not in the jar** (a pack in the jar would start on for every player). It stays in the repo for authors and the tests. OK?
+4. **Settings are read live** (`settings.get` returns the current value each call); the settings screen says some packs read a value only when they start, so press Start again. OK, or should a change restart the pack by itself?
+5. **The pack list shows time per tick only**; memory per pack comes with M2's per-pack memory count (your answer 4).
 
 # M0 notes (done 2026-12-03)
 

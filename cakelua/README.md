@@ -2,7 +2,16 @@
 
 Sandboxed Lua **script packs** for Minecraft: small bundles of Lua scripts that combine the game and other mods, a bit like a datapack for your own client. Part of [Monumenta Cakedition](https://github.com/HarrytheCake/Monumenta-Cakedition). Client only, Fabric, Minecraft 1.20.4.
 
-**This version (0.1.0) is the engine only.** It loads, but it runs no script packs yet: the script-pack loader, the pack list (`/cakelua`) and the scripting API come in later versions.
+**This version (0.1.0) runs script packs** but gives scripts no game API yet: they can keep settings and saved data, wait, talk to each other with pack events and share modules. Reading the game, drawing, keys and commands come in the next version.
+
+## Script packs
+
+- **Where they come from:** `<game>/cakelua/packs/` (a folder or a `.zip`) or a mod's jar (`cakelua/packs/<id>/`). Never from a server's resource pack.
+- **`/cakelua`** (or Mod Menu) opens the pack list: each pack's name, version, state, what it asks for and how much time it uses, with buttons to turn it on or off, change its settings (⚙), start it again (⟳) and see its errors and log (☰). `/cakelua reload` loads every pack again, `/cakelua reload <pack>` starts one again, `/cakelua help` lists the commands.
+- **A pack you drop in starts off.** Turning it on shows what it asks for first (for example "save its own data"); an update that asks for more shows it again.
+- **What a pack is:** a `cakelua.json5` manifest (id, name, version, API version, required mods and packs, permissions, settings), `scripts/main.lua` (runs when the pack starts) and its other modules, `exports/` (modules other packs may `require("pack:module")`) and `assets/lang/<language>.json` (its names in the pack list). Start from the example pack in [`examples/hello/`](examples/hello/).
+- **For pack authors:** every function is in [`api/API.md`](api/API.md); [`api/cakelua.lua`](api/cakelua.lua) gives editors with the Lua language server (LuaLS) completion and checks. Errors and `print` go to the pack's page in the list and to `logs/cakelua.log`.
+- **Files:** settings in `config/cakelua/settings/<pack>.json`, which packs are on in `config/cakelua/config.json5`, saved data in `<game>/cakelua/storage/<pack>/` (`global.json` plus one file per server or world, up to 1 MiB in use).
 
 ## What the sandbox promises
 
