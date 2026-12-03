@@ -1,0 +1,21 @@
+// CakeConfighub's share map for Iris (checked against iris 1.7.2 (1.20.4), 1.7.6 (1.20.1), 1.8.12 (1.21.1),
+// 1.11.4 (26.1.2) and the 1.21.11 file).
+// Share map (ADR 0018, design Q12): hub: false = not on the hub page, only shared settings use it.
+// shaderPack isn't mapped (the packs differ per instance) and enableShaders isn't shared (share: false): a heavy pack
+// may want shaders off. Shadow distance and colour space are device-only (device: true on the map).
+{
+  format: 1,
+  mod: "iris",
+  versions: ">=1.6 <2",
+  file: "config/iris.properties",
+  type: "properties",
+  hub: false,
+  title: "Iris",
+  device: true,
+  options: [
+    { key: "enableShaders", type: "bool", share: false },
+    { key: "maxShadowRenderDistance", type: "int", min: 0, max: 32 },
+    { key: "colorSpace", type: "string" },
+    { key: "disableUpdateMessage", type: "bool", device: false },
+  ],
+}

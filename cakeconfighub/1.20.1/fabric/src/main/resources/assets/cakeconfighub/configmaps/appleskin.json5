@@ -1,0 +1,25 @@
+// CakeConfighub's share map for AppleSkin on Fabric 1.20.1 (checked against appleskin-fabric-mc1.20.1 2.5.1/2.5.2).
+// In the Fabric jar only: Forge's AppleSkin has the same mod id but a TOML file (forge/…/appleskin.json5).
+// Share map (ADR 0018, design Q12): hub: false = not on the hub page, only shared settings use it.
+// Setting ids appleskin:<key> as in the Fabric file (the Forge/NeoForge TOML's client.* keys give shareId).
+{
+  format: 1,
+  mod: "appleskin",
+  versions: ">=2.5 <3",
+  file: "config/appleskin.json5",
+  type: "json5",
+  hub: false,
+  title: "AppleSkin",
+  options: [
+    { key: "showFoodValuesInTooltip", type: "bool" },
+    { key: "showFoodValuesInTooltipAlways", type: "bool" },
+    { key: "showSaturationHudOverlay", type: "bool" },
+    { key: "showFoodValuesHudOverlay", type: "bool" },
+    { key: "showFoodValuesHudOverlayWhenOffhand", type: "bool" },
+    { key: "showFoodExhaustionHudUnderlay", type: "bool" },
+    { key: "showFoodHealthHudOverlay", type: "bool" },
+    { key: "showVanillaAnimationsOverlay", type: "bool" },
+    { key: "showFoodDebugInfo", type: "bool" },
+    { key: "maxHudOverlayFlashAlpha", type: "float", min: 0, max: 1 },
+  ],
+}

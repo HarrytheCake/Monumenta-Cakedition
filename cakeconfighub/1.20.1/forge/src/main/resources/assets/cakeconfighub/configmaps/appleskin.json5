@@ -1,0 +1,25 @@
+// CakeConfighub's share map for AppleSkin on Forge 1.20.1 (checked against appleskin-forge-mc1.20.1-2.5.1).
+// In the Forge jar only (Fabric's AppleSkin writes appleskin.json5).
+// Share map (ADR 0018, design Q12): hub: false = not on the hub page, only shared settings use it.
+// Setting ids appleskin:<key> as in the Fabric file (the Forge/NeoForge TOML's client.* keys give shareId).
+{
+  format: 1,
+  mod: "appleskin",
+  versions: ">=2.5 <3",
+  file: "config/appleskin-client.toml",
+  type: "toml",
+  hub: false,
+  title: "AppleSkin",
+  options: [
+    { key: "client.showFoodValuesInTooltip", type: "bool", shareId: "showFoodValuesInTooltip" },
+    { key: "client.showFoodValuesInTooltipAlways", type: "bool", shareId: "showFoodValuesInTooltipAlways" },
+    { key: "client.showSaturationHudOverlay", type: "bool", shareId: "showSaturationHudOverlay" },
+    { key: "client.showFoodValuesHudOverlay", type: "bool", shareId: "showFoodValuesHudOverlay" },
+    { key: "client.showFoodValuesHudOverlayWhenOffhand", type: "bool", shareId: "showFoodValuesHudOverlayWhenOffhand" },
+    { key: "client.showFoodExhaustionHudUnderlay", type: "bool", shareId: "showFoodExhaustionHudUnderlay" },
+    { key: "client.showFoodHealthHudOverlay", type: "bool", shareId: "showFoodHealthHudOverlay" },
+    { key: "client.showVanillaAnimationsOverlay", type: "bool", shareId: "showVanillaAnimationsOverlay" },
+    { key: "client.showFoodStatsInDebugOverlay", type: "bool", shareId: "showFoodDebugInfo" },
+    { key: "client.maxHudOverlayFlashAlpha", type: "float", min: 0, max: 1, shareId: "maxHudOverlayFlashAlpha" },
+  ],
+}

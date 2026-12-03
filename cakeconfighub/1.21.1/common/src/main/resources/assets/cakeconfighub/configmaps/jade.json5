@@ -1,0 +1,43 @@
+// CakeConfighub's share map for Jade 15 (1.21.1; checked against Jade-1.21.1-NeoForge 15.10.3-15.10.6).
+// Share map (ADR 0018, design Q12): hub: false = not on the hub page, only shared settings use it.
+// Setting ids jade:<section>.<key>; 1.20.1's general.reachDistance became general.extendedReach (shareId).
+// Enums are plain texts (a value another version lacks makes Jade fall back to its default). debug isn't shared.
+{
+  format: 1,
+  mod: "jade",
+  versions: ">=15 <16",
+  file: "config/jade/jade.json",
+  type: "json",
+  hub: false,
+  title: "Jade",
+  options: [
+    { key: "general.itemModNameTooltip", type: "bool" },
+    { key: "general.bossBarOverlapMode", type: "string" },
+    { key: "general.builtinCamouflage", type: "bool" },
+    { key: "general.ttsMode", type: "string" },
+    { key: "general.fluidMode", type: "string" },
+    { key: "general.displayEntities", type: "bool" },
+    { key: "general.displayBosses", type: "bool" },
+    { key: "general.displayMode", type: "string" },
+    { key: "general.displayTooltip", type: "bool" },
+    { key: "general.displayBlocks", type: "bool" },
+    { key: "general.hideFromTabList", type: "bool" },
+    { key: "general.enableTextToSpeech", type: "bool" },
+    { key: "general.previewOverlay", type: "bool" },
+    { key: "overlay.alpha", type: "float", min: 0, max: 1 },
+    { key: "overlay.iconMode", type: "string" },
+    { key: "overlay.animation", type: "bool" },
+    { key: "overlay.disappearingDelay", type: "float" },
+    { key: "overlay.overlaySquare", type: "bool" },
+    { key: "overlay.flipMainHand", type: "bool" },
+    { key: "overlay.autoScaleThreshold", type: "float" },
+    { key: "overlay.overlayScale", type: "float" },
+    { key: "overlay.overlayAnchorX", type: "float" },
+    { key: "overlay.overlayAnchorY", type: "float" },
+    { key: "overlay.overlayPosX", type: "float" },
+    { key: "overlay.overlayPosY", type: "float" },
+    { key: "overlay.activeTheme", type: "string" },
+    { key: "general.extendedReach", type: "float" },
+    { key: "general.hideFromGUIs", type: "bool" },
+  ],
+}

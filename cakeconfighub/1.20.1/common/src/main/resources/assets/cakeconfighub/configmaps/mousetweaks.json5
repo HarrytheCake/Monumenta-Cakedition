@@ -1,0 +1,21 @@
+// CakeConfighub's share map for Mouse Tweaks (checked against 2.25/2.26 (1.20.x, 1.21.1) and 2.30 (1.21.11);
+// the same MouseTweaks.cfg on Fabric, Forge and NeoForge; 0/1 switches and enum ordinals). Debug isn't shared.
+// Share map (ADR 0018, design Q12): hub: false = not on the hub page, only shared settings use it.
+{
+  format: 1,
+  mod: "mousetweaks",
+  versions: ">=2.20 <3",
+  file: "config/MouseTweaks.cfg",
+  type: "properties",
+  hub: false,
+  title: "Mouse Tweaks",
+  options: [
+    { key: "RMBTweak", type: "int", min: 0, max: 1 },
+    { key: "LMBTweakWithItem", type: "int", min: 0, max: 1 },
+    { key: "LMBTweakWithoutItem", type: "int", min: 0, max: 1 },
+    { key: "WheelTweak", type: "int", min: 0, max: 1 },
+    { key: "WheelSearchOrder", type: "int", min: 0, max: 1 },
+    { key: "WheelScrollDirection", type: "int", min: 0, max: 3 },
+    { key: "ScrollItemScaling", type: "int", min: 0, max: 1 },
+  ],
+}
