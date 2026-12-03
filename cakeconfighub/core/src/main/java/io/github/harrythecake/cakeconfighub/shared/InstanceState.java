@@ -29,15 +29,30 @@ import java.util.TreeSet;
  *   joined: { as: "use", at: "…" },    // use = the profile's settings came here; put = this instance's went there
  *   pins: ["minecraft:key.jump"],
  *   lastSync: "…", lastSummary: "…",
- *   synced: { "minecraft:fov": { type: "number", value: 80, seen: "…" } },
+ *   synced: { "minecraft:fov": { type: "number", value: 80, seen: "…" },
+ *             "minecraft:guiScale": { type: "number", value: 3, seen: "…", held: 2 } },   // held: the game's own here
  * }
  * </pre>
  */
 public final class InstanceState {
-	/** One setting's base: its value right after the last sync, and the profile entry's time seen then (null = none). */
-	public record Base(Value value, Instant seen) {
+	/**
+	 * One setting's base: its value right after the last sync, and the profile entry's time seen then (null = none).
+	 * {@code held} (null = none): the value the game turned the applied value into here because it couldn't use it
+	 * (GUI scale 3 clamped to 2 in a small window); this instance having it is no change of its own, so it never goes
+	 * into the profile, and the next start tries the profile's value again (SyncEngine START).
+	 */
+	public record Base(Value value, Instant seen, Value held) {
 		public Base {
 			seen = J5.ms(seen);
+		}
+
+		public Base(Value value, Instant seen) {
+			this(value, seen, null);
+		}
+
+		/** This base with the game's own value for it here. */
+		public Base withHeld(Value held) {
+			return new Base(value, seen, held);
 		}
 	}
 
@@ -94,7 +109,7 @@ public final class InstanceState {
 					if (v instanceof JValue.JObject b) {
 						Value value = Value.read(b.get("value"), J5.str(b, "type"));
 						if (value != null) {
-							s.synced.put(id, new Base(value, J5.time(b, "seen")));
+							s.synced.put(id, new Base(value, J5.time(b, "seen"), Value.read(b.get("held"), J5.str(b, "type"))));
 						}
 					}
 				});
@@ -142,6 +157,9 @@ public final class InstanceState {
 					.append(", value: ").append(b.value().json5());
 			if (b.seen() != null) {
 				sb.append(", seen: ").append(J5.quote(b.seen().toString()));
+			}
+			if (b.held() != null) {
+				sb.append(", held: ").append(b.held().json5());
 			}
 			sb.append(" },\n");
 		});

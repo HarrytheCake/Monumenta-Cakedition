@@ -303,6 +303,63 @@ class SyncEngineTest {
 		assertEquals(1, a.values.size());
 	}
 
+	/**
+	 * CakeCloud's two-PC test (2026-12-03): GUI scale 3 from the profile, clamped to 2 by the game in a small window,
+	 * was put back as this instance's change and overwrote 3 for everyone. A value the game changed is held instead.
+	 */
+	@Test
+	void aValueTheGameChangedOnApplyIsHeldNotPutIn() throws Exception {
+		Fake big = new Fake().set("minecraft:guiScale", Value.number(3), T0);
+		Fake small = new Fake().set("minecraft:guiScale", Value.number(2), T0.minusSeconds(60));
+		InstanceState sb = state("Main"), ss = state("Main");
+		run(SyncEngine.Mode.JOIN_PUT, sb, big, T0.plusSeconds(1), "Big window");
+		// the small window's start run applies 3; the game reads it and clamps it to 2 (seen after it saved options.txt)
+		SyncEngine.Result r = run(SyncEngine.Mode.JOIN_USE, ss, small, T0.plusSeconds(2), "Small window");
+		assertEquals(List.of("minecraft:guiScale"), r.appliedIds);
+		small.set("minecraft:guiScale", Value.number(2), T0.plusSeconds(3));
+		SyncEngine.noteHeld(ss, List.of(small), r.appliedIds, r);
+		assertEquals(1, r.held.size(), r.held.toString());
+		assertTrue(ss.synced.get("minecraft:guiScale").held().same(Value.number(2)));
+		// Pull now and the exit put nothing in: the profile keeps 3
+		assertTrue(run(SyncEngine.Mode.FULL, ss, small, T0.plusSeconds(10), "Small window").pushed.isEmpty());
+		assertTrue(run(SyncEngine.Mode.PUSH_ONLY, ss, small, T0.plusSeconds(20), "Small window").pushed.isEmpty());
+		assertTrue(storage.read("Main").settings.get("minecraft:guiScale").value().same(Value.number(3)));
+		assertEquals("Big window", storage.read("Main").settings.get("minecraft:guiScale").by());
+		// the next start tries 3 again (a bigger window may take it); the held mark goes with the new apply
+		r = run(SyncEngine.Mode.START, ss, small, T0.plusSeconds(100), "Small window");
+		assertEquals(List.of("minecraft:guiScale"), r.appliedIds);
+		assertTrue(small.values.get("minecraft:guiScale").same(Value.number(3)));
+		assertNull(ss.synced.get("minecraft:guiScale").held());
+		// a real change of the player's here (4) still goes in
+		SyncEngine.noteHeld(ss, List.of(small), r.appliedIds, r);  // the game took 3 this time: nothing held
+		assertNull(ss.synced.get("minecraft:guiScale").held());
+		small.set("minecraft:guiScale", Value.number(4), T0.plusSeconds(200));
+		r = run(SyncEngine.Mode.PUSH_ONLY, ss, small, T0.plusSeconds(210), "Small window");
+		assertEquals(List.of("minecraft:guiScale: 4"), r.pushed);
+	}
+
+	@Test
+	void aHeldValueYieldsToANewerProfileValueAndSurvivesTheStateFile() throws Exception {
+		Fake big = new Fake().set("minecraft:guiScale", Value.number(3), T0);
+		Fake small = new Fake().set("minecraft:guiScale", Value.number(2), T0);
+		InstanceState sb = state("Main"), ss = state("Main");
+		run(SyncEngine.Mode.JOIN_PUT, sb, big, T0.plusSeconds(1), "Big window");
+		SyncEngine.Result r = run(SyncEngine.Mode.JOIN_USE, ss, small, T0.plusSeconds(2), "Small window");
+		small.set("minecraft:guiScale", Value.number(2), T0.plusSeconds(3));
+		SyncEngine.noteHeld(ss, List.of(small), r.appliedIds, r);
+		// the held mark is kept in shared.json5
+		Path f = cake.resolve("shared.json5");
+		ss.write(f);
+		InstanceState back = InstanceState.read(f, new ArrayList<>());
+		assertTrue(back.synced.get("minecraft:guiScale").held().same(Value.number(2)));
+		// another instance sets 1; Pull now applies it (held or not)
+		big.set("minecraft:guiScale", Value.number(1), T0.plusSeconds(50));
+		run(SyncEngine.Mode.PUSH_ONLY, sb, big, T0.plusSeconds(60), "Big window");
+		r = run(SyncEngine.Mode.FULL, back, small, T0.plusSeconds(70), "Small window");
+		assertEquals(List.of("minecraft:guiScale"), r.appliedIds);
+		assertTrue(small.values.get("minecraft:guiScale").same(Value.number(1)));
+	}
+
 	@Test
 	void aMissingProfileIsAProblemNotACrash() {
 		Fake a = new Fake().set("minecraft:fov", Value.number(70), T0);

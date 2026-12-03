@@ -112,6 +112,11 @@ public final class MapSettings implements LocalSettings {
 		return m;
 	}
 
+	/** Whether applied values are reloaded into the running game (false = before the game reads its files). */
+	public boolean live() {
+		return reloader != null;
+	}
+
 	public Map<String, Spec> specs() {
 		return specs;
 	}

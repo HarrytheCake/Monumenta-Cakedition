@@ -36,6 +36,8 @@ public final class SharedSettings {
 	private static InstanceState state;
 	/** options.txt's time before this start: when key bindings last changed here at the latest. */
 	private static Instant optionsTimeAtStart;
+	/** Ids the start run applied to the files, checked once the game has read them ({@link #afterGameLoaded}). */
+	private static final java.util.Set<String> appliedAtStart = new java.util.LinkedHashSet<>();
 
 	private SharedSettings() {
 	}
@@ -183,7 +185,8 @@ public final class SharedSettings {
 			if (!enabled()) {
 				return;
 			}
-			sync(SyncEngine.Mode.FULL, List.of(files(null)), "start");
+			SyncEngine.Result r = sync(SyncEngine.Mode.START, List.of(files(null)), "start");
+			appliedAtStart.addAll(r.appliedIds);
 		} catch (RuntimeException e) {
 			log("problem: shared settings at start failed: " + e);
 		}
@@ -196,6 +199,29 @@ public final class SharedSettings {
 			optionsTimeAtStart = Files.isRegularFile(options) ? Files.getLastModifiedTime(options).toInstant() : null;
 		} catch (IOException | RuntimeException e) {
 			optionsTimeAtStart = null;
+		}
+	}
+
+	/**
+	 * The first tick, after the game read its files and saved options.txt: values the start run applied that the game
+	 * turned into something else (GUI scale clamped to the window) are held, so they aren't put into the profile as
+	 * this instance's change (SyncEngine.noteHeld). Never throws.
+	 */
+	public static synchronized void afterGameLoaded() {
+		if (appliedAtStart.isEmpty() || !enabled()) {
+			return;
+		}
+		try {
+			SyncEngine.Result r = new SyncEngine.Result();
+			r.profile = state().profile;
+			SyncEngine.noteHeld(state(), List.of(files(null)), appliedAtStart, r);
+			appliedAtStart.clear();
+			if (!r.held.isEmpty()) {
+				saveState();
+				r.held.forEach(l -> log("  held " + l));
+			}
+		} catch (RuntimeException e) {
+			log("problem: checking the values applied at start failed: " + e);
 		}
 	}
 
@@ -214,6 +240,10 @@ public final class SharedSettings {
 				return r;
 			}
 			r = SyncEngine.run(mode, storage(), state(), sides, Instant.now(), by());
+			if (!r.appliedIds.isEmpty() && sides.stream().anyMatch(s -> s instanceof MapSettings m && m.live())) {
+				// applied live: the game has them now (options.txt saved after its reload); what did it make of them?
+				SyncEngine.noteHeld(state(), List.of(files(null)), r.appliedIds, r);
+			}
 		} catch (ProfileException | RuntimeException e) {
 			r = new SyncEngine.Result();
 			r.profile = state().profile;
@@ -426,6 +456,9 @@ public final class SharedSettings {
 		}
 		for (String l : r.lost) {
 			log("  newer in the profile: " + l);
+		}
+		for (String l : r.held) {
+			log("  held " + l);
 		}
 		for (String l : r.problems) {
 			log("  problem: " + l);

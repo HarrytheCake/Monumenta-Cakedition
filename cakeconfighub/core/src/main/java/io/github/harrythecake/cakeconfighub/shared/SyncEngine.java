@@ -21,13 +21,19 @@ import java.util.Map;
  *
  * Values go into the profile under its lock, read again first, newest wins per setting; a value that lost is logged
  * and the newer one arrives at the next sync.
+ *
+ * <p>A value the game changed when it took an applied value in (GUI scale clamped to the window) is <b>held</b>
+ * ({@link #noteHeld}, after the game loaded it): having it here is no change of this instance's, so it isn't put into
+ * the profile; the profile keeps its value, and {@link Mode#START} tries it again at the next start.
  */
 public final class SyncEngine {
 	private SyncEngine() {
 	}
 
 	public enum Mode {
-		/** Game start, Pull now: apply newer profile values, put this instance's changes in. */
+		/** Game start: like {@link #FULL}, and a held value (the game couldn't use the profile's) is tried again. */
+		START,
+		/** Pull now, the first tick after the start run: apply newer profile values, put this instance's changes in. */
 		FULL,
 		/** Game exit: only put this instance's changes in (applying waits for the next start). */
 		PUSH_ONLY,
@@ -44,6 +50,10 @@ public final class SyncEngine {
 		public final List<String> notFit = new ArrayList<>();
 		public final List<String> lost = new ArrayList<>();
 		public final List<String> problems = new ArrayList<>();
+		/** Values the game turned into something else here ({@link #noteHeld}). */
+		public final List<String> held = new ArrayList<>();
+		/** Ids applied here by this sync (for {@link #noteHeld} once the game has taken them in). */
+		public final List<String> appliedIds = new ArrayList<>();
 		public int unchanged;
 		public boolean restartNeeded;
 		public String profile;
@@ -63,6 +73,9 @@ public final class SyncEngine {
 			if (!lost.isEmpty()) {
 				parts.add(lost.size() + " newer in " + profile);
 			}
+			if (!held.isEmpty()) {
+				parts.add(held.size() + " changed by the game here (not put in)");
+			}
 			if (!problems.isEmpty()) {
 				parts.add(problems.size() + " problem(s)");
 			}
@@ -75,6 +88,8 @@ public final class SyncEngine {
 			notFit.addAll(r.notFit);
 			lost.addAll(r.lost);
 			problems.addAll(r.problems);
+			held.addAll(r.held);
+			appliedIds.addAll(r.appliedIds);
 			unchanged += r.unchanged;
 			restartNeeded |= r.restartNeeded;
 			profile = r.profile;
@@ -135,7 +150,7 @@ public final class SyncEngine {
 							applies.add(new Apply(side, l, prof));
 						}
 					}
-					case FULL, PUSH_ONLY -> {
+					case START, FULL, PUSH_ONLY -> {
 						if (prof == null) {
 							if (l.value() != null) {
 								puts.add(new Put(l.id(), l.value(), localAt, device));
@@ -149,15 +164,25 @@ public final class SyncEngine {
 							r.unchanged++;
 							continue;
 						}
-						boolean localChanged = l.value() != null && base != null && !base.value().same(l.value());
+						// the game's own value for an applied one (held) is no change of this instance's
+						boolean held = base != null && base.held() != null && l.value() != null && base.held().same(l.value());
+						boolean localChanged = l.value() != null && base != null && !base.value().same(l.value()) && !held;
 						boolean profNewer = base == null || base.seen() == null || prof.changed() == null || prof.changed().isAfter(base.seen());
-						if (localChanged && !profNewer) {
+						if (held) {
+							if (mode == Mode.START && prof.value().same(base.value())) {
+								applies.add(new Apply(side, l, prof));  // a new start: maybe the game can use it now
+							} else if (profNewer && mode != Mode.PUSH_ONLY) {
+								applies.add(new Apply(side, l, prof));
+							} else {
+								r.unchanged++;
+							}
+						} else if (localChanged && !profNewer) {
 							// changed here after the last sync, and the profile still has what was seen then
 							Instant at = prof.changed() != null && !localAt.isAfter(prof.changed()) ? prof.changed().plusMillis(1) : localAt;
 							puts.add(new Put(l.id(), l.value(), at, device));
 						} else if (localChanged && prof.changed() != null && !localAt.isBefore(prof.changed())) {
 							puts.add(new Put(l.id(), l.value(), localAt, device));  // both changed: this instance's change is newer
-						} else if (profNewer && mode == Mode.FULL) {
+						} else if (profNewer && mode != Mode.PUSH_ONLY) {
 							applies.add(new Apply(side, l, prof));
 						}
 					}
@@ -201,6 +226,7 @@ public final class SyncEngine {
 					continue;
 				}
 				state.synced.put(a.local.id(), new InstanceState.Base(a.entry.value(), a.entry.changed()));
+				r.appliedIds.add(a.local.id());
 				r.applied.add(a.local.id() + ": " + (a.local.value() == null ? "(none)" : a.local.value().display()) + " -> "
 						+ a.entry.value().display() + " (from " + nameOf(a.entry) + ")");
 			}
@@ -238,6 +264,25 @@ public final class SyncEngine {
 				Profile.Entry w = winners.get(put.id);
 				r.lost.add(put.id + ": " + put.value.display() + " lost to the newer " + (w == null ? "value" : w.value().display())
 						+ " from " + (w == null ? "another instance" : nameOf(w)));
+			}
+		}
+	}
+
+	/**
+	 * After the game took applied values in (read again from a fresh side, after the game saved them): an applied value
+	 * the game turned into something else is held ({@link InstanceState.Base#held}), so it isn't put into the profile as
+	 * this instance's change. {@code ids} = what was applied ({@link Result#appliedIds}).
+	 */
+	public static void noteHeld(InstanceState state, List<? extends LocalSettings> sides, java.util.Collection<String> ids, Result r) {
+		for (LocalSettings side : sides) {
+			for (LocalSettings.Local l : side.list()) {
+				InstanceState.Base base = state.synced.get(l.id());
+				if (!ids.contains(l.id()) || base == null || l.value() == null || base.value().same(l.value())) {
+					continue;
+				}
+				state.synced.put(l.id(), base.withHeld(l.value()));
+				r.held.add(l.id() + ": " + base.value().display() + " became " + l.value().display()
+						+ " here (the game couldn't use it); kept on this PC, not put into the profile");
 			}
 		}
 	}

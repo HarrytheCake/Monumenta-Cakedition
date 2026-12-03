@@ -43,15 +43,16 @@ public final class SharedSettingsClient {
 				return;  // still loading resources: a language change would reload them twice
 			}
 			started = true;
-			if (EarlyStart.ranAt() == null) {
+			boolean late = EarlyStart.ranAt() == null;
+			if (late) {
 				EarlyStart.late();  // no early hook ran (the Options mixin didn't apply): the sync below is the start sync
 			}
 			if (SharedSettings.enabled()) {
-				Path options = mc.gameDirectory.toPath().resolve("options.txt");
-				if (!Files.exists(options)) {
-					mc.options.save();
-				}
-				SharedSettings.sync(SyncEngine.Mode.FULL, sides(mc, true, SharedSettings.optionsTimeAtStart()), "start (key bindings, live)");
+				// options.txt as the game has it now: values it couldn't use (GUI scale too big for the window) show up
+				saveKeepingTime(mc);
+				SharedSettings.afterGameLoaded();
+				SharedSettings.sync(late ? SyncEngine.Mode.START : SyncEngine.Mode.FULL, sides(mc, true, SharedSettings.optionsTimeAtStart()),
+						"start (key bindings, live)");
 			}
 		}
 		if (SharedSettings.takePullRequest()) {
@@ -123,6 +124,28 @@ public final class SharedSettingsClient {
 		return new KeySettings(new SharedKeyAccess(mc), SharedSettings.keyAliases(), changedAt);
 	}
 
+	/**
+	 * Saves options.txt but keeps its time: the save only shows what the game read (no change of the player's), and a
+	 * newer time would let unsynced older edits beat newer profile values.
+	 */
+	private static void saveKeepingTime(Minecraft mc) {
+		Path options = mc.gameDirectory.toPath().resolve("options.txt");
+		java.nio.file.attribute.FileTime before = null;
+		try {
+			before = Files.exists(options) ? Files.getLastModifiedTime(options) : null;
+		} catch (IOException ignored) {
+			// no time to keep
+		}
+		mc.options.save();
+		if (before != null) {
+			try {
+				Files.setLastModifiedTime(options, before);
+			} catch (IOException ignored) {
+				// the save's own time stays
+			}
+		}
+	}
+
 	/** options.txt's time now (after a save it is "now"): when key bindings changed here at the latest. */
 	private static Instant optionsTime(Minecraft mc) {
 		try {
@@ -148,6 +171,7 @@ public final class SharedSettingsClient {
 		int gui = o.guiScale().get();
 		String lang = o.languageCode;
 		o.load();
+		o.save();  // the file as the game took it (a value it clamped shows up for SyncEngine.noteHeld)
 		KeyMapping.resetMapping();
 		if (o.guiScale().get() != gui) {
 			mc.resizeDisplay();

@@ -10,7 +10,14 @@ Reference for everything built: `AGENTS.md` "Shared settings". This file is for 
 |---|---|
 | **S1 core** | **Done** (`4fbb1d1`), 66 core tests PASS (41 old + 25 shared) |
 | **S2 Fabric 1.20.4** | **Built** (`c7a6604` + the commit after it): key bindings, start/pull/exit syncs, page, commands, lang, self-test `shared`. Full six-target build OK. **Dev-client self-tests all PASS** (shared A/B, modes 1, world, commands, list) |
-| S3 to S5 | not started (S3 = Forge in the kit + new targets + early hooks, on the author's go) |
+| **S3** | **In progress** (author's go 2026-12-03). Done: kit Forge + 1.20.1 (`35a6f96`), Forge 1.20.1 + Fabric 1.20.1 build, early start in the Options constructor (all loaders), NeoForge 1.20.4 exit sync, per-version vanilla maps. Next: CakeCloud's clamp bug, shared code on 1.21.1/26.1.2, Fabric 1.21.11, self-tests (Fabric 1.20.4 again, Forge 1.20.1, NeoForge 1.21.1, cross-version). See "S3 work log" below |
+| S4, S5 | not started |
+
+## S3 work log (2026-12-03)
+
+- `35a6f96`: kit Forge (`cake-forge.gradle`, ModDevGradle `legacyforge`; `cake-common` in MCP vanilla mode for 1.20.1), `versions/1.20.1.properties`; cakeconfighub `1.20.1/{common,fabric,forge}`; core `EarlyStart` (Fabric preLaunch → else common `OptionsMixin` before options.txt is read (before mod construction on Forge/NeoForge, checked in each version's Minecraft constructor) → else first-tick fallback `EarlyStart.late`); NeoForge 1.20.4 `GameShuttingDownEvent` exit sync; NeoForge/Forge platforms read `LoadingModList` before `ModList` exists; NeoForge 26.1.2 now finds mod-jar asset folders; vanilla maps per version + `VanillaMapsTest` (68 core tests PASS). Seven targets build.
+
+- **CakeCloud's clamp bug** (two-PC test, 2026-12-03: GUI scale 3 from the profile was clamped to 2 in a small window and put back as this instance's change, overwriting 3 everywhere): fixed. `InstanceState.Base.held` = the value the game turned an applied value into here; `SyncEngine.noteHeld` marks it once the game has the value (first tick after the start run: options.txt saved with its old time kept, then `SharedSettings.afterGameLoaded`; after a live apply: `reloadVanilla` saves options.txt after `Options.load()`, `SharedSettings.sync` re-reads). A held value is no change of this instance's (never pushed, Pull/exit leave it); new mode `START` (the start run) tries the profile's value again each start; a newer profile value still arrives; a real change (another value) still goes in. Sync log line `held …`. Limit: a mod (not vanilla) that clamps in memory without rewriting its file is only seen when it saves. Tests `SyncEngineTest.aValueTheGameChangedOnApplyIsHeldNotPutIn`, `aHeldValueYieldsToANewerProfileValueAndSurvivesTheStateFile` (70 core tests PASS).
 
 ## Commits on this branch
 
