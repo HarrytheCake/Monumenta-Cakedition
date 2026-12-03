@@ -8,6 +8,7 @@ import io.github.harrythecake.cakeconfighub.shared.Profile;
 import io.github.harrythecake.cakeconfighub.shared.ProfileException;
 import io.github.harrythecake.cakeconfighub.shared.SharedDirs;
 import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
+import io.github.harrythecake.cakeconfighub.shared.SharedText;
 import io.github.harrythecake.cakeconfighub.shared.Storage;
 import io.github.harrythecake.cakeconfighub.shared.Storages;
 import io.github.harrythecake.cakeconfighub.shared.SyncEngine;
@@ -188,7 +189,8 @@ final class SharedSelfTest {
 			check("sensitivity 5 didn't fit: kept its own", mc.options.sensitivity().get() <= 1
 					&& r.notFit.stream().anyMatch(l -> l.startsWith("minecraft:mouseSensitivity")), mc.options.sensitivity().get());
 			String log = String.join("\n", SharedSettings.logTail(200));
-			check("sync log says why", log.contains("doesn't fit here"), "");
+			check("sync log says why (" + SharedText.language() + ")", !r.notFit.isEmpty()
+					&& r.notFit.stream().allMatch(log::contains), r.notFit);
 			// "another instance" changes key.chat; the API's requestPull brings it at the next tick
 			pullAt = Instant.now().plusSeconds(2);
 			storage().update(PROFILE, pr -> pr.put("minecraft:key.chat", new Profile.Entry(Value.key("key.keyboard.y", List.of()), pullAt,
@@ -199,6 +201,8 @@ final class SharedSelfTest {
 			List<Component> status = SharedCommands.status();
 			String all = status.stream().map(Component::getString).reduce("", (a, b) -> a + " | " + b);
 			check("status names the profile", status.size() > 2 && all.contains(PROFILE), all);
+			check("status in the game's language (" + SharedText.language() + ")",
+					all.contains(SharedText.tr("cakeconfighub.log.status.storage", "").trim()), all);
 			page = new SharedSettingsScreen(mc.screen);
 			mc.setScreen(page);
 		} else if (ticks == 25) {

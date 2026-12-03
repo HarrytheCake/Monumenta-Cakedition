@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.harrythecake.cakeconfighub.platform.Services;
 import io.github.harrythecake.cakeconfighub.shared.KeySettings;
 import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
+import io.github.harrythecake.cakeconfighub.shared.SharedText;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
@@ -76,14 +77,14 @@ public final class SharedKeyAccess implements KeySettings.KeyAccess {
 					m.getReturnType().getMethod("set" + cap, boolean.class);
 				}
 				amecsBound = m;
-				SharedSettings.log("key bindings: modifiers through Amecs (" + api[0] + ")");
+				SharedSettings.log(SharedText.tr("cakeconfighub.log.amecs", api[0]));
 				return;
 			} catch (ReflectiveOperationException | LinkageError e) {
 				// try the next API
 			}
 		}
 		amecsBroken = true;
-		SharedSettings.log("problem: Amecs is installed but its key modifier API wasn't found; key bindings aren't shared in this instance");
+		SharedSettings.log(SharedText.tr("cakeconfighub.log.amecsMissing"));
 	}
 
 	@Override
@@ -140,13 +141,13 @@ public final class SharedKeyAccess implements KeySettings.KeyAccess {
 			}
 		}
 		if (mapping == null) {
-			return "this instance has no key binding " + name;
+			return SharedText.tr("cakeconfighub.log.fit.noBindingNamed", name);
 		}
 		InputConstants.Key k;
 		try {
 			k = InputConstants.getKey(key);
 		} catch (IllegalArgumentException e) {
-			return "there is no key " + key + " here";
+			return SharedText.tr("cakeconfighub.log.fit.noKey", key);
 		}
 		if (nativeModifiers != null) {
 			nativeModifiers.set(mapping, k, modifiers);
@@ -160,10 +161,10 @@ public final class SharedKeyAccess implements KeySettings.KeyAccess {
 					amecsBound.getReturnType().getMethod("set" + cap, boolean.class).invoke(combo, modifiers.contains(mod));
 				}
 			} catch (ReflectiveOperationException | RuntimeException e) {
-				return "Amecs didn't take the modifiers (" + e + ")";
+				return SharedText.tr("cakeconfighub.log.fit.amecsRefused", e);
 			}
 		} else if (!modifiers.isEmpty()) {
-			return "this instance can't set modifier keys";
+			return SharedText.tr("cakeconfighub.log.fit.cantModify");
 		}
 		mapping.setKey(k);
 		return null;

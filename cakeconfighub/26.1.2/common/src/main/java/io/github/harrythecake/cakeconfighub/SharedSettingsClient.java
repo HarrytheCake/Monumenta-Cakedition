@@ -6,6 +6,7 @@ import io.github.harrythecake.cakeconfighub.shared.KeySettings;
 import io.github.harrythecake.cakeconfighub.shared.LocalSettings;
 import io.github.harrythecake.cakeconfighub.shared.MapSettings;
 import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
+import io.github.harrythecake.cakeconfighub.shared.SharedText;
 import io.github.harrythecake.cakeconfighub.shared.Storages;
 import io.github.harrythecake.cakeconfighub.shared.SyncEngine;
 import net.minecraft.client.KeyMapping;
@@ -37,6 +38,14 @@ public final class SharedSettingsClient {
 	}
 
 	/** Every client tick: the first sync once the game has loaded, then any Pull asked for through the API. */
+	static {
+		// the sync log and status follow the running game's language (a joined profile can change it live)
+		SharedText.setLanguage(() -> {
+			Minecraft mc = Minecraft.getInstance();
+			return mc == null || mc.getLanguageManager() == null ? null : mc.getLanguageManager().getSelected();
+		});
+	}
+
 	public static void tick(Minecraft mc) {
 		if (!started) {
 			if (mc.getOverlay() != null) {
@@ -64,7 +73,7 @@ public final class SharedSettingsClient {
 	public static void noTick() {
 		if (!keysWithoutTickLogged && SharedSettings.enabled()) {
 			keysWithoutTickLogged = true;
-			SharedSettings.log("no Fabric API: key bindings aren't shared in this instance (vanilla options and mods' settings are, at start)");
+			SharedSettings.log(SharedText.tr("cakeconfighub.log.noFabricApi"));
 		}
 	}
 
@@ -83,7 +92,7 @@ public final class SharedSettingsClient {
 			mc.options.save();
 			SharedSettings.sync(SyncEngine.Mode.PUSH_ONLY, sides(mc, false, optionsTime(mc)), "exit");
 		} catch (RuntimeException e) {
-			SharedSettings.log("problem: exit sync failed: " + e);
+			SharedSettings.log(SharedText.tr("cakeconfighub.log.exitFailed", e));
 		}
 	}
 

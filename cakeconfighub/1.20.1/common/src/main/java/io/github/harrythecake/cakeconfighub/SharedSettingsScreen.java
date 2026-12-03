@@ -9,6 +9,7 @@ import io.github.harrythecake.cakeconfighub.shared.Profile;
 import io.github.harrythecake.cakeconfighub.shared.ProfileException;
 import io.github.harrythecake.cakeconfighub.shared.SharedDirs;
 import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
+import io.github.harrythecake.cakeconfighub.shared.SharedText;
 import io.github.harrythecake.cakeconfighub.shared.Storage;
 import io.github.harrythecake.cakeconfighub.shared.Storages;
 import io.github.harrythecake.cakeconfighub.shared.SyncEngine;
@@ -483,7 +484,7 @@ public final class SharedSettingsScreen extends Screen {
 		pickPath(() -> TinyFileDialogs.tinyfd_selectFolderDialog(Component.translatable("cakeconfighub.shared.folder.title").getString(), start), p -> {
 			SharedSettings.state().folder = p;
 			SharedSettings.saveState();
-			SharedSettings.log("Cake folder picked: " + p);
+			SharedSettings.log(SharedText.tr("cakeconfighub.log.folderPicked", p));
 			picked = null;
 		});
 	}
@@ -534,7 +535,7 @@ public final class SharedSettingsScreen extends Screen {
 			try {
 				chosen = dialog.get();
 			} catch (Throwable e) {
-				SharedSettings.log("problem: the file window didn't open: " + e);
+				SharedSettings.log(SharedText.tr("cakeconfighub.log.fileWindow", e));
 			}
 			String result = chosen;
 			mc.execute(() -> {
@@ -665,7 +666,7 @@ public final class SharedSettingsScreen extends Screen {
 				int first = Math.max(0, max - scroll);
 				for (int i = 0; i < lines && first + i < logLines.size(); i++) {
 					String l = logLines.get(first + i);
-					g.drawString(font, font.plainSubstrByWidth(l, width - 20), 10, listTop() + i * 10, l.contains("problem") ? 0xFF8080 : 0xD0D0D0);
+					g.drawString(font, font.plainSubstrByWidth(l, width - 20), 10, listTop() + i * 10, isProblem(l) ? 0xFF8080 : 0xD0D0D0);
 				}
 			}
 		}
@@ -739,5 +740,10 @@ public final class SharedSettingsScreen extends Screen {
 		scroll = 0;
 		refresh();
 		rebuildWidgets();
+	}
+
+	/** A sync-log line about a problem (shown red); lines keep the language they were written in. */
+	private static boolean isProblem(String line) {
+		return line.contains("problem") || line.contains(SharedText.tr("cakeconfighub.log.problemWord"));
 	}
 }

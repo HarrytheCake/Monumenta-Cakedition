@@ -58,28 +58,29 @@ public final class SyncEngine {
 		public boolean restartNeeded;
 		public String profile;
 
-		/** "3 applied from Main, 1 put into Main, 1 kept here (doesn't fit)". */
+		/** "3 applied from Main, 1 put into Main, 1 kept here (doesn't fit)", in the game's language (SharedText). */
 		public String summary() {
 			List<String> parts = new ArrayList<>();
 			if (!applied.isEmpty()) {
-				parts.add(applied.size() + " applied from " + profile);
+				parts.add(SharedText.tr("cakeconfighub.log.summary.applied", applied.size(), profile));
 			}
 			if (!pushed.isEmpty()) {
-				parts.add(pushed.size() + " put into " + profile);
+				parts.add(SharedText.tr("cakeconfighub.log.summary.pushed", pushed.size(), profile));
 			}
 			if (!notFit.isEmpty()) {
-				parts.add(notFit.size() + " kept here (doesn't fit)");
+				parts.add(SharedText.tr("cakeconfighub.log.summary.notFit", notFit.size()));
 			}
 			if (!lost.isEmpty()) {
-				parts.add(lost.size() + " newer in " + profile);
+				parts.add(SharedText.tr("cakeconfighub.log.summary.lost", lost.size(), profile));
 			}
 			if (!held.isEmpty()) {
-				parts.add(held.size() + " changed by the game here (not put in)");
+				parts.add(SharedText.tr("cakeconfighub.log.summary.held", held.size()));
 			}
 			if (!problems.isEmpty()) {
-				parts.add(problems.size() + " problem(s)");
+				parts.add(SharedText.tr("cakeconfighub.log.summary.problems", problems.size()));
 			}
-			return parts.isEmpty() ? "nothing to do with " + profile : String.join(", ", parts);
+			return parts.isEmpty() ? SharedText.tr("cakeconfighub.log.summary.nothing", profile)
+					: String.join(SharedText.tr("cakeconfighub.log.summary.separator"), parts);
 		}
 
 		public void addAll(Result r) {
@@ -117,7 +118,7 @@ public final class SyncEngine {
 			return r;
 		}
 		if (profile == null) {
-			r.problems.add("there is no profile \"" + state.profile + "\" in " + storage.describe());
+			r.problems.add(SharedText.tr("cakeconfighub.log.noProfileIn", state.profile, storage.describe()));
 			return r;
 		}
 		r.profile = profile.name;
@@ -208,8 +209,8 @@ public final class SyncEngine {
 				if (why == null) {
 					done.add(a);
 				} else {
-					r.notFit.add(a.local.id() + ": " + a.entry.value().display() + " from " + nameOf(a.entry) + " doesn't fit here (" + why
-							+ "); kept " + (a.local.value() == null ? "(none)" : a.local.value().display()));
+					r.notFit.add(SharedText.tr("cakeconfighub.log.item.notFit", a.local.id(), a.entry.value().display(), nameOf(a.entry), why,
+							display(a.local.value())));
 					if (a.local.value() != null) {
 						// keep our own and don't try again until the profile's entry changes
 						state.synced.put(a.local.id(), new InstanceState.Base(a.local.value(), a.entry.changed()));
@@ -222,13 +223,13 @@ public final class SyncEngine {
 			for (Apply a : done) {
 				String failed = f.failed().get(a.local.id());
 				if (failed != null) {
-					r.problems.add(a.local.id() + ": not saved (" + failed + ")");
+					r.problems.add(SharedText.tr("cakeconfighub.log.item.notSaved", a.local.id(), failed));
 					continue;
 				}
 				state.synced.put(a.local.id(), new InstanceState.Base(a.entry.value(), a.entry.changed()));
 				r.appliedIds.add(a.local.id());
-				r.applied.add(a.local.id() + ": " + (a.local.value() == null ? "(none)" : a.local.value().display()) + " -> "
-						+ a.entry.value().display() + " (from " + nameOf(a.entry) + ")");
+				r.applied.add(SharedText.tr("cakeconfighub.log.item.applied", a.local.id(), display(a.local.value()), a.entry.value().display(),
+						nameOf(a.entry)));
 			}
 		}
 	}
@@ -253,17 +254,18 @@ public final class SyncEngine {
 				}
 			});
 		} catch (ProfileException e) {
-			r.problems.add("not put into the profile: " + e.getMessage());
+			r.problems.add(SharedText.tr("cakeconfighub.log.item.notPut", e.getMessage()));
 			return;
 		}
 		for (Put put : puts) {
 			if (Boolean.TRUE.equals(won.get(put.id))) {
 				state.synced.put(put.id, new InstanceState.Base(put.value, put.at));
-				r.pushed.add(put.id + ": " + put.value.display());
+				r.pushed.add(SharedText.tr("cakeconfighub.log.item.pushed", put.id, put.value.display()));
 			} else {
 				Profile.Entry w = winners.get(put.id);
-				r.lost.add(put.id + ": " + put.value.display() + " lost to the newer " + (w == null ? "value" : w.value().display())
-						+ " from " + (w == null ? "another instance" : nameOf(w)));
+				r.lost.add(SharedText.tr("cakeconfighub.log.item.lost", put.id, put.value.display(),
+						w == null ? SharedText.tr("cakeconfighub.log.item.value") : w.value().display(),
+						w == null ? SharedText.tr("cakeconfighub.log.anotherInstance") : nameOf(w)));
 			}
 		}
 	}
@@ -281,14 +283,17 @@ public final class SyncEngine {
 					continue;
 				}
 				state.synced.put(l.id(), base.withHeld(l.value()));
-				r.held.add(l.id() + ": " + base.value().display() + " became " + l.value().display()
-						+ " here (the game couldn't use it); kept on this PC, not put into the profile");
+				r.held.add(SharedText.tr("cakeconfighub.log.item.held", l.id(), base.value().display(), l.value().display()));
 			}
 		}
 	}
 
 	private static String nameOf(Profile.Entry e) {
-		return e.by() == null || e.by().isBlank() ? "another instance" : e.by();
+		return e.by() == null || e.by().isBlank() ? SharedText.tr("cakeconfighub.log.anotherInstance") : e.by();
+	}
+
+	private static String display(Value v) {
+		return v == null ? SharedText.tr("cakeconfighub.log.item.none") : v.display();
 	}
 
 	private static boolean same(Instant a, Instant b) {

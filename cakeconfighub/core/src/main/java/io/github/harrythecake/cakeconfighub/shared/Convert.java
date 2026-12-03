@@ -50,19 +50,19 @@ public final class Convert {
 		switch (o.kind) {
 			case BOOL -> {
 				if (v.type() != Value.Type.BOOL) {
-					return Fit.no("it is " + v.type().id() + ", here it is true/false");
+					return Fit.no(SharedText.tr("cakeconfighub.log.fit.bool", v.type().id()));
 				}
 				typed = v.asBool();
 			}
 			case INT, FLOAT -> {
 				if (v.type() != Value.Type.NUMBER) {
-					return Fit.no("it is " + v.type().id() + ", here it is a number");
+					return Fit.no(SharedText.tr("cakeconfighub.log.fit.number", v.type().id()));
 				}
 				double x = (v.asNumber() - sh.offset()) / sh.scale();
 				if (o.kind == ConfigMap.Kind.INT) {
 					double r = Math.rint(x);
 					if (Math.abs(x - r) > 1e-6) {
-						return Fit.no(v.display() + " isn't a whole number here");
+						return Fit.no(SharedText.tr("cakeconfighub.log.fit.whole", v.display()));
 					}
 					typed = (long) r;
 				} else {
@@ -71,13 +71,13 @@ public final class Convert {
 			}
 			case STRING -> {
 				if (v.type() != Value.Type.TEXT) {
-					return Fit.no("it is " + v.type().id() + ", here it is a text");
+					return Fit.no(SharedText.tr("cakeconfighub.log.fit.text", v.type().id()));
 				}
 				typed = v.asText();
 			}
 			case COLOUR -> {
 				if (v.type() != Value.Type.COLOUR) {
-					return Fit.no("it is " + v.type().id() + ", here it is a colour");
+					return Fit.no(SharedText.tr("cakeconfighub.log.fit.colour", v.type().id()));
 				}
 				typed = o.alpha ? v.argb() : v.argb() & 0xFFFFFF;
 			}
@@ -90,16 +90,16 @@ public final class Convert {
 					}
 				}
 				if (typed == null) {
-					return Fit.no(v.display() + " isn't one of this version's choices");
+					return Fit.no(SharedText.tr("cakeconfighub.log.fit.choice", v.display()));
 				}
 			}
 			default -> {
-				return Fit.no("unknown kind");
+				return Fit.no(SharedText.tr("cakeconfighub.log.fit.kind"));
 			}
 		}
 		if (!o.allows(typed)) {
-			return Fit.no(v.display() + " is outside this version's range"
-					+ (o.min != null || o.max != null ? " (" + range(o) + ")" : ""));
+			return Fit.no(o.min != null || o.max != null ? SharedText.tr("cakeconfighub.log.fit.rangeOf", v.display(), range(o))
+					: SharedText.tr("cakeconfighub.log.fit.range", v.display()));
 		}
 		return new Fit(typed, null);
 	}

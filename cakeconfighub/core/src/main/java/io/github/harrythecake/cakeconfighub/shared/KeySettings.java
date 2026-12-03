@@ -79,16 +79,15 @@ public final class KeySettings implements LocalSettings {
 		}
 		String name = names.get(id);
 		if (name == null) {
-			return "this instance has no such key binding";
+			return SharedText.tr("cakeconfighub.log.fit.noBinding");
 		}
 		if (value.type() != Value.Type.KEY) {
-			return "it is " + value.type().id() + ", here it is a key";
+			return SharedText.tr("cakeconfighub.log.fit.key", value.type().id());
 		}
 		Value.Key k = value.asKey();
 		if (k.modifiers().size() > access.maxModifiers()) {
-			return value.display() + " needs " + (access.maxModifiers() == 0
-					? "modifier keys, which this instance can't set (no Amecs); kept its own"
-					: "more modifier keys than this instance allows (" + access.maxModifiers() + "); kept its own");
+			return access.maxModifiers() == 0 ? SharedText.tr("cakeconfighub.log.fit.noModifiers", value.display())
+					: SharedText.tr("cakeconfighub.log.fit.tooManyModifiers", value.display(), access.maxModifiers());
 		}
 		String why = access.set(name, k.key(), k.modifiers());
 		if (why == null) {

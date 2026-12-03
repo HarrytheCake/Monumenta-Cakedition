@@ -66,7 +66,7 @@ public final class SharedSettings {
 		if (state == null) {
 			List<String> problems = new ArrayList<>();
 			state = InstanceState.read(stateFile(), problems);
-			problems.forEach(p -> log("problem: " + p));
+			problems.forEach(p -> log(SharedText.tr("cakeconfighub.log.problem", p)));
 		}
 		return state;
 	}
@@ -79,7 +79,7 @@ public final class SharedSettings {
 		try {
 			state().write(stateFile());
 		} catch (IOException e) {
-			log("problem: can't write " + stateFile().getFileName() + ": " + e.getMessage());
+			log(SharedText.tr("cakeconfighub.log.cantWrite", stateFile().getFileName(), e.getMessage()));
 		}
 	}
 
@@ -188,7 +188,7 @@ public final class SharedSettings {
 			SyncEngine.Result r = sync(SyncEngine.Mode.START, List.of(files(null)), "start");
 			appliedAtStart.addAll(r.appliedIds);
 		} catch (RuntimeException e) {
-			log("problem: shared settings at start failed: " + e);
+			log(SharedText.tr("cakeconfighub.log.startFailed", e));
 		}
 	}
 
@@ -218,10 +218,10 @@ public final class SharedSettings {
 			appliedAtStart.clear();
 			if (!r.held.isEmpty()) {
 				saveState();
-				r.held.forEach(l -> log("  held " + l));
+				r.held.forEach(l -> log(SharedText.tr("cakeconfighub.log.line.held", l)));
 			}
 		} catch (RuntimeException e) {
-			log("problem: checking the values applied at start failed: " + e);
+			log(SharedText.tr("cakeconfighub.log.heldFailed", e));
 		}
 	}
 
@@ -236,7 +236,7 @@ public final class SharedSettings {
 			if (!enabled() && mode != SyncEngine.Mode.JOIN_PUT && mode != SyncEngine.Mode.JOIN_USE) {
 				r = new SyncEngine.Result();
 				r.profile = state().profile;
-				r.problems.add("shared settings are off in this instance");
+				r.problems.add(SharedText.tr("cakeconfighub.log.offHere"));
 				return r;
 			}
 			r = SyncEngine.run(mode, storage(), state(), sides, Instant.now(), by());
@@ -266,7 +266,7 @@ public final class SharedSettings {
 			Storage st = storage();
 			if (st.read(profile) == null) {
 				if (use) {
-					throw new ProfileException("there is no profile \"" + profile + "\"");
+					throw new ProfileException(SharedText.tr("cakeconfighub.log.noProfile", profile));
 				}
 				st.create(new Profile(profile));
 			}
@@ -274,7 +274,7 @@ public final class SharedSettings {
 		} catch (IOException e) {
 			SyncEngine.Result r = new SyncEngine.Result();
 			r.profile = profile;
-			r.problems.add("not joined: " + e.getMessage());
+			r.problems.add(SharedText.tr("cakeconfighub.log.notJoined", e.getMessage()));
 			logResult("join", r);
 			return r;
 		}
@@ -283,7 +283,7 @@ public final class SharedSettings {
 		s.joinedAs = use ? "use" : "put";
 		s.joinedAt = J5.ms(Instant.now());
 		s.synced.clear();
-		log("joined " + profile + " (" + (use ? "use the profile's settings here" : "put this instance's settings into the profile") + ")");
+		log(SharedText.tr(use ? "cakeconfighub.log.joined.use" : "cakeconfighub.log.joined.put", profile));
 		return sync(use ? SyncEngine.Mode.JOIN_USE : SyncEngine.Mode.JOIN_PUT, sides, "join");
 	}
 
@@ -292,7 +292,7 @@ public final class SharedSettings {
 		state().enabled = false;
 		state().synced.clear();
 		saveState();
-		log("shared settings turned off in this instance (its values stay as they are)");
+		log(SharedText.tr("cakeconfighub.log.left"));
 	}
 
 	/**
@@ -306,8 +306,7 @@ public final class SharedSettings {
 			state().synced.clear();
 			saveState();
 		}
-		log("restored the backup from " + LOG_TIME.format(b.made()) + " (" + b.reason() + "), " + done.size()
-				+ " file(s); shared settings are off here until joined again");
+		log(SharedText.tr("cakeconfighub.log.restored", LOG_TIME.format(b.made()), b.reason(), done.size()));
 		return done;
 	}
 
@@ -315,7 +314,7 @@ public final class SharedSettings {
 
 	public static synchronized void createProfile(String name) throws ProfileException {
 		storage().create(new Profile(name));
-		log("profile " + name + " made");
+		log(SharedText.tr("cakeconfighub.log.profile.made", name));
 	}
 
 	public static synchronized void renameProfile(String from, String to) throws ProfileException {
@@ -324,19 +323,19 @@ public final class SharedSettings {
 			state().profile = to;
 			saveState();
 		}
-		log("profile " + from + " renamed to " + to);
+		log(SharedText.tr("cakeconfighub.log.profile.renamed", from, to));
 	}
 
 	public static synchronized void duplicateProfile(String from, String to) throws ProfileException {
 		Storage st = storage();
 		Profile p = st.read(from);
 		if (p == null) {
-			throw new ProfileException("there is no profile \"" + from + "\"");
+			throw new ProfileException(SharedText.tr("cakeconfighub.log.noProfile", from));
 		}
 		Profile copy = p.copy();
 		copy.name = to;
 		st.create(copy);
-		log("profile " + from + " copied as " + to);
+		log(SharedText.tr("cakeconfighub.log.profile.copied", from, to));
 	}
 
 	public static synchronized void deleteProfile(String name) throws ProfileException {
@@ -344,12 +343,12 @@ public final class SharedSettings {
 			leave();
 		}
 		storage().delete(name);
-		log("profile " + name + " deleted");
+		log(SharedText.tr("cakeconfighub.log.profile.deleted", name));
 	}
 
 	public static synchronized void setGroup(Group g, boolean on) throws ProfileException {
 		storage().update(state().profile, p -> p.groups.put(g, on));
-		log("group " + g.id() + " " + (on ? "on" : "off") + " in " + state().profile);
+		log(SharedText.tr(on ? "cakeconfighub.log.group.on" : "cakeconfighub.log.group.off", g.id(), state().profile));
 	}
 
 	/** Marks a setting device-only (true), shared (false) or back to its default (null) in the profile. */
@@ -376,10 +375,10 @@ public final class SharedSettings {
 	public static synchronized void exportProfile(String name, Path to) throws IOException {
 		Profile p = storage().read(name);
 		if (p == null) {
-			throw new ProfileException("there is no profile \"" + name + "\"");
+			throw new ProfileException(SharedText.tr("cakeconfighub.log.noProfile", name));
 		}
 		J5.writeAtomically(to, ProfileTransfer.export(p, deviceByDefault()));
-		log("profile " + name + " exported (" + p.settings.size() + " setting(s) before leaving out device-only ones)");
+		log(SharedText.tr("cakeconfighub.log.profile.exported", name, p.settings.size()));
 	}
 
 	/** Imports a profile file as a new profile (a free name); returns its name. */
@@ -388,7 +387,7 @@ public final class SharedSettings {
 		Storage st = storage();
 		p.name = ProfileTransfer.freeName(p.name, st.list());
 		st.create(p);
-		log("profile " + p.name + " imported (" + p.settings.size() + " setting(s))");
+		log(SharedText.tr("cakeconfighub.log.profile.imported", p.name, p.settings.size()));
 		return p.name;
 	}
 
@@ -399,73 +398,77 @@ public final class SharedSettings {
 		InstanceState s = state();
 		List<String> out = new ArrayList<>();
 		if (!s.enabled) {
-			out.add("off in this instance");
+			out.add(SharedText.tr("cakeconfighub.log.status.off"));
 		} else {
-			out.add("on: profile " + s.profile + " (" + (s.joinedAs.equals("put") ? "joined putting this instance's settings in" : "joined using the profile's settings") + ")");
+			out.add(SharedText.tr(s.joinedAs.equals("put") ? "cakeconfighub.log.status.on.put" : "cakeconfighub.log.status.on.use", s.profile));
 		}
 		try {
 			Storage st = storage();
-			out.add("storage: " + st.describe());
+			out.add(SharedText.tr("cakeconfighub.log.status.storage", st.describe()));
 			if (s.enabled) {
 				Profile p = st.read(s.profile);
 				if (p == null) {
-					out.add("the profile is missing");
+					out.add(SharedText.tr("cakeconfighub.log.status.missing"));
 				} else {
 					Profile.Entry newest = p.newest(st.deviceId());
-					out.add(p.settings.size() + " shared setting(s)" + (newest == null || newest.changed() == null ? ""
-							: "; last changed in " + (newest.by() == null ? "another instance" : newest.by()) + " " + ago(newest.changed())));
+					out.add(newest == null || newest.changed() == null ? SharedText.tr("cakeconfighub.log.status.count", p.settings.size())
+							: SharedText.tr("cakeconfighub.log.status.countChanged", p.settings.size(),
+									newest.by() == null ? SharedText.tr("cakeconfighub.log.anotherInstance") : newest.by(), ago(newest.changed())));
 				}
 			}
 		} catch (ProfileException e) {
-			out.add("storage problem: " + e.getMessage());
+			out.add(SharedText.tr("cakeconfighub.log.status.storageProblem", e.getMessage()));
 		}
 		if (s.lastSync != null) {
-			out.add("last sync " + ago(s.lastSync) + ": " + s.lastSummary);
+			out.add(SharedText.tr("cakeconfighub.log.status.lastSync", ago(s.lastSync), s.lastSummary));
 		}
 		if (!s.pins.isEmpty()) {
-			out.add(s.pins.size() + " pinned (this instance only)");
+			out.add(SharedText.tr("cakeconfighub.log.status.pinned", s.pins.size()));
 		}
 		return out;
 	}
 
-	/** "2 h ago", "5 min ago", "just now". */
+	/** "2 h ago", "5 min ago", "just now", in the game's language. */
 	public static String ago(Instant t) {
 		Duration d = Duration.between(t, Instant.now());
 		if (d.isNegative() || d.toSeconds() < 60) {
-			return "just now";
+			return SharedText.tr("cakeconfighub.log.ago.now");
 		}
 		if (d.toMinutes() < 60) {
-			return d.toMinutes() + " min ago";
+			return SharedText.tr("cakeconfighub.log.ago.minutes", d.toMinutes());
 		}
 		if (d.toHours() < 48) {
-			return d.toHours() + " h ago";
+			return SharedText.tr("cakeconfighub.log.ago.hours", d.toHours());
 		}
-		return d.toDays() + " days ago";
+		return SharedText.tr("cakeconfighub.log.ago.days", d.toDays());
 	}
 
 	private static void logResult(String why, SyncEngine.Result r) {
-		log(why + ": " + r.summary() + (r.restartNeeded ? " (some changes take effect after a restart)" : ""));
+		log(SharedText.tr(r.restartNeeded ? "cakeconfighub.log.result.restart" : "cakeconfighub.log.result", SharedText.why(why), r.summary()));
 		for (String l : r.applied) {
-			log("  applied " + l);
+			log(SharedText.tr("cakeconfighub.log.line.applied", l));
 		}
 		for (String l : r.pushed) {
-			log("  put in " + l);
+			log(SharedText.tr("cakeconfighub.log.line.pushed", l));
 		}
 		for (String l : r.notFit) {
-			log("  kept " + l);
+			log(SharedText.tr("cakeconfighub.log.line.kept", l));
 		}
 		for (String l : r.lost) {
-			log("  newer in the profile: " + l);
+			log(SharedText.tr("cakeconfighub.log.line.lost", l));
 		}
 		for (String l : r.held) {
-			log("  held " + l);
+			log(SharedText.tr("cakeconfighub.log.line.held", l));
 		}
 		for (String l : r.problems) {
-			log("  problem: " + l);
+			log(SharedText.tr("cakeconfighub.log.line.problem", l));
 		}
 	}
 
-	/** One line to the sync log ({@code shared-log.txt}, the newest {@value #LOG_LINES} lines) and the game log. */
+	/**
+	 * One line to the sync log ({@code shared-log.txt}, the newest {@value #LOG_LINES} lines) and the game log. Callers
+	 * pass text in the game's language ({@link SharedText#tr}); the file keeps whatever language each line was written in.
+	 */
 	public static synchronized void log(String line) {
 		CakeConfighub.LOGGER.info("CakeConfighub shared settings: {}", line);
 		try {

@@ -52,7 +52,7 @@ public final class EarlyStart {
 		CakeConfighub.LOGGER.warn("CakeConfighub: no early hook ran; pack defaults apply from the next start, shared settings sync live now");
 		ConfigHub.applyPackDefaults();
 		SharedSettings.noteStart();
-		SharedSettings.log("no early hook ran in this game: shared settings synced at the first tick (live)");
+		SharedSettings.log(io.github.harrythecake.cakeconfighub.shared.SharedText.tr("cakeconfighub.log.noEarlyHook"));
 	}
 
 	/** Where the start run happened ("fabric preLaunch", "options", "first tick (no early hook)"), or null before it. */

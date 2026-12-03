@@ -176,11 +176,11 @@ public final class MapSettings implements LocalSettings {
 	public String apply(String id, Value value) {
 		Spec s = specs.get(id);
 		if (s == null) {
-			return "this instance has no such setting";
+			return SharedText.tr("cakeconfighub.log.fit.noSetting");
 		}
 		ConfigFile f = file(s);
 		if (f == null || !f.usable()) {
-			return f == null ? "its file is read by another map" : f.problem;
+			return f == null ? SharedText.tr("cakeconfighub.log.fit.otherMap") : f.problem;
 		}
 		Convert.Fit fit = Convert.fromShared(s.option, value);
 		if (fit.why() != null) {
@@ -189,7 +189,7 @@ public final class MapSettings implements LocalSettings {
 		try {
 			f.write(s.option, fit.typed());
 		} catch (RuntimeException e) {
-			return "can't write it: " + e.getMessage();
+			return SharedText.tr("cakeconfighub.log.fit.cantWrite", e.getMessage());
 		}
 		applied.computeIfAbsent(path(s), p -> new LinkedHashSet<>()).add(id);
 		return null;
