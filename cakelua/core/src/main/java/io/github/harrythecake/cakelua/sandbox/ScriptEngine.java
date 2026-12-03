@@ -59,6 +59,11 @@ public final class ScriptEngine implements AutoCloseable {
 		return new Builder();
 	}
 
+	/** The globals every script pack starts with before any {@link LibraryInstaller} (for the API reference). */
+	public static List<String> baseGlobals() {
+		return SafeLibraries.GLOBALS;
+	}
+
 	/** Add a script pack (not started: call {@link ScriptPack#start()}). Ids are unique. */
 	public ScriptPack add(String id, PackFiles files) {
 		if (!ModulePath.isPackId(id)) throw new IllegalArgumentException("bad script pack id: " + id);

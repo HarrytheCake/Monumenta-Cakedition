@@ -19,13 +19,14 @@ Slices, each committed when its tests pass:
 
 - [x] **S1 core loading** (done 2026-12-03; `ManifestTest` 7 + `DiscoveryTest` 8 PASS): `json/` (JSON5 reader copied from CakeConfighub, same author, + depth/size caps), `packs/Manifest` (+ parser, errors with file:line), `Version`/`VersionRange`, `PathPackFiles` (folder, `.zip` via zipfs, mod jars; paths checked, no symlinks out, size caps), `PackDiscovery` (`<game>/cakelua/packs/` + mod jars' `cakelua/packs/<id>/`; never resource packs), `LoadOrder` (dependencies, versions, cycles), `PackConfig` (`config/cakelua/config.json5`).
 - [x] **S2 core running** (done 2026-12-03; `PackManagerTest` 7 PASS, all 125 core tests PASS): `PackManager` (discover → order → engine; reload all / one; on/off), export resolver (`require("pack:module")` only for declared `requires.packs`), permissions (declared set; undeclared calls fail), pack events (`events.on/off/emit`, `pack:name` only, data copied), `storage` (global + server, ~1 MB, JSON in `<game>/cakelua/storage/`), `settings` (switch/slider/choice/text, `config/cakelua/settings/<pack>.json`), pack lang (`assets/lang/<code>.json`), `logs/cakelua.log`. Example pack `examples/hello/` loaded by a unit test.
-- [ ] **S3 API docs:** `api/ApiDocs` model of every global/library → generated `api/cakelua.lua` (LuaLS `---@meta`) + `api/API.md`; `./gradlew :core:generateApi`; a test checks the docs match the real globals and the files are current.
+- [x] **S3 API docs** (done 2026-12-03; `ApiDocsTest` 3 PASS): `api/ApiDocs` model of every global/library → generated `api/cakelua.lua` (LuaLS `---@meta`) + `api/API.md`; `./gradlew :core:generateApi`; a test checks the docs match the real globals and the files are current.
 - [ ] **S4 Fabric 1.20.4:** start packs at client start, tick, flush storage, close; `/cakelua`, `/cakelua reload [pack]`, `/cakelua help`; pack list screen (on/off, ⟳, ⚙, permissions with ⚠ on `send`, cost, errors), permission screen once on turn-on, settings screen, error screen, toasts; Mod Menu; lang en_us/zh_cn/zh_tw; self-test `-Dcakelua.selftest=packs`.
 
 ## M1 status
 
 - S1 done: `json/`, `packs/{Permission, Version, VersionRange, SettingDef, Manifest, ManifestParser, ManifestException, PackPaths, PathPackFiles, ZipPackFiles, Reason, PackDiscovery, LoadOrder, PackConfig}`. 
-- S2 done: `lib/{LuaData, PackStorage, PackSettings, PackLang}`, `packs/{PackManager, PackLibraries, PackEvents, CakeLuaLog}`, `examples/hello/` (tests read it through `-Dcakelua.examples`). Next: S3.
+- S2 done: `lib/{LuaData, PackStorage, PackSettings, PackLang}`, `packs/{PackManager, PackLibraries, PackEvents, CakeLuaLog}`, `examples/hello/` (tests read it through `-Dcakelua.examples`). 
+- S3 done: `api/ApiDocs` → `cakelua/api/cakelua.lua` + `cakelua/api/API.md` (`./gradlew :core:generateApi`); `ApiDocsTest` checks globals and every library member against a running pack and that the files are current. Next: S4 (Fabric).
 
 ## M1 decisions (flag to the author)
 

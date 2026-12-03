@@ -13,9 +13,21 @@ tasks.named('test', Test) {
 	// the example script packs (examples/), loaded by PackManagerTest
 	systemProperty 'cakelua.examples', rootProject.file('examples').absolutePath
 	inputs.dir(rootProject.file('examples'))
+	// the generated API files (api/), checked against ApiDocs by ApiDocsTest
+	systemProperty 'cakelua.api', rootProject.file('api').absolutePath
+	inputs.dir(rootProject.file('api'))
 	maxHeapSize = '1g'
 	testLogging {
 		events 'failed'
 		exceptionFormat 'full'
 	}
+}
+
+// Writes api/cakelua.lua (LuaLS annotations) and api/API.md from ApiDocs. ApiDocsTest fails while they are out of date.
+tasks.register('generateApi', JavaExec) {
+	group = 'documentation'
+	description = 'Writes the CakeLua API files (api/cakelua.lua, api/API.md).'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'io.github.harrythecake.cakelua.api.ApiDocs'
+	args rootProject.file('api').absolutePath
 }
