@@ -44,6 +44,8 @@ Slices, each committed when its tests pass:
 
 ## Questions for the author
 
+**Author's answer 2026-12-03: all five kept as built** (Q20–Q24 in the coordinator's list).
+
 Each was decided the safe way so M1 could finish; say if one should change.
 
 1. **Dropped-in packs start off** (the permission screen comes first); packs in a mod's jar and packs the modpack lists in `config/cakelua/defaults.json5` start on. OK?
