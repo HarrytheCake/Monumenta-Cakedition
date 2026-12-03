@@ -61,7 +61,7 @@ class SyncTest {
 			root = dir.resolve(name).resolve(".cake");
 			storage = new FolderStorage(root);
 			device = storage.deviceId();
-			service = new CloudService(new CakePaths(root, "", root.resolve("cloud")), Clock.systemUTC(), () -> new ConfighubProfiles(storage));
+			service = new CloudService(new CakePaths(root, root.resolve("cloud")), Clock.systemUTC(), () -> new ConfighubProfiles(storage));
 			assertTrue(service.setServer(server.baseUrl()).ok());
 			CloudService.Message m = service.pair(server.store().newCode(account.id()));
 			assertEquals("cakecloud.pair.done", m.key(), m.toString());
@@ -209,7 +209,7 @@ class SyncTest {
 				real.update(name, change);
 			}
 		};
-		CloudService aRacing = new CloudService(new CakePaths(a.root, "", a.root.resolve("cloud")), Clock.systemUTC(), () -> racing);
+		CloudService aRacing = new CloudService(new CakePaths(a.root, a.root.resolve("cloud")), Clock.systemUTC(), () -> racing);
 		CloudService.Message m = aRacing.sync();
 		assertEquals("cakecloud.sync.done", m.key(), m.toString());
 		assertTrue(once.get());
@@ -278,7 +278,7 @@ class SyncTest {
 	@Test
 	void withoutCakeConfighubNothingIsSynced() throws Exception {
 		Path root = dir.resolve("pcC/.cake");
-		CloudService c = new CloudService(new CakePaths(root, "", root.resolve("cloud")), Clock.systemUTC(), () -> {
+		CloudService c = new CloudService(new CakePaths(root, root.resolve("cloud")), Clock.systemUTC(), () -> {
 			throw new io.github.harrythecake.cakecloud.confighub.Confighub.NoConfighub("not installed");
 		});
 		c.setServer(server.baseUrl());

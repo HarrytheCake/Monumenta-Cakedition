@@ -3,12 +3,15 @@ scratch Cake folder (so its own device id, its own CakeConfighub profiles) and i
 
 usage (from anywhere):  python cakecloud/tools/twopc_test.py [--scratch=DIR] [--keep]
 
-  1. builds the server jar and the mod (Gradle, JDK 25),
+  1. builds the server jar, the mod and CakeConfighub's real Fabric 1.20.4 mod from confighub-api's git ref (Gradle,
+     JDK 25; the dev client gets it as run/mods/cakeconfighub-dev.jar),
   2. starts the server: 127.0.0.1, a free port, data in <scratch>/server-data, one account + two pairing codes,
   3. runs three dev clients one after another (Fabric 1.20.4, tools/multiloader/smoke.py, quick play in the smoke world):
        pcA  : makes profile Main, pairs (screen), changes minecraft:fov, Sync now on the screen
-       pcB  : makes its own Main (own device-only value, own minecraft:guiScale change), pairs, /cakecloud sync
-       pcA2 : A again (still paired), presses "Sync now" from CakeConfighub's Shared settings page action list
+       pcB  : makes its own Main (own device-only value, own minecraft:guiScale = 2 change), pairs, /cakecloud sync;
+              joins Main in CakeConfighub, a third "PC" sets minecraft:fov = 100 on the server, /cakecloud sync,
+              CakeConfighub's tick takes requestPull() and applies FOV 100 live
+       pcA2 : A again (still paired), presses "Sync now" on CakeConfighub's real Shared settings page
      each run's in-game checks log PASS/FAIL ("cakecloud self-test done: PASS"),
   4. checks the files afterwards (both profiles have both changes, each keeps only its own device section, the server's
      copy has no device-only values and no device id, the token is stored only as a hash),
@@ -136,7 +139,7 @@ def main():
     pc = {n: {'cake': scratch / n / 'cake', 'cloud': scratch / n / 'cloud', 'run': scratch / n / 'run'} for n in ('A', 'B')}
 
     print('== building the server and the mod', flush=True)
-    gradle(':server:jar', ':1.20.4:fabric:classes')
+    gradle(':server:jar', ':1.20.4:fabric:classes', ':confighub-api:buildConfighubMod')
     jar = next((MOD / 'server' / 'build' / 'libs').glob('cakecloud-server-*.jar'))
 
     orig = scratch / 'run-original'
@@ -167,12 +170,16 @@ def main():
         da, db = device_id(pc['A']['cake']), device_id(pc['B']['cake'])
         check(da != db, f'two device ids ({da[:8]}…, {db[:8]}…)')
         for name, t in (('A', ta), ('B', tb)):
-            check(value(t, 'minecraft:fov') == 95.0, f'{name}: minecraft:fov = 95 (changed on A)')
-            check(value(t, 'minecraft:guiScale') == 3.0, f'{name}: minecraft:guiScale = 3 (changed on B)')
+            check(value(t, 'minecraft:fov') == 100.0, f'{name}: minecraft:fov = 100 (95 from A, then 100 from a third PC)')
+            check(value(t, 'minecraft:guiScale') == 2.0, f'{name}: minecraft:guiScale = 2 (changed on B)')
             check('minecraft:renderDistance' not in t.split('\n  device: {')[0], f'{name}: render distance is no shared setting')
         check(device_ids(ta) == [da], f'A keeps only its own device section: {device_ids(ta)}')
         check(device_ids(tb) == [db], f'B keeps only its own device section: {device_ids(tb)}')
         check(value(ta.split('\n  device: {')[1], 'minecraft:renderDistance') == 10.0, "A's device-only render distance is still 10")
+        opts_b = pc['B']['run'] / 'options.txt'
+        fov_b = next((l.split(':', 1)[1] for l in (opts_b.read_text(encoding='utf-8').splitlines() if opts_b.exists() else [])
+                      if l.startswith('fov:')), None)
+        check(fov_b is not None and abs(float(fov_b) - 0.75) < 1e-6, f"B's options.txt has FOV 100 (fov:0.75), applied by CakeConfighub: fov:{fov_b}")
         check(value(tb.split('\n  device: {')[1], 'minecraft:renderDistance') == 6.0, "B's device-only render distance is still 6")
         docs = list((scratch / 'server-data' / 'docs').rglob('*.json'))
         check(len(docs) == 1, f'the server keeps one document ({len(docs)})')

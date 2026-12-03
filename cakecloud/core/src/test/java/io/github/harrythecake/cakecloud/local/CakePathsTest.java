@@ -23,7 +23,7 @@ class CakePathsTest {
 
 	void same(Path game, Map<String, String> props, Map<String, String> env, String os, String home) {
 		CakePaths mine = paths(game, props, env, os, home);
-		SharedDirs.Resolved theirs = SharedDirs.resolve(props.get(SharedDirs.PROPERTY), mine.picked(), os, env, home);
+		SharedDirs.Resolved theirs = SharedDirs.resolve(props.get(SharedDirs.PROPERTY), game == null ? "" : CakePaths.pickedFolder(CakePaths.stateFile(game)), os, env, home);
 		assertEquals(theirs.root(), mine.cakeRoot(), "CakeConfighub and CakeCloud disagree for " + props + " " + env + " " + os);
 	}
 

@@ -1,17 +1,18 @@
 package io.github.harrythecake.cakecloud.confighub;
 
 import io.github.harrythecake.cakecloud.CakeCloud;
-import io.github.harrythecake.cakecloud.local.CakePaths;
 import io.github.harrythecake.cakecloud.sync.LocalProfiles;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 /**
  * CakeCloud's link to CakeConfighub (optional). This class never names a CakeConfighub type, so it loads without it;
  * {@link Linked} does, and is touched only after {@link #available()} said yes.
  * <ul>
  * <li>needs CakeConfighub's API version 2 or newer (0.2.0, shared settings);</li>
- * <li>profiles: CakeConfighub's shared-folder storage ({@code Storages.open("folder", picked)});</li>
+ * <li>the Cake folder: {@code CakeConfighubApi.cakeFolder()} (property, picked on the page, default);</li>
+ * <li>profiles: {@code CakeConfighubApi.folderStorage()} (the shared folder there, with CakeConfighub's lock);</li>
  * <li>"Sync now" on the Shared settings page: {@code CakeConfighubApi.addSharedSettingsAction};</li>
  * <li>after a sync changed profiles: {@code CakeConfighubApi.requestPull()} (applied at the next tick).</li>
  * </ul>
@@ -51,12 +52,32 @@ public final class Confighub {
 		return v < 0 ? "not installed" : v < NEEDED_API ? "API " + v + " (too old, shared settings need API " + NEEDED_API + ")" : "API " + v;
 	}
 
-	/** This PC's profiles through CakeConfighub's storage; throws when CakeConfighub (0.2.0+) isn't there. */
-	public static LocalProfiles profiles(CakePaths paths) throws IOException {
+	/** This PC's profiles through CakeConfighub's shared-folder storage; throws when CakeConfighub (0.2.0+) isn't there. */
+	public static LocalProfiles profiles() throws IOException {
 		if (!available()) {
 			throw new NoConfighub(describe());
 		}
-		return Linked.profiles(paths);
+		try {
+			return Linked.profiles();
+		} catch (LinkageError | RuntimeException e) {
+			throw new IOException("CakeConfighub's shared folder can't be opened: " + e, e);
+		}
+	}
+
+	/**
+	 * The Cake folder as CakeConfighub resolves it for this instance ({@code -Dcakeconfighub.sharedDir}, the folder
+	 * picked on its Shared settings page, else the default), or null when CakeConfighub 0.2.0+ isn't there.
+	 */
+	public static Path cakeFolder() {
+		if (!available()) {
+			return null;
+		}
+		try {
+			return Linked.cakeFolder();
+		} catch (LinkageError | RuntimeException e) {
+			CakeCloud.LOG.warn("[CakeCloud] CakeConfighub's cakeFolder() failed: {}", e.toString());
+			return null;
+		}
 	}
 
 	/** Adds CakeCloud's "Sync now" to CakeConfighub's Shared settings page (runs on the game's thread). */
@@ -92,9 +113,12 @@ public final class Confighub {
 
 	/** Everything that links against CakeConfighub. */
 	private static final class Linked {
-		static LocalProfiles profiles(CakePaths paths) throws IOException {
-			return new ConfighubProfiles(io.github.harrythecake.cakeconfighub.shared.Storages.open(
-					io.github.harrythecake.cakeconfighub.shared.Storages.FOLDER, paths.cakeRoot().toString()));
+		static LocalProfiles profiles() throws IOException {
+			return new ConfighubProfiles(io.github.harrythecake.cakeconfighub.api.CakeConfighubApi.folderStorage());
+		}
+
+		static Path cakeFolder() {
+			return io.github.harrythecake.cakeconfighub.api.CakeConfighubApi.cakeFolder().toAbsolutePath().normalize();
 		}
 
 		static void addAction(String label, Runnable action) {

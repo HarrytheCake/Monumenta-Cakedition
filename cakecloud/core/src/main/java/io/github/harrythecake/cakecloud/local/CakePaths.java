@@ -23,13 +23,13 @@ import java.util.function.Function;
  * <li>the default: {@code %APPDATA%/.cake} (macOS {@code ~/Library/Application Support/cake}, Linux
  * {@code $XDG_DATA_HOME/cake} or {@code ~/.local/share/cake})</li>
  * </ol>
+ * In the game CakeCloud asks CakeConfighub for it ({@code CakeConfighubApi.cakeFolder()}, {@link #of}); this
+ * resolution is the fallback when CakeConfighub 0.2.0 isn't installed (CakeCloud then can't sync, but its screen still
+ * shows the right folders and the device id).
  * CakeCloud's own files (this PC's token and sync state) are in {@code <Cake folder>/cloud/}; {@code -Dcakecloud.dir=…}
  * moves them (tests). The profiles themselves are CakeConfighub's: CakeCloud reaches them only through its storage API.
- *
- * @param picked the picked Cake folder as written in {@code shared.json5} ("" = none), handed to CakeConfighub's
- *               storage so both resolve the same folder
  */
-public record CakePaths(Path cakeRoot, String picked, Path cloudDir) {
+public record CakePaths(Path cakeRoot, Path cloudDir) {
 	public static final String PROP_SHARED = "cakeconfighub.sharedDir";
 	public static final String PROP_CLOUD = "cakecloud.dir";
 
@@ -37,14 +37,25 @@ public record CakePaths(Path cakeRoot, String picked, Path cloudDir) {
 		return cakeRoot.resolve("device.json5");
 	}
 
-	/** The real game's paths (system properties, environment, OS). */
+	/** The paths for a Cake folder CakeConfighub resolved ({@code -Dcakecloud.dir} still moves CakeCloud's own files). */
+	public static CakePaths of(Path cakeRoot) {
+		return withCloud(cakeRoot.toAbsolutePath().normalize(), System::getProperty);
+	}
+
+	private static CakePaths withCloud(Path root, Function<String, String> prop) {
+		String c = prop.apply(PROP_CLOUD);
+		Path cloud = c != null && !c.isBlank() ? Path.of(c.strip()).toAbsolutePath().normalize() : root.resolve("cloud");
+		return new CakePaths(root, cloud);
+	}
+
+	/** Without CakeConfighub: the real game's paths, resolved as CakeConfighub would (properties, environment, OS). */
 	public static CakePaths forGame(Path gameDir) {
 		return resolve(gameDir, System::getProperty, System::getenv, System.getProperty("os.name", ""), System.getProperty("user.home", "."));
 	}
 
 	/** Testable form: {@code prop} = system properties, {@code env} = environment variables. */
 	public static CakePaths resolve(Path gameDir, Function<String, String> prop, Function<String, String> env, String osName, String home) {
-		String picked = gameDir == null ? "" : pickedFolder(gameDir.resolve("config").resolve("cakeconfighub").resolve("shared.json5"));
+		String picked = gameDir == null ? "" : pickedFolder(stateFile(gameDir));
 		Path root;
 		String p = prop.apply(PROP_SHARED);
 		if (p != null && !p.isBlank()) {
@@ -54,10 +65,7 @@ public record CakePaths(Path cakeRoot, String picked, Path cloudDir) {
 		} else {
 			root = defaultRoot(env, osName, home);
 		}
-		root = root.toAbsolutePath().normalize();
-		String c = prop.apply(PROP_CLOUD);
-		Path cloud = c != null && !c.isBlank() ? Path.of(c.strip()).toAbsolutePath().normalize() : root.resolve("cloud");
-		return new CakePaths(root, picked, cloud);
+		return withCloud(root.toAbsolutePath().normalize(), prop);
 	}
 
 	/** The system's place for the Cake folder, as CakeConfighub's {@code SharedDirs.defaultRoot}. */
@@ -76,8 +84,13 @@ public record CakePaths(Path cakeRoot, String picked, Path cloudDir) {
 		return base.resolve("cake");
 	}
 
+	/** CakeConfighub's per-instance state file. */
+	static Path stateFile(Path gameDir) {
+		return gameDir.resolve("config").resolve("cakeconfighub").resolve("shared.json5");
+	}
+
 	/** The {@code folder} key of CakeConfighub's per-instance state, or "". */
-	private static String pickedFolder(Path sharedJson5) {
+	static String pickedFolder(Path sharedJson5) {
 		if (!Files.isRegularFile(sharedJson5)) {
 			return "";
 		}

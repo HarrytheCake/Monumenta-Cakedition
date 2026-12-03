@@ -2,10 +2,20 @@ plugins {
 	id 'cake-core'
 }
 
+evaluationDependsOn(':confighub-api')  // sets rootProject.ext.confighubStub
+
 dependencies {
 	// CakeConfighub's storage API (optional at run time: the game gets it from CakeConfighub's own jar)
 	compileOnly project(':confighub-api')
 	testImplementation project(':confighub-api')
 	// the real test server, for sync tests against it (in-process, port 0, 127.0.0.1)
 	testImplementation project(':server')
+}
+
+// Compiled against the stub (CakeConfighub 0.2.0 not reachable, e.g. the mirror's CI): the tests that need the real
+// CakeConfighub (its FolderStorage, its SharedDirs) can't run; the others do.
+if (rootProject.ext.confighubStub) {
+	sourceSets.test.java {
+		exclude '**/sync/SyncTest.java', '**/local/CakePathsTest.java'
+	}
 }

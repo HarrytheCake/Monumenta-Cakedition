@@ -1,9 +1,18 @@
-// CakeConfighub's core (shared settings: Storage, Profile, FolderStorage, CakeConfighubApi), compile-only for CakeCloud.
-// CakeConfighub 0.2.0 isn't released yet, so its sources are taken straight from git (never built in its worktree):
-//   git archive <confighub_ref> cakeconfighub/core/src/main/java   (default ref: branch cakeconfighub-shared)
-// Pick another ref with -Pconfighub_ref=<branch|commit>. Once CakeConfighub 0.2.0 has a release jar, use that instead.
-// In the game CakeConfighub's own jar provides these classes; this jar is only on the compile classpath, on the unit
-// tests' classpath and on the dev client's runtime classpath (never inside cakecloud's jar).
+// CakeConfighub 0.2.0's API (shared settings: CakeConfighubApi, Storage, Profile, …), compile-only for CakeCloud.
+// CakeConfighub 0.2.0 isn't released yet, so there are two modes:
+//
+// * real (the Cakedition monorepo, default): CakeConfighub's core sources at a git ref, taken with
+//     git archive <confighub_ref> cakeconfighub/core/src/main/java   (default ref: branch cakeconfighub-shared)
+//   and never built in CakeConfighub's worktree. Pick another ref with -Pconfighub_ref=<branch|commit>.
+//   Also builds CakeConfighub's Fabric 1.20.4 mod jar from the same ref (buildConfighubMod, a Gradle build of the
+//   archived folder under build/confighub-mod/) for the dev client's run/mods, and checks the stub below against
+//   the real classes (checkConfighubStub, part of `build`).
+// * stub (-Pconfighub_stub=true, or automatically when the ref can't be found, e.g. in the CakeCloud mirror's CI):
+//   stub/src/main/java, only the members CakeCloud uses, with the real signatures and no bodies. Enough to compile
+//   and release the jar; the unit tests that need the real CakeConfighub (SyncTest, CakePathsTest) are skipped then.
+//
+// Either way this jar is only on the compile classpath and the unit tests' classpath, never inside cakecloud's jar:
+// in the game CakeConfighub's own jar provides these classes. Once CakeConfighub 0.2.0 has a release jar, use it.
 plugins {
 	id 'java-library'
 }
@@ -33,10 +42,31 @@ dependencies {
 
 File repoRoot = rootProject.projectDir.parentFile
 String ref = (findProperty('confighub_ref') ?: 'cakeconfighub-shared').toString()
-String commit = providers.exec {
-	workingDir repoRoot
-	commandLine 'git', 'rev-parse', '--verify', "${ref}^{commit}"
-}.standardOutput.asText.get().trim()
+boolean useStub = (findProperty('confighub_stub') ?: 'false').toString() == 'true'
+String commit = ''
+if (!useStub) {
+	def r = providers.exec {
+		workingDir repoRoot
+		commandLine 'git', 'rev-parse', '--verify', '--quiet', "${ref}^{commit}"
+		ignoreExitValue = true
+	}
+	commit = r.result.get().exitValue == 0 ? r.standardOutput.asText.get().trim() : ''
+	if (!commit) {
+		logger.warn("CakeCloud: CakeConfighub ref '${ref}' not found next to this build; compiling against the stub (confighub-api/stub)")
+		useStub = true
+	}
+}
+rootProject.ext.set('confighubStub', useStub)
+
+if (useStub) {
+	sourceSets.main.java.srcDirs = ['stub/src/main/java']
+	tasks.named('jar', Jar) {
+		archiveBaseName = 'cakeconfighub-api-stub'
+	}
+	return
+}
+
+// ---- real mode ----
 
 def zipFile = layout.buildDirectory.file("confighub-core-${commit.take(12)}.zip")
 def exportCore = tasks.register('exportConfighubCore', Exec) {
@@ -63,4 +93,118 @@ sourceSets.main.java.srcDir(unpackCore)
 tasks.named('jar', Jar) {
 	archiveBaseName = 'cakeconfighub-core'
 	archiveVersion = commit.take(12)
+}
+
+// The stub, compiled on its own, so checkConfighubStub can compare it with the real classes.
+sourceSets {
+	stub {
+		java.srcDirs = ['stub/src/main/java']
+	}
+}
+
+def checkStub = tasks.register('checkConfighubStub') {
+	group = 'verification'
+	description = "Checks that every member of confighub-api/stub exists in CakeConfighub's real classes with the same signature."
+	def stubOut = sourceSets.stub.output.classesDirs
+	def realOut = sourceSets.main.output.classesDirs
+	def deps = configurations.compileClasspath
+	dependsOn tasks.named('compileStubJava'), tasks.named('compileJava')
+	inputs.files(stubOut)
+	inputs.files(realOut)
+	def marker = layout.buildDirectory.file('stub-check.txt')
+	outputs.file(marker)
+	doLast {
+		def deepUrls = { files -> files.collect { it.toURI().toURL() } as URL[] }
+		def realLoader = new URLClassLoader(deepUrls(realOut.files + deps.files), (ClassLoader) null)
+		def stubLoader = new URLClassLoader(deepUrls(stubOut.files + deps.files), (ClassLoader) null)
+		def problems = []
+		def names = []
+		stubOut.files.each { dir ->
+			dir.eachFileRecurse { f ->
+				if (f.name.endsWith('.class')) {
+					names << dir.toPath().relativize(f.toPath()).toString().replace(File.separatorChar, '.' as char).replace('/', '.').replaceAll(/\.class$/, '')
+				}
+			}
+		}
+		def visible = { int mods -> java.lang.reflect.Modifier.isPublic(mods) || java.lang.reflect.Modifier.isProtected(mods) }
+		def sig = { m ->
+			String s = java.lang.reflect.Modifier.isStatic(m.modifiers) ? 'static ' : ''
+			if (m instanceof java.lang.reflect.Field) {
+				return s + m.genericType.typeName + ' ' + m.name
+			}
+			String params = m.genericParameterTypes*.typeName.join(',')
+			String exc = m.exceptionTypes*.name.sort().join(',')
+			if (m instanceof java.lang.reflect.Constructor) {
+				return s + '<init>(' + params + ') throws ' + exc
+			}
+			return s + m.genericReturnType.typeName + ' ' + m.name + '(' + params + ') throws ' + exc
+		}
+		names.sort().each { n ->
+			Class<?> sc = Class.forName(n, false, stubLoader)
+			if (!visible(sc.modifiers)) {
+				return
+			}
+			Class<?> rc
+			try {
+				rc = Class.forName(n, false, realLoader)
+			} catch (ClassNotFoundException e) {
+				problems << "${n}: no such class in CakeConfighub"
+				return
+			}
+			if (sc.isInterface() != rc.isInterface() || sc.isEnum() != rc.isEnum() || sc.isRecord() != rc.isRecord()
+					|| sc.superclass?.name != rc.superclass?.name) {
+				problems << "${n}: kind or superclass differs"
+			}
+			def realSigs = ((rc.declaredFields as List) + (rc.declaredMethods as List) + (rc.declaredConstructors as List)).findAll { visible(it.modifiers) }.collect { sig(it) } as Set
+			((sc.declaredFields as List) + (sc.declaredMethods as List) + (sc.declaredConstructors as List)).findAll { visible(it.modifiers) && !it.synthetic }.each { m ->
+				if (!realSigs.contains(sig(m))) {
+					problems << "${n}: ${sig(m)} isn't in CakeConfighub (or differs)"
+				}
+			}
+		}
+		realLoader.close()
+		stubLoader.close()
+		if (problems) {
+			throw new GradleException("confighub-api/stub doesn't match CakeConfighub at ${ref} (${commit.take(12)}):\n  " + problems.join('\n  '))
+		}
+		marker.get().asFile.text = "stub matches ${commit} (${names.size()} classes)\n"
+	}
+}
+tasks.named('check') { dependsOn checkStub }
+
+// CakeConfighub's Fabric 1.20.4 mod jar from the same ref, for the dev client (copied into 1.20.4/fabric/run/mods
+// before runClient): the whole cakeconfighub/ folder via git archive, built by its own Gradle under build/.
+def modZip = layout.buildDirectory.file("confighub-mod-${commit.take(12)}.zip")
+def modDir = layout.buildDirectory.dir("confighub-mod/${commit.take(12)}")
+def exportMod = tasks.register('exportConfighubMod', Exec) {
+	inputs.property('commit', commit)
+	outputs.file(modZip)
+	workingDir repoRoot
+	doFirst { modZip.get().asFile.parentFile.mkdirs() }
+	commandLine 'git', 'archive', '--format=zip', '-o', modZip.get().asFile.absolutePath, commit, 'cakeconfighub'
+}
+def unpackMod = tasks.register('unpackConfighubMod', Sync) {
+	dependsOn exportMod
+	from(zipTree(modZip)) {
+		eachFile { it.path = it.path.substring('cakeconfighub/'.length()) }
+		includeEmptyDirs = false
+	}
+	into modDir
+	// keep the nested build's own output and caches between runs
+	preserve {
+		include 'build/**', '.gradle/**', '*/*/build/**', 'core/build/**', 'buildSrc/build/**', 'buildSrc/.gradle/**'
+	}
+}
+tasks.register('buildConfighubMod', Exec) {
+	group = 'build'
+	description = "Builds CakeConfighub's Fabric 1.20.4 jar at ${ref} (${commit.take(12)}) for the dev client."
+	dependsOn unpackMod
+	inputs.property('commit', commit)
+	outputs.dir(modDir.map { it.dir('1.20.4/fabric/build/libs') })
+	workingDir modDir
+	// its Gradle wrapper straight on this Gradle's Java (no cmd/sh: the folder's path may have spaces and brackets)
+	String java = new File(System.getProperty('java.home'), 'bin/java').absolutePath
+	commandLine java, '--enable-native-access=ALL-UNNAMED', '-cp', 'gradle/wrapper/gradle-wrapper.jar', 'org.gradle.wrapper.GradleWrapperMain',
+			':1.20.4:fabric:remapJar', '-Pcake.versions=1.20.4', '--console=plain', '-q'
+	environment 'JAVA_HOME', System.getProperty('java.home')
 }

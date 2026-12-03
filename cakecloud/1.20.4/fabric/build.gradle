@@ -2,8 +2,26 @@ plugins {
 	id 'cake-fabric'
 }
 
+evaluationDependsOn(':confighub-api')  // sets rootProject.ext.confighubStub
+
 dependencies {
+	// CakeConfighub 0.2.0's API, compile-only (see confighub-api/build.gradle); never inside cakecloud's jar
 	compileOnly project(':confighub-api')
-	// dev client only: CakeConfighub 0.2.0's core classes (its storage API) until it has a release jar; never shipped
-	localRuntime project(':confighub-api')
+}
+
+// Dev client: CakeConfighub's real Fabric 1.20.4 mod (built from the same git ref as confighub-api) goes into
+// run/mods before runClient, so the dev client runs CakeCloud against the whole CakeConfighub (its tick, its Shared
+// settings page, its platform), not just its core classes. Without the ref (stub mode) the dev client runs without it.
+if (!rootProject.ext.confighubStub) {
+	def confighubMod = tasks.register('confighubModToRun', Copy) {
+		def build = project(':confighub-api').tasks.named('buildConfighubMod')
+		dependsOn build
+		from(build.map { it.outputs.files }) {
+			include 'cakeconfighub-fabric-1.20.4-*.jar'
+			exclude '*-sources.jar'
+		}
+		into layout.projectDirectory.dir('run/mods')
+		rename { 'cakeconfighub-dev.jar' }
+	}
+	tasks.matching { it.name == 'runClient' }.configureEach { dependsOn confighubMod }
 }

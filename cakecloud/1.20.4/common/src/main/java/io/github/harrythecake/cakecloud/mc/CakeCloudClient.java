@@ -34,7 +34,10 @@ public final class CakeCloudClient {
 
 	public static synchronized CloudService service() {
 		if (service == null) {
-			service = new CloudService(CakePaths.forGame(Minecraft.getInstance().gameDirectory.toPath()), Clock.systemUTC());
+			// the Cake folder as CakeConfighub resolves it (its public cakeFolder()); without CakeConfighub, the same rules here
+			java.nio.file.Path cake = Confighub.cakeFolder();
+			service = new CloudService(cake != null ? CakePaths.of(cake) : CakePaths.forGame(Minecraft.getInstance().gameDirectory.toPath()),
+					Clock.systemUTC());
 			// a sync that changed this PC's profiles: CakeConfighub applies the newer values at its next tick
 			service.onProfilesChanged(() -> Minecraft.getInstance().execute(Confighub::requestPull));
 			CakeCloud.LOG.info("[CakeCloud] Cake folder {}, cloud folder {}, CakeConfighub {}", service.paths().cakeRoot(), service.paths().cloudDir(),

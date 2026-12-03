@@ -50,7 +50,7 @@ public final class CloudService {
 
 	/** The game's service: profiles through CakeConfighub's storage API. */
 	public CloudService(CakePaths paths, Clock clock) {
-		this(paths, clock, () -> Confighub.profiles(paths));
+		this(paths, clock, Confighub::profiles);
 	}
 
 	public CloudService(CakePaths paths, Clock clock, ProfilesSource profiles) {

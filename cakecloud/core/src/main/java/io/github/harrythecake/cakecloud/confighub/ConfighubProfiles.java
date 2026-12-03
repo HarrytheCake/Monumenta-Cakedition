@@ -1,6 +1,5 @@
 package io.github.harrythecake.cakecloud.confighub;
 
-import io.github.harrythecake.cakecloud.CakeCloud;
 import io.github.harrythecake.cakecloud.client.CloudException;
 import io.github.harrythecake.cakecloud.json.Json;
 import io.github.harrythecake.cakecloud.sync.LocalProfiles;
@@ -9,7 +8,6 @@ import io.github.harrythecake.cakeconfighub.shared.ProfileException;
 import io.github.harrythecake.cakeconfighub.shared.Storage;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 
@@ -75,7 +73,7 @@ public final class ConfighubProfiles implements LocalProfiles {
 					Map<String, Object> current = toMap(p);
 					Map<String, Object> next = change.apply(current);
 					if (next != null && !Json.canonical(next).equals(Json.canonical(current))) {
-						copyInto(fromMap(next, p.name), p);
+						p.replaceWith(fromMap(next, p.name));
 					}
 				} catch (CloudException | ProfileException e) {
 					abort[0] = new Abort(e);
@@ -110,37 +108,5 @@ public final class ConfighubProfiles implements LocalProfiles {
 		Profile p = Profile.read(Json.write(m, true), name + ".json5");
 		p.name = name;
 		return p;
-	}
-
-	/**
-	 * Puts {@code from}'s content into {@code to} (the copy CakeConfighub's update hands out). The public parts are
-	 * copied directly; the kept-as-is parts ({@code unreadable}, {@code extra}) are package-private in CakeConfighub 0.2.0,
-	 * so they are copied by reflection (missing hook, see PROGRESS.md: a {@code Profile.replaceWith(Profile)} would do).
-	 */
-	static void copyInto(Profile from, Profile to) {
-		to.groups.clear();
-		to.groups.putAll(from.groups);
-		to.deviceOnly.clear();
-		to.deviceOnly.putAll(from.deviceOnly);
-		to.settings.clear();
-		to.settings.putAll(from.settings);
-		to.device.clear();
-		from.device.forEach((k, v) -> to.device.put(k, new java.util.TreeMap<>(v)));
-		copyHidden(from, to, "unreadable");
-		copyHidden(from, to, "extra");
-	}
-
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	private static void copyHidden(Profile from, Profile to, String field) {
-		try {
-			Field f = Profile.class.getDeclaredField(field);
-			f.setAccessible(true);
-			Map a = (Map) f.get(from);
-			Map b = (Map) f.get(to);
-			b.clear();
-			a.forEach((k, v) -> b.put(k, v instanceof Map<?, ?> inner ? new java.util.TreeMap<>(inner) : v));
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			CakeCloud.LOG.warn("[CakeCloud] can't copy the profile's \"{}\" part ({}); it keeps this PC's", field, e.toString());
-		}
 	}
 }
