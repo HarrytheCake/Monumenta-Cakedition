@@ -11,6 +11,7 @@
 		"sources": "https://github.com/HarrytheCake/CakeConfighub"
 	},
 	"environment": "client",
+	"mixins": ["cakeconfighub.mixins.json"],
 	"entrypoints": {
 		"preLaunch": ["io.github.harrythecake.cakeconfighub.fabric.CakeConfighubPreLaunch"],
 		"client": ["io.github.harrythecake.cakeconfighub.fabric.CakeConfighubFabric"],

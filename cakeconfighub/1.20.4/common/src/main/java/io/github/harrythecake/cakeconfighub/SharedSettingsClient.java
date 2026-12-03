@@ -43,6 +43,9 @@ public final class SharedSettingsClient {
 				return;  // still loading resources: a language change would reload them twice
 			}
 			started = true;
+			if (EarlyStart.ranAt() == null) {
+				EarlyStart.late();  // no early hook ran (the Options mixin didn't apply): the sync below is the start sync
+			}
 			if (SharedSettings.enabled()) {
 				Path options = mc.gameDirectory.toPath().resolve("options.txt");
 				if (!Files.exists(options)) {
@@ -56,7 +59,7 @@ public final class SharedSettingsClient {
 		}
 	}
 
-	/** Without Fabric API there is no tick: key bindings aren't shared (files still are, at preLaunch). */
+	/** Without Fabric API there is no tick: key bindings aren't shared (files still are, at the start run). */
 	public static void noTick() {
 		if (!keysWithoutTickLogged && SharedSettings.enabled()) {
 			keysWithoutTickLogged = true;

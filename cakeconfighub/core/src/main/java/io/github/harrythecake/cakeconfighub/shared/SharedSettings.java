@@ -173,17 +173,29 @@ public final class SharedSettings {
 
 	// ---- run points ----
 
-	/** Fabric preLaunch (after pack defaults): sync the files before the game and mods read them. Never throws. */
+	/**
+	 * The start run (core {@code EarlyStart}: Fabric preLaunch, or the Options constructor on Forge/NeoForge; after pack
+	 * defaults): sync the files before the game and mods read them. Never throws.
+	 */
 	public static synchronized void preLaunch() {
 		try {
-			Path options = Services.PLATFORM.gameDir().resolve("options.txt");
-			optionsTimeAtStart = Files.isRegularFile(options) ? Files.getLastModifiedTime(options).toInstant() : null;
+			noteStart();
 			if (!enabled()) {
 				return;
 			}
 			sync(SyncEngine.Mode.FULL, List.of(files(null)), "start");
-		} catch (IOException | RuntimeException e) {
+		} catch (RuntimeException e) {
 			log("problem: shared settings at start failed: " + e);
+		}
+	}
+
+	/** Records options.txt's time before this start (the key bindings' change time at the first tick). */
+	public static synchronized void noteStart() {
+		try {
+			Path options = Services.PLATFORM.gameDir().resolve("options.txt");
+			optionsTimeAtStart = Files.isRegularFile(options) ? Files.getLastModifiedTime(options).toInstant() : null;
+		} catch (IOException | RuntimeException e) {
+			optionsTimeAtStart = null;
 		}
 	}
 

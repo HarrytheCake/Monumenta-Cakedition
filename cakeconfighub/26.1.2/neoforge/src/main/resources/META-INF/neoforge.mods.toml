@@ -10,7 +10,10 @@ displayName = "${mod_name}"
 logoFile = "assets/cakeconfighub/icon.png"
 authors = "HarrytheCake"
 displayURL = "https://github.com/HarrytheCake/CakeConfighub"
-description = '''One screen for the UI and HUD options of many mods, written straight into each mod's own config file (comments and other settings kept). Modpacks can ship their own default values (applied at startup on Fabric only, for now).'''
+description = '''One screen for the UI and HUD options of many mods, written straight into each mod's own config file (comments and other settings kept). Modpacks can ship their own default values (applied at startup).'''
+
+[[mixins]]
+config = "cakeconfighub.mixins.json"
 
 [[dependencies.cakeconfighub]]
 modId = "neoforge"

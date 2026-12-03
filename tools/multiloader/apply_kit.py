@@ -37,7 +37,7 @@ def apply_versions(mod, versions):
     parts = [mod / 'core'] if (mod / 'core').is_dir() else []
     for d in mod.iterdir():
         if d.is_dir() and (d / 'version.properties').exists():
-            parts += [d / p for p in ('common', 'fabric', 'neoforge') if (d / p).is_dir()]
+            parts += [d / p for p in ('common', 'fabric', 'neoforge', 'forge') if (d / p).is_dir()]
     for part in parts:
         bg = part / 'build.gradle'
         if not bg.exists():
