@@ -28,7 +28,7 @@ final class PreviewScreen extends Screen {
 			ctx.drawCenteredString(font, Component.translatable("cakecosmetic.gallery.loading"), width / 2, height / 2 - 4, 0xFFAAAAAA);
 			return;
 		}
-		BackgroundTextures.drawCover(ctx, t, 0, 0, width, height, 1);
+		BackgroundTextures.drawFull(ctx, t, width, height, 1);
 		String artist = background.meta().artist();
 		Component line = artist.isEmpty() ? Component.literal(background.title())
 				: Component.translatable("cakecosmetic.gallery.titleBy", background.title(), artist);

@@ -63,8 +63,8 @@ final class LoadingBackground {
 					advance(now);
 				} else {
 					float f = Math.min(1, (now - shownSince - STAY_MS) / (float) FADE_MS);
-					BackgroundTextures.drawCover(ctx, cur, 0, 0, screen.width, screen.height, alpha);
-					BackgroundTextures.drawCover(ctx, next, 0, 0, screen.width, screen.height, alpha * f);
+					BackgroundTextures.drawFull(ctx, cur, screen.width, screen.height, alpha);
+					BackgroundTextures.drawFull(ctx, next, screen.width, screen.height, alpha * f);
 					if (f >= 1) {
 						advance(now);
 					}
@@ -77,7 +77,7 @@ final class LoadingBackground {
 		if (cur == null) {
 			return false;
 		}
-		BackgroundTextures.drawCover(ctx, cur, 0, 0, screen.width, screen.height, alpha);
+		BackgroundTextures.drawFull(ctx, cur, screen.width, screen.height, alpha);
 		return true;
 	}
 

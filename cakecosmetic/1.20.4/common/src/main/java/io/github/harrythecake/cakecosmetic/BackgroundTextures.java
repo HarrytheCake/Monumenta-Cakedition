@@ -213,6 +213,18 @@ final class BackgroundTextures {
 		FAILED.clear();
 	}
 
+	/**
+	 * Draws a full-screen picture: black first, then the picture covering the screen. Pictures that aren't 16:9 come
+	 * padded with transparent bars (Paperbox 1.2.0), and those bars must show black, not whatever was drawn before.
+	 */
+	static void drawFull(GuiGraphics ctx, Tex t, int w, int h, float alpha) {
+		int a = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+		if (a > 0) {
+			ctx.fill(0, 0, w, h, a << 24);
+		}
+		drawCover(ctx, t, 0, 0, w, h, alpha);
+	}
+
 	/** Draws a texture so it covers the box (centred crop), with an alpha. */
 	static void drawCover(GuiGraphics ctx, Tex t, int x, int y, int w, int h, float alpha) {
 		int[] r = Fit.coverRegion(t.width(), t.height(), w, h);

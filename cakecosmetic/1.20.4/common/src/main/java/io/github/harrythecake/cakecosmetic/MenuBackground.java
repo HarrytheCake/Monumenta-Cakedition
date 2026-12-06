@@ -42,7 +42,7 @@ final class MenuBackground {
 		if (t == null) {
 			return false;
 		}
-		BackgroundTextures.drawCover(ctx, t, 0, 0, s.width, s.height, alpha);
+		BackgroundTextures.drawFull(ctx, t, s.width, s.height, alpha);
 		// a soft dark strip under the version and copyright lines, so they stay readable on bright pictures
 		int a = Math.round(alpha * 0x70);
 		ctx.fillGradient(0, s.height - 24, s.width, s.height, 0, a << 24);
