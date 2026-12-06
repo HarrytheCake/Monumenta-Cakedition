@@ -120,6 +120,12 @@ public final class ChatView {
 		return (int) (ChatComponent.getHeight(option) * scale());
 	}
 
+	/** The width the line strips cover (box + vanilla's 4 px either side, in GUI pixels): the picture covers the same. */
+	int pictureWidth() {
+		double scale = scale();
+		return Mth.ceil((Mth.ceil(boxWidth() / scale) + 8) * scale);
+	}
+
 	int boxTop() {
 		return boxBottom() - boxHeight(true);
 	}
@@ -390,6 +396,8 @@ public final class ChatView {
 		if (index == 0) {
 			renderQueueBar(context);
 		}
+		// a background picture (0.5.0) only while the chat is open (or peeked); it replaces the per-line strips
+		boolean picture = focused && ChatBackgrounds.draw(context, index, window(), boxX(), boxTop(), pictureWidth(), boxHeight(true));
 		int visibleLineCount = visibleLineCount(focused);
 		int lineCount = lines.size();
 		if (lineCount <= 0) {
@@ -404,7 +412,7 @@ public final class ChatView {
 		int bottom = Mth.floor(boxBottom() / scale);
 		int hoveredEntry = messageIndex(toChatLineX(mouseX), toChatLineY(mouseY));
 		double textOpacity = textOpacity();
-		double backgroundOpacity = client.options.textBackgroundOpacity().get();
+		double backgroundOpacity = picture ? 0.0 : client.options.textBackgroundOpacity().get();
 		double spacing = client.options.chatLineSpacing().get();
 		int lineHeight = lineHeight();
 		int textOffset = (int) Math.round(-8.0 * (spacing + 1.0) + 4.0 * spacing);
@@ -420,6 +428,7 @@ public final class ChatView {
 				int backgroundAlpha = (int) (255.0 * fade * backgroundOpacity);
 				drawn++;
 				if (textAlpha > 3) {
+					// (backgroundAlpha is 0 under a picture: fill() with alpha 0 draws nothing)
 					int y = bottom - r * lineHeight;
 					int textY = y + textOffset;
 					context.pose().pushPose();

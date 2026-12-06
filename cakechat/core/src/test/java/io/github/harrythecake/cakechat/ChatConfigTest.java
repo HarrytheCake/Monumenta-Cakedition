@@ -273,6 +273,20 @@ class ChatConfigTest {
 	}
 
 	@Test
+	void backgroundFieldsDefaultAndUnsafeFileNamesDrop() throws IOException {
+		Path file = dir.resolve("config.json");
+		// a 0.4.0 window without the fields, and a hand-edited one pointing outside the backgrounds folder
+		Files.writeString(file, "{\"configVersion\": 5, \"windows\": [{\"tabs\": [{\"name\": \"Mine\"}]},"
+				+ " {\"background\": \"FILE\", \"backgroundFile\": \"../../options.txt\", \"tabs\": [{\"name\": \"B\"}]}]}",
+				StandardCharsets.UTF_8);
+		ChatConfig config = ChatConfig.load(file);
+		assertEquals(ChatConfig.Background.DEFAULT, config.windows.get(0).background);
+		assertEquals("", config.windows.get(0).backgroundFile);
+		assertEquals(ChatConfig.Background.FILE, config.windows.get(1).background);
+		assertEquals("", config.windows.get(1).backgroundFile);
+	}
+
+	@Test
 	void migrationLeavesCustomTabsAlone() throws IOException {
 		Path file = dir.resolve("config.json");
 		Files.writeString(file, "{\"configVersion\": 1, \"windows\": [{\"tabs\": [{\"name\": \"Mine\"}]}]}", StandardCharsets.UTF_8);

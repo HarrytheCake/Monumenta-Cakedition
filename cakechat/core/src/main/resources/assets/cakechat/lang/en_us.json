@@ -149,5 +149,19 @@
 	"cakechat.cmd.tab.edge": "Tab %s is already at that end.",
 	"cakechat.cmd.confirm": "[Confirm]",
 	"cakechat.cmd.confirm.hover": "Click within a minute. Nothing is removed until you do.",
-	"cakechat.cmd.confirm.none": "Nothing to confirm: it expired, was done already, or is gone."
+	"cakechat.cmd.confirm.none": "Nothing to confirm: it expired, was done already, or is gone.",
+	"cakechat.config.backgroundOpacity": "Background picture opacity",
+	"cakechat.config.backgroundOpacity.desc": "How strongly a chat window's background picture shows while the chat is open (each window picks its picture in its own category). 100% = the picture as it is, with its own transparency.",
+	"cakechat.config.window.backgroundGroup": "Background picture",
+	"cakechat.config.window.background": "Picture",
+	"cakechat.config.window.background.desc": "A picture behind this window while the chat is open, instead of the black strip behind each line. Automatic = your CakeCosmetic chat choice when CakeCosmetic is installed, else none. Resource pack = the pack's chat background. My own file = a PNG from config/cakechat/backgrounds/.",
+	"cakechat.config.window.background.default": "Automatic",
+	"cakechat.config.window.background.off": "None",
+	"cakechat.config.window.background.cosmetic": "From CakeCosmetic",
+	"cakechat.config.window.background.pack": "Resource pack",
+	"cakechat.config.window.background.file": "My own file",
+	"cakechat.config.window.backgroundFile": "File",
+	"cakechat.config.window.backgroundFile.desc": "For \"My own file\": the name of a PNG in config/cakechat/backgrounds/ (e.g. sunset.png). It's cropped to cover the window. Files there now: %s",
+	"cakechat.config.backgroundDim": "Picture dimming",
+	"cakechat.config.backgroundDim.desc": "A dark layer over a background picture so white chat text stays readable on bright pictures. 0% = the picture as it is. Not used for the resource pack's panel."
 }

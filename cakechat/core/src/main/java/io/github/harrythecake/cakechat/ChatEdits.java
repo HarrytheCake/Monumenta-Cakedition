@@ -22,6 +22,8 @@ public final class ChatEdits {
 			.range("compact.searchLines", 1, 100)
 			.range("compact.seconds", 1, 3600)
 			.range("scroll.linesPerNotch", 1, 50)
+			.range("backgroundOpacity", 0, 100)
+			.range("backgroundDim", 0, 100)
 			.check("timestamps.pattern", v -> ChatConfig.Timestamps.validPattern(v) ? null : "invalid date pattern");
 
 	/** {@code /cakechat window <w> get|set}: position and size in GUI pixels (-1 = Minecraft's Chat Settings). */
@@ -31,7 +33,8 @@ public final class ChatEdits {
 			.range("bottom", 0, 10000)
 			.range("width", -1, 10000)
 			.range("height", -1, 10000)
-			.range("unfocusedHeight", -1, 10000);
+			.range("unfocusedHeight", -1, 10000)
+			.check("backgroundFile", ChatConfig::backgroundFileError);
 
 	/** {@code /cakechat tab <w> <t> get|set}: patterns must compile, a name can't be blank. */
 	public static final ConfigPaths.Spec TAB = ConfigPaths.Spec.of()

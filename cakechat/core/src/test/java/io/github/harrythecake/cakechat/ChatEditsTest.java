@@ -124,6 +124,22 @@ class ChatEditsTest {
 	}
 
 	@Test
+	void backgroundSettings() {
+		ChatConfig.Window w = ChatConfig.Window.extra(1);
+		assertEquals(ChatConfig.Background.DEFAULT, w.background);
+		assertTrue(ConfigPaths.set(w, ChatEdits.WINDOW, "background", "file").ok());
+		assertTrue(ConfigPaths.set(w, ChatEdits.WINDOW, "backgroundFile", "sunset.png").ok());
+		assertEquals("sunset.png", w.backgroundFile);
+		for (String bad : new String[] {"../options.txt", "sub/a.png", "C:\\x.png", "notes.txt"}) {
+			assertEquals(ConfigPaths.Status.REFUSED, ConfigPaths.set(w, ChatEdits.WINDOW, "backgroundFile", bad).status(), bad);
+		}
+		assertEquals("sunset.png", w.backgroundFile);
+		ChatConfig c = new ChatConfig();
+		assertEquals(85, c.backgroundOpacity);
+		assertEquals(ConfigPaths.Status.OUT_OF_RANGE, ConfigPaths.set(c, ChatEdits.CONFIG, "backgroundOpacity", "101").status());
+	}
+
+	@Test
 	void argumentQuoting() {
 		assertEquals("Trade", ChatEdits.argument("Trade"));
 		assertEquals("中文", ChatEdits.argument("中文"));

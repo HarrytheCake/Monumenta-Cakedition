@@ -149,5 +149,19 @@
 	"cakechat.cmd.tab.edge": "标签页 %s 已经在最边上了。",
 	"cakechat.cmd.confirm": "[确认]",
 	"cakechat.cmd.confirm.hover": "请在一分钟内点击。点击之前不会删除任何东西。",
-	"cakechat.cmd.confirm.none": "没有需要确认的操作：已过期、已完成或对象已不存在。"
+	"cakechat.cmd.confirm.none": "没有需要确认的操作：已过期、已完成或对象已不存在。",
+	"cakechat.config.backgroundOpacity": "背景图片不透明度",
+	"cakechat.config.backgroundOpacity.desc": "打开聊天时，聊天窗口背景图片的显示强度（每个窗口在各自的分类中选择图片）。100% = 图片原样显示，保留其自身的透明度。",
+	"cakechat.config.window.backgroundGroup": "背景图片",
+	"cakechat.config.window.background": "图片",
+	"cakechat.config.window.background.desc": "打开聊天时显示在此窗口后面的图片，代替每行后面的黑色底条。自动 = 安装了 CakeCosmetic 时使用你在其中选择的聊天背景，否则不显示。资源包 = 资源包提供的聊天背景。我的文件 = config/cakechat/backgrounds/ 中的 PNG 图片。",
+	"cakechat.config.window.background.default": "自动",
+	"cakechat.config.window.background.off": "无",
+	"cakechat.config.window.background.cosmetic": "来自 CakeCosmetic",
+	"cakechat.config.window.background.pack": "资源包",
+	"cakechat.config.window.background.file": "我的文件",
+	"cakechat.config.window.backgroundFile": "文件",
+	"cakechat.config.window.backgroundFile.desc": "用于“我的文件”：config/cakechat/backgrounds/ 中某个 PNG 的文件名（例如 sunset.png），会裁剪为铺满窗口。目前那里的文件：%s",
+	"cakechat.config.backgroundDim": "图片调暗",
+	"cakechat.config.backgroundDim.desc": "在背景图片上加一层暗色，让白色聊天文字在明亮的图片上也清晰可读。0% = 图片原样显示。资源包提供的面板不使用此项。"
 }

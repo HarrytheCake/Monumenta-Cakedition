@@ -42,6 +42,16 @@ public final class ChatConfig {
 	public boolean windowEditing = false;
 	/** With CakeUI (3+) installed: an "Edit HUD" button at the right end of the main window's tab row while chat is open. */
 	public boolean editHudButton = true;
+	/**
+	 * How strongly a window's background picture shows (0-100 %), on top of the picture's own transparency. Only while
+	 * the chat is open; see {@link Window#background}.
+	 */
+	public int backgroundOpacity = 85;
+	/**
+	 * A dark layer over a background picture (0-100 %), so white chat text stays readable on bright pictures (Paperbox's
+	 * snowy ones). Not over the resource pack's panel, which is drawn as a panel already.
+	 */
+	public int backgroundDim = 35;
 	/** The first window is the main one (where the delayed-message bar shows); there is always at least one. */
 	public List<Window> windows = new ArrayList<>(List.of(Window.main()));
 	/** The player's own chat channel per server address (see {@link Channels}), so All can join it again after a restart. */
@@ -116,6 +126,13 @@ public final class ChatConfig {
 		/** While it's closed. */
 		public int unfocusedHeight = -1;
 		public int selectedTab = 0;
+		/**
+		 * The picture behind this window while the chat is open (0.5.0); with a picture, the black strips behind each
+		 * line are left out. Files without the field (older versions) read as {@link Background#DEFAULT}.
+		 */
+		public Background background = Background.DEFAULT;
+		/** For {@link Background#FILE}: a PNG's name in {@code config/cakechat/backgrounds/} (just the name, no folders). */
+		public String backgroundFile = "";
 		public List<Tab> tabs = new ArrayList<>(List.of(new Tab()));
 
 		/**
@@ -147,6 +164,34 @@ public final class ChatConfig {
 			w.unfocusedHeight = 90;
 			return w;
 		}
+	}
+
+	/** Where a window's background picture comes from (only while the chat is open). */
+	public enum Background {
+		/** CakeCosmetic's chat choice when a mod supplies one (CakeCosmetic), else none. */
+		DEFAULT,
+		/** No picture: Minecraft's black strip behind each line, as before. */
+		OFF,
+		/** The picture another mod supplies (CakeCosmetic's gallery); none when no mod does. */
+		COSMETIC,
+		/** The resource packs' sprite {@code cakechat:background} (textures/gui/sprites/background.png, nine-slice). */
+		PACK,
+		/** {@link Window#backgroundFile} from {@code config/cakechat/backgrounds/}. */
+		FILE
+	}
+
+	/** A file name for {@link Window#backgroundFile}: a plain name ending in .png, no folders; null when fine, else why not. */
+	public static String backgroundFileError(String name) {
+		if (name.isEmpty()) {
+			return null;
+		}
+		if (name.contains("/") || name.contains("\\") || name.contains("..") || name.contains(":")) {
+			return "just a file name, no folders";
+		}
+		if (!name.toLowerCase(java.util.Locale.ROOT).endsWith(".png")) {
+			return "must be a .png file";
+		}
+		return null;
 	}
 
 	/** Which messages a tab shows; see {@link TabRules} for how tabs share them. */
@@ -398,6 +443,8 @@ public final class ChatConfig {
 		windows.removeIf(Objects::isNull);
 		if (windows.isEmpty()) windows.add(Window.main());
 		for (Window w : windows) {
+			if (w.background == null) w.background = Background.DEFAULT;
+			if (w.backgroundFile == null || backgroundFileError(w.backgroundFile) != null) w.backgroundFile = "";
 			if (w.tabs == null) w.tabs = new ArrayList<>();
 			w.tabs.removeIf(Objects::isNull);
 			if (w.tabs.isEmpty()) w.tabs.add(new Tab());

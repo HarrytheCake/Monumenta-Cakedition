@@ -8,6 +8,7 @@ import dev.isxander.yacl3.api.OptionGroup;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerFieldControllerBuilder;
+import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.StringControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import java.util.Locale;
@@ -38,6 +39,20 @@ public final class SettingsScreen {
 						.name(Component.translatable("cakechat.config.general"))
 						.option(bool("windowEditing", d.windowEditing, () -> c.windowEditing, v -> c.windowEditing = v))
 						.option(bool("editHudButton", d.editHudButton, () -> c.editHudButton, v -> c.editHudButton = v))
+						.option(Option.<Integer>createBuilder()
+								.name(Component.translatable("cakechat.config.backgroundOpacity"))
+								.description(desc("backgroundOpacity"))
+								.binding(d.backgroundOpacity, () -> c.backgroundOpacity, v -> c.backgroundOpacity = v)
+								.controller(o -> IntegerSliderControllerBuilder.create(o).range(0, 100).step(5)
+										.formatValue(v -> Component.literal(v + "%")))
+								.build())
+						.option(Option.<Integer>createBuilder()
+								.name(Component.translatable("cakechat.config.backgroundDim"))
+								.description(desc("backgroundDim"))
+								.binding(d.backgroundDim, () -> c.backgroundDim, v -> c.backgroundDim = v)
+								.controller(o -> IntegerSliderControllerBuilder.create(o).range(0, 100).step(5)
+										.formatValue(v -> Component.literal(v + "%")))
+								.build())
 						.build())
 				.category(ConfigCategory.createBuilder()
 						.name(Component.translatable("cakechat.config.history"))
@@ -179,6 +194,26 @@ public final class SettingsScreen {
 			}
 			category.group(group.build());
 		}
+		ChatConfig.Window windowDefaults = new ChatConfig.Window();
+		category.group(OptionGroup.createBuilder()
+				.name(Component.translatable("cakechat.config.window.backgroundGroup"))
+				.option(Option.<ChatConfig.Background>createBuilder()
+						.name(Component.translatable("cakechat.config.window.background"))
+						.description(desc("window.background"))
+						.binding(windowDefaults.background, () -> window.background, v -> window.background = v)
+						.controller(o -> EnumControllerBuilder.create(o).enumClass(ChatConfig.Background.class)
+								.formatValue(v -> Component.translatable("cakechat.config.window.background." + v.name().toLowerCase(Locale.ROOT))))
+						.build())
+				.option(Option.<String>createBuilder()
+						.name(Component.translatable("cakechat.config.window.backgroundFile"))
+						.description(OptionDescription.of(Component.translatable("cakechat.config.window.backgroundFile.desc",
+								ChatBackgrounds.files().isEmpty() ? "-" : String.join(", ", ChatBackgrounds.files()))))
+						// a name with folders in it is refused, so only files in config/cakechat/backgrounds/ are ever read
+						.binding(windowDefaults.backgroundFile, () -> window.backgroundFile,
+								v -> window.backgroundFile = ChatConfig.backgroundFileError(v.strip()) == null ? v.strip() : window.backgroundFile)
+						.controller(StringControllerBuilder::create)
+						.build())
+				.build());
 		category.option(button(parent, "tab.add", () -> window.tabs.add(ChatConfig.Tab.named(
 				Component.translatable("cakechat.config.tab.newName").getString(), ""))));
 		category.option(button(parent, "window.resetSize", () -> {

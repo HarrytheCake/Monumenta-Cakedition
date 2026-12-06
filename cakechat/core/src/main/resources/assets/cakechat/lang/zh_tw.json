@@ -149,5 +149,19 @@
 	"cakechat.cmd.tab.edge": "分頁 %s 已經在最邊上了。",
 	"cakechat.cmd.confirm": "[確認]",
 	"cakechat.cmd.confirm.hover": "請在一分鐘內點擊。點擊之前不會刪除任何東西。",
-	"cakechat.cmd.confirm.none": "沒有需要確認的操作：已過期、已完成或對象已不存在。"
+	"cakechat.cmd.confirm.none": "沒有需要確認的操作：已過期、已完成或對象已不存在。",
+	"cakechat.config.backgroundOpacity": "背景圖片不透明度",
+	"cakechat.config.backgroundOpacity.desc": "開啟聊天時，聊天視窗背景圖片的顯示強度（每個視窗在各自的分類中選擇圖片）。100% = 圖片原樣顯示，保留其自身的透明度。",
+	"cakechat.config.window.backgroundGroup": "背景圖片",
+	"cakechat.config.window.background": "圖片",
+	"cakechat.config.window.background.desc": "開啟聊天時顯示在此視窗後面的圖片，代替每行後面的黑色底條。自動 = 安裝了 CakeCosmetic 時使用你在其中選擇的聊天背景，否則不顯示。資源包 = 資源包提供的聊天背景。我的檔案 = config/cakechat/backgrounds/ 中的 PNG 圖片。",
+	"cakechat.config.window.background.default": "自動",
+	"cakechat.config.window.background.off": "無",
+	"cakechat.config.window.background.cosmetic": "來自 CakeCosmetic",
+	"cakechat.config.window.background.pack": "資源包",
+	"cakechat.config.window.background.file": "我的檔案",
+	"cakechat.config.window.backgroundFile": "檔案",
+	"cakechat.config.window.backgroundFile.desc": "用於「我的檔案」：config/cakechat/backgrounds/ 中某個 PNG 的檔名（例如 sunset.png），會裁切為鋪滿視窗。目前那裡的檔案：%s",
+	"cakechat.config.backgroundDim": "圖片調暗",
+	"cakechat.config.backgroundDim.desc": "在背景圖片上加一層暗色，讓白色聊天文字在明亮的圖片上也清晰可讀。0% = 圖片原樣顯示。資源包提供的面板不使用此項。"
 }

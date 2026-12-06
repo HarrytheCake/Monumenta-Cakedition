@@ -59,6 +59,9 @@ public final class CakeChat {
 		if (SelfTest.ON) {
 			SelfTest.tick(client);
 		}
+		if (BackgroundSelfTest.ON) {
+			BackgroundSelfTest.tick(client);
+		}
 	}
 
 	/** Joined a world or server. */
@@ -147,6 +150,7 @@ public final class CakeChat {
 		}
 		config = ChatConfig.load(configFile);
 		if (windows != null) {
+			ChatBackgrounds.clear();
 			windows.rebuild();
 		}
 	}
@@ -154,6 +158,8 @@ public final class CakeChat {
 	/** The settings screen saved: windows, tabs and rules may have changed. */
 	public static void saveConfig() {
 		if (windows != null) {
+			// own background pictures are read again (a changed file name, or a new file under the same name)
+			ChatBackgrounds.clear();
 			windows.rebuild();
 		}
 		saveConfigFile();

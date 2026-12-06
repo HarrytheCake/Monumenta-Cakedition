@@ -32,6 +32,20 @@ Example, a party tab in the main window that joins `/join party` when clicked:
 
 Removing asks with a **[Confirm]** button in chat that works for one minute. Minecraft turns double spaces in what you type into one, so use `\s` in patterns where you need more than one space. A tab named `list` or `add` (or a number) is reached by its number.
 
+## Background pictures (Minecraft 1.20.4 so far)
+
+While the chat is open, each window can show a picture behind it, in place of the black strip behind each line. Set it per window in the settings (the window's **Background picture** group) or with `/cakechat window <n> set background …`:
+
+| Picture | Shows |
+|---|---|
+| Automatic (default) | your chat choice in [CakeCosmetic](https://github.com/HarrytheCake/CakeCosmetic)'s gallery when CakeCosmetic is installed, else nothing |
+| None | no picture, as before |
+| From CakeCosmetic | CakeCosmetic's chat choice |
+| Resource pack | the sprite `cakechat:background` (`assets/cakechat/textures/gui/sprites/background.png` + a nine-slice `.png.mcmeta`; CakeChat ships a plain dark panel) |
+| My own file | a PNG from `config/cakechat/backgrounds/` (the window's **File** setting, e.g. `sunset.png`) |
+
+Pictures are cropped to cover the window. **Background picture opacity** (General, default 85%) and **Picture dimming** (a dark layer so white text stays readable, default 35%) apply to every window. Another mod can supply pictures through `io.github.harrythecake.cakechat.api.ChatBackgroundApi` (JDK types only, so it can be called by reflection).
+
 ## Requirements
 
 - Minecraft 1.20.4, 1.21.1 or 26.1.2
