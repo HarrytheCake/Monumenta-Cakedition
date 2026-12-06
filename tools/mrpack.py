@@ -2,8 +2,12 @@
 
     python tools/mrpack.py            # writes mrpack/Monumenta-Cakedition-<version>.mrpack (git-ignored)
 
-- Every *.pw.toml becomes a download entry (Modrinth CDN or our GitHub releases), never a bundled jar.
+- Every *.pw.toml becomes a download entry (Modrinth CDN or our releases), never a bundled jar.
   sha1 and the size come from Modrinth's API, or from downloading the file when it isn't on Modrinth.
+- Our own mods download from GitLab first, GitHub second (author, 2026-12-06): the GitLab copy of the GitHub
+  release file that the metafile names (tools/gitlab_mirror.py puts it there; run `releases` after each mod release).
+  The build downloads the GitLab copy and checks its hash; if it is missing or different, that mod gets only its
+  GitHub address and the build warns. The metafiles themselves (packwiz updates) keep the GitHub address.
 - Every other file in the pack becomes an override, like packwiz-installer would install it, except preserve=true
   files (servers.dat): they go to config/cakeupdater/defaults/, so a launcher's update never replaces them.
 - packwiz-installer-bootstrap.jar (MIT, pinned v0.0.3) is added as an override with its license, so
@@ -11,9 +15,10 @@
 - config/cakeupdater/adoption.json lists every file the .mrpack installs, in packwiz.json's form. Cakedition
   Updater 1.4.1+ turns it into packwiz.json before the install's first update, so packwiz-installer replaces renamed
   jars instead of adding a second copy, and keeps the player's optional-mod choices.
-- Pack files over LARGE bytes (the Paperbox art zips) are not bundled: they become downloads from
-  raw.githubusercontent.com pinned to the commit being built (the build refuses if the file differs from that commit),
-  so the .mrpack, which Cakedition Updater 1.6.0+ downloads for every update, stays small.
+- Pack files over LARGE bytes (the Paperbox art zips) are not bundled: they become downloads from GitLab's raw file
+  and raw.githubusercontent.com (in that order), pinned to the commit being built (the build refuses if the file
+  differs from that commit), so the .mrpack, which Cakedition Updater 1.6.0+ downloads for every update, stays small.
+  push_all pushes the commit to GitLab right after GitHub; the build waits a little for it, else GitHub only.
 - config/cakeupdater/packwiz/ holds the packwiz pack itself (pack.toml, index.toml, every metafile) and files.tsv,
   where each other pack file is: `<path>\t<sha256>\tmrpack:<entry>` or `\turl:<url>`. Cakedition Updater rebuilds the
   pack from it and runs packwiz-installer on that, so an update from Modrinth works exactly like one from GitHub.
@@ -24,9 +29,11 @@ import hashlib
 import json
 import pathlib
 import sys
+import time
 import urllib.request
 import zipfile
 
+import gitlab_mirror
 import packwiz_sync
 
 PACK = packwiz_sync.PACK
@@ -40,6 +47,43 @@ ADOPTION = "config/cakeupdater/adoption.json"
 PACKWIZ = "config/cakeupdater/packwiz"
 LARGE = 1 << 20
 RAW = "https://raw.githubusercontent.com/HarrytheCake/Monumenta-Cakedition"
+GITLAB_RAW = "https://gitlab.com/HarrytheCake/Monumenta-Cakedition/-/raw"
+
+
+def warn(message):
+    # shows as an annotation on the GitHub Actions run, and as a plain line locally
+    print(f"::warning::{message}" if os.environ.get("GITHUB_ACTIONS") else f"WARNING: {message}")
+
+
+def gitlab_first(url, sha512):
+    """[GitLab copy, url] when GitLab serves the same bytes as our GitHub release file, else [url]."""
+    mirror = gitlab_mirror.gitlab_url_for(url)
+    if not mirror:
+        return [url]
+    try:
+        if hashlib.sha512(fetch(mirror)).hexdigest() == sha512:
+            return [mirror, url]
+        warn(f"{mirror} differs from {url}: GitHub only")
+    except OSError as e:
+        warn(f"{mirror} not on GitLab ({e}): GitHub only; run tools/gitlab_mirror.py releases")
+    return [url]
+
+
+def gitlab_raw_first(commit, rel, size):
+    """GitLab's raw address of pack/<rel> at commit (waiting up to ~3 minutes for push_all's GitLab push), then GitHub's."""
+    github = f"{RAW}/{commit}/pack/{rel}"
+    gitlab = f"{GITLAB_RAW}/{commit}/pack/{rel}"
+    for wait in (0, 10, 30, 60, 90):
+        time.sleep(wait)
+        try:
+            req = urllib.request.Request(gitlab, method="HEAD", headers=UA)
+            with urllib.request.urlopen(req) as r:
+                if int(r.headers.get("Content-Length", -1)) == size:
+                    return [gitlab, github]
+        except OSError:
+            pass
+    warn(f"{gitlab} not reachable: GitHub only")
+    return [github]
 
 
 def commit_of(rel):
@@ -111,7 +155,7 @@ def main():
             "path": f"{folder}/{m['filename']}" if folder else m["filename"],
             "hashes": {"sha1": sha1, "sha512": sha512},
             "env": env(m),
-            "downloads": [dl["url"]],
+            "downloads": [dl["url"]] if info else gitlab_first(dl["url"], sha512),
             "fileSize": size,
         })
         if m.get("side", "both") != "server":
@@ -130,11 +174,12 @@ def main():
     for rel in overrides:
         if rel not in packwiz_sync.PRESERVE and (PACK / rel).stat().st_size > LARGE:
             data = (PACK / rel).read_bytes()
-            linked[rel] = f"{RAW}/{commit_of(rel)}/pack/{rel}"
+            commit = commit_of(rel)
+            linked[rel] = f"{RAW}/{commit}/pack/{rel}"  # files.tsv keeps GitHub's (Cakedition Updater maps it itself)
             files.append({"path": rel, "hashes": {"sha1": hashlib.sha1(data).hexdigest(),
                                                    "sha512": hashlib.sha512(data).hexdigest()},
-                          "env": {"client": "required", "server": "required"}, "downloads": [linked[rel]],
-                          "fileSize": len(data)})
+                          "env": {"client": "required", "server": "required"},
+                          "downloads": gitlab_raw_first(commit, rel, len(data)), "fileSize": len(data)})
     bundled = [rel for rel in overrides if rel not in linked]
     tsv = []
     for rel in overrides:

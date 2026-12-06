@@ -1,6 +1,8 @@
 """Release in one go: push main to the packwiz branch at both update-channel addresses (GitHub, GitLab)
-and mirror updater/, caketext/, cakewiki/, cakechat/, cakebook/ and cakefixes/ to their own repos (each on GitHub; the
-first two also have a backup copy on GitLab).
+and mirror each Cake mod folder to its own repo (on GitHub, with a copy on GitLab; see TARGETS).
+
+Releases themselves are made by GitHub's CI after the push. Once it has finished, copy them to GitLab with
+`python tools/gitlab_mirror.py releases` (the .mrpack downloads our mods from GitLab first, see tools/mrpack.py).
 
     python tools/push_all.py           # check, show what goes out, ask, then push everything
     python tools/push_all.py --check   # only run the checks, push nothing
@@ -40,27 +42,36 @@ TARGETS = [
     ("CakeText source", "caketext", "main", [
         ("caketext", "https://github.com/HarrytheCake/CakeText.git"),
         ("gitlab-caketext", f"{GITLAB}/CakeText.git")]),
-    # no GitLab copies yet: add ("gitlab-<mod>", f"{GITLAB}/<Repo>.git") to each once they exist
     ("CakeWiki source", "cakewiki", "main", [
-        ("cakewiki", "https://github.com/HarrytheCake/CakeWiki.git")]),
+        ("cakewiki", "https://github.com/HarrytheCake/CakeWiki.git"),
+        ("gitlab-cakewiki", f"{GITLAB}/CakeWiki.git")]),
     ("CakeChat source", "cakechat", "main", [
-        ("cakechat", "https://github.com/HarrytheCake/CakeChat.git")]),
+        ("cakechat", "https://github.com/HarrytheCake/CakeChat.git"),
+        ("gitlab-cakechat", f"{GITLAB}/CakeChat.git")]),
     ("CakeBook source", "cakebook", "main", [
-        ("cakebook", "https://github.com/HarrytheCake/CakeBook.git")]),
+        ("cakebook", "https://github.com/HarrytheCake/CakeBook.git"),
+        ("gitlab-cakebook", f"{GITLAB}/CakeBook.git")]),
     ("CakeFixes source", "cakefixes", "main", [
-        ("cakefixes", "https://github.com/HarrytheCake/CakeFixes.git")]),
+        ("cakefixes", "https://github.com/HarrytheCake/CakeFixes.git"),
+        ("gitlab-cakefixes", f"{GITLAB}/CakeFixes.git")]),
     ("CakeUI source", "cakeui", "main", [
-        ("cakeui", "https://github.com/HarrytheCake/CakeUI.git")]),
+        ("cakeui", "https://github.com/HarrytheCake/CakeUI.git"),
+        ("gitlab-cakeui", f"{GITLAB}/CakeUI.git")]),
     ("CakeMap source", "cakemap", "main", [
-        ("cakemap", "https://github.com/HarrytheCake/CakeMap.git")]),
+        ("cakemap", "https://github.com/HarrytheCake/CakeMap.git"),
+        ("gitlab-cakemap", f"{GITLAB}/CakeMap.git")]),
     ("CakeCosmetic source", "cakecosmetic", "main", [
-        ("cakecosmetic", "https://github.com/HarrytheCake/CakeCosmetic.git")]),
+        ("cakecosmetic", "https://github.com/HarrytheCake/CakeCosmetic.git"),
+        ("gitlab-cakecosmetic", f"{GITLAB}/CakeCosmetic.git")]),
     ("CakeMonu source", "cakemonu", "main", [
-        ("cakemonu", "https://github.com/HarrytheCake/CakeMonu.git")]),
+        ("cakemonu", "https://github.com/HarrytheCake/CakeMonu.git"),
+        ("gitlab-cakemonu", f"{GITLAB}/CakeMonu.git")]),
     ("CakeConfighub source", "cakeconfighub", "main", [
-        ("cakeconfighub", "https://github.com/HarrytheCake/CakeConfighub.git")]),
+        ("cakeconfighub", "https://github.com/HarrytheCake/CakeConfighub.git"),
+        ("gitlab-cakeconfighub", f"{GITLAB}/CakeConfighub.git")]),
     ("CakeCloud source", "cakecloud", "main", [
-        ("cakecloud", "https://github.com/HarrytheCake/CakeCloud.git")]),
+        ("cakecloud", "https://github.com/HarrytheCake/CakeCloud.git"),
+        ("gitlab-cakecloud", f"{GITLAB}/CakeCloud.git")]),
     # CakeDisplay: enable once the user has created HarrytheCake/CakeDisplay and `git remote add cakedisplay` exists
     # ("CakeDisplay source", "cakedisplay", "main", [
     #     ("cakedisplay", "https://github.com/HarrytheCake/CakeDisplay.git")]),

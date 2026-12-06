@@ -10,6 +10,7 @@ on:
     paths:
       - "pack/**"
       - "tools/mrpack.py"
+      - "tools/gitlab_mirror.py"
       - "tools/packwiz_sync.py"
       - "tools/modrinth_publish.py"
       - ".github/workflows/mrpack.yml"
