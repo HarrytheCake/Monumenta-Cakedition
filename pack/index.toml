@@ -874,7 +874,7 @@ hash = "60a78fe1b271ce9b53e295235eb5a7cdb3a8692ca583fdaa7f5bc09f9049e2f4"
 
 [[files]]
 file = "config/yosbr/options.txt"
-hash = "d2a6e2814831cc70257ac12a1b773fad62879f53e9f1f8726144ae6cf28f92a7"
+hash = "8d019121bb8e3bccadb3a455ac28826ba582428517f49a3460d8ae43486bcfb7"
 
 [[files]]
 file = "icon.png"
@@ -1265,7 +1265,7 @@ file = "resourcepacks/Paperbox_embeded1.0.0.zip"
 hash = "86f0c10c2aae3431caf8c71a0d837392b720c71d361b8a8c0840c718af1b21ca"
 
 [[files]]
-file = "resourcepacks/Paperbox_embeded1.2.0.zip"
+file = "resourcepacks/Paperbox_embeded1.1.0.zip"
 hash = "c1d63bd5494795d9451cfadf9db7273887d5819570b4e1c7ace7d9deed7cce70"
 
 [[files]]
