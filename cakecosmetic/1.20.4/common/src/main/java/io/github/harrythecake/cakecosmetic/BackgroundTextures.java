@@ -23,13 +23,22 @@ import net.minecraft.server.packs.resources.Resource;
 /**
  * Background textures, decoded off the render thread one at a time (so at most one big PNG is in
  * memory while decoding). Full pictures are shrunk to the window size and at most two are kept
- * (the one shown and the next for a fade); thumbnails are made once per resource reload.
+ * (the one shown and the next for a fade); thumbnails are made once per resource reload. Chat pictures (behind
+ * CakeChat's windows, 0.2.0) have their own medium size and their own two slots, so they never push out a menu picture.
  * Every method except the decoding itself runs on the render thread.
  */
 final class BackgroundTextures {
 	static final int MAX_FULL = 2;
 	static final int THUMB_W = 256;
 	static final int THUMB_H = 144;
+	/** Chat pictures are shrunk to cover this (a chat box is at most about this big in real pixels). */
+	static final int CHAT_W = 1024;
+	static final int CHAT_H = 576;
+
+	/** What a decoded picture is for. */
+	private enum Kind {
+		FULL, THUMB, CHAT
+	}
 
 	/** A texture ready to draw. */
 	record Tex(ResourceLocation id, int width, int height) {
@@ -45,6 +54,8 @@ final class BackgroundTextures {
 	private static final LinkedHashMap<String, Tex> FULL = new LinkedHashMap<>(4, 0.75F, true);
 	private static final Map<String, int[]> FULL_SIZE = new HashMap<>();
 	private static final Map<String, Tex> THUMBS = new HashMap<>();
+	/** Access-ordered like FULL: the shown chat picture and the next one. */
+	private static final LinkedHashMap<String, Tex> CHAT = new LinkedHashMap<>(4, 0.75F, true);
 	private static final Set<String> PENDING = new HashSet<>();
 	private static final Set<String> FAILED = new HashSet<>();
 	private static int generation;
@@ -63,12 +74,22 @@ final class BackgroundTextures {
 			// the window grew a lot since it was shrunk: load it again at the new size (keep drawing the old meanwhile)
 			int[] size = FULL_SIZE.get(b.id());
 			if (size != null && (w > size[0] * 1.25 || h > size[1] * 1.25)) {
-				request("full:" + b.id(), b, false, w, h);
+				request("full:" + b.id(), b, Kind.FULL, w, h);
 			}
 			return t;
 		}
-		request("full:" + b.id(), b, false, w, h);
+		request("full:" + b.id(), b, Kind.FULL, w, h);
 		return null;
+	}
+
+	/** The chat-sized picture, or null while it loads (the first call starts loading it). */
+	@Nullable
+	static Tex chat(Backgrounds.Background b) {
+		Tex t = CHAT.get(b.id());
+		if (t == null) {
+			request("chat:" + b.id(), b, Kind.CHAT, CHAT_W, CHAT_H);
+		}
+		return t;
 	}
 
 	/** The thumbnail (16:9, cropped), or null while it loads. */
@@ -76,12 +97,12 @@ final class BackgroundTextures {
 	static Tex thumb(Backgrounds.Background b) {
 		Tex t = THUMBS.get(b.id());
 		if (t == null) {
-			request("thumb:" + b.id(), b, true, THUMB_W, THUMB_H);
+			request("thumb:" + b.id(), b, Kind.THUMB, THUMB_W, THUMB_H);
 		}
 		return t;
 	}
 
-	private static void request(String key, Backgrounds.Background b, boolean thumb, int w, int h) {
+	private static void request(String key, Backgrounds.Background b, Kind kind, int w, int h) {
 		if (FAILED.contains(key) || !PENDING.add(key)) {
 			return;
 		}
@@ -90,12 +111,12 @@ final class BackgroundTextures {
 		DECODER.execute(() -> {
 			NativeImage image = null;
 			try {
-				image = decode(client, b.png(), thumb, w, h);
+				image = decode(client, b.png(), kind == Kind.THUMB, w, h);
 			} catch (Exception | LinkageError e) {
 				CakeCosmetic.LOG.warn("CakeCosmetic: can't load {}: {}", b.png(), e.toString());
 			}
 			NativeImage done = image;
-			client.execute(() -> finish(key, b.id(), thumb, gen, done, w, h));
+			client.execute(() -> finish(key, b.id(), kind, gen, done, w, h));
 		});
 	}
 
@@ -131,7 +152,7 @@ final class BackgroundTextures {
 		}
 	}
 
-	private static void finish(String key, String id, boolean thumb, int gen, @Nullable NativeImage image, int w, int h) {
+	private static void finish(String key, String id, Kind kind, int gen, @Nullable NativeImage image, int w, int h) {
 		PENDING.remove(key);
 		if (image == null) {
 			FAILED.add(key);
@@ -141,13 +162,23 @@ final class BackgroundTextures {
 			image.close();
 			return;
 		}
-		ResourceLocation texId = new ResourceLocation(CakeCosmetic.MOD_ID, (thumb ? "thumb/" : "full/") + id.replace(':', '/'));
+		ResourceLocation texId = new ResourceLocation(CakeCosmetic.MOD_ID, kind.name().toLowerCase(java.util.Locale.ROOT) + "/" + id.replace(':', '/'));
 		DynamicTexture texture = new DynamicTexture(image);
 		texture.setFilter(true, false);
 		Minecraft.getInstance().getTextureManager().register(texId, texture);
 		Tex t = new Tex(texId, image.getWidth(), image.getHeight());
-		if (thumb) {
+		if (kind == Kind.THUMB) {
 			THUMBS.put(id, t);
+			return;
+		}
+		if (kind == Kind.CHAT) {
+			CHAT.put(id, t);
+			Iterator<Map.Entry<String, Tex>> it = CHAT.entrySet().iterator();
+			while (CHAT.size() > MAX_FULL && it.hasNext()) {
+				Map.Entry<String, Tex> eldest = it.next();
+				it.remove();
+				Minecraft.getInstance().getTextureManager().release(eldest.getValue().id());
+			}
 			return;
 		}
 		FULL.put(id, t);
@@ -171,6 +202,10 @@ final class BackgroundTextures {
 		for (Tex t : THUMBS.values()) {
 			manager.release(t.id());
 		}
+		for (Tex t : CHAT.values()) {
+			manager.release(t.id());
+		}
+		CHAT.clear();
 		FULL.clear();
 		FULL_SIZE.clear();
 		THUMBS.clear();

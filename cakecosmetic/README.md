@@ -6,7 +6,7 @@ Choose the pictures behind Minecraft's main menu and loading screens from a gall
 
 ## What it does
 
-- **Gallery:** every background as a thumbnail. Pick one for the main menu and one for loading screens, or let each place shuffle through the ones you tick. Open it from the button in the main menu's top-right corner, Mod Menu (NeoForge: the mod list's Config button), or a key (unbound).
+- **Gallery:** every background as a thumbnail. Pick one for the main menu and one for loading screens, or let each place shuffle through the ones you tick. With [CakeChat](https://github.com/HarrytheCake/CakeChat) 0.5.0+ there is a third place, **Chat**: the picture behind CakeChat's windows while the chat is open. It starts on **No picture**; in shuffle mode a second button sets when it changes (each join or shard (default), each game start, each time chat opens). Open it from the button in the main menu's top-right corner, Mod Menu (NeoForge: the mod list's Config button), or a key (unbound).
 - **Unlocks:** in advancement mode (the default) some backgrounds are locked; earning the advancements a background needs on Monumenta unlocks it for good.
 - **Backgrounds from resource packs:** `assets/<namespace>/cakecosmetic/backgrounds/<name>.png` (id `<namespace>:<name>`), with an optional `<name>.json`: `{ "title": "Dusk" or { "en_us": "Dusk", "zh_cn": "黄昏" }, "artist": "Someone" }`. Pictures are shrunk to the window size when loaded.
 - **Loading screens** show a slideshow (5 s per picture, 0.5 s fade); the **main menu** picks one each time it opens. A layout of [CakeUI](https://github.com/HarrytheCake/CakeUI) that redraws these backgrounds itself wins; layouts can read `{cakecosmetic.menu}` and `{cakecosmetic.loading}`.
@@ -19,7 +19,7 @@ Client-side only, never sent to the server: `/cakecosmetic` opens the gallery, `
 
 - `config.json5`: `mode` (`"advancement"` or `"all"`) and `devMode`. There is no button for these on purpose.
 - `rules.json5`: unlock rules, `{ "<background id>": { "advancements": [ { "id": "...", "title": "..." } ], "secret": false } }`. A background needs all of its advancements; one without a rule is free. Modpacks ship this file.
-- `unlocked.json`, `choices.json`: what this install has unlocked and what you picked.
+- `unlocked.json`, `choices.json`: what this install has unlocked and what you picked (`choices.json` also holds `chat` and `chatChange`).
 
 ## Dev mode (for pack makers)
 

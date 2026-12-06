@@ -66,6 +66,7 @@ public final class Backgrounds implements ResourceManagerReloadListener {
 		CakeCosmetic.LOG.info("CakeCosmetic: {} background(s) from resource packs", map.size());
 		BackgroundTextures.clear();
 		MenuBackground.prepare();
+		ChatBackground.invalidate();
 	}
 
 	private static BackgroundMeta meta(ResourceManager manager, ResourceLocation json) {

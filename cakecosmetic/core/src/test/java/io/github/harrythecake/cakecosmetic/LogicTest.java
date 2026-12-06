@@ -142,4 +142,26 @@ class LogicTest {
 		assertEquals("Plain", BackgroundMeta.parse("{ title: 'Plain' }", "t.json").title("zh_cn"));
 		assertNull(BackgroundMeta.parse("[", "t.json").title("en_us"));
 	}
+
+	@Test
+	void chatStartsWithNoPicture() throws Exception {
+		Path dir = java.nio.file.Files.createTempDirectory("cakecosmetic-chat");
+		Choices c = Choices.load(dir);
+		assertEquals(Choices.Mode.ONE, c.chat.mode);
+		assertEquals(Choices.VANILLA, c.chat.one);
+		assertEquals(Choices.ChatChange.JOIN, c.chatChange);
+		assertEquals(List.of(Choices.VANILLA), Picker.pool(c.chat, List.of("p:1", "p:2")), "nothing until the player picks");
+		// a 0.2.0 file: no chat entry
+		java.nio.file.Files.writeString(dir.resolve(Choices.FILE), "{\"mainMenu\": {\"mode\": \"ONE\", \"one\": \"p:1\"}}");
+		Choices old = Choices.load(dir);
+		assertEquals(Choices.VANILLA, old.chat.one);
+		old.chat.mode = Choices.Mode.SHUFFLE;
+		old.chat.shuffle.add("p:2");
+		old.chatChange = Choices.ChatChange.OPEN;
+		old.save(dir);
+		Choices back = Choices.load(dir);
+		assertEquals(Choices.Mode.SHUFFLE, back.chat.mode);
+		assertEquals(Choices.ChatChange.OPEN, back.chatChange);
+		assertEquals(List.of("p:2"), Picker.pool(back.chat, List.of("p:1", "p:2")));
+	}
 }

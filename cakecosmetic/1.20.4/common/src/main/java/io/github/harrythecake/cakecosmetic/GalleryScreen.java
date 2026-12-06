@@ -10,7 +10,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * The gallery: every background as a thumbnail, for the main menu or the loading screens. One mode
+ * The gallery: every background as a thumbnail, for the main menu, the loading screens or (with CakeChat 0.5.0+) the
+ * chat. One mode
  * shows the clicked picture; shuffle mode cycles through the ticked ones (none ticked = all
  * unlocked). Locked pictures are dimmed and name what unlocks them. Dev mode adds ids, the rule
  * editor, a new-player preview and "forget my unlocks".
@@ -48,7 +49,20 @@ public final class GalleryScreen extends Screen {
 	}
 
 	private Choices.Choice choice() {
-		return place == 0 ? Unlocks.choices().mainMenu : Unlocks.choices().loading;
+		return switch (place) {
+			case 1 -> Unlocks.choices().loading;
+			case 2 -> Unlocks.choices().chat;
+			default -> Unlocks.choices().mainMenu;
+		};
+	}
+
+	/** The Vanilla tile's name for the shown place. */
+	private Component vanillaLabel() {
+		return Component.translatable(switch (place) {
+			case 1 -> "cakecosmetic.gallery.vanilla.loading";
+			case 2 -> "cakecosmetic.gallery.vanilla.chat";
+			default -> "cakecosmetic.gallery.vanilla.menu";
+		});
 	}
 
 	private boolean dev() {
@@ -63,16 +77,42 @@ public final class GalleryScreen extends Screen {
 			tiles.add(b.id());
 		}
 		int cx = width / 2;
-		addRenderableWidget(Button.builder(Component.translatable("cakecosmetic.gallery.place.menu"), b -> setPlace(0))
-				.bounds(cx - 122, 18, 120, 20).build()).active = place != 0;
-		addRenderableWidget(Button.builder(Component.translatable("cakecosmetic.gallery.place.loading"), b -> setPlace(1))
-				.bounds(cx + 2, 18, 120, 20).build()).active = place != 1;
+		boolean chat = ChatBackground.available();
+		if (!chat && place == 2) {
+			place = 0;
+		}
+		if (chat) {
+			addRenderableWidget(Button.builder(Component.translatable("cakecosmetic.gallery.place.menu"), b -> setPlace(0))
+					.bounds(cx - 182, 18, 120, 20).build()).active = place != 0;
+			addRenderableWidget(Button.builder(Component.translatable("cakecosmetic.gallery.place.loading"), b -> setPlace(1))
+					.bounds(cx - 60, 18, 120, 20).build()).active = place != 1;
+			Button chatButton = addRenderableWidget(Button.builder(Component.translatable("cakecosmetic.gallery.place.chat"), b -> setPlace(2))
+					.bounds(cx + 62, 18, 120, 20)
+					.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("cakecosmetic.gallery.place.chat.desc")))
+					.build());
+			chatButton.active = place != 2;
+		} else {
+			addRenderableWidget(Button.builder(Component.translatable("cakecosmetic.gallery.place.menu"), b -> setPlace(0))
+					.bounds(cx - 122, 18, 120, 20).build()).active = place != 0;
+			addRenderableWidget(Button.builder(Component.translatable("cakecosmetic.gallery.place.loading"), b -> setPlace(1))
+					.bounds(cx + 2, 18, 120, 20).build()).active = place != 1;
+		}
+		boolean changes = place == 2 && choice().mode == Choices.Mode.SHUFFLE;
 		addRenderableWidget(Button.builder(modeLabel(), b -> {
 			Choices.Choice c = choice();
 			c.mode = c.mode == Choices.Mode.ONE ? Choices.Mode.SHUFFLE : Choices.Mode.ONE;
 			Unlocks.saveChoices();
-			b.setMessage(modeLabel());
-		}).bounds(cx - 110, 40, 220, 20).build());
+			rebuildWidgets();
+		}).bounds(changes ? cx - 222 : cx - 110, 40, 220, 20).build());
+		if (changes) {
+			// when the chat's shuffle picks a new picture: each join / shard change (default), game start, chat open
+			addRenderableWidget(Button.builder(chatChangeLabel(), b -> {
+				Choices.ChatChange[] all = Choices.ChatChange.values();
+				Unlocks.choices().chatChange = all[(Unlocks.choices().chatChange.ordinal() + 1) % all.length];
+				Unlocks.saveChoices();
+				b.setMessage(chatChangeLabel());
+			}).bounds(cx + 2, 40, 220, 20).build());
+		}
 
 		int bottom = height - 26;
 		previewButton = addRenderableWidget(Button.builder(Component.translatable("cakecosmetic.gallery.preview"), b -> preview(focused))
@@ -119,6 +159,11 @@ public final class GalleryScreen extends Screen {
 
 	private Component modeLabel() {
 		return Component.translatable(choice().mode == Choices.Mode.ONE ? "cakecosmetic.gallery.mode.one" : "cakecosmetic.gallery.mode.shuffle");
+	}
+
+	private Component chatChangeLabel() {
+		return Component.translatable("cakecosmetic.gallery.chatChange",
+				Component.translatable("cakecosmetic.gallery.chatChange." + Unlocks.choices().chatChange.name().toLowerCase(java.util.Locale.ROOT)));
 	}
 
 	private Component newPlayerLabel() {
@@ -219,7 +264,7 @@ public final class GalleryScreen extends Screen {
 		Backgrounds.Background b = vanilla ? null : Backgrounds.get(id);
 		if (vanilla) {
 			ctx.fillGradient(x, y, x + tileW, y + tileH, 0xFF3A3A3A, 0xFF141414);
-			Component label = Component.translatable(place == 0 ? "cakecosmetic.gallery.vanilla.menu" : "cakecosmetic.gallery.vanilla.loading");
+			Component label = vanillaLabel();
 			String l = font.plainSubstrByWidth(label.getString(), tileW - 4);
 			ctx.drawCenteredString(font, l, x + tileW / 2, y + tileH / 2 - 4, 0xFFFFFFFF);
 		} else {
@@ -263,7 +308,7 @@ public final class GalleryScreen extends Screen {
 	private List<Component> tooltip(String id) {
 		List<Component> lines = new ArrayList<>();
 		if (Choices.VANILLA.equals(id)) {
-			lines.add(Component.translatable(place == 0 ? "cakecosmetic.gallery.vanilla.menu" : "cakecosmetic.gallery.vanilla.loading"));
+			lines.add(vanillaLabel());
 			return lines;
 		}
 		Backgrounds.Background b = Backgrounds.get(id);

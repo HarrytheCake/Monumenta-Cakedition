@@ -52,5 +52,12 @@
   "cakecosmetic.command.help.open": "開啟背景畫廊",
   "cakecosmetic.command.help.reload": "重新讀取 config/cakecosmetic/config.json5 和 rules.json5",
   "cakecosmetic.command.help.help": "顯示這個列表",
-  "cakecosmetic.command.reloaded": "CakeCosmetic：已重新讀取設定和解鎖規則。"
+  "cakecosmetic.command.reloaded": "CakeCosmetic：已重新讀取設定和解鎖規則。",
+  "cakecosmetic.gallery.place.chat": "聊天",
+  "cakecosmetic.gallery.place.chat.desc": "開啟聊天時顯示在 CakeChat 視窗後面（視窗的「圖片」設定為「自動」或「來自 CakeCosmetic」時）。",
+  "cakecosmetic.gallery.vanilla.chat": "不顯示圖片",
+  "cakecosmetic.gallery.chatChange": "更換時機：%s",
+  "cakecosmetic.gallery.chatChange.join": "每次加入或切換分片",
+  "cakecosmetic.gallery.chatChange.launch": "每次啟動遊戲",
+  "cakecosmetic.gallery.chatChange.open": "每次開啟聊天"
 }

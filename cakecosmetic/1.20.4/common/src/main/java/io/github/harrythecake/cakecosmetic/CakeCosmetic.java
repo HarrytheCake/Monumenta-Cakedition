@@ -50,6 +50,7 @@ public final class CakeCosmetic {
 		while (galleryKey().consumeClick()) {
 			client.setScreen(GalleryScreen.open(client.screen));
 		}
+		ChatBackground.tick(client);
 		SelfTest.tick(client);
 	}
 

@@ -5,7 +5,7 @@ CakeCosmetic lets a player choose the pictures behind the main menu and the load
 ## Language
 
 **Background**:
-One picture a player can show behind the main menu or the loading screens, supplied by a resource pack.
+One picture a player can show behind the main menu, the loading screens or (with CakeChat) the chat, supplied by a resource pack. The same background and unlock serve every place.
 _Avoid_: Wallpaper, image (that is CakeUI's element type)
 
 **Gallery**:

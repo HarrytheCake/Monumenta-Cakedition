@@ -52,5 +52,12 @@
   "cakecosmetic.command.help.open": "open the background gallery",
   "cakecosmetic.command.help.reload": "read config/cakecosmetic/config.json5 and rules.json5 again",
   "cakecosmetic.command.help.help": "this list",
-  "cakecosmetic.command.reloaded": "CakeCosmetic: settings and unlock rules read again."
+  "cakecosmetic.command.reloaded": "CakeCosmetic: settings and unlock rules read again.",
+  "cakecosmetic.gallery.place.chat": "Chat",
+  "cakecosmetic.gallery.place.chat.desc": "Behind CakeChat's windows while the chat is open (windows whose Picture setting is Automatic or From CakeCosmetic).",
+  "cakecosmetic.gallery.vanilla.chat": "No picture",
+  "cakecosmetic.gallery.chatChange": "Changes: %s",
+  "cakecosmetic.gallery.chatChange.join": "each join or shard",
+  "cakecosmetic.gallery.chatChange.launch": "each game start",
+  "cakecosmetic.gallery.chatChange.open": "each time chat opens"
 }

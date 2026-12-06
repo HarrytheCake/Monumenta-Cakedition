@@ -64,6 +64,7 @@ final class Unlocks {
 		choices.save(dir);
 		MenuBackground.invalidate();
 		LoadingBackground.invalidate();
+		ChatBackground.invalidate();
 	}
 
 	static boolean previewNewPlayer() {
@@ -74,6 +75,7 @@ final class Unlocks {
 		previewNewPlayer = on;
 		MenuBackground.invalidate();
 		LoadingBackground.invalidate();
+		ChatBackground.invalidate();
 	}
 
 	/** True when the player may pick this background now. */
@@ -167,6 +169,7 @@ final class Unlocks {
 		state.save(dir);
 		MenuBackground.invalidate();
 		LoadingBackground.invalidate();
+		ChatBackground.invalidate();
 	}
 
 	/** Dev mode: save a background's rule, then unlock at once what the current advancements allow. */
@@ -176,6 +179,7 @@ final class Unlocks {
 		check(false);
 		MenuBackground.invalidate();
 		LoadingBackground.invalidate();
+		ChatBackground.invalidate();
 	}
 
 	/** The game's advancements of this connection: id → (title, earned), for the rule editor. */
