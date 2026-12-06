@@ -5,8 +5,8 @@
     "shuffle": []
   },
   "loading": {
-    "mode": "SHUFFLE",
-    "one": "",
+    "mode": "ONE",
+    "one": "paperbox:logo",
     "shuffle": []
   },
   "chat": {

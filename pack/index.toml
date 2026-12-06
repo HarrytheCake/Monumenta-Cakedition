@@ -630,15 +630,15 @@ hash = "518fa977b83776af794ae03e4e5cb6897504766f9384b4c67d66ba2f65acd9b8"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/en_us.md"
-hash = "0b455565d4ff223e84efdcbc4592ecb9da729cddd60c1f8f4f283785214ba610"
+hash = "cf75a8791592989c83a73cbc56334ba8f42b11ea0861cbff72800deefb8ada98"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/zh_cn.md"
-hash = "c659e3ac7dc7f21d3c0b42fd390e3e8be83d0471adcfeedf639b16f5c4104476"
+hash = "fe9c958534456a1b2711fb4a0aaed0fc2b10de2d1d78585aafbed3f6f5c220fb"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/zh_tw.md"
-hash = "20bd04221298789fc9425c742d2526595cea05cd1b23d976b814a84c0453883d"
+hash = "f6cb382cf9c1263054a99af01468fbdcaf5bfc246ff66ffa466885395dc1ed32"
 
 [[files]]
 file = "config/cakeupdater/pack-version.txt"
@@ -762,7 +762,7 @@ hash = "d9b413555ca6e7add44924c507e5ec5dc8db060f9b04fdfefcd505e61faec0e0"
 
 [[files]]
 file = "config/yosbr/config/cakecosmetic/choices.json"
-hash = "f03c78529895f5100c628bf70a1706cdade6c4d2cfe0eb116208bf0e70dc03b2"
+hash = "cb7e22b35d870f57d0b3db4b4f077ad25975197f2c09edee30a5283467311522"
 
 [[files]]
 file = "config/yosbr/config/capes.json5"
