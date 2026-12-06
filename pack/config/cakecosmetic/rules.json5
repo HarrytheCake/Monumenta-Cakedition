@@ -1,15 +1,6 @@
 // CakeCosmetic unlock rules: background id -> the advancements it needs (all of them).
 // A background without a rule is free. Written by the gallery's dev mode; titles are shown while offline.
 {
-  "paperbox:artcontest": {
-    "advancements": [
-      {
-        "id": "monumenta:acrobat/r1/all",
-        "title": "Acrobat of the King's Valley"
-      }
-    ],
-    "secret": true
-  },
   "paperbox:card": {
     "advancements": [
       {

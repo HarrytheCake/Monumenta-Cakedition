@@ -518,7 +518,7 @@ hash = "b475569bf6f53bd4b8f35184c776e97da3b17a7f125fb8d0420e22b865f633a7"
 
 [[files]]
 file = "config/cakecosmetic/rules.json5"
-hash = "0259dd59507a6e707db1016875d9813191f42393c53ade27ae8c8fe1ea260bbb"
+hash = "e108c1d6a89b7978788d9f6f19b7a1c8d8f4c1345636d6df692df2f281c5ecb9"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.2.3/en_us.md"
@@ -641,8 +641,20 @@ file = "config/cakeupdater/changelog/2.8.0/zh_tw.md"
 hash = "f44a6f8bdec7284c8d87d97cb1183dc601334efa26f21652398c61b6f33f7774"
 
 [[files]]
+file = "config/cakeupdater/changelog/2.8.1/en_us.md"
+hash = "2da7bc4d6946397ecb892fb94030928f854aed77b881d8be91586bd44b6dc03b"
+
+[[files]]
+file = "config/cakeupdater/changelog/2.8.1/zh_cn.md"
+hash = "778a1e657f6c47db190f577bc08b9af0afd16b0ed16b16b2b4e0fd22baed31c2"
+
+[[files]]
+file = "config/cakeupdater/changelog/2.8.1/zh_tw.md"
+hash = "59f9817831ca5420befa522a68355628478f1f68e73a4a66a4edf5762f5d98b5"
+
+[[files]]
 file = "config/cakeupdater/pack-version.txt"
-hash = "dceb827995520dae388b7283c5bc7847ef58a16e8013318c3bb436feeb5dc51e"
+hash = "c94b6101b82efbf24da807958404613ad9bd7ecfd875f596f8286fa9638e4aa5"
 
 [[files]]
 file = "config/citresewn-defaults.json"
@@ -1272,7 +1284,7 @@ metafile = true
 
 [[files]]
 file = "resourcepacks/Paperbox_embeded1.1.0.zip"
-hash = "c1d63bd5494795d9451cfadf9db7273887d5819570b4e1c7ace7d9deed7cce70"
+hash = "05db4855a07d6d446ac1e17004e76ff4036b51d44e6dcadcc712d1a5bbf541ce"
 
 [[files]]
 file = "resourcepacks/monumenta-mmo-resource-pack.pw.toml"
