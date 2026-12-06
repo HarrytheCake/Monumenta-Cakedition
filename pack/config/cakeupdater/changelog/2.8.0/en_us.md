@@ -1,6 +1,6 @@
 **Added**
 - Added CakeCosmetic, our new mod with a background gallery: Paperbox's pictures behind the main menu, the loading screens and the chat, one picture or a shuffle of the ones you tick. Some pictures unlock when you earn Monumenta advancements. Open it with the picture button at the top right of the main menu.
-- Added 15 new Paperbox pictures to the gallery (22 in all). Pictures that aren't 16:9 show whole, with bars in the picture's own background colour (or black). New installs start with the Monumenta 10th anniversary picture on the main menu and the Monumenta logo on loading screens.
+- Added 15 new Paperbox pictures to the gallery (22 in all). Pictures that aren't 16:9 show whole, with bars in the picture's own background colour (or black). To start with, the main menu shows the Monumenta 10th anniversary picture and loading screens show the Monumenta logo; change them in the gallery.
 - Added CakeConfighub, our new mod that puts the settings of the pack's other mods in one place: Mod Menu → CakeConfighub, or /cakeconfighub.
 - Added a Runestone tab to CakeChat for the card game's [RS] lines (on Monumenta).
 - Added background pictures behind CakeChat's windows while the chat is open: from CakeCosmetic's gallery (its new Chat page), the resource pack, or a picture of your own. Off until you pick one.

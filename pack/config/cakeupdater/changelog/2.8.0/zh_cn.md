@@ -1,6 +1,6 @@
 **新增**
 - 新增 CakeCosmetic，我们的新模组，带背景画廊：主菜单、加载界面和聊天背后显示 Paperbox 的图片，可以固定一张，也可以在你勾选的图片之间轮换。有些图片要在你获得 Monumenta 进度后才会解锁。点击主菜单右上角的图片按钮打开。
-- 画廊新增 15 张 Paperbox 图片（共 22 张）。不是 16:9 的图片会完整显示，两边用图片本身的背景色（或黑色）补齐。新安装的整合包主菜单默认显示 Monumenta 十周年图片，加载界面默认显示 Monumenta 标志。
+- 画廊新增 15 张 Paperbox 图片（共 22 张）。不是 16:9 的图片会完整显示，两边用图片本身的背景色（或黑色）补齐。一开始主菜单显示 Monumenta 十周年图片，加载界面显示 Monumenta 标志，可以在画廊里更换。
 - 新增 CakeConfighub，我们的新模组，在一个地方修改整合包里其他模组的设置：Mod Menu → CakeConfighub，或输入 /cakeconfighub。
 - CakeChat 新增 Runestone 标签页，收集卡牌游戏的 [RS] 消息（仅在 Monumenta 上）。
 - CakeChat 新增背景图片：打开聊天时窗口后面可以显示图片，来自 CakeCosmetic 画廊（新的“聊天”页）、资源包或你自己的图片。在你选择之前不显示。
