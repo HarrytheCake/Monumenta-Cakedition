@@ -20,6 +20,7 @@ final class Config {
 	List<ResourcePack> resourcePacks = new ArrayList<>(List.of(new ResourcePack()));
 	BackupSettings backups = new BackupSettings();
 	MemorySettings memory = new MemorySettings();
+	MusicPackSettings musicPack = new MusicPackSettings();
 
 	static final class Packwiz {
 		static final String CAKEDITION_PACK_URL = "https://raw.githubusercontent.com/HarrytheCake/Monumenta-Cakedition/packwiz/pack/pack.toml";
@@ -78,6 +79,33 @@ final class Config {
 		List<String> versionTypes = new ArrayList<>(List.of("release"));
 	}
 
+	/** A resource pack from a plain web address (1.9.0): Monumenta's music pack. See {@link MusicPack}. */
+	static final class MusicPackSettings {
+		/** The join offer while it's missing, and the update check while it's on. */
+		boolean enabled = true;
+		/** null: Monumenta's music pack while the packwiz pack is Cakedition's, else none. "": none. */
+		String url;
+		/** Its name in resourcepacks/ (a plain .zip name). */
+		String fileName = "MonumentaMusicPack.zip";
+		/** A zip whose pack.mcmeta description has this text counts as the music pack too (a copy got elsewhere). */
+		String match = "Monumenta Music Pack";
+		/** Its name in chat. */
+		String title = "Monumenta Music Pack";
+	}
+
+	/** The music pack's address, or "" when there is none (see {@link MusicPackSettings#url}). */
+	String musicUrl() {
+		if (musicPack.url != null) {
+			return musicPack.url.trim();
+		}
+		return packwiz.cakedition() ? MusicPack.MONUMENTA_URL : "";
+	}
+
+	/** Its file name in resourcepacks/, or null when it isn't a plain zip name. */
+	String musicFileName() {
+		return MusicPack.safeFileName(musicPack.fileName);
+	}
+
 	static final class BackupSettings {
 		boolean enabled = true;
 		int keep = 5;
@@ -132,6 +160,20 @@ final class Config {
 			    }
 			  ],
 
+			  // Monumenta's official music pack (the server's soundtrack), downloaded from Monumenta's own site when you
+			  // choose to: a join message offers it while it's missing (until [Don't show again]), and a newer version is
+			  // offered while it's on. /cakeupdater music gets it or updates it at any time.
+			  "musicPack": {
+			    "enabled": true,
+			    // Where it's downloaded from. Leave it out for Monumenta's (Cakedition only); "" = none.
+			    "url": "https://files.playmonumenta.com/resource-packs/MonumentaMusicPack.zip",
+			    // Its file name in resourcepacks/.
+			    "fileName": "MonumentaMusicPack.zip",
+			    // A zip whose pack description contains this counts as the music pack too (a copy you got elsewhere).
+			    "match": "Monumenta Music Pack",
+			    "title": "Monumenta Music Pack"
+			  },
+
 			  // Every game close saves the server list and configs, and the save from before a modpack update is kept
 			  // in cakeupdater-backups/. Restore it from Mod Menu, /cakeupdater backups or the chat message after an update.
 			  "backups": {
@@ -178,6 +220,9 @@ final class Config {
 				}
 				if (config.memory == null) {
 					config.memory = new MemorySettings();
+				}
+				if (config.musicPack == null) {
+					config.musicPack = new MusicPackSettings();
 				}
 				if (config.resourcePacks == null) {
 					config.resourcePacks = new ArrayList<>();

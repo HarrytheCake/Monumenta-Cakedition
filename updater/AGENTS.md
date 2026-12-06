@@ -19,6 +19,8 @@ The mod ships inside the Monumenta Cakedition pack as `pack/mods/cakeupdater.pw.
 
 1.9.0 (2026-11-25, roadmap "GitLab"; not released, `506b235`): `packwiz.github` = `first` / `last` / `never` puts GitHub's pack addresses first (as before), after GitLab, or leaves them out; with `last`/`never` the `.mrpack`'s large linked files come from GitLab's copy of the same commit too. On CakeConfighub ("Pack updates → Download from GitHub"). See "GitHub's place". Unit tests only (48 in all); no end-to-end run yet.
 
+1.9.0 also (2026-12-07, author's request; **for a later pack release**, not 2.8.x): **Monumenta's music pack** from its own site (`files.playmonumenta.com`, not on Modrinth or CurseForge; the Official Monumenta Modpack bundles the zip in its `.mrpack`). A join message offers it while it's missing (until [Don't show again]), an update line shows while it's on and the server has another file, and `/cakeupdater music` gets it, updates it or turns it on. Downloaded only on a press, turned on above every pack, resources reload live. Fabric 1.20.4 only (other targets: core code, no wiring). See "Music pack". **Before the pack ships it: ask Monumenta** (our players' downloads would hit their file server; the pack is CC BY-SA 4.0, credits in its `CREDITS.txt`).
+
 1.8.0 (2026-11-24, for pack 2.7.0; the user's game test of the 1.20.4 items OK 2026-11-24): the import folder window frees the cursor (`ImportPickScreen`), the import list is [✔]/[✘] per line (lines that replace a file the player has start unticked), Xaero folders are merged instead of replaced, auto backups every 30 minutes of play (incl. Xaero/CakeMap waypoint lists) and the backup-name fix. Also in it: `/cakeupdater reload` and the CakeConfighub config map + `cakeconfighub:reload` hook (inert without CakeConfighub). Picker screen, toggles and the tick hook are Fabric 1.20.4 only; the other targets have the core changes.
 
 ## Files
@@ -40,6 +42,7 @@ updater/
 │   │   ├── Withdrawn.java            # withdrawn.json next to the published pack.toml: is the installed version withdrawn?
 │   │   ├── MemoryCheck.java          # max heap outside the configured range → warn once per setting
 │   │   ├── MoveIn.java               # import from another install: scan, stage, apply after close / at pre-launch
+│   │   ├── MusicPack.java            # music pack from a web address: find local copy, HEAD/compare, streamed download + checks
 │   │   ├── ChatPlusImport.java       # ChatPlus setup → patch for CakeChat's config.json (Gson)
 │   │   ├── GuideNotice.java          # first launch / after an update → the guide line, once per pack version
 │   │   ├── Config.java               # config/cakeupdater/config.json5 (template + lenient Gson load)
@@ -54,6 +57,7 @@ updater/
     ├── common/src/main/java/io/github/harrythecake/cakeupdater/
     │   ├── CakeUpdater.java          # client side for both loaders: init(), event hooks, command(), all chat text
     │   ├── ResourcePackUpdater.java  # resource packs: Modrinth lookup, download, swap, reload
+    │   ├── MusicPacks.java           # 1.20.4 only: music pack offer/update line, /cakeupdater music, swap + reload
     │   ├── BackupsScreen.java        # backups list with restore buttons (Mod Menu / NeoForge Config / /cakeupdater backups)
     │   ├── ChangelogScreen.java      # scrollable changelog (/cakeupdater changelog, the [Changelog] button)
     │   └── SelfTest.java             # dev self-test (-Dcakeupdater.selftest=1), see Testing
@@ -237,6 +241,35 @@ JOIN → snapshot enabled pack names (render thread) → ResourcePackUpdater.che
 ```
 The old zip is **kept, disabled**. packwiz-installer manages that file: deleting it would make the installer download it again. The next pack release that bumps the metafile removes it.
 
+### Music pack (1.9.0, `MusicPack` core + `MusicPacks` 1.20.4)
+```
+JOIN (first of each start, after the import offer; musicPack.enabled, an address, a plain .zip fileName)
+ └─ background: local = resourcepacks/<fileName>, else the first zip whose pack.mcmeta description contains `match`
+    (a copy got elsewhere, e.g. MonumentaMusicPack3.7.0.zip); missing + music-offer-off.txt → nothing;
+    there but turned off → nothing (the player's choice)
+    HEAD <url> → Remote {ETag, Last-Modified, Content-Length}
+    status: MISSING | CURRENT | UPDATE
+      config/cakeupdater/music-pack.json (what we downloaded: url, file, ETag, Last-Modified, size, our file's size+mtime)
+      describes the local file → same ETag (else Last-Modified + size, else size) = CURRENT
+      else (not ours) → same size as the server's = CURRENT (recorded as ours), else UPDATE
+ → chat: MISSING "Monumenta's official music pack … (161 MB)" [Download music pack] [Don't show again]
+         UPDATE  "Monumenta Music Pack update available (you have v3.9.0, … MB)" [Update music pack]
+/cakeupdater music → the same check, then:
+    MISSING/UPDATE → stream to resourcepacks/<fileName>.part (progress in the action bar every 5 %), check: size =
+      Content-Length, a zip with pack.mcmeta (else deleted, red line)
+      → the target is on (its zip is open: sounds stream from it; Windows can't replace it) → reload without it first
+      → move .part over the target (retries up to 5 s) → reload with it at the same place (new: on top of the list);
+        a copy with another name is turned off and left in the folder → record music-pack.json → "… is on" + volume tip
+      → on failure the old copy goes back on
+    CURRENT → "up to date", or turned on if it was off
+/cakeupdater music off → music-offer-off.txt
+```
+- No hash is published, and Monumenta replaces the file at the same address on each release, so "newest" = the server's identity (ETag) compared with ours. The live server sends an ETag (nginx, `"<mtime>-<size>"`).
+- The download is data, not code (same as resource-pack updates); only on a press. Monumenta's server gets one HEAD per start (the first join) while the offer or update line can show.
+- Default address only while `packwiz` is Cakedition's (`Config.musicUrl()`); another modpack gets none unless it sets `musicPack.url`.
+- `ResourcePackUpdater` now hashes enabled zips streamed (`UpdateCheck.hashFile`), all targets: it read whole files into memory (160 MB for this pack).
+- Volume tip (from the Monumenta wiki): the music plays on the Jukebox/Note Blocks slider; turn Music down.
+
 ## Commands (client-side only, never sent to the server)
 
 | Command | Effect |
@@ -253,6 +286,8 @@ The old zip is **kept, disabled**. packwiz-installer manages that file: deleting
 | `/cakeupdater restore cancel` | Cancel a pending config restore |
 | `/cakeupdater quit` | Leave the world and quit (the button after scheduling a config restore) |
 | `/cakeupdater resourcepacks` | Apply all pending resource pack updates |
+| `/cakeupdater music` | Get Monumenta's music pack, or its new version, and turn it on (1.20.4 only) |
+| `/cakeupdater music off` | Stop the join message offering it (1.20.4 only) |
 | `/cakeupdater import` | Pick the old install's folder and list what can be imported |
 | `/cakeupdater import confirm` | Add the new servers now; copy the rest when the game closes |
 | `/cakeupdater import cancel` | Cancel a staged import |
@@ -284,6 +319,11 @@ The mod writes it with comments on first launch (`Config.TEMPLATE`). Gson reads 
 | `resourcePacks[].versionTypes` | `["release"]` | Accepted Modrinth version types |
 | `backups.enabled` | `true` | Snapshot on close + backup before updates |
 | `backups.keep` | `5` | Backups kept per kind (update / restore) |
+| `musicPack.enabled` | `true` | Music pack offer + update line (1.9.0; on CakeConfighub "Pack updates") |
+| `musicPack.url` | absent → Monumenta's when `packUrl` is Cakedition's, else none | Its address (`""` = none) |
+| `musicPack.fileName` | `"MonumentaMusicPack.zip"` | Its name in resourcepacks/ (plain `.zip` name, else the feature is off) |
+| `musicPack.match` | `"Monumenta Music Pack"` | A zip whose pack description contains this counts as it |
+| `musicPack.title` | `"Monumenta Music Pack"` | Its name in chat |
 | `memory.enabled` | `true` | Memory warning on/off |
 | `memory.minGb` / `memory.maxGb` | `3` / `12` | Warn outside this range (`0` = no limit) |
 | `memory.guideUrl` | Cakedition install guide | Linked from the warning (`""` = no link) |
@@ -399,5 +439,7 @@ Per-version code differences in `common/`: 1.21.1 `GenericMessageScreen` (the di
 ## Testing (multiloader)
 
 `python tools/multiloader/smoke.py updater <mc> <loader> --world=<1.20.4 world> --jvm=-Dcakeupdater.selftest=1 "--done=cakeupdater self-test done"` (set `PYTHONIOENCODING=utf-8` on Windows). The self-test (`SelfTest`, after the first join) shows every chat message with made-up versions 9.9.8 → 9.9.9 and the urgent toast, then opens a chat screen and clicks [Changelog] and [Backups] the way the chat screen does (26.1: what `Screen.clickCommandAction` does) and checks the screen opened, i.e. the click ran on the client and didn't go to the server. Log: `cakeupdater self-test done: 2 of 2 chat buttons ran on the client`; screenshots `run/screenshots/cakeupdater-selftest-{chat,ChangelogScreen,BackupsScreen}.png`. It never schedules an update; it writes a made-up `config/cakeupdater/changelog/9.9.9/en_us.md` and one "import" backup in the dev run folder only.
+
+**Music pack self-test** (Fabric 1.20.4): serve two different music packs locally (a ThreadingHTTPServer), then `smoke.py updater 1.20.4 fabric --world=docs/multiloader/smoke-world "--jvm=-Dcakeupdater.selftest=music" "--jvm=-Dcakeupdater.selftest.musicUrl1=<url1>" "--jvm=-Dcakeupdater.selftest.musicUrl2=<url2>" "--done=cakeupdater music test done"`: offer → [Download] (on, size, record), address → second file → [Update] while the pack is on (swapped, same place, no `.part`), again (up to date, untouched), [Don't show again]. **PASS 4 of 4 on 2026-12-07** with the real 161 MB pack (v1) and a copy with one extra file (v2). Unit `MusicPackTest` (12: config defaults, safe names, finding a copy by description, status rules, record/offer files, streamed hash, HEAD + download + refusals against a local server). The author doesn't need to game-test it (2026-12-07). Help on 1.20.4 = `CommandHelp.linesWithMusic()` (19 lines).
 
 **Command self-test** (Fabric 1.20.4, `fabric/CommandSelfTest`): `python tools/multiloader/smoke.py updater 1.20.4 fabric --world=docs/multiloader/smoke-world "--jvm=-Dcakeupdater.selftest=commands" "--done=cakeupdater command self-test done"` (`SelfTest` stays off in this mode): through Fabric's client dispatcher, `/cakeupdater` registered and `/cakeupdate` gone, help 17 lines + every text translated, `reload` and bare answer, `changelog` / `backups` open their screens. **PASS 2026-11-26**, and mode `1` (chat buttons with `/cakeupdater …` clicked, 2 of 2 ran on the client) PASS the same day. Unit `CommandHelpTest`.

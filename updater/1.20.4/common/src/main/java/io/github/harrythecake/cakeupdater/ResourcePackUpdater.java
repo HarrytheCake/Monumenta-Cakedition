@@ -151,7 +151,7 @@ final class ResourcePackUpdater {
 	private static CompletableFuture<Void> download(Pending update, Path packDir) {
 		Path target = packDir.resolve(update.fileName());
 		try {
-			if (Files.exists(target) && UpdateCheck.hash("SHA-512", Files.readAllBytes(target)).equalsIgnoreCase(update.sha512())) {
+			if (Files.exists(target) && UpdateCheck.hashFile("SHA-512", target).equalsIgnoreCase(update.sha512())) {
 				return CompletableFuture.completedFuture(null);
 			}
 		} catch (IOException e) {
@@ -187,7 +187,7 @@ final class ResourcePackUpdater {
 				long modified = Files.getLastModifiedTime(zip).toMillis();
 				Hashed cached = HASH_CACHE.get(zip);
 				if (cached == null || cached.size() != size || cached.modified() != modified) {
-					cached = new Hashed(size, modified, UpdateCheck.hash("SHA-1", Files.readAllBytes(zip)));
+					cached = new Hashed(size, modified, UpdateCheck.hashFile("SHA-1", zip));
 					HASH_CACHE.put(zip, cached);
 				}
 				result.put(cached.sha1(), name);

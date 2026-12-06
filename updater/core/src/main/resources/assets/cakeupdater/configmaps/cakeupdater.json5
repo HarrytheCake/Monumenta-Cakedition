@@ -14,6 +14,7 @@
       { key: "packwiz.github", type: "enum", label: "cakeupdater.hub.github", default: "first",
         values: [ { value: "first", label: "cakeupdater.hub.github.first" }, { value: "last", label: "cakeupdater.hub.github.last" },
           { value: "never", label: "cakeupdater.hub.github.never" } ] },
+      { key: "musicPack.enabled", type: "bool", label: "cakeupdater.hub.music", default: true },
     ] },
     { title: "", options: [
       { key: "memory.enabled", type: "bool", label: "cakeupdater.hub.memory.enabled", default: true },

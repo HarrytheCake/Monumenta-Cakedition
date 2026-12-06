@@ -207,6 +207,20 @@ final class UpdateCheck {
 		}
 	}
 
+	/** A file's hash, read in pieces (resource packs can be 160 MB: never the whole file in memory). */
+	static String hashFile(String algorithm, java.nio.file.Path file) throws java.io.IOException {
+		try (java.io.InputStream in = java.nio.file.Files.newInputStream(file)) {
+			MessageDigest digest = MessageDigest.getInstance(algorithm);
+			byte[] buffer = new byte[1 << 16];
+			for (int n; (n = in.read(buffer)) > 0; ) {
+				digest.update(buffer, 0, n);
+			}
+			return HexFormat.of().formatHex(digest.digest());
+		} catch (java.security.NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	static String hash(String algorithm, byte[] data) {
 		try {
 			return HexFormat.of().formatHex(MessageDigest.getInstance(algorithm).digest(data));

@@ -55,12 +55,12 @@ final class CommandSelfTest {
 				check(d != null && d.getRoot().getChild(old) == null, "old /" + old + " is gone");
 			}
 			boolean translated = I18n.exists(CommandHelp.TITLE);
-			for (CommandHelp.Line l : CommandHelp.LINES) {
+			for (CommandHelp.Line l : CommandHelp.linesWithMusic()) {
 				translated &= I18n.exists(l.key());
 			}
 			check(translated, "every help text has a translation");
 			int lines = run(mc, CommandHelp.ROOT + " help");
-			check(lines == CommandHelp.LINES.size() + 1, "/" + CommandHelp.ROOT + " help printed " + lines + " lines");
+			check(lines == CommandHelp.linesWithMusic().size() + 1, "/" + CommandHelp.ROOT + " help printed " + lines + " lines");
 		} else if (ticks == 60) {
 			shot(mc, 0);
 		}

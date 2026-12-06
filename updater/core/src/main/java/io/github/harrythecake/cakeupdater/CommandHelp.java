@@ -38,6 +38,24 @@ public final class CommandHelp {
 			new Line("/cakeupdater reload", "cakeupdater.command.help.reload"),
 			new Line("/cakeupdater help", "cakeupdater.command.help.help"));
 
+	/** The music pack's commands (1.9.0, Fabric 1.20.4 only: the other targets don't register them). */
+	public static final List<Line> MUSIC_LINES = List.of(
+			new Line("/cakeupdater music", "cakeupdater.command.help.music"),
+			new Line("/cakeupdater music off", "cakeupdater.command.help.music_off"));
+
+	/** {@link #LINES} with {@link #MUSIC_LINES} after the resource packs line: the help of the targets that have them. */
+	public static List<Line> linesWithMusic() {
+		List<Line> lines = new java.util.ArrayList<>(LINES);
+		int at = 0;
+		for (int i = 0; i < lines.size(); i++) {
+			if (lines.get(i).usage().equals("/cakeupdater resourcepacks")) {
+				at = i + 1;
+			}
+		}
+		lines.addAll(at, MUSIC_LINES);
+		return List.copyOf(lines);
+	}
+
 	private CommandHelp() {
 	}
 }

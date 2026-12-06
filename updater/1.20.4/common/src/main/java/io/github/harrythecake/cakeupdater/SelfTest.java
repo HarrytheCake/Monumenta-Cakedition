@@ -46,6 +46,10 @@ final class SelfTest {
 			importListTest(client);
 			return;
 		}
+		if ("music".equals(mode)) {
+			musicTest(client);
+			return;
+		}
 		int passed = 0;
 		try {
 			sleep(4000);
@@ -240,6 +244,142 @@ final class SelfTest {
 			CakeUpdater.LOGGER.error("cakeupdater import list test failed", e);
 		}
 		CakeUpdater.LOGGER.info("cakeupdater import list test done: {} of {}", passed, checks);
+	}
+
+	/**
+	 * {@code -Dcakeupdater.selftest=music} with {@code -Dcakeupdater.selftest.musicUrl1=<url>} and {@code …musicUrl2=<url>}:
+	 * two different music packs on a local server (the session serves them). In the dev run folder only: removes any
+	 * earlier music pack, shows the join offer, clicks [Download music pack] (first download: the pack must be on, the
+	 * size the server's, the record written), switches the address to the second file and clicks [Update music pack]
+	 * (the pack is on and open: the swap must replace it and keep its place in the list), clicks again (up to date:
+	 * nothing downloaded), then [Don't show again]. Screenshots cakeupdater-music-*.png.
+	 */
+	private static void musicTest(Minecraft client) {
+		int passed = 0;
+		int checks = 0;
+		Config config = CakeUpdater.config();
+		Path packDir = client.getResourcePackDirectory();
+		Path gameDir = CakeUpdater.gameDir();
+		try {
+			sleep(4000);
+			String url1 = System.getProperty("cakeupdater.selftest.musicUrl1");
+			String url2 = System.getProperty("cakeupdater.selftest.musicUrl2");
+			config.musicPack.url = url1;
+			String id = "file/" + config.musicFileName();
+			Path target = packDir.resolve(config.musicFileName());
+			// a clean start: off, then the files gone
+			on(client, () -> {
+				java.util.List<String> ids = new java.util.ArrayList<>(client.getResourcePackRepository().getSelectedIds());
+				return ids.remove(id) ? MusicPacks.select(client, ids) : java.util.concurrent.CompletableFuture.completedFuture(null);
+			}).get();
+			Files.deleteIfExists(target);
+			Files.deleteIfExists(gameDir.resolve("config/cakeupdater/" + MusicPack.STATE));
+			Files.deleteIfExists(gameDir.resolve("config/cakeupdater/" + MusicPack.OFFER_OFF));
+
+			// 1. the offer, then [Download music pack]
+			on(client, () -> {
+				MusicPacks.onFirstJoin(client, config);
+				return null;
+			});
+			sleep(3000);
+			on(client, () -> {
+				client.setScreen(new ChatScreen(""));
+				return null;
+			});
+			sleep(1000);
+			screenshot(client, "cakeupdater-music-offer.png");
+			long size1 = MusicPack.head(url1).size();
+			boolean ok1 = clickAndWait(client, "/cakeupdater music");
+			boolean on1 = on(client, () -> client.getResourcePackRepository().getSelectedIds().contains(id));
+			MusicPack.State state1 = MusicPack.readState(gameDir);
+			checks++;
+			if (ok1 && on1 && Files.exists(target) && Files.size(target) == size1 && state1 != null && state1.describes(url1, target)) {
+				passed++;
+				CakeUpdater.LOGGER.info("cakeupdater music test: first download is on, {} bytes, recorded (PASS)", size1);
+			} else {
+				CakeUpdater.LOGGER.error("cakeupdater music test: first download ok={} on={} exists={} state={} (FAIL)", ok1, on1, Files.exists(target), state1 != null);
+			}
+			screenshot(client, "cakeupdater-music-done.png");
+
+			// 2. a new version on the server while ours is on (its zip open): the update line, then [Update music pack]
+			config.musicPack.url = url2;
+			int indexBefore = on(client, () -> new java.util.ArrayList<>(client.getResourcePackRepository().getSelectedIds()).indexOf(id));
+			on(client, () -> {
+				client.setScreen(null);
+				MusicPacks.onFirstJoin(client, config);
+				return null;
+			});
+			sleep(3000);
+			on(client, () -> {
+				client.setScreen(new ChatScreen(""));
+				return null;
+			});
+			sleep(1000);
+			screenshot(client, "cakeupdater-music-update.png");
+			long size2 = MusicPack.head(url2).size();
+			boolean ok2 = clickAndWait(client, "/cakeupdater music");
+			int indexAfter = on(client, () -> new java.util.ArrayList<>(client.getResourcePackRepository().getSelectedIds()).indexOf(id));
+			checks++;
+			if (ok2 && size2 != size1 && Files.size(target) == size2 && indexAfter == indexBefore && indexAfter >= 0
+					&& !Files.exists(packDir.resolve(config.musicFileName() + ".part"))) {
+				passed++;
+				CakeUpdater.LOGGER.info("cakeupdater music test: update swapped in ({} -> {} bytes), still on at {} (PASS)", size1, size2, indexAfter);
+			} else {
+				CakeUpdater.LOGGER.error("cakeupdater music test: update ok={} size={} (want {}) index {} -> {} (FAIL)", ok2, Files.size(target), size2, indexBefore, indexAfter);
+			}
+			screenshot(client, "cakeupdater-music-updated.png");
+
+			// 3. up to date: nothing downloaded
+			long modified = Files.getLastModifiedTime(target).toMillis();
+			boolean ok3 = clickAndWait(client, "/cakeupdater music");
+			checks++;
+			if (ok3 && Files.getLastModifiedTime(target).toMillis() == modified) {
+				passed++;
+				CakeUpdater.LOGGER.info("cakeupdater music test: up to date, nothing downloaded (PASS)");
+			} else {
+				CakeUpdater.LOGGER.error("cakeupdater music test: up to date ok={} file changed={} (FAIL)", ok3, Files.getLastModifiedTime(target).toMillis() != modified);
+			}
+
+			// 4. [Don't show again]
+			on(client, () -> client.screen != null && client.screen.handleComponentClicked(
+					CakeUpdater.button("cakeupdater.music.offer.off", "/cakeupdater music off", ChatFormatting.GRAY).getStyle()));
+			sleep(1000);
+			checks++;
+			if (MusicPack.offerOff(gameDir)) {
+				passed++;
+				CakeUpdater.LOGGER.info("cakeupdater music test: offer turned off (PASS)");
+			} else {
+				CakeUpdater.LOGGER.error("cakeupdater music test: offer still on (FAIL)");
+			}
+			screenshot(client, "cakeupdater-music-end.png");
+			on(client, () -> {
+				client.setScreen(null);
+				return null;
+			});
+		} catch (Throwable e) {
+			CakeUpdater.LOGGER.error("cakeupdater music test failed", e);
+		}
+		CakeUpdater.LOGGER.info("cakeupdater music test done: {} of {}", passed, checks);
+	}
+
+	/** Clicks a chat button running {@code command} on an open chat screen, then waits for the music pack job to end. */
+	private static boolean clickAndWait(Minecraft client, String command) throws Exception {
+		on(client, () -> {
+			if (!(client.screen instanceof ChatScreen)) {
+				client.setScreen(new ChatScreen(""));
+			}
+			return null;
+		});
+		sleep(500);
+		on(client, () -> client.screen.handleComponentClicked(
+				CakeUpdater.button("cakeupdater.music.offer.get", command, ChatFormatting.GREEN).getStyle()));
+		sleep(500);
+		long until = System.currentTimeMillis() + 600_000;
+		while (System.currentTimeMillis() < until && (MusicPacks.busy() || MusicPacks.lastResult == null)) {
+			sleep(500);
+		}
+		sleep(3000); // the last reload's chat lines
+		return Boolean.TRUE.equals(MusicPacks.lastResult);
 	}
 
 	private static <T> T on(Minecraft client, Supplier<T> task) throws Exception {

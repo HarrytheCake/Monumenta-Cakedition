@@ -70,6 +70,8 @@ public final class CakeUpdater {
 	private static boolean guideChecked;
 	/** The import offer shows on the first join of each start (see MoveIn). */
 	private static boolean importOffered;
+	/** The music pack offer / update line: checked on the first join of each start (see MusicPacks). */
+	private static boolean musicChecked;
 	/** The folder window is open (it runs on its own thread). */
 	private static volatile boolean picking;
 	/** What the last picked folder has, waiting for [Import these]. */
@@ -181,6 +183,10 @@ public final class CakeUpdater {
 			importOffered = true;
 			client.tell(() -> announceImport(client));
 		}
+		if (!musicChecked) {
+			musicChecked = true;
+			MusicPacks.onFirstJoin(client, config);
+		}
 		if (packwizEnabled()) {
 			UpdateCheck.runAsync(config.packwiz, gameDir()).thenAccept(result -> {
 				if (result != null) {
@@ -227,6 +233,8 @@ public final class CakeUpdater {
 										.executes(ctx -> restoreConfigs(StringArgumentType.getString(ctx, "backup")))))
 						.then(LiteralArgumentBuilder.<S>literal("cancel").executes(ctx -> cancelRestore())))
 				.then(LiteralArgumentBuilder.<S>literal("resourcepacks").executes(ctx -> updateResourcePacks()))
+				.then(LiteralArgumentBuilder.<S>literal("music").executes(ctx -> MusicPacks.command(Minecraft.getInstance(), config))
+						.then(LiteralArgumentBuilder.<S>literal("off").executes(ctx -> MusicPacks.off(Minecraft.getInstance()))))
 				.then(LiteralArgumentBuilder.<S>literal("import").executes(ctx -> pickFolder())
 						.then(LiteralArgumentBuilder.<S>literal("confirm").executes(ctx -> confirmImport()))
 						.then(LiteralArgumentBuilder.<S>literal("toggle")
@@ -977,7 +985,7 @@ public final class CakeUpdater {
 
 	// --- Text helpers ---
 
-	private static MutableComponent prefix() {
+	static MutableComponent prefix() {
 		return Component.literal("[" + config.chatPrefix + "] ").withStyle(ChatFormatting.GOLD);
 	}
 
@@ -997,6 +1005,10 @@ public final class CakeUpdater {
 				.withUnderlined(true)
 				.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url))
 				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(url))));
+	}
+
+	static Config config() {
+		return config;
 	}
 
 	static Path gameDir() {

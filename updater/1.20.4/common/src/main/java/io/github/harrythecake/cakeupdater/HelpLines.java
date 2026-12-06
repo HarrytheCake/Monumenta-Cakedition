@@ -13,7 +13,7 @@ public final class HelpLines {
 	public static List<Component> get() {
 		List<Component> lines = new ArrayList<>();
 		lines.add(Component.translatable(CommandHelp.TITLE).withStyle(ChatFormatting.GOLD));
-		for (CommandHelp.Line l : CommandHelp.LINES) {
+		for (CommandHelp.Line l : CommandHelp.linesWithMusic()) {
 			lines.add(Component.literal(l.usage()).withStyle(ChatFormatting.YELLOW)
 					.append(Component.literal(" – ").withStyle(ChatFormatting.GRAY))
 					.append(Component.translatable(l.key())));
