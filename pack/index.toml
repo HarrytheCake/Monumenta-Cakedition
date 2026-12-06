@@ -630,15 +630,15 @@ hash = "518fa977b83776af794ae03e4e5cb6897504766f9384b4c67d66ba2f65acd9b8"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/en_us.md"
-hash = "fb014ccc23e01740b84eca4e73466c6d96ee5609e488ec773ec1e6623c48da0f"
+hash = "0b455565d4ff223e84efdcbc4592ecb9da729cddd60c1f8f4f283785214ba610"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/zh_cn.md"
-hash = "4bf39641380081ada852550e7cdd8cfd1c08ae30ffb70febc3d4ad2eed6cb6af"
+hash = "c659e3ac7dc7f21d3c0b42fd390e3e8be83d0471adcfeedf639b16f5c4104476"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/zh_tw.md"
-hash = "e524921a61120eeb5833d5ccf8496680711d808925ffbd0a7679b36ed2ca3833"
+hash = "20bd04221298789fc9425c742d2526595cea05cd1b23d976b814a84c0453883d"
 
 [[files]]
 file = "config/cakeupdater/pack-version.txt"
