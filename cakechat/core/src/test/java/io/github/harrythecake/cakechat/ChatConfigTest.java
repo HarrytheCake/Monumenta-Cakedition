@@ -117,7 +117,7 @@ class ChatConfigTest {
 		old.save(file);
 
 		ChatConfig config = ChatConfig.load(file);
-		assertEquals(4, config.configVersion);
+		assertEquals(5, config.configVersion);
 		List<ChatConfig.Tab> tabs = config.windows.get(0).tabs;
 		assertEquals("cakechat.tab.trade", tabs.get(3).name);
 		assertEquals("cakechat.tab.zh", tabs.get(4).name);
@@ -134,7 +134,7 @@ class ChatConfigTest {
 		old.save(file);
 
 		ChatConfig config = ChatConfig.load(file);
-		assertEquals(4, config.configVersion);
+		assertEquals(5, config.configVersion);
 		assertEquals("cakechat.tab.guild", config.windows.get(0).tabs.get(5).name);
 		assertEquals(GuildTag.PLACEHOLDER, config.windows.get(0).tabs.get(5).channel);
 	}
@@ -166,7 +166,7 @@ class ChatConfigTest {
 	void version3RepairsTabsTheOldResetBlanked() throws IOException {
 		Path file = blankedFile("All", 1, 2, 3, 4, 5, 6);
 		ChatConfig config = ChatConfig.load(file);
-		assertEquals(4, config.configVersion);
+		assertEquals(5, config.configVersion);
 		List<ChatConfig.Tab> shipped = ChatConfig.Window.main().tabs;
 		List<ChatConfig.Tab> tabs = config.windows.get(0).tabs;
 		assertEquals(shipped.size(), tabs.size());
@@ -212,9 +212,64 @@ class ChatConfigTest {
 	@Test
 	void currentVersionIsNotRepairedAgain() throws IOException {
 		Path file = dir.resolve("config.json");
-		Files.writeString(file, "{\"configVersion\": 4, \"windows\": [{\"tabs\": [{\"name\": \"cakechat.tab.all\"}, {\"name\": \"All\"}]}]}",
+		Files.writeString(file, "{\"configVersion\": 5, \"windows\": [{\"tabs\": [{\"name\": \"cakechat.tab.all\"}, {\"name\": \"All\"}]}]}",
 				StandardCharsets.UTF_8);
 		assertEquals("All", ChatConfig.load(file).windows.get(0).tabs.get(1).name);
+	}
+
+	/** A version-4 file: the shipped main window as 0.4.0 had it (no Runestone), plus a tab the player added after Whisper. */
+	private Path version4File(int selected) throws IOException {
+		Path file = dir.resolve("config.json");
+		ChatConfig old = new ChatConfig();
+		old.configVersion = 4;
+		old.windows.get(0).tabs.removeIf(t -> t.name.equals(ChatConfig.Tab.RUNESTONE));
+		old.windows.get(0).tabs.add(ChatConfig.Tab.named("Party", "^<party> "));
+		old.windows.get(0).selectedTab = selected;
+		old.save(file);
+		return file;
+	}
+
+	@Test
+	void version4GetsRunestoneAfterWhisper() throws IOException {
+		ChatConfig config = ChatConfig.load(version4File(7));
+		assertEquals(5, config.configVersion);
+		List<ChatConfig.Tab> tabs = config.windows.get(0).tabs;
+		assertEquals(9, tabs.size());
+		assertEquals("cakechat.tab.whisper", tabs.get(6).name);
+		ChatConfig.Tab rs = tabs.get(7);
+		assertEquals("Runestone", rs.name, "plain name, not a translation key");
+		assertEquals("^\\[RS\\]", rs.pattern);
+		assertEquals("", rs.channel, "no Runestone channel to join");
+		assertEquals(ChatConfig.Tab.MONUMENTA, rs.server);
+		assertEquals("Party", tabs.get(8).name);
+		assertEquals(8, config.windows.get(0).selectedTab, "still on Party");
+	}
+
+	@Test
+	void version4SelectionBeforeRunestoneStays() throws IOException {
+		assertEquals(3, ChatConfig.load(version4File(3)).windows.get(0).selectedTab);
+	}
+
+	@Test
+	void version4KeepsARunestoneTabThePlayerMade() throws IOException {
+		Path file = dir.resolve("config.json");
+		Files.writeString(file, "{\"configVersion\": 4, \"windows\": [{\"tabs\": [{\"name\": \"cakechat.tab.all\"},"
+				+ " {\"name\": \"cakechat.tab.global\", \"pattern\": \"^<g> \"}, {\"name\": \"RS\", \"pattern\": \"^\\\\[RS\\\\]\"}]}]}",
+				StandardCharsets.UTF_8);
+		List<ChatConfig.Tab> tabs = ChatConfig.load(file).windows.get(0).tabs;
+		assertEquals(3, tabs.size(), "same pattern already there");
+		assertEquals("RS", tabs.get(2).name);
+	}
+
+	@Test
+	void version4LeavesSetupsWithoutShippedTabsAlone() throws IOException {
+		Path file = dir.resolve("config.json");
+		// a ChatPlus import: its own plain-text tabs
+		Files.writeString(file, "{\"configVersion\": 4, \"windows\": [{\"tabs\": [{\"name\": \"All\"}, {\"name\": \"Trade\", \"pattern\": \"^<tr> \"}]}]}",
+				StandardCharsets.UTF_8);
+		ChatConfig config = ChatConfig.load(file);
+		assertEquals(2, config.windows.get(0).tabs.size());
+		assertEquals(5, config.configVersion);
 	}
 
 	@Test
@@ -252,7 +307,7 @@ class ChatConfigTest {
 		ChatConfig config = ChatConfig.load(file);
 		assertFalse(config.windowEditing);
 		assertEquals(12, config.windows.get(0).x);
-		assertEquals(4, config.configVersion);
+		assertEquals(5, config.configVersion);
 	}
 
 	@Test

@@ -29,7 +29,7 @@ public final class ChatConfig {
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
 	/** Bumped when a field changes meaning, so {@link #load} can migrate old files. */
-	public int configVersion = 4;
+	public int configVersion = 5;
 	public History history = new History();
 	public Compact compact = new Compact();
 	public Timestamps timestamps = new Timestamps();
@@ -118,7 +118,10 @@ public final class ChatConfig {
 		public int selectedTab = 0;
 		public List<Tab> tabs = new ArrayList<>(List.of(new Tab()));
 
-		/** The default main window: Monumenta's channels as tabs (shown only on Monumenta) after one for everything. */
+		/**
+		 * The default main window: Monumenta's channels as tabs (shown only on Monumenta) after one for everything, then
+		 * Runestone (Monumenta's card game: its messages start with "[RS]"; no channel to join).
+		 */
 		public static Window main() {
 			Window w = new Window();
 			w.tabs = new ArrayList<>(List.of(
@@ -129,7 +132,8 @@ public final class ChatConfig {
 					Tab.monumenta("zh", "^<zh> ", "zh"),
 					// a guild's channel: any <name> except the shared ones, then a [guild tag]; joins the tag from the tab list
 					Tab.monumenta("guild", "^(?!<(?:lfg|tr|zh|es|mh)>)<.{2,5}.*>.*\\[.{2,5}\\]", GuildTag.PLACEHOLDER),
-					Tab.monumenta("whisper", "whispers? to", "")));
+					Tab.monumenta("whisper", "whispers? to", ""),
+					Tab.runestone()));
 			return w;
 		}
 
@@ -180,6 +184,20 @@ public final class ChatConfig {
 		static Tab monumenta(String key, String pattern, String channel) {
 			Tab t = named(KEY_PREFIX + key, pattern);
 			t.channel = channel;
+			t.server = MONUMENTA;
+			return t;
+		}
+
+		/** The Runestone tab's name: the game's own name, never translated (author, 2026-12-06), so plain text, not a key. */
+		public static final String RUNESTONE = "Runestone";
+
+		/**
+		 * Runestone, Monumenta's card game: its system messages start with "[RS]" ("[RS] You are now spectating …").
+		 * Brackets escaped: an unescaped {@code [RS]} would be a character class (any R or S). No channel: there is no
+		 * Runestone chat channel to join, so a click joins the player's own channel back like All.
+		 */
+		static Tab runestone() {
+			Tab t = named(RUNESTONE, "^\\[RS\\]");
 			t.server = MONUMENTA;
 			return t;
 		}
@@ -253,7 +271,8 @@ public final class ChatConfig {
 	/**
 	 * Older files: 1 → 2 adds the Chinese channel tab after Trade in a main window that has the default tabs;
 	 * 2 → 3 gives the default Guild tab the guild channel, unless the player set a channel on it;
-	 * 3 → 4 repairs tabs the old settings reset blanked (see {@link #repairBlankedTabs}).
+	 * 3 → 4 repairs tabs the old settings reset blanked (see {@link #repairBlankedTabs});
+	 * 4 → 5 adds the Runestone tab (see {@link #addRunestone}).
 	 */
 	private ChatConfig migrate() {
 		if (configVersion < 2) {
@@ -283,7 +302,43 @@ public final class ChatConfig {
 			repairBlankedTabs(windows.get(0));
 			configVersion = 4;
 		}
+		if (configVersion < 5) {
+			addRunestone(windows.get(0));
+			configVersion = 5;
+		}
 		return this;
+	}
+
+	/**
+	 * 4 → 5 (CakeChat 0.5.0): a main window with the shipped Monumenta tabs (any {@code cakechat.tab.*} tab besides
+	 * All) gets the Runestone tab after Whisper (else at the end), unless it already has one by that name or pattern.
+	 * Setups without shipped tabs (a ChatPlus import, the player's own) are left alone.
+	 */
+	private static void addRunestone(Window main) {
+		List<Tab> tabs = main.tabs;
+		boolean shipped = false;
+		int whisper = -1;
+		Tab runestone = Tab.runestone();
+		for (int i = 0; i < tabs.size(); i++) {
+			Tab t = tabs.get(i);
+			if (t.name.equalsIgnoreCase(Tab.RUNESTONE) || t.pattern.equals(runestone.pattern)) {
+				return;
+			}
+			if (t.name.startsWith(Tab.KEY_PREFIX) && !t.name.equals(Tab.KEY_PREFIX + "all")) {
+				shipped = true;
+			}
+			if (t.name.equals(Tab.KEY_PREFIX + "whisper")) {
+				whisper = i;
+			}
+		}
+		if (!shipped) {
+			return;
+		}
+		int at = whisper >= 0 ? whisper + 1 : tabs.size();
+		tabs.add(at, runestone);
+		if (main.selectedTab >= at) {
+			main.selectedTab++;
+		}
 	}
 
 	/**

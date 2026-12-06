@@ -69,7 +69,7 @@ class ConfigPathsTest {
 		assertEquals(60, c.compact.seconds);
 		assertEquals(before, c.timestamps.placement);
 		assertEquals("HH:mm", c.timestamps.pattern);
-		assertEquals(4, c.configVersion);
+		assertEquals(new ChatConfig().configVersion, c.configVersion, "configVersion is hidden");
 	}
 
 	@Test

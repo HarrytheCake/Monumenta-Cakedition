@@ -75,20 +75,26 @@ class TabRulesTest {
 		assertNull(TabRules.patternError("^<(g|lfg)> "));
 	}
 
-	/** The shipped main window: All, Global, LFG, Trade, 中文, Guild, Whisper (made-up players and guilds). */
+	/** The shipped main window: All, Global, LFG, Trade, 中文, Guild, Whisper, Runestone (made-up players and guilds). */
 	@Test
 	void defaultMonumentaTabs() {
 		TabRules rules = TabRules.of(List.of(ChatConfig.Window.main()));
-		assertEquals(7, rules.size());
-		assertEquals("1100000", bits(rules.route("<g> qwertfox » hi."), 7));
-		assertEquals("1100000", bits(rules.route("<g> [AB] qwertfox » hi."), 7));
-		assertEquals("1010000", bits(rules.route("<lfg> [AB] zxcvbnm » omw arr"), 7));
-		assertEquals("1001000", bits(rules.route("<tr> [AbC] Mock_Pl4yer » wts [Salazar's Greed] 5%"), 7));
-		assertEquals("1000100", bits(rules.route("<zh> [CKE] testcrafter » 你好"), 7));
-		assertEquals("1000010", bits(rules.route("<Cakes> [CKE] testcrafter » anyone up?"), 7));
-		assertEquals("1000001", bits(rules.route("qwertfox whispers to you: hey"), 7));
-		assertEquals("1000001", bits(rules.route("You whisper to qwertfox: hey"), 7));
-		assertEquals("1000000", bits(rules.route("You found a chest!"), 7));
+		assertEquals(8, rules.size());
+		assertEquals("11000000", bits(rules.route("<g> qwertfox » hi."), 8));
+		assertEquals("11000000", bits(rules.route("<g> [AB] qwertfox » hi."), 8));
+		assertEquals("10100000", bits(rules.route("<lfg> [AB] zxcvbnm » omw arr"), 8));
+		assertEquals("10010000", bits(rules.route("<tr> [AbC] Mock_Pl4yer » wts [Salazar's Greed] 5%"), 8));
+		assertEquals("10001000", bits(rules.route("<zh> [CKE] testcrafter » 你好"), 8));
+		assertEquals("10000100", bits(rules.route("<Cakes> [CKE] testcrafter » anyone up?"), 8));
+		assertEquals("10000010", bits(rules.route("qwertfox whispers to you: hey"), 8));
+		assertEquals("10000010", bits(rules.route("You whisper to qwertfox: hey"), 8));
+		assertEquals("10000000", bits(rules.route("You found a chest!"), 8));
+		// Runestone: the game's "[RS]" lines, decorative and empty ones too; never a player's chat that mentions [RS]
+		assertEquals("10000001", bits(rules.route("[RS] You are now spectating qwertfox vs Mock_Pl4yer."), 8));
+		assertEquals("10000001", bits(rules.route("[RS] testcrafter added Ⓝ Runestone."), 8));
+		assertEquals("10000001", bits(rules.route("[RS] "), 8));
+		assertEquals("11000000", bits(rules.route("<g> [AB] qwertfox » anyone for [RS] later?"), 8));
+		assertEquals("10000000", bits(rules.route("Ready? Set. Go!"), 8), "R or S alone isn't [RS]");
 		for (ChatConfig.Tab tab : ChatConfig.Window.main().tabs) {
 			assertNull(TabRules.patternError(tab.pattern), tab.name);
 			assertNull(TabRules.patternError(tab.server), tab.name);
