@@ -3,6 +3,6 @@ filename = "cakewiki-0.3.0.jar"
 side = "client"
 
 [download]
-url = "https://github.com/HarrytheCake/CakeWiki/releases/download/v0.3.0/cakewiki-0.3.0.jar"
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeWiki/packages/generic/cakewiki/0.3.0/cakewiki-0.3.0.jar"
 hash-format = "sha512"
 hash = "018f9c89480acf856250e4e4a5aa65828de46489c309109a36bbd7071c3aaaf5acb5fcb67cc4c63f927a94a4f3fd22bf31e48afabc8081832059f242a352c003"

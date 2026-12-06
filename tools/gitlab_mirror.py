@@ -43,6 +43,15 @@ def gitlab_url(repo, tag, file):
     return f"{GITLAB_API}/projects/{project(repo)}/packages/generic/{repo.lower()}/{version}/{urllib.parse.quote(file)}"
 
 
+GITLAB_PACKAGE = re.compile(rf"^{re.escape(GITLAB_API)}/projects/{OWNER}%2F([^/]+)/packages/generic/[^/]+/([^/]+)/([^/]+)$")
+
+
+def github_url_for(gitlab_url):
+    """The GitHub release file a GitLab copy came from, or None for any other address."""
+    m = GITLAB_PACKAGE.match(gitlab_url)
+    return f"https://github.com/{OWNER}/{m[1]}/releases/download/v{m[2]}/{m[3]}" if m else None
+
+
 def gitlab_url_for(github_url):
     """The GitLab copy of one of our GitHub release files, or None for any other address."""
     m = GITHUB_RELEASE.match(github_url)

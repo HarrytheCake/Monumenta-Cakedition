@@ -4,10 +4,10 @@
 
 - Every *.pw.toml becomes a download entry (Modrinth CDN or our releases), never a bundled jar.
   sha1 and the size come from Modrinth's API, or from downloading the file when it isn't on Modrinth.
-- Our own mods download from GitLab first, GitHub second (author, 2026-12-06): the GitLab copy of the GitHub
-  release file that the metafile names (tools/gitlab_mirror.py puts it there; run `releases` after each mod release).
-  The build downloads the GitLab copy and checks its hash; if it is missing or different, that mod gets only its
-  GitHub address and the build warns. The metafiles themselves (packwiz updates) keep the GitHub address.
+- Our own mods download from GitLab first, GitHub second (author, 2026-12-06). Their metafiles point at the GitLab
+  copy of the GitHub release file (packwiz_sync github; tools/gitlab_mirror.py puts the copies there), and the
+  GitHub file is added as the second address. A metafile that still names GitHub gets the GitLab copy first if it
+  matches, else GitHub only with a warning.
 - Every other file in the pack becomes an override, like packwiz-installer would install it, except preserve=true
   files (servers.dat): they go to config/cakeupdater/defaults/, so a launcher's update never replaces them.
 - packwiz-installer-bootstrap.jar (MIT, pinned v0.0.3) is added as an override with its license, so
@@ -57,6 +57,9 @@ def warn(message):
 
 def gitlab_first(url, sha512):
     """[GitLab copy, url] when GitLab serves the same bytes as our GitHub release file, else [url]."""
+    origin = gitlab_mirror.github_url_for(url)
+    if origin:  # the metafile already points at GitLab (packwiz_sync github, since 2026-12-06); the build fetched it
+        return [url, origin]
     mirror = gitlab_mirror.gitlab_url_for(url)
     if not mirror:
         return [url]

@@ -927,42 +927,42 @@ metafile = true
 
 [[files]]
 file = "mods/cakebook.pw.toml"
-hash = "24cd4f46eb9a64acf283a14e0807c16cd967bacbd596dd06d4c435315959f4ee"
+hash = "6eae35e08424b19c4176d5c4c17f2c372ad05e57f4fa5eeb6564151f445479a3"
 metafile = true
 
 [[files]]
 file = "mods/cakechat.pw.toml"
-hash = "24da3fd1501d1ae1bf2bc34714002f1589c80c77755c6cb6e0437c063d979516"
+hash = "660d6fdcc74a1cc4833975eb202663e492dd49d2136a955d03aa5b9cee7a7536"
 metafile = true
 
 [[files]]
 file = "mods/cakefixes.pw.toml"
-hash = "23b05250d4585ffd55a331f8bd80b308c898a8d26a1c27358f82a247cb3df327"
+hash = "d96bfeb3aabbb158537ce40a92e5fa8786df6e02ae6507a8030c08f4fc7cf031"
 metafile = true
 
 [[files]]
 file = "mods/caketext-collector.pw.toml"
-hash = "33e2af7856acc0fb42b32ed6a078109dfd08e2706cf4db9436858b2dd05c21ea"
+hash = "d94414a5d595da28053310e0ae098150ca72f4d8b82658c78c37878873d7145d"
 metafile = true
 
 [[files]]
 file = "mods/caketext-translator.pw.toml"
-hash = "128ece3435bad9eb2e68b9798815f6c5c9dfa41addcd576639a88476bd6ee49f"
+hash = "9edd16f4a664700a7e49d5596e86a3fbfdc90bacb0f63c1fea67dba4a56ed747"
 metafile = true
 
 [[files]]
 file = "mods/cakeui.pw.toml"
-hash = "369ed3ba3b8e3772b9ebd871c1a86e329f758cc6379d376d4e810ae98b8f759d"
+hash = "e46186a6a463ef6b86cd29791896f01fd8401c1c81404af8e1d8b28d67ac8cb4"
 metafile = true
 
 [[files]]
 file = "mods/cakeupdater.pw.toml"
-hash = "24dbfec64c9990ea31c54331cddb6742e033f99a7b73085acdb22f4f60af5e03"
+hash = "3b68015eb5d02451486543c27721c8ba9568903e1b9b084c9fb177217b48bee0"
 metafile = true
 
 [[files]]
 file = "mods/cakewiki.pw.toml"
-hash = "c927deaeb7d4b273758736a671f8a3c0872f816840e323938c2f012e0f65da30"
+hash = "6063768e53be7de9001cd9ffe5468e75f9c344bdb91de0c11db8601700be15d8"
 metafile = true
 
 [[files]]

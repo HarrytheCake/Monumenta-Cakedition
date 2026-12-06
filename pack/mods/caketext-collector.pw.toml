@@ -3,7 +3,7 @@ filename = "caketext-collector-0.3.1.jar"
 side = "client"
 
 [download]
-url = "https://github.com/HarrytheCake/CakeText/releases/download/v0.3.1/caketext-collector-0.3.1.jar"
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeText/packages/generic/caketext/0.3.1/caketext-collector-0.3.1.jar"
 hash-format = "sha512"
 hash = "3a300de83c03f6432f86ac337280e2aff50da3b70fe16fa13c478bd6ee181fbeaa8f70cf03f9c0169f6bf7ff0d7353eb9c7216e762ea4ea5a3ceb4710bee2de4"
 

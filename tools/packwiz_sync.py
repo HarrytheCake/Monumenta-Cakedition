@@ -201,7 +201,9 @@ def modrinth(folder, version_id):
 
 
 def github(folder, repo, tag, prefix=None, optional=None):
-    """Point a metafile at a jar attached to a GitHub release (our own mods, built by CI).
+    """Point a metafile at a jar of one of our GitHub releases (our own mods, built by CI), downloaded from the
+    release's GitLab copy (author, 2026-12-06: packwiz installs and Cakedition Updater get our jars from GitLab).
+    Run `python tools/gitlab_mirror.py releases <Repo>` first; this refuses while GitLab's copy is missing or differs.
     `prefix` picks one jar from a release with several; `optional` (a description) makes a new metafile
     optional and off by default. An existing metafile keeps its [option] block."""
     req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/tags/{tag}",
@@ -222,11 +224,20 @@ def github(folder, repo, tag, prefix=None, optional=None):
     with zipfile.ZipFile(io.BytesIO(data)) as jar:
         mod = json.loads(jar.read("fabric.mod.json"))
     slug = mod["id"]
+    import gitlab_mirror
+    url = gitlab_mirror.gitlab_url(repo.split("/", 1)[1], tag, asset["name"])
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Monumenta-Cakedition packwiz_sync"})) as r:
+            copy = r.read()
+    except OSError as e:
+        sys.exit(f"{url}: {e}; not on GitLab yet: run `python tools/gitlab_mirror.py releases {repo.split('/', 1)[1]}` first")
+    if copy != data:
+        sys.exit(f"{url}: GitLab's copy differs from the GitHub release file")
     out = PACK / folder / f"{slug}.pw.toml"
     option = parse_toml(out.read_text(encoding="utf-8")).get("option") if out.exists() else None
     if option is None and optional:
         option = {"optional": True, "default": False, "description": optional}
-    write_metafile(out, mod["name"], asset["name"], "client", asset["browser_download_url"],
+    write_metafile(out, mod["name"], asset["name"], "client", url,
                    "sha512", hashlib.sha512(data).hexdigest(), option=option)
     for old in (PACK / folder).glob(f"{slug}-*.jar"):  # a bundled jar this metafile replaces
         old.unlink()
