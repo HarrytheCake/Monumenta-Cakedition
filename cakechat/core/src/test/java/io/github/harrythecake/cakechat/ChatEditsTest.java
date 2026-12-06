@@ -109,7 +109,9 @@ class ChatEditsTest {
 		assertTrue(ConfigPaths.set(t, ChatEdits.TAB, "channel", "party").ok());
 		assertTrue(ConfigPaths.set(t, ChatEdits.TAB, "skipOthers", "yes").ok());
 		assertTrue(t.skipOthers);
-		assertEquals(8, ConfigPaths.paths(t, ChatEdits.TAB).size());
+		assertTrue(ConfigPaths.set(t, ChatEdits.TAB, "unreadMark", "off").ok());
+		assertEquals(ChatConfig.TabMark.OFF, t.unreadMark);
+		assertEquals(9, ConfigPaths.paths(t, ChatEdits.TAB).size());
 	}
 
 	@Test
@@ -137,6 +139,15 @@ class ChatEditsTest {
 		ChatConfig c = new ChatConfig();
 		assertEquals(85, c.backgroundOpacity);
 		assertEquals(ConfigPaths.Status.OUT_OF_RANGE, ConfigPaths.set(c, ChatEdits.CONFIG, "backgroundOpacity", "101").status());
+	}
+
+	@Test
+	void unreadMarkSettings() {
+		ChatConfig c = new ChatConfig();
+		assertTrue(ConfigPaths.set(c, ChatEdits.CONFIG, "unreadMark", "number").ok());
+		assertEquals(ChatConfig.UnreadMark.NUMBER, c.unreadMark);
+		assertEquals(ConfigPaths.Status.NOT_CHOICE, ConfigPaths.set(c, ChatEdits.CONFIG, "unreadMark", "default").status(),
+				"the general setting has no 'default'");
 	}
 
 	@Test

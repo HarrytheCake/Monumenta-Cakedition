@@ -163,5 +163,13 @@
 	"cakechat.config.window.backgroundFile": "File",
 	"cakechat.config.window.backgroundFile.desc": "For \"My own file\": the name of a PNG in config/cakechat/backgrounds/ (e.g. sunset.png). It's cropped to cover the window. Files there now: %s",
 	"cakechat.config.backgroundDim": "Picture dimming",
-	"cakechat.config.backgroundDim.desc": "A dark layer over a background picture so white chat text stays readable on bright pictures. 0% = the picture as it is. Not used for the resource pack's panel."
+	"cakechat.config.backgroundDim.desc": "A dark layer over a background picture so white chat text stays readable on bright pictures. 0% = the picture as it is. Not used for the resource pack's panel.",
+	"cakechat.config.unreadMark": "Unread mark",
+	"cakechat.config.unreadMark.desc": "What a tab shows after its name while it has messages you haven't seen yet. Each tab can choose its own (in its window's settings); this is for tabs left on 'Same as General'.",
+	"cakechat.config.unreadMark.number": "Number",
+	"cakechat.config.unreadMark.dot": "Dot",
+	"cakechat.config.unreadMark.off": "Nothing",
+	"cakechat.config.tab.unreadMark": "Unread mark",
+	"cakechat.config.tab.unreadMark.desc": "What this tab shows after its name while it has messages you haven't seen yet: the number of them, a dot, or nothing. 'Same as General' follows the Unread mark setting under General.",
+	"cakechat.config.tab.unreadMark.default": "Same as General"
 }

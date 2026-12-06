@@ -39,6 +39,13 @@ public final class SettingsScreen {
 						.name(Component.translatable("cakechat.config.general"))
 						.option(bool("windowEditing", d.windowEditing, () -> c.windowEditing, v -> c.windowEditing = v))
 						.option(bool("editHudButton", d.editHudButton, () -> c.editHudButton, v -> c.editHudButton = v))
+						.option(Option.<ChatConfig.UnreadMark>createBuilder()
+								.name(Component.translatable("cakechat.config.unreadMark"))
+								.description(desc("unreadMark"))
+								.binding(d.unreadMark, () -> c.unreadMark, v -> c.unreadMark = v)
+								.controller(o -> EnumControllerBuilder.create(o).enumClass(ChatConfig.UnreadMark.class)
+										.formatValue(v -> Component.translatable("cakechat.config.unreadMark." + v.name().toLowerCase(Locale.ROOT))))
+								.build())
 						.option(Option.<Integer>createBuilder()
 								.name(Component.translatable("cakechat.config.backgroundOpacity"))
 								.description(desc("backgroundOpacity"))
@@ -187,6 +194,15 @@ public final class SettingsScreen {
 							.description(desc("tab.server"))
 							.binding(defaults.server, () -> tab.server, v -> tab.server = TabRules.patternError(v) == null ? v : tab.server)
 							.controller(StringControllerBuilder::create)
+							.build())
+					.option(Option.<ChatConfig.TabMark>createBuilder()
+							.name(Component.translatable("cakechat.config.tab.unreadMark"))
+							.description(desc("tab.unreadMark"))
+							.binding(defaults.unreadMark, () -> tab.unreadMark, v -> tab.unreadMark = v)
+							.controller(o -> EnumControllerBuilder.create(o).enumClass(ChatConfig.TabMark.class)
+									.formatValue(v -> v == ChatConfig.TabMark.DEFAULT
+											? Component.translatable("cakechat.config.tab.unreadMark.default")
+											: Component.translatable("cakechat.config.unreadMark." + v.name().toLowerCase(Locale.ROOT))))
 							.build());
 			if (window.tabs.size() > 1) {
 				group.option(confirmedButton(parent, "tab.remove", Component.translatable("cakechat.config.tab.remove.confirm", CakeChat.tabName(tab)),

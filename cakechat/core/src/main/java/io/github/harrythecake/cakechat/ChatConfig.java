@@ -52,6 +52,12 @@ public final class ChatConfig {
 	 * snowy ones). Not over the resource pack's panel, which is drawn as a panel already.
 	 */
 	public int backgroundDim = 35;
+	/**
+	 * What a tab with new messages shows after its name, for every tab whose own {@link Tab#unreadMark} is DEFAULT. A dot
+	 * by default (author, 2026-12-06): the number was busy on Monumenta's chatty channels. Files without the field read
+	 * the default, no migration.
+	 */
+	public UnreadMark unreadMark = UnreadMark.DOT;
 	/** The first window is the main one (where the delayed-message bar shows); there is always at least one. */
 	public List<Window> windows = new ArrayList<>(List.of(Window.main()));
 	/** The player's own chat channel per server address (see {@link Channels}), so All can join it again after a restart. */
@@ -180,6 +186,30 @@ public final class ChatConfig {
 		FILE
 	}
 
+	/** The mark after a tab's name while it has messages you haven't seen. */
+	public enum UnreadMark {
+		/** How many (99+ above 99). */
+		NUMBER,
+		/** A small dot: something new, not how much. */
+		DOT,
+		/** Nothing. */
+		OFF
+	}
+
+	/** A tab's own unread mark: DEFAULT = the general {@link ChatConfig#unreadMark}. */
+	public enum TabMark { DEFAULT, NUMBER, DOT, OFF }
+
+	/** The unread mark this tab shows: its own choice, or the general one. */
+	public UnreadMark unreadMark(Tab tab) {
+		TabMark own = tab.unreadMark == null ? TabMark.DEFAULT : tab.unreadMark;
+		return switch (own) {
+			case DEFAULT -> unreadMark == null ? UnreadMark.DOT : unreadMark;
+			case NUMBER -> UnreadMark.NUMBER;
+			case DOT -> UnreadMark.DOT;
+			case OFF -> UnreadMark.OFF;
+		};
+	}
+
 	/** A file name for {@link Window#backgroundFile}: a plain name ending in .png, no folders; null when fine, else why not. */
 	public static String backgroundFileError(String name) {
 		if (name.isEmpty()) {
@@ -214,6 +244,8 @@ public final class ChatConfig {
 		public String channel = "";
 		/** Java regex found in the server's address; the tab only shows (and joins) there. Empty = every server. */
 		public String server = "";
+		/** The mark after this tab's name while it has new messages; DEFAULT = the general setting. */
+		public TabMark unreadMark = TabMark.DEFAULT;
 
 		/** A name starting with this is a translation key (the default tabs), shown in the game's language. */
 		public static final String KEY_PREFIX = "cakechat.tab.";
@@ -258,6 +290,7 @@ public final class ChatConfig {
 			t.prefix = prefix;
 			t.channel = channel;
 			t.server = server;
+			t.unreadMark = unreadMark;
 			return t;
 		}
 
@@ -438,6 +471,7 @@ public final class ChatConfig {
 		if (timestamps.pattern == null) timestamps.pattern = defaults.timestamps.pattern;
 		if (scroll == null) scroll = defaults.scroll;
 		if (find == null) find = defaults.find;
+		if (unreadMark == null) unreadMark = defaults.unreadMark;
 		if (channelMemory == null) channelMemory = new HashMap<>();
 		if (windows == null) windows = new ArrayList<>();
 		windows.removeIf(Objects::isNull);
@@ -454,6 +488,7 @@ public final class ChatConfig {
 				if (t.prefix == null) t.prefix = "";
 				if (t.channel == null) t.channel = "";
 				if (t.server == null) t.server = "";
+				if (t.unreadMark == null) t.unreadMark = TabMark.DEFAULT;
 			}
 			w.selectedTab = Math.max(0, Math.min(w.selectedTab, w.tabs.size() - 1));
 		}

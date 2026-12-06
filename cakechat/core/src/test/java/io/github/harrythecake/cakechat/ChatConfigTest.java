@@ -287,6 +287,26 @@ class ChatConfigTest {
 	}
 
 	@Test
+	void unreadMarkDefaultsToDotAndTabsCanChooseTheirOwn() throws IOException {
+		Path file = dir.resolve("config.json");
+		// a 0.4.0 file without the fields, one tab with its own choice and one with a name this version doesn't know
+		Files.writeString(file, "{\"configVersion\": 5, \"windows\": [{\"tabs\": [{\"name\": \"A\"},"
+				+ " {\"name\": \"B\", \"unreadMark\": \"NUMBER\"}, {\"name\": \"C\", \"unreadMark\": \"BLINK\"}]}]}",
+				StandardCharsets.UTF_8);
+		ChatConfig config = ChatConfig.load(file);
+		List<ChatConfig.Tab> tabs = config.windows.get(0).tabs;
+		assertEquals(ChatConfig.UnreadMark.DOT, config.unreadMark);
+		assertEquals(ChatConfig.TabMark.DEFAULT, tabs.get(0).unreadMark);
+		assertEquals(ChatConfig.UnreadMark.DOT, config.unreadMark(tabs.get(0)));
+		assertEquals(ChatConfig.UnreadMark.NUMBER, config.unreadMark(tabs.get(1)));
+		assertEquals(ChatConfig.TabMark.DEFAULT, tabs.get(2).unreadMark, "an unknown name reads as the general setting");
+		config.unreadMark = ChatConfig.UnreadMark.OFF;
+		assertEquals(ChatConfig.UnreadMark.OFF, config.unreadMark(tabs.get(0)), "DEFAULT follows the general setting");
+		assertEquals(ChatConfig.UnreadMark.NUMBER, config.unreadMark(tabs.get(1)), "a tab's own choice wins");
+		assertEquals(ChatConfig.TabMark.NUMBER, tabs.get(1).copy().unreadMark, "copies keep it");
+	}
+
+	@Test
 	void migrationLeavesCustomTabsAlone() throws IOException {
 		Path file = dir.resolve("config.json");
 		Files.writeString(file, "{\"configVersion\": 1, \"windows\": [{\"tabs\": [{\"name\": \"Mine\"}]}]}", StandardCharsets.UTF_8);

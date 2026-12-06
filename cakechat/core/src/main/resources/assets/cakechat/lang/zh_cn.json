@@ -163,5 +163,13 @@
 	"cakechat.config.window.backgroundFile": "文件",
 	"cakechat.config.window.backgroundFile.desc": "用于“我的文件”：config/cakechat/backgrounds/ 中某个 PNG 的文件名（例如 sunset.png），会裁剪为铺满窗口。目前那里的文件：%s",
 	"cakechat.config.backgroundDim": "图片调暗",
-	"cakechat.config.backgroundDim.desc": "在背景图片上加一层暗色，让白色聊天文字在明亮的图片上也清晰可读。0% = 图片原样显示。资源包提供的面板不使用此项。"
+	"cakechat.config.backgroundDim.desc": "在背景图片上加一层暗色，让白色聊天文字在明亮的图片上也清晰可读。0% = 图片原样显示。资源包提供的面板不使用此项。",
+	"cakechat.config.unreadMark": "未读标记",
+	"cakechat.config.unreadMark.desc": "标签页有未读消息时，名称后面显示什么。每个标签页都可以单独设置（在所属窗口的设置里）；这里的设置用于选择“与常规设置相同”的标签页。",
+	"cakechat.config.unreadMark.number": "数字",
+	"cakechat.config.unreadMark.dot": "圆点",
+	"cakechat.config.unreadMark.off": "不显示",
+	"cakechat.config.tab.unreadMark": "未读标记",
+	"cakechat.config.tab.unreadMark.desc": "此标签页有未读消息时，名称后面显示什么：未读数量、一个圆点，或不显示。“与常规设置相同”= 使用“常规”里的未读标记设置。",
+	"cakechat.config.tab.unreadMark.default": "与常规设置相同"
 }

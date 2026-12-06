@@ -22,6 +22,8 @@ final class SelfTest {
 	private static boolean editingAtStart;
 	private static boolean gripBefore;
 	private static boolean gripOn;
+	/** Three made-up tabs for the unread marks (the Monumenta tabs don't show off Monumenta); removed at the end. */
+	private static final java.util.List<ChatConfig.Tab> markTabs = new java.util.ArrayList<>();
 
 	private SelfTest() {
 	}
@@ -32,6 +34,17 @@ final class SelfTest {
 		}
 		ticks++;
 		switch (ticks) {
+			case 38 -> {
+				ChatConfig.Tab dot = ChatConfig.Tab.named("Dot", "test line");
+				ChatConfig.Tab count = ChatConfig.Tab.named("Count", "compacted");
+				count.unreadMark = ChatConfig.TabMark.NUMBER;
+				ChatConfig.Tab none = ChatConfig.Tab.named("None", "wrapping");
+				none.unreadMark = ChatConfig.TabMark.OFF;
+				markTabs.addAll(java.util.List.of(dot, count, none));
+				CakeChat.config().windows.get(0).tabs.addAll(markTabs);
+				CakeChat.config().windows.get(0).selectedTab = 0;
+				CakeChat.saveConfig();
+			}
 			case 40 -> {
 				for (int i = 1; i <= 12; i++) {
 					client.gui.getChat().addMessage(Component.literal("<g> [ABC] Mock_Pl4yer » test line " + i));
@@ -44,7 +57,21 @@ final class SelfTest {
 				client.gui.getChat().addMessage(Component.literal("click me").withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/cakechat"))));
 				CakeChat.LOGGER.info("cakechat self-test: {} entries in the store", CakeChat.store().entries().size());
 			}
-			case 60 -> client.setScreen(new ChatScreen(""));
+			case 60 -> {
+				java.util.List<ChatConfig.Tab> tabs = CakeChat.config().windows.get(0).tabs;
+				StringBuilder marks = new StringBuilder();
+				boolean ok = true;
+				ChatConfig.UnreadMark[] want = {CakeChat.config().unreadMark, ChatConfig.UnreadMark.NUMBER, ChatConfig.UnreadMark.OFF};
+				for (int i = 0; i < markTabs.size(); i++) {
+					int t = tabs.indexOf(markTabs.get(i));
+					int unread = CakeChat.windows().unread(0, t);
+					ChatConfig.UnreadMark mark = CakeChat.config().unreadMark(markTabs.get(i));
+					ok &= unread > 0 && mark == want[i];
+					marks.append(markTabs.get(i).name).append('=').append(unread).append('/').append(mark).append(' ');
+				}
+				CakeChat.LOGGER.info("cakechat self-test: unread marks {}(general {}) {}", marks, CakeChat.config().unreadMark, ok ? "PASS" : "FAIL");
+				client.setScreen(new ChatScreen(""));
+			}
 			case 80 -> shot(client, "open");
 			case 90 -> {
 				// right-click the newest line: the copy menu
@@ -119,6 +146,9 @@ final class SelfTest {
 				}
 			}
 			case 170 -> {
+				CakeChat.config().windows.get(0).tabs.removeIf(t -> markTabs.stream().anyMatch(m -> m == t));
+				CakeChat.config().windows.get(0).selectedTab = 0;
+				CakeChat.saveConfig();
 				client.setScreen(null);
 				CakeChat.LOGGER.info("cakechat self-test done");
 			}

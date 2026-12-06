@@ -31,6 +31,8 @@ import net.minecraft.world.entity.player.ChatVisiblity;
 public final class ChatView {
 	/** Height of the tab bar under the box, in GUI pixels. */
 	static final int TAB_BAR_HEIGHT = 12;
+	/** Size of the unread dot (a 4x4 disc), see {@link ChatConfig.UnreadMark#DOT}. */
+	private static final int UNREAD_DOT = 4;
 	/** Size of the resize grip at the box's top-right corner (drawn only while window editing is on). */
 	static final int GRIP = 6;
 	private static final int MIN_WIDTH = 60;
@@ -488,10 +490,7 @@ public final class ChatView {
 			int textX = left + 4;
 			String name = CakeChat.tabName(tabs.get(t));
 			context.drawString(client.font, name, textX, top + 2, selected ? 0xFFFFFF : 0xAAAAAA);
-			int unread = windows.unread(index, t);
-			if (unread > 0) {
-				context.drawString(client.font, unreadLabel(unread), textX + client.font.width(name) + 3, top + 2, 0xFFFF55);
-			}
+			drawUnread(context, t, textX + client.font.width(name) + 3, top);
 			left += w + 1;
 		}
 		int[] b = editHudButton();
@@ -560,11 +559,8 @@ public final class ChatView {
 	private int tabWidth(int tab) {
 		ChatConfig.Tab t = window().tabs.get(tab);
 		int w = client.font.width(CakeChat.tabName(t)) + 8;
-		int unread = windows.unread(index, tab);
-		if (unread > 0) {
-			w += client.font.width(unreadLabel(unread)) + 3;
-		}
-		return w;
+		int mark = unreadWidth(tab);
+		return mark > 0 ? w + mark + 3 : w;
 	}
 
 	private int tabsWidth() {
@@ -579,6 +575,37 @@ public final class ChatView {
 
 	private static String unreadLabel(int unread) {
 		return unread > 99 ? "99+" : Integer.toString(unread);
+	}
+
+	/** Width of the unread mark after a tab's name (0 = none): the tab's own choice or the general one. */
+	private int unreadWidth(int tab) {
+		int unread = windows.unread(index, tab);
+		if (unread <= 0) {
+			return 0;
+		}
+		return switch (CakeChat.config().unreadMark(window().tabs.get(tab))) {
+			case NUMBER -> client.font.width(unreadLabel(unread));
+			case DOT -> UNREAD_DOT;
+			case OFF -> 0;
+		};
+	}
+
+	/** The unread mark at x: the count, or a small round dot centred on the text's middle. */
+	private void drawUnread(GuiGraphics context, int tab, int x, int top) {
+		int unread = windows.unread(index, tab);
+		if (unread <= 0) {
+			return;
+		}
+		switch (CakeChat.config().unreadMark(window().tabs.get(tab))) {
+			case NUMBER -> context.drawString(client.font, unreadLabel(unread), x, top + 2, 0xFFFF55);
+			case DOT -> {
+				int y = top + 3;
+				context.fill(x + 1, y, x + UNREAD_DOT - 1, y + UNREAD_DOT, 0xFFFFFF55);
+				context.fill(x, y + 1, x + UNREAD_DOT, y + UNREAD_DOT - 1, 0xFFFFFF55);
+			}
+			case OFF -> {
+			}
+		}
 	}
 
 	private double textOpacity() {
