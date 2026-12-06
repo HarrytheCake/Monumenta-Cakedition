@@ -1,0 +1,178 @@
+// CakeCosmetic unlock rules: background id -> the advancements it needs (all of them).
+// A background without a rule is free. Written by the gallery's dev mode; titles are shown while offline.
+{
+  "paperbox:artcontest": {
+    "advancements": [
+      {
+        "id": "monumenta:acrobat/r1/all",
+        "title": "Acrobat of the King's Valley"
+      }
+    ],
+    "secret": true
+  },
+  "paperbox:card": {
+    "advancements": [
+      {
+        "id": "monumenta:challenges/tcg/runestone_victory",
+        "title": "Runestone Victory"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:casino": {
+    "advancements": [
+      {
+        "id": "monumenta:dungeons/fortune/find",
+        "title": "Found Wanderer's Fortune"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:colossal": {
+    "advancements": [
+      {
+        "id": "monumenta:handbook/enchantments/colossal",
+        "title": "Colossal"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:fortune": {
+    "advancements": [
+      {
+        "id": "monumenta:dungeons/fortune/find",
+        "title": "Found Wanderer's Fortune"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:hexfall": {
+    "advancements": [
+      {
+        "id": "monumenta:dungeons/hexfall/hycenea_master",
+        "title": "Hycenea Master"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:i": {
+    "advancements": [
+      {
+        "id": "monumenta:dungeons/hexfall/cage_match",
+        "title": "Cage Match"
+      }
+    ],
+    "secret": true
+  },
+  "paperbox:image1": {
+    "advancements": [
+      {
+        "id": "monumenta:dungeons/skt/complete_savage",
+        "title": "Defeated SKT (Savage Mode)"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:image2": {
+    "advancements": [
+      {
+        "id": "monumenta:dungeons/skt/complete_savage",
+        "title": "Defeated SKT (Savage Mode)"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:image3": {
+    "advancements": [
+      {
+        "id": "monumenta:speedster/bonusdungeons/swift_alchemy",
+        "title": "Speedster: Swift Alchemy"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:image4": {
+    "advancements": [
+      {
+        "id": "monumenta:challenges/r3/sirius/win_solo",
+        "title": "Defeat Sirius Solo"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:image5": {
+    "advancements": [
+      {
+        "id": "monumenta:challenges/r2/fg/stalwart_trio",
+        "title": "Stalwart Trio"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:image6": {
+    "advancements": [
+      {
+        "id": "monumenta:challenges/r1/sanctum/find",
+        "title": "A Shaman's Sin"
+      },
+      {
+        "id": "monumenta:dungeons/zenith/complete",
+        "title": "Defeat The Celestial Zenith"
+      },
+      {
+        "id": "monumenta:dungeons/hexfall/complete_hycenea",
+        "title": "Defeated Hycenea"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:image7": {
+    "advancements": [
+      {
+        "id": "monumenta:challenges/r2/lich/unholy_trinity",
+        "title": "Unholy Trinity"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:kaulsob": {
+    "advancements": [
+      {
+        "id": "monumenta:challenges/r1/kaul/trinity",
+        "title": "Holy Trinity"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:skt_lore": {
+    "advancements": [
+      {
+        "id": "monumenta:dungeons/skt/secret",
+        "title": "Shifting Realities"
+      }
+    ],
+    "secret": true
+  },
+  "paperbox:summer": {
+    "advancements": [
+      {
+        "id": "monumenta:pois/r2/ocean/early/summer_shrine",
+        "title": "Summer Shrine"
+      },
+      {
+        "id": "monumenta:handbook/important_sites/r2/root",
+        "title": "The Celsian Isles"
+      }
+    ],
+    "secret": false
+  },
+  "paperbox:zenithbroodmother": {
+    "advancements": [
+      {
+        "id": "monumenta:dungeons/zenith/find_quest",
+        "title": "As Below, So Above"
+      }
+    ],
+    "secret": false
+  }
+}

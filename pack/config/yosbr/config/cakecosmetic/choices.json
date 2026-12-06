@@ -1,0 +1,18 @@
+{
+  "mainMenu": {
+    "mode": "ONE",
+    "one": "paperbox:anniversary",
+    "shuffle": []
+  },
+  "loading": {
+    "mode": "SHUFFLE",
+    "one": "",
+    "shuffle": []
+  },
+  "chat": {
+    "mode": "ONE",
+    "one": "vanilla",
+    "shuffle": []
+  },
+  "chatChange": "JOIN"
+}

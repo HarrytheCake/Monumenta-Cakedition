@@ -5,8 +5,9 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * config/cakecosmetic/choices.json: what the player picked for each place. Per player, never shipped
- * (YOSBR_EXCLUDE). Default for the main menu and loading screens: shuffle over everything unlocked. The chat
+ * config/cakecosmetic/choices.json: what the player picked for each place. Per player; the Cakedition pack ships one
+ * through yosbr as a new player's start (main menu = anniversary, 2026-12-06). Default here for the main menu and
+ * loading screens: shuffle over everything unlocked. The chat
  * (0.2.0, behind CakeChat's windows while the chat is open) starts on the "No picture" tile: nothing until the player
  * picks (author, 2026-12-06).
  */

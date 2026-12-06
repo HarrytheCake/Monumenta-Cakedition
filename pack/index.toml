@@ -517,6 +517,10 @@ file = "config/cakeconfighub/pack-defaults.json5"
 hash = "b475569bf6f53bd4b8f35184c776e97da3b17a7f125fb8d0420e22b865f633a7"
 
 [[files]]
+file = "config/cakecosmetic/rules.json5"
+hash = "0259dd59507a6e707db1016875d9813191f42393c53ade27ae8c8fe1ea260bbb"
+
+[[files]]
 file = "config/cakeupdater/changelog/2.2.3/en_us.md"
 hash = "0cd7658ecbfc45d211639f48205ec68c29ecb398bd9dd2f4366c39b059f6dbbe"
 
@@ -755,6 +759,10 @@ hash = "9505f8e74111208bcbb01d0c45cd27b2b0f3cf2510aa97fd45b5c6d352626c0a"
 [[files]]
 file = "config/yosbr/config/betterpingdisplay.json"
 hash = "d9b413555ca6e7add44924c507e5ec5dc8db060f9b04fdfefcd505e61faec0e0"
+
+[[files]]
+file = "config/yosbr/config/cakecosmetic/choices.json"
+hash = "f03c78529895f5100c628bf70a1706cdade6c4d2cfe0eb116208bf0e70dc03b2"
 
 [[files]]
 file = "config/yosbr/config/capes.json5"

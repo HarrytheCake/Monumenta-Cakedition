@@ -30,8 +30,9 @@ YOSBR_EXCLUDE = ("config/mid", "config/spark/activity.json", "config/monumenta/p
                  "config/sodium-fingerprint.json",
                  "config/cakeui/hud.json5", "config/cakeui/images",  # CakeUI: the player's own HUD edits and images
                  "config/cakeconfighub/pack-defaults-applied.json5",  # CakeConfighub: what it wrote for this player
-                 # CakeCosmetic: the player's unlocks and choices; config.json5 (mode, dev mode) is written by the mod
-                 "config/cakecosmetic/unlocked.json", "config/cakecosmetic/choices.json", "config/cakecosmetic/config.json5")
+                 # CakeCosmetic: the player's unlocks; config.json5 (mode, dev mode) is written by the mod. choices.json
+                 # ships as the new player's start (main menu = anniversary; author, 2026-12-06), only when missing.
+                 "config/cakecosmetic/unlocked.json", "config/cakecosmetic/config.json5")
 # Pack-owned configs (ADR 0007): background settings (performance, compatibility, libraries) the pack replaces on
 # every update, so changes reach existing players. Edited like the rest in .minecraft/config/yosbr, but shipped to
 # pack/<path> instead of pack/config/yosbr/<path>. Player preferences (keys, HUD, look) stay yosbr defaults. Taking
@@ -41,6 +42,7 @@ PACK_OWNED = (
     "config/c2me.toml",
     "config/cakeconfighub/configmaps/mma.json5",  # the pack's own config map (Monumenta Addons)
     "config/cakeconfighub/pack-defaults.json5",  # CakeConfighub's pack defaults (ADR 0011/0013)
+    "config/cakecosmetic/rules.json5",  # CakeCosmetic's unlock rules (the author's, from dev mode; 2026-12-06)
     "config/citresewn-defaults.json",
     "config/citresewn.json",
     "config/crowdin.txt",
