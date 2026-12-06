@@ -1261,10 +1261,6 @@ hash = "a0c5337dbe184fb48f50a0b2fa30527edbf41844744a22af21a2676df96b64d6"
 metafile = true
 
 [[files]]
-file = "resourcepacks/Paperbox_embeded1.0.0.zip"
-hash = "86f0c10c2aae3431caf8c71a0d837392b720c71d361b8a8c0840c718af1b21ca"
-
-[[files]]
 file = "resourcepacks/Paperbox_embeded1.1.0.zip"
 hash = "c1d63bd5494795d9451cfadf9db7273887d5819570b4e1c7ace7d9deed7cce70"
 
