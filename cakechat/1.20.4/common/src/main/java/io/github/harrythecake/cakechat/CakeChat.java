@@ -69,10 +69,15 @@ public final class CakeChat {
 
 	/**
 	 * {@code /cakechat} (settings), {@code /cakechat edit} (window moving and resizing on/off), {@code /cakechat reload},
-	 * {@code /cakechat tablist} and {@code /cakechat help} as a client command, for either loader's command source:
+	 * {@code /cakechat tablist}, {@code /cakechat help} and the edit commands ({@link EditCommands}: get, set, window,
+	 * tab, confirm) as a client command, for either loader's command source:
 	 * {@code literal} makes a literal node, {@code feedback} shows a line in the player's own chat.
 	 */
 	public static <S> LiteralArgumentBuilder<S> command(Function<String, LiteralArgumentBuilder<S>> literal, BiConsumer<S, Component> feedback) {
+		return EditCommands.attach(baseCommand(literal, feedback), literal, feedback);
+	}
+
+	private static <S> LiteralArgumentBuilder<S> baseCommand(Function<String, LiteralArgumentBuilder<S>> literal, BiConsumer<S, Component> feedback) {
 		return literal.apply(MOD_ID).executes(context -> {
 			Minecraft client = Minecraft.getInstance();
 			// next tick: the chat screen closes after this command returns

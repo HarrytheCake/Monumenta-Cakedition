@@ -16,6 +16,22 @@ Commands (client-side only, never sent to the server):
 | `/cakechat tablist` | shows the tab list lines CakeChat reads for the guild channel (only to you) |
 | `/cakechat help` | lists these commands in chat |
 
+Editing from chat (Minecraft 1.20.4 so far). Changes save and apply at once:
+
+| Command | Does |
+|---|---|
+| `/cakechat get [<setting>]` | shows every setting (or one); click a line to put its `set` command in the chat box |
+| `/cakechat set <setting> <value>` | changes a setting, e.g. `/cakechat set compact.seconds 30`; text with spaces at its ends goes in `"quotes"` |
+| `/cakechat window list` / `add` | lists the chat windows / adds one |
+| `/cakechat window <window> get` / `set <setting> <value>` / `remove` | a window by number (`1` or `main` = the main window): its place and size, or remove it (asks first) |
+| `/cakechat tab <window> list` / `add <name>` | lists a window's tabs / adds one (it shows every message until you give it a pattern) |
+| `/cakechat tab <window> <tab> get` / `set <setting> <value>` / `move left\|right` / `remove` | a tab by number or name (`Trade`, `中文`, `"My tab"`): name, pattern, channel, prefix, server, priority, skipOthers, alwaysAdd; move it; remove it (asks first) |
+
+Example, a party tab in the main window that joins `/join party` when clicked:
+`/cakechat tab main add Party`, then `/cakechat tab main Party set pattern ^<party>` and `/cakechat tab main Party set channel party`.
+
+Removing asks with a **[Confirm]** button in chat that works for one minute. Minecraft turns double spaces in what you type into one, so use `\s` in patterns where you need more than one space. A tab named `list` or `add` (or a number) is reached by its number.
+
 ## Requirements
 
 - Minecraft 1.20.4, 1.21.1 or 26.1.2

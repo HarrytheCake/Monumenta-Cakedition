@@ -15,6 +15,10 @@ description = '''Chat windows and tabs with your own rules, unlimited history th
 [[mixins]]
 config = "cakechat.mixins.json"
 
+# NeoForge 20.4 only: runs /cakechat chat-button clicks on the client (they'd reach the server otherwise)
+[[mixins]]
+config = "cakechat.neoforge.mixins.json"
+
 [[dependencies.cakechat]]
 modId = "neoforge"
 type = "required"

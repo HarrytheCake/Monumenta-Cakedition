@@ -27,7 +27,9 @@ class CommandHelpTest {
 		String root = "/" + CommandHelp.ROOT;
 		assertEquals(root, CommandHelp.LINES.get(0).usage());
 		assertTrue(CommandHelp.LINES.stream().anyMatch(l -> l.usage().equals(root + " help")));
-		for (CommandHelp.Line l : CommandHelp.LINES) {
+		List<CommandHelp.Line> all = new ArrayList<>(CommandHelp.LINES);
+		all.addAll(CommandHelp.EDIT_LINES);
+		for (CommandHelp.Line l : all) {
 			assertTrue(l.usage().equals(root) || l.usage().startsWith(root + " "), l.usage());
 			for (String old : CommandHelp.OLD_ROOTS) {
 				assertFalse(l.usage().equals("/" + old) || l.usage().startsWith("/" + old + " "), l.usage());
@@ -40,6 +42,7 @@ class CommandHelpTest {
 		List<String> keys = new ArrayList<>();
 		keys.add(CommandHelp.TITLE);
 		CommandHelp.LINES.forEach(l -> keys.add(l.key()));
+		CommandHelp.EDIT_LINES.forEach(l -> keys.add(l.key()));
 		JsonObject en = lang("en_us");
 		for (String code : new String[] {"en_us", "zh_cn", "zh_tw"}) {
 			JsonObject lang = lang(code);
@@ -48,6 +51,15 @@ class CommandHelpTest {
 				assertEquals(args(en.get(key).getAsString()), args(lang.get(key).getAsString()), code + " " + key);
 			}
 		}
+	}
+
+	@Test
+	void isOurs() {
+		assertTrue(CommandHelp.isOurs("cakechat"));
+		assertTrue(CommandHelp.isOurs("cakechat confirm 3"));
+		assertFalse(CommandHelp.isOurs("cakechatx"));
+		assertFalse(CommandHelp.isOurs("join g"));
+		assertFalse(CommandHelp.isOurs(null));
 	}
 
 	private static int args(String s) {
