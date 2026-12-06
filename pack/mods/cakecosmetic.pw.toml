@@ -1,0 +1,8 @@
+name = "CakeCosmetic"
+filename = "cakecosmetic-0.2.0.jar"
+side = "client"
+
+[download]
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeCosmetic/packages/generic/cakecosmetic/0.2.0/cakecosmetic-0.2.0.jar"
+hash-format = "sha512"
+hash = "3f79d228c44a290302f7ecfb96ec142d0aeda846204aa7d905afb51cd98df54f5d67f8509b58d01250c6f2417f215e1443c24016a3c3c7c42dadc58f58d58b9e"

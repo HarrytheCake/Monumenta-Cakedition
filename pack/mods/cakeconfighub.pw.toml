@@ -1,0 +1,8 @@
+name = "CakeConfighub"
+filename = "cakeconfighub-0.1.1.jar"
+side = "client"
+
+[download]
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeConfighub/packages/generic/cakeconfighub/0.1.1/cakeconfighub-0.1.1.jar"
+hash-format = "sha512"
+hash = "135c481ce92e35b56683fb90947eb7c03a9a60006045feb109188b53729f24264cf629b081f4f87a945876f99f04b71095c75e6d957e38e1c074bcc48a5a4386"

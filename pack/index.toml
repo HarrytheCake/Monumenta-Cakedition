@@ -932,12 +932,22 @@ metafile = true
 
 [[files]]
 file = "mods/cakechat.pw.toml"
-hash = "660d6fdcc74a1cc4833975eb202663e492dd49d2136a955d03aa5b9cee7a7536"
+hash = "125ffff6196e85903a4fdbf195dc73fac6f6f968d6a6b00ffb129a09d812814e"
+metafile = true
+
+[[files]]
+file = "mods/cakeconfighub.pw.toml"
+hash = "5cf8eaef05096d31f0b32679687d7f95dabc54fbeacd845aa7a2a62dcd9e8630"
+metafile = true
+
+[[files]]
+file = "mods/cakecosmetic.pw.toml"
+hash = "6e966899dd33c84f7cb4360b3c8347de494854686058c9ad27c6d21d3b3ed804"
 metafile = true
 
 [[files]]
 file = "mods/cakefixes.pw.toml"
-hash = "d96bfeb3aabbb158537ce40a92e5fa8786df6e02ae6507a8030c08f4fc7cf031"
+hash = "df1a2158b84f24a615130c8fe420e635b1c31ec6f5f1a2462d5fa5a26cad8cba"
 metafile = true
 
 [[files]]
