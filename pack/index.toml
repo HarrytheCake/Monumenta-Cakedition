@@ -10,7 +10,7 @@ hash = "1ffaedbbc95f02c95abb711c10401de7415afc1f9822238022862b682184871e"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/cake/chat.md"
-hash = "e005ef766ed71e7e1538e346612b660cbe5c5696b6eac8e339d1d182c986e6cc"
+hash = "2d70c2d56ba4c12774446bfef6897434ecb069334a697b5730ec915f8bfbc70d"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/cake/collector.md"
@@ -22,7 +22,7 @@ hash = "474aa5c423d3c44ee1ceb0a156316f6210126a36707c9baa7b1cbefe01215006"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/cake/cosmetic.md"
-hash = "e16d51ebeea75a75ae89dc7cfae79ee923b7da1edbc4b465b258ab5c609a8dc2"
+hash = "5c9024b6c626c0d068f649889fa94bb2f40ce5c3ad4b3ff339eb582565eded35"
 
 [[files]]
 file = "cakebook/books/cakedition/en_us/cake/fixes.md"
@@ -110,7 +110,7 @@ hash = "6dcf482afa97a44c77857b3f62b7d578c06df5c074c35e330b20c5d21ea582c2"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/cake/chat.md"
-hash = "d1192939879f85102d1d392c6bc01d7b754b313c3e664f303f7aef3178d20734"
+hash = "170bb0693bd95603bd062a67f6546e9387e694a7b8f11b842671cd647200ead9"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/cake/collector.md"
@@ -122,7 +122,7 @@ hash = "99e4ad10260dc36a832fcb77eb1c40d25b6c3d6db7b1ceeb47252d3015443fbc"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/cake/cosmetic.md"
-hash = "00d7d646ac7afe90c7d07b3896021d5f6b817b4b4219968c3ffe7b393dff7e72"
+hash = "0f883b9d87a78cd4580f17f16a8f94e10baa85c97d0f4c4d7c001954ad7672e4"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_cn/cake/fixes.md"
@@ -210,7 +210,7 @@ hash = "75092506baae739f4adabdd5e13d2362a43f64c2ca66caab1e78f7abd91cdc1b"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/cake/chat.md"
-hash = "5e736526d28619a2ce11e814770d8db88e6b4588912b3d0c9f6c350d9b32b219"
+hash = "c14bf760db5b4538d959826e56df5acfd8159c0fa9dd59e480aa1791ca0cae47"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/cake/collector.md"
@@ -222,7 +222,7 @@ hash = "8c8406cb9e5d7032efefd34a15635a5143bab3116c68e52d569ed2ac4115bb61"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/cake/cosmetic.md"
-hash = "0750ffa359d3ac0695df3c846228645fbc6e596330da961df25dd3712b8064db"
+hash = "de00de7c71ddcd103936b7839e26760a87872ca37ea33a691576abe1292e89f0"
 
 [[files]]
 file = "cakebook/books/cakedition/zh_tw/cake/fixes.md"
@@ -630,15 +630,15 @@ hash = "518fa977b83776af794ae03e4e5cb6897504766f9384b4c67d66ba2f65acd9b8"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/en_us.md"
-hash = "cf75a8791592989c83a73cbc56334ba8f42b11ea0861cbff72800deefb8ada98"
+hash = "d2cdf3212149c8b346ad0d9f0233d183a7085fc8a1b5b162882778f68e49218e"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/zh_cn.md"
-hash = "fe9c958534456a1b2711fb4a0aaed0fc2b10de2d1d78585aafbed3f6f5c220fb"
+hash = "1cf932cf032582c06ebc5b182a471ab658a8143b93feaddcdb12c9031e4f0e57"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/zh_tw.md"
-hash = "f6cb382cf9c1263054a99af01468fbdcaf5bfc246ff66ffa466885395dc1ed32"
+hash = "5b782cf2ae66f61e43592101c4a85b7775efe67996e18580e4483218842279f3"
 
 [[files]]
 file = "config/cakeupdater/pack-version.txt"

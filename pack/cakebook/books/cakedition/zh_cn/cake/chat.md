@@ -15,12 +15,19 @@ order: 2
 
 ## 标签页与频道
 
-主窗口有 Monumenta 各频道的标签页：**All**、**Global**、**LFG**、**Trade**、**中文**、**Guild** 和 **Whisper**。它们只在 Monumenta 上显示。
+主窗口有 Monumenta 各频道的标签页：**All**、**Global**、**LFG**、**Trade**、**中文**、**Guild**、**Whisper** 和 **Runestone**。它们只在 Monumenta 上显示。
 
 - 点击频道标签页就会加入该频道，你输入的内容会发到那里。
 - **Guild** 会加入你公会的频道。你点击时，CakeChat 会从 Tab 列表（{key:key.playerlist}）的 Guild 部分读取你的公会标签。`/cakechat tablist` 可以查看它读到了什么。
 - **All** 会让你回到你自己选的频道。
+- **Runestone** 收集卡牌游戏的 `[RS]` 消息。它没有自己的频道，所以点击它会像 All 一样让你回到自己的频道。
 - CakeChat 从不替你离开频道，只有在你点击标签页时才会发送 `/join`。
+
+有未读消息的标签页会显示一个小圆点。可以在设置里改成显示数字或不显示：在 **常规** 里对所有标签页生效，在某个标签页自己的设置里只对它生效。
+
+## 背景图片
+
+打开聊天时，窗口后面可以显示一张图片，代替每行后面的黑色底条。在窗口设置的 **背景图片** 里选择：**来自 CakeCosmetic**（[CakeCosmetic](cosmetic.md) 画廊的 **聊天** 页，在那里解锁和挑选图片）、**资源包**（资源包提供的聊天面板）或 **我的文件**（你放在 `config/cakechat/backgrounds/` 里的 PNG 图片）。图片的不透明度和调暗程度在 **常规** 里设置。
 
 ## 聊天记录
 
@@ -36,6 +43,8 @@ order: 2
 ## 设置
 
 `/cakechat` 或 Mod Menu。每个标签页都有规则（显示哪些消息）、前缀（加在从该标签页发送的内容前面）、频道和显示它的服务器。
+
+所有设置也可以用命令修改：`/cakechat get` 和 `/cakechat set <设置> <值>`，`/cakechat window …` 添加或修改窗口，`/cakechat tab …` 添加、修改、移动或删除标签页。删除窗口或标签页前会先请你确认。`/cakechat help` 会列出全部命令。
 
 ## 从 ChatPlus 过来
 

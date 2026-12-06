@@ -15,12 +15,19 @@ order: 2
 
 ## 分頁與頻道
 
-主視窗有 Monumenta 各頻道的分頁：**All**、**Global**、**LFG**、**Trade**、**中文**、**Guild** 和 **Whisper**。它們只在 Monumenta 上顯示。
+主視窗有 Monumenta 各頻道的分頁：**All**、**Global**、**LFG**、**Trade**、**中文**、**Guild**、**Whisper** 和 **Runestone**。它們只在 Monumenta 上顯示。
 
 - 點擊頻道分頁就會加入該頻道，你輸入的內容會發到那裡。
 - **Guild** 會加入你公會的頻道。你點擊時，CakeChat 會從 Tab 清單（{key:key.playerlist}）的 Guild 部分讀取你的公會標籤。`/cakechat tablist` 可以查看它讀到了什麼。
 - **All** 會讓你回到你自己選的頻道。
+- **Runestone** 收集卡牌遊戲的 `[RS]` 訊息。它沒有自己的頻道，所以點擊它會像 All 一樣讓你回到自己的頻道。
 - CakeChat 從不替你離開頻道，只有在你點擊分頁時才會傳送 `/join`。
+
+有未讀訊息的分頁會顯示一個小圓點。可以在設定裡改成顯示數字或不顯示：在 **一般** 裡對所有分頁生效，在某個分頁自己的設定裡只對它生效。
+
+## 背景圖片
+
+開啟聊天時，視窗後面可以顯示一張圖片，代替每行後面的黑色底條。在視窗設定的 **背景圖片** 裡選擇：**來自 CakeCosmetic**（[CakeCosmetic](cosmetic.md) 畫廊的 **聊天** 頁，在那裡解鎖和挑選圖片）、**資源包**（資源包提供的聊天面板）或 **我的檔案**（你放在 `config/cakechat/backgrounds/` 裡的 PNG 圖片）。圖片的不透明度和調暗程度在 **一般** 裡設定。
 
 ## 聊天記錄
 
@@ -36,6 +43,8 @@ order: 2
 ## 設定
 
 `/cakechat` 或 Mod Menu。每個分頁都有規則（顯示哪些訊息）、前綴（加在從該分頁傳送的內容前面）、頻道和顯示它的伺服器。
+
+所有設定也可以用指令修改：`/cakechat get` 和 `/cakechat set <設定> <值>`，`/cakechat window …` 新增或修改視窗，`/cakechat tab …` 新增、修改、移動或刪除分頁。刪除視窗或分頁前會先請你確認。`/cakechat help` 會列出全部指令。
 
 ## 從 ChatPlus 過來
 
