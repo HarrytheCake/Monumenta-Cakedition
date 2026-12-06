@@ -1,5 +1,6 @@
 **新增**
 - 新增 CakeCosmetic，我们的新模组，带背景画廊：主菜单和加载界面背后显示 Paperbox 的图片，可以固定一张，也可以在你勾选的图片之间轮换。有些图片要在你获得 Monumenta 进度后才会解锁。点击主菜单右上角的图片按钮打开。
+- 画廊新增 15 张 Paperbox 图片（共 22 张）。不是 16:9 的图片会完整显示，两边留黑边。
 - 新增 CakeConfighub，我们的新模组，在一个地方修改整合包里其他模组的设置：Mod Menu → CakeConfighub，或输入 /cakeconfighub。
 - 在指南的“Cakedition 自制模组”一章新增 CakeCosmetic 和 CakeConfighub 的页面。
 

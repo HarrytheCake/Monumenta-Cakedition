@@ -626,15 +626,15 @@ hash = "518fa977b83776af794ae03e4e5cb6897504766f9384b4c67d66ba2f65acd9b8"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/en_us.md"
-hash = "096062768ee35ed06a29bd6ab8376f74aba9e6a8d154e24c8b30b748c94d8878"
+hash = "fb014ccc23e01740b84eca4e73466c6d96ee5609e488ec773ec1e6623c48da0f"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/zh_cn.md"
-hash = "aca9e2785a5503eea61e6ea7b4a9e5dc9eabf2c049370ac0cb3b3c9caed93127"
+hash = "4bf39641380081ada852550e7cdd8cfd1c08ae30ffb70febc3d4ad2eed6cb6af"
 
 [[files]]
 file = "config/cakeupdater/changelog/2.8.0/zh_tw.md"
-hash = "8b60116085648bd55e92f5d38b24195e4fdd8cf23a6e45d98b1ebad3a1cbaef8"
+hash = "e524921a61120eeb5833d5ccf8496680711d808925ffbd0a7679b36ed2ca3833"
 
 [[files]]
 file = "config/cakeupdater/pack-version.txt"
@@ -866,7 +866,7 @@ hash = "60a78fe1b271ce9b53e295235eb5a7cdb3a8692ca583fdaa7f5bc09f9049e2f4"
 
 [[files]]
 file = "config/yosbr/options.txt"
-hash = "7378a792c0bf0a65df54d096aeb224f94a97ecdf9763972e0b0f40d5e3e52b42"
+hash = "d2a6e2814831cc70257ac12a1b773fad62879f53e9f1f8726144ae6cf28f92a7"
 
 [[files]]
 file = "icon.png"
@@ -1257,8 +1257,8 @@ file = "resourcepacks/Paperbox_embeded1.0.0.zip"
 hash = "86f0c10c2aae3431caf8c71a0d837392b720c71d361b8a8c0840c718af1b21ca"
 
 [[files]]
-file = "resourcepacks/Paperbox_embeded1.1.0.zip"
-hash = "cd3c1e83db05bf0a08288feecff3735847d4826057d55f4b059fe7d976c8cc68"
+file = "resourcepacks/Paperbox_embeded1.2.0.zip"
+hash = "f3872382645a4cd99cbd4c5b17a31857b12b10ed4bae1c2f9fad2a9dd17dc82d"
 
 [[files]]
 file = "resourcepacks/monumenta-mmo-resource-pack.pw.toml"
