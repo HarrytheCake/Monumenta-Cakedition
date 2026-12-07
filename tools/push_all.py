@@ -72,6 +72,9 @@ TARGETS = [
     ("CakeCloud source", "cakecloud", "main", [
         ("cakecloud", "https://github.com/HarrytheCake/CakeCloud.git"),
         ("gitlab-cakecloud", f"{GITLAB}/CakeCloud.git")]),
+    ("CakeSound source", "cakesound", "main", [
+        ("cakesound", "https://github.com/HarrytheCake/CakeSound.git"),
+        ("gitlab-cakesound", f"{GITLAB}/CakeSound.git")]),
     # CakeDisplay: enable once the user has created HarrytheCake/CakeDisplay and `git remote add cakedisplay` exists
     # ("CakeDisplay source", "cakedisplay", "main", [
     #     ("cakedisplay", "https://github.com/HarrytheCake/CakeDisplay.git")]),

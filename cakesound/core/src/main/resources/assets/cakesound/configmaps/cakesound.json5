@@ -1,0 +1,20 @@
+// CakeSound's settings on CakeConfighub (ADR 0013). Shipped in CakeSound's jar.
+{
+  format: 1, mod: "cakesound", versions: "*", file: "config/cakesound/config.json5", type: "json5",
+  title: "cakesound.config.title",
+  options: [
+    { key: "enabled", type: "bool", label: "cakesound.config.enabled", default: true },
+    { key: "volume", type: "float", label: "cakesound.config.volume", default: 1.0, min: 0, max: 1, step: 0.05 },
+    { key: "gapSeconds", type: "int", label: "cakesound.config.gapSeconds", default: 0, min: -1, max: 3600 },
+    { key: "fadeOutSeconds", type: "float", label: "cakesound.config.fadeOutSeconds", default: 2.0, min: 0, max: 30, step: 0.5 },
+    { key: "fadeInSeconds", type: "float", label: "cakesound.config.fadeInSeconds", default: 1.0, min: 0, max: 30, step: 0.5 },
+    { key: "eventInterrupts", type: "bool", label: "cakesound.config.eventInterrupts", default: true },
+    { key: "vanillaMusicWhenIdle", type: "bool", label: "cakesound.config.vanillaMusicWhenIdle", default: false },
+    { key: "nowPlayingToast", type: "bool", label: "cakesound.config.nowPlayingToast", default: true },
+    { key: "nowPlayingHud", type: "bool", label: "cakesound.config.nowPlayingHud", default: false },
+    { key: "panelScale", type: "float", label: "cakesound.config.panelScale", default: 1.0, min: 0.5, max: 2, step: 0.1 },
+    { key: "panelX", type: "float", label: "cakesound.config.panelX", default: 0.0, min: 0, max: 1, step: 0.05 },
+    { key: "panelY", type: "float", label: "cakesound.config.panelY", default: 0.3, min: 0, max: 1, step: 0.05 },
+    { key: "cueWaitSeconds", type: "int", label: "cakesound.config.cueWaitSeconds", default: 5, min: 0, max: 60 },
+  ],
+}

@@ -27,7 +27,8 @@ import urllib.request
 OWNER = "HarrytheCake"
 # GitHub repo name = GitLab project name
 REPOS = ["Monumenta-Cakedition", "CakeUpdater", "CakeText", "CakeWiki", "CakeChat", "CakeBook", "CakeFixes", "CakeUI",
-         "CakeMap", "CakeCosmetic", "CakeMonu", "CakeConfighub", "CakeCloud"]
+         "CakeMap", "CakeCosmetic", "CakeMonu", "CakeConfighub", "CakeCloud",
+         "CakeSound"]
 GITLAB_API = "https://gitlab.com/api/v4"
 UA = "Monumenta-Cakedition gitlab_mirror"
 GITHUB_RELEASE = re.compile(rf"^https://github\.com/{OWNER}/([^/]+)/releases/download/([^/]+)/([^/]+)$")

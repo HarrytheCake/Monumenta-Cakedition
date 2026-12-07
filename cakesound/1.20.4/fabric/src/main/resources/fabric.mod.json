@@ -1,0 +1,43 @@
+{
+	"schemaVersion": 1,
+	"id": "cakesound",
+	"version": "${version}",
+	"name": "CakeSound",
+	"description": "Plays the server's music itself: each music sound the server sends becomes a cue, and CakeSound loops it seamlessly, fades between tracks, and lets you set playlists per shard or world, pin one everywhere, or replace a track with another (your own .ogg files too). Boss and dungeon music still interrupts. Client only; sends nothing to the server.",
+	"authors": [
+		"HarrytheCake"
+	],
+	"license": "Apache-2.0",
+	"icon": "assets/cakesound/icon.png",
+	"contact": {
+		"sources": "https://github.com/HarrytheCake/CakeSound"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.harrythecake.cakesound.fabric.CakeSoundFabric"
+		],
+		"modmenu": [
+			"io.github.harrythecake.cakesound.fabric.ModMenuEntry"
+		],
+		"cakeui": [
+			"io.github.harrythecake.cakesound.CakeSoundPlugin"
+		]
+	},
+	"mixins": [
+		"cakesound.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.15.0",
+		"fabric-api": "*",
+		"minecraft": "${fabric_mc_dep}",
+		"java": ">=${java_version}"
+	},
+	"suggests": {
+		"cakeui": ">=0.3.0",
+		"cakeconfighub": "*"
+	},
+	"custom": {
+		"cakeconfighub:reload": "io.github.harrythecake.cakesound.ConfigReload"
+	}
+}

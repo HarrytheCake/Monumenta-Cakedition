@@ -1,0 +1,34 @@
+// CakeSound: shared lines of every <mc>/<part>/build.gradle (mod-specific, not part of the kit; apply_kit.py leaves it alone).
+// CakeUI is optional and compile-only: the player installs it (or not).
+String mc = project.property('minecraft_version')
+String part = project.name
+String cakeuiVersion = rootProject.property('cakeui_version')
+
+// CakeUI has no Maven repo: its GitHub release jars as Ivy artifacts (module = cakeui-<loader>-<mc>).
+repositories {
+	ivy {
+		name = 'CakeUI GitHub releases'
+		url = 'https://github.com/'
+		patternLayout {
+			artifact 'HarrytheCake/CakeUI/releases/download/v[revision]/[module]-[revision].[ext]'
+		}
+		metadataSources { artifact() }
+		content { includeGroup 'io.github.harrythecake.cakeui' }
+	}
+}
+
+String loader = part == 'fabric' ? 'fabric' : 'neoforge'
+def cakeuiDir = rootProject.findProperty('cakeui_dir')
+def cakeui = cakeuiDir
+		? files(new File(rootProject.file(cakeuiDir.toString()), "cakeui-${loader}-${mc}-${cakeuiVersion}.jar"))
+		: "io.github.harrythecake.cakeui:cakeui-${loader}-${mc}:${cakeuiVersion}"
+
+if (part == 'common') {
+	dependencies {
+		compileOnly cakeui
+	}
+} else if (part == 'fabric') {
+	dependencies {
+		project.modCompileOnlyDep(cakeui)
+	}
+}

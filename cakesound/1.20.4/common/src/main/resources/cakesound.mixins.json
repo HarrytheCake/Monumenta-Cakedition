@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "io.github.harrythecake.cakesound.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"client": [
+		"ClientPacketListenerMixin",
+		"MusicManagerMixin",
+		"SoundBufferLibraryMixin",
+		"SoundEngineAccessor",
+		"SoundManagerAccessor",
+		"WeighedSoundEventsAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
