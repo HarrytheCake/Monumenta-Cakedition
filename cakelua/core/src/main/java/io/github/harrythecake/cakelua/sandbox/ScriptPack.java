@@ -268,6 +268,21 @@ public final class ScriptPack {
 		return run(fn, Constants.NONE, false);
 	}
 
+	/**
+	 * {@code /cakelua eval}: the text as an expression ({@code return <text>}) when it compiles as one, else as
+	 * statements. Errors count like any script error.
+	 */
+	public Outcome eval(String source) {
+		LuaState s = state;
+		if (status != Status.RUNNING || s == null) return Outcome.refused(stopReason);
+		try {
+			LuaFunction fn = compile(s, ("return " + source).getBytes(StandardCharsets.UTF_8), "=eval");
+			return run(fn, Constants.NONE, false);
+		} catch (CompileException | LuaError e) {
+			return runChunk("=eval", source);
+		}
+	}
+
 	/** Queue a function to run at the next {@link ScriptEngine#tick()} (as a task: it may wait). */
 	public boolean spawn(LuaFunction function, Varargs args) {
 		LuaState s = state;

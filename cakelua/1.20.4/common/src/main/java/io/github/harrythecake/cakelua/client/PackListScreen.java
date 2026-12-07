@@ -180,6 +180,8 @@ public final class PackListScreen extends Screen {
 			double ms = p.cost().averageNanosPerTick() / 1_000_000.0;
 			int colour = ms < 0.5 ? 0x80C080 : ms < 1.5 ? 0xE0C060 : 0xE06060;
 			line.append(Component.literal("  ")).append(Component.translatable("cakelua.list.cost", String.format(Locale.ROOT, "%.2f", ms)).withColor(colour));
+			double mb = p.memoryBytes() / (1024.0 * 1024.0);
+			line.append(Component.literal("  ")).append(Component.translatable("cakelua.list.memory", String.format(Locale.ROOT, "%.1f", mb)).withStyle(ChatFormatting.GRAY));
 		}
 		Manifest man = e.manifest();
 		if (man != null && !man.permissions().isEmpty()) {

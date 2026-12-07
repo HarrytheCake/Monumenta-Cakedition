@@ -66,5 +66,18 @@
 	"cakelua.failure.watchdog": "The game ran low on memory",
 	"cakelua.toast.title": "CakeLua: %s",
 	"cakelua.toast.stopped": "Stopped. %s at %s",
-	"cakelua.toast.error": "%s at %s"
+	"cakelua.toast.error": "%s at %s",
+	"cakelua.list.memory": "%s MB",
+	"cakelua.command.help.run": "runs a script pack's command (also /<pack> when no server command has that name)",
+	"cakelua.command.help.dev": "dev mode: a pack in the packs folder starts again when you save one of its files",
+	"cakelua.command.help.eval": "runs Lua in a running pack (dev mode, your own world only)",
+	"cakelua.command.noCommand": "CakeLua: %s isn't running or has no command handler.",
+	"cakelua.command.dev.on": "CakeLua dev mode on: packs in the packs folder start again when you save a file.",
+	"cakelua.command.dev.off": "CakeLua dev mode off.",
+	"cakelua.command.dev.reloaded": "CakeLua: %s started again (a file changed).",
+	"cakelua.command.eval.needsDev": "CakeLua: /cakelua eval works only in dev mode (/cakelua dev on).",
+	"cakelua.command.eval.needsOpen": "CakeLua: /cakelua eval works only in your own world.",
+	"cakelua.command.eval.result": "= %s",
+	"cakelua.command.eval.failed": "CakeLua: %s",
+	"cakelua.chat.fromPack": "From a CakeLua script pack"
 }

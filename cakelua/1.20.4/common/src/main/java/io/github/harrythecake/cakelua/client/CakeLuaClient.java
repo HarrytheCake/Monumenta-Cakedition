@@ -60,8 +60,14 @@ public final class CakeLuaClient {
 			openList = false;
 			mc.setScreen(listScreen(mc.screen));
 		}
+		GameEvents.tick(mc);
+		PackKeys.tick(manager);
+		DevMode.tick(mc);
 		if (manager != null) manager.tick();
 	}
+
+	/** The client API's view of the game (one for the whole session). */
+	public static final McGameView GAME = new McGameView();
 
 	/** The pack list (Mod Menu's Configure, {@code /cakelua}). */
 	public static Screen listScreen(@Nullable Screen parent) {
@@ -76,6 +82,7 @@ public final class CakeLuaClient {
 	/** {@code /cakelua reload}: reads the packs folder and the config again and starts every pack again. */
 	public static Component reloadAll() {
 		if (manager == null) return Component.translatable("cakelua.command.reloaded", 0);
+		PackImages.clear();
 		manager.load();
 		return Component.translatable("cakelua.command.reloaded", running());
 	}

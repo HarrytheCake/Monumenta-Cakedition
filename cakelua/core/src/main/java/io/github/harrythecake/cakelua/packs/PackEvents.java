@@ -114,6 +114,16 @@ public final class PackEvents {
 		}
 	}
 
+	/** The packs with at least one handler for the event, in no set order. */
+	public List<String> packsListening(GameEvent event) {
+		List<String> out = new java.util.ArrayList<>();
+		for (Map.Entry<String, Map<GameEvent, List<LuaFunction>>> e : gameListeners.entrySet()) {
+			List<LuaFunction> l = e.getValue().get(event);
+			if (l != null && !l.isEmpty()) out.add(e.getKey());
+		}
+		return out;
+	}
+
 	/** The pack's handlers of a press event, to run at once. */
 	public List<LuaFunction> pressHandlers(String pack, GameEvent event) {
 		Map<GameEvent, List<LuaFunction>> own = gameListeners.get(pack);

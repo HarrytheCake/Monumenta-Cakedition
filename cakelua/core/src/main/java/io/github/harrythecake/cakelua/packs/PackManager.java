@@ -195,6 +195,11 @@ public final class PackManager implements AutoCloseable {
 		return host.gameDir().resolve(CakeLua.MOD_ID).resolve(PackDiscovery.FOLDER);
 	}
 
+	/** {@code config/cakelua}. */
+	public Path configDir() {
+		return host.configDir();
+	}
+
 	/** Every script pack found, mod jars first, then the packs folder. */
 	public Collection<Entry> entries() {
 		return Collections.unmodifiableCollection(entries.values());
@@ -378,6 +383,15 @@ public final class PackManager implements AutoCloseable {
 		}
 		log.flush();
 		return true;
+	}
+
+	/** Running packs that listen for {@code command} (each gets {@code /<pack>} unless the name is taken), sorted. */
+	public List<String> commandPacks() {
+		if (engine == null) return List.of();
+		List<String> out = new java.util.ArrayList<>();
+		for (String id : events.packsListening(GameEvent.COMMAND)) if (running(id) != null) out.add(id);
+		java.util.Collections.sort(out);
+		return out;
 	}
 
 	/** A button pressed or Enter in an input on a pack's screen: the widget's handler runs at once, as a press. */

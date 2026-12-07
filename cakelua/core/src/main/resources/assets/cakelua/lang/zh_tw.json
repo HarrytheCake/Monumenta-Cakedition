@@ -66,5 +66,18 @@
 	"cakelua.failure.watchdog": "遊戲記憶體不足",
 	"cakelua.toast.title": "CakeLua：%s",
 	"cakelua.toast.stopped": "已停止。%s，位置 %s",
-	"cakelua.toast.error": "%s，位置 %s"
+	"cakelua.toast.error": "%s，位置 %s",
+	"cakelua.list.memory": "%s MB",
+	"cakelua.command.help.run": "執行腳本包的指令(伺服器沒有同名指令時也可用 /<包名>)",
+	"cakelua.command.help.dev": "開發模式:儲存 packs 資料夾中某個包的檔案時,該包重新啟動",
+	"cakelua.command.help.eval": "在執行中的包裡執行 Lua(僅開發模式、僅你自己的世界)",
+	"cakelua.command.noCommand": "CakeLua:%s 未執行或沒有指令處理函式。",
+	"cakelua.command.dev.on": "CakeLua 開發模式已開啟:儲存檔案時 packs 資料夾中的包會重新啟動。",
+	"cakelua.command.dev.off": "CakeLua 開發模式已關閉。",
+	"cakelua.command.dev.reloaded": "CakeLua:%s 已重新啟動(檔案有變動)。",
+	"cakelua.command.eval.needsDev": "CakeLua:/cakelua eval 僅在開發模式下可用(/cakelua dev on)。",
+	"cakelua.command.eval.needsOpen": "CakeLua:/cakelua eval 僅在你自己的世界中可用。",
+	"cakelua.command.eval.result": "= %s",
+	"cakelua.command.eval.failed": "CakeLua:%s",
+	"cakelua.chat.fromPack": "來自 CakeLua 腳本包"
 }

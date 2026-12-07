@@ -22,6 +22,9 @@ public final class CommandHelp {
 			new Line("/cakelua", "cakelua.command.help.open"),
 			new Line("/cakelua reload", "cakelua.command.help.reload"),
 			new Line("/cakelua reload <pack>", "cakelua.command.help.reload_pack"),
+			new Line("/cakelua run <pack> [words]", "cakelua.command.help.run"),
+			new Line("/cakelua dev on|off", "cakelua.command.help.dev"),
+			new Line("/cakelua eval <pack> <lua>", "cakelua.command.help.eval"),
 			new Line("/cakelua help", "cakelua.command.help.help"));
 
 	private CommandHelp() {

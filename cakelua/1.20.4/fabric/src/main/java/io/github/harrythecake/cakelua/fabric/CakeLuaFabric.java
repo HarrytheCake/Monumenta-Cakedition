@@ -4,6 +4,11 @@ import io.github.harrythecake.cakelua.CakeLua;
 import io.github.harrythecake.cakelua.EngineSelfTest;
 import io.github.harrythecake.cakelua.client.CakeLuaClient;
 import io.github.harrythecake.cakelua.client.CakeLuaCommand;
+import io.github.harrythecake.cakelua.client.GameEvents;
+import io.github.harrythecake.cakelua.client.HudRenderer;
+import io.github.harrythecake.cakelua.client.PackKeys;
+import io.github.harrythecake.cakelua.client.WorldDraw;
+import io.github.harrythecake.cakelua.game.GameView;
 import io.github.harrythecake.cakelua.packs.CakeLuaLog;
 import io.github.harrythecake.cakelua.packs.PackDiscovery;
 import io.github.harrythecake.cakelua.packs.PackManager;
@@ -14,6 +19,10 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.client.Minecraft;
@@ -55,14 +64,35 @@ public final class CakeLuaFabric implements ClientModInitializer {
 		if (packsTest) PacksSelfTest.prepare(FabricLoader.getInstance().getGameDir());
 
 		Path gameDir = FabricLoader.getInstance().getGameDir();
-		PackManager manager = new PackManager(new Host(gameDir), Limits.DEFAULT,
+		Host host = new Host(gameDir);
+		PackManager manager = new PackManager(host, Limits.DEFAULT,
 				new CakeLuaLog(gameDir.resolve("logs").resolve("cakelua.log")), b -> {
 				});
+		// script packs' keys: from the packs found now (before options.txt loads); a pack added later needs a restart
+		PackKeys.registerAll(PackDiscovery.discover(manager.packsDir(), host.modPacks(), Limits.DEFAULT.scriptFileMax()),
+				KeyBindingHelper::registerKeyBinding);
+		HudRenderCallback.EVENT.register((graphics, delta) -> HudRenderer.render(graphics));
+		WorldRenderEvents.LAST.register(ctx -> WorldDraw.render(ctx.matrixStack(), ctx.camera()));
+		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+			if (overlay) GameEvents.actionbar(message);
+			else GameEvents.chat(message);
+		});
+		ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) -> GameEvents.chat(message));
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> CakeLuaClient.start(manager));
 		ClientTickEvents.END_CLIENT_TICK.register(CakeLuaClient::tick);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> CakeLuaClient.close());
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-				CakeLuaCommand.<FabricClientCommandSource>build(FabricClientCommandSource::sendFeedback)));
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+			dispatcher.register(CakeLuaCommand.<FabricClientCommandSource>build(FabricClientCommandSource::sendFeedback));
+			// /<pack>: only names neither the server nor another client command uses (Fabric calls this after the
+			// server's command list arrived)
+			var connection = Minecraft.getInstance().getConnection();
+			var server = connection == null ? null : connection.getCommands();
+			for (var cmd : CakeLuaCommand.<FabricClientCommandSource>packCommands(
+					name -> dispatcher.getRoot().getChild(name) != null || (server != null && server.getRoot().getChild(name) != null),
+					FabricClientCommandSource::sendFeedback)) {
+				dispatcher.register(cmd);
+			}
+		});
 		if (packsTest) ClientTickEvents.END_CLIENT_TICK.register(PacksSelfTest::tick);
 	}
 
@@ -121,6 +151,11 @@ public final class CakeLuaFabric implements ClientModInitializer {
 		@Override
 		public void log(String message) {
 			LOGGER.info(message);
+		}
+
+		@Override
+		public GameView game() {
+			return CakeLuaClient.GAME;
 		}
 	}
 }

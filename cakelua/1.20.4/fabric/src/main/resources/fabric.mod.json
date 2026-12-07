@@ -21,6 +21,9 @@
 			"io.github.harrythecake.cakelua.fabric.ModMenuIntegration"
 		]
 	},
+	"mixins": [
+		"cakelua.mixins.json"
+	],
 	"depends": {
 		"fabricloader": ">=0.15.0",
 		"minecraft": "${fabric_mc_dep}",
