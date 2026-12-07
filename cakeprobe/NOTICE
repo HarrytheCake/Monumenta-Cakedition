@@ -1,0 +1,10 @@
+CakeProbe
+Copyright 2026 HarrytheCake
+
+CakeProbe by HarrytheCake, made for Monumenta Cakedition.
+Licensed under the Apache License, Version 2.0 (see LICENSE). If you share or change CakeProbe, keep this
+NOTICE and say what you changed (Apache-2.0, section 4).
+
+CakeProbe is a developer tool. It ships no game data: what it captures stays in the player's own game folder.
+Data captured on a server (item names, lore, stats, tags) is that server's content; publish it only with the
+server's permission.
