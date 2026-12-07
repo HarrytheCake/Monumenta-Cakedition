@@ -1,0 +1,93 @@
+{
+ "measureSeconds": 30,
+ "warmupSeconds": 10,
+ "interleave": true,
+ "sets": [
+  {
+   "name": "baseline",
+   "repeats": 3,
+   "why": "the pack as shipped = a new install today (UMM texture spoofing off, entity shadows on, ETF skin features on, LambDynamicLights not installed); 3 runs for the noise"
+  },
+  {
+   "name": "+shadows-off",
+   "repeats": 2,
+   "options": [
+    "entityShadows:false"
+   ],
+   "why": "P2-06: entity shadows off (options.txt entityShadows false)"
+  },
+  {
+   "name": "+etf-skin-off",
+   "repeats": 2,
+   "patch": {
+    "config/entity_texture_features.json": {
+     "skinFeaturesEnabled": false
+    }
+   },
+   "why": "P2-08: ETF player-skin features off"
+  },
+  {
+   "name": "old-umm-spoofing",
+   "repeats": 2,
+   "patch": {
+    "config/unofficial-monumenta-mod.json": {
+     "enableTextureSpoofing": true
+    }
+   },
+   "why": "P2-07 reversed: UMM texture spoofing on, as installs from before 2.4.0 have it (its cost = this vs baseline)"
+  },
+  {
+   "name": "ldl-old",
+   "repeats": 2,
+   "add": [
+    "mrQ8ZiyU"
+   ],
+   "patch": {
+    "config/lambdynlights.toml": {
+     "mode": "fancy",
+     "light_sources.entities": true,
+     "light_sources.block_entities": true,
+     "light_sources.water_sensitive_check": true,
+     "light_sources.creeper": "simple"
+    }
+   },
+   "why": "LambDynamicLights 2.3.4 on with the pack's settings before 2.4.3 (= its own defaults): an early install that ticked it"
+  },
+  {
+   "name": "ldl-phase2",
+   "repeats": 2,
+   "add": [
+    "mrQ8ZiyU"
+   ],
+   "patch": {
+    "config/lambdynlights.toml": {
+     "mode": "fancy",
+     "light_sources.entities": true,
+     "light_sources.block_entities": true,
+     "light_sources.water_sensitive_check": true,
+     "light_sources.creeper": "simple"
+    }
+   },
+   "copyFiles": {
+    "config/cakeconfighub/pack-defaults.json5": "docs/client-lag-phase2/bench/pack-defaults-ldl.json5"
+   },
+   "why": "P2-01..P2-05: ldl-old + pack defaults with only the LDL entries; CakeConfighub writes the lighter settings at start (compare with ldl-old)"
+  },
+  {
+   "name": "phase2-applied",
+   "repeats": 3,
+   "patch": {
+    "config/unofficial-monumenta-mod.json": {
+     "enableTextureSpoofing": true
+    }
+   },
+   "copyFiles": {
+    "config/cakeconfighub/pack-defaults.json5": "docs/client-lag-phase2/bench/pack-defaults-all.json5",
+    "config/cakeconfighub/configmaps/minecraft-perf.json5": "docs/client-lag-phase2/configmaps/minecraft-perf.json5",
+    "config/cakeconfighub/configmaps/unofficial-monumenta-mod-perf.json5": "docs/client-lag-phase2/configmaps/unofficial-monumenta-mod-perf.json5",
+    "config/cakeconfighub/configmaps/entity_texture_features-perf.json5": "docs/client-lag-phase2/configmaps/entity_texture_features-perf.json5"
+   },
+   "why": "all together: an install from before 2.4.0 (UMM spoofing on) + every candidate, applied by CakeConfighub at start (bench/pack-defaults-all.json5 + the draft maps); last in the order, so the bench instance keeps its state for the check"
+  }
+ ]
+}

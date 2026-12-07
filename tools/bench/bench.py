@@ -6,7 +6,8 @@
     python tools/bench/bench.py gpu igpu|default       # Windows GPU preference for the bench JDK only
     python tools/bench/bench.py batch <sets.json> [--repeats N] [--name NAME] [--gpu-timers]
                                                        # a set: base (instance), add (Modrinth version ids), jars (local
-                                                       # paths), remove, copyFiles (from the repo), files, options
+                                                       # paths), remove, copyFiles (from the repo), files, patch
+                                                       # (single keys of a .json/.toml/.properties), options
     python tools/bench/bench.py report <batch name>    # docs/benchmarks/<batch name>.md
     python tools/bench/bench.py serve                  # the bench server alone, to look around by hand
     python tools/bench/bench.py play [folder]          # read a /cakebench start ... stop recording made while playing
@@ -544,10 +545,61 @@ def reset_instance(mod_set):
         p = mc / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content if isinstance(content, str) else json.dumps(content, indent=2), encoding="utf-8")
+    for rel, changes in mod_set.get("patch", {}).items():  # single keys in a primed config, e.g. one Sodium option
+        p = mc / rel
+        if not p.is_file():
+            sys.exit(f"set {mod_set['name']}: patch: {rel} isn't in the primed instance")
+        try:
+            p.write_text(patch_text(p.name, p.read_text(encoding="utf-8"), changes), encoding="utf-8")
+        except ValueError as e:
+            sys.exit(f"set {mod_set['name']}: patch {rel}: {e}")
     opts = (mc / "options.txt").read_text(encoding="utf-8")
     for line in mod_set.get("options", []):  # options.txt lines, e.g. "renderDistance:8"
         opts = set_option(opts, line)
     (mc / "options.txt").write_text(opts, encoding="utf-8")
+
+
+def patch_text(name, text, changes):
+    """A config's text with some keys set ({"a.b": value}: a dotted path = nested JSON objects / a TOML table + key).
+    .json is re-written (indent 2); .toml and .properties change only the value on the key's line. A key that isn't
+    there is an error for .toml (its table layout is the mod's) and is added for .json and .properties."""
+    if name.endswith(".json"):
+        root = json.loads(text)
+        for path, value in changes.items():
+            node, parts = root, path.split(".")
+            for part in parts[:-1]:
+                node = node.setdefault(part, {})
+                if not isinstance(node, dict):
+                    raise ValueError(f"{path}: {part} isn't an object")
+            node[parts[-1]] = value
+        return json.dumps(root, indent=2) + "\n"
+    if name.endswith(".toml"):
+        lines = text.split("\n")
+        for path, value in changes.items():
+            table, key = path.rsplit(".", 1) if "." in path else ("", path)
+            current, hit = "", None
+            for i, line in enumerate(lines):
+                header = re.match(r"\s*\[([^\[\]]+)\]\s*$", line)
+                if header:
+                    current = header.group(1).strip()
+                elif current == table and re.match(rf"\s*{re.escape(key)}\s*=", line):
+                    hit = i
+                    break
+            if hit is None:
+                raise ValueError(f"{path}: no such key")
+            indent = re.match(r"[ \t]*", lines[hit]).group(0)
+            end = "\r" if lines[hit].endswith("\r") else ""
+            lines[hit] = f"{indent}{key} = {json.dumps(value)}{end}"  # TOML writes booleans, numbers, "strings" like JSON
+        return "\n".join(lines)
+    if name.endswith(".properties"):
+        for path, value in changes.items():
+            raw = str(value).lower() if isinstance(value, bool) else str(value)
+            if re.search(rf"^{re.escape(path)}\s*=", text, flags=re.M):
+                text = re.sub(rf"^{re.escape(path)}\s*=.*$", lambda _: f"{path}={raw}", text, flags=re.M)
+            else:
+                text = text.rstrip("\n") + f"\n{path}={raw}\n"
+        return text
+    raise ValueError("only .json, .toml and .properties can be patched (use files or copyFiles for the rest)")
 
 
 def run_client(server, plan, timeout, instance=INSTANCE_NAME):
