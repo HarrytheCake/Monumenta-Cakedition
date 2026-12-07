@@ -28,7 +28,7 @@ screenEffectScale:0.0
 fovEffectScale:0.0
 darknessEffectScale:1.0
 glintSpeed:0.5
-glintStrength:0.75
+glintStrength:0.0
 damageTiltStrength:0.40492957746478875
 highContrast:false
 narratorHotkey:true
