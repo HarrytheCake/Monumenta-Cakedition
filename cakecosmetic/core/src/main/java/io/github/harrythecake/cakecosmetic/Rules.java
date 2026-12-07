@@ -40,6 +40,32 @@ public final class Rules {
 		public boolean isEmpty() {
 			return needs.isEmpty();
 		}
+
+		/**
+		 * The gallery tooltip's unlock lines: while locked, what it needs ("???" for a secret rule); once the
+		 * player unlocked it through this rule, what earned it (secret ones revealed); else none.
+		 */
+		public List<HintLine> hint(boolean locked, boolean unlocked) {
+			List<HintLine> out = new ArrayList<>();
+			if (locked && secret) {
+				out.add(new HintLine(HintLine.NEEDS, "???"));
+			} else if (locked || unlocked) {
+				for (Need n : needs) {
+					out.add(new HintLine(locked ? HintLine.NEEDS : HintLine.EARNED, n.title().isBlank() ? n.id() : n.title()));
+				}
+			}
+			return out;
+		}
+	}
+
+	/** One tooltip line: a lang key with one argument (the advancement's title). */
+	public record HintLine(String key, String arg) {
+		public static final String NEEDS = "cakecosmetic.gallery.unlock";
+		public static final String EARNED = "cakecosmetic.gallery.unlockedBy";
+
+		public boolean earned() {
+			return EARNED.equals(key);
+		}
 	}
 
 	private final Map<String, Rule> rules = new TreeMap<>();

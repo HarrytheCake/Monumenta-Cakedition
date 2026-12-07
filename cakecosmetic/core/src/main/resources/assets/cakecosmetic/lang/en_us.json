@@ -16,7 +16,7 @@
   "cakecosmetic.gallery.vanilla.loading": "Vanilla",
   "cakecosmetic.gallery.locked": "Locked",
   "cakecosmetic.gallery.unlock": "Unlock: %s",
-  "cakecosmetic.gallery.unlocked": "Unlocked",
+  "cakecosmetic.gallery.unlockedBy": "Unlocked: %s",
   "cakecosmetic.gallery.by": "by %s",
   "cakecosmetic.gallery.titleBy": "%s, by %s",
   "cakecosmetic.gallery.count": "Unlocked %s / %s",

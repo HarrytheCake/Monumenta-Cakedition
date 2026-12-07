@@ -16,7 +16,7 @@
   "cakecosmetic.gallery.vanilla.loading": "原版",
   "cakecosmetic.gallery.locked": "未解鎖",
   "cakecosmetic.gallery.unlock": "解鎖條件：%s",
-  "cakecosmetic.gallery.unlocked": "已解鎖",
+  "cakecosmetic.gallery.unlockedBy": "已解鎖：%s",
   "cakecosmetic.gallery.by": "作者：%s",
   "cakecosmetic.gallery.titleBy": "%s，作者：%s",
   "cakecosmetic.gallery.count": "已解鎖 %s / %s",

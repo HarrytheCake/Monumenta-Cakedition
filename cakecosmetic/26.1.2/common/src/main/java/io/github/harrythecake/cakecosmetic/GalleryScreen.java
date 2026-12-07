@@ -273,16 +273,10 @@ public final class GalleryScreen extends Screen {
 			lines.add(Component.translatable("cakecosmetic.gallery.by", b.meta().artist()).withStyle(ChatFormatting.GRAY));
 		}
 		Rules.Rule rule = Unlocks.rules().get(id);
-		if (!Unlocks.pickable(id) && rule != null) {
-			if (rule.secret()) {
-				lines.add(Component.translatable("cakecosmetic.gallery.unlock", "???").withStyle(ChatFormatting.GOLD));
-			} else {
-				for (Rules.Need n : rule.needs()) {
-					lines.add(Component.translatable("cakecosmetic.gallery.unlock", n.title()).withStyle(ChatFormatting.GOLD));
-				}
+		if (rule != null) {
+			for (Rules.HintLine h : rule.hint(!Unlocks.pickable(id), Unlocks.unlockedByRule(id))) {
+				lines.add(Component.translatable(h.key(), h.arg()).withStyle(h.earned() ? ChatFormatting.GREEN : ChatFormatting.GOLD));
 			}
-		} else if (rule != null && Unlocks.unlockedByRule(id)) {
-			lines.add(Component.translatable("cakecosmetic.gallery.unlocked").withStyle(ChatFormatting.GREEN));
 		}
 		if (dev()) {
 			lines.add(Component.literal(id).withStyle(ChatFormatting.AQUA));

@@ -60,6 +60,23 @@ class LogicTest {
 	}
 
 	@Test
+	void hintNamesWhatIsNeededThenWhatEarnedIt() {
+		Rules.Rule open = new Rules.Rule(List.of(new Rules.Need("testpack:quests/a", "Quest A"),
+				new Rules.Need("testpack:dungeons/b", "")), false);
+		Rules.Rule secret = new Rules.Rule(List.of(new Rules.Need("testpack:quests/c", "Quest C")), true);
+		String needs = Rules.HintLine.NEEDS, earned = Rules.HintLine.EARNED;
+
+		assertEquals(List.of(new Rules.HintLine(needs, "Quest A"), new Rules.HintLine(needs, "testpack:dungeons/b")),
+				open.hint(true, false), "locked: every advancement needed, the id when the title is blank");
+		assertEquals(List.of(new Rules.HintLine(needs, "???")), secret.hint(true, false), "locked secret: hidden");
+		assertEquals(List.of(new Rules.HintLine(earned, "Quest A"), new Rules.HintLine(earned, "testpack:dungeons/b")),
+				open.hint(false, true), "unlocked: what earned it");
+		assertEquals(List.of(new Rules.HintLine(earned, "Quest C")), secret.hint(false, true), "unlocked secret: revealed");
+		assertTrue(secret.hint(false, true).get(0).earned());
+		assertEquals(List.of(), open.hint(false, false), "open without the rule (all mode): no unlock line");
+	}
+
+	@Test
 	void rulesAcceptPlainIdsAndSurviveBadFiles() {
 		Rules r = Rules.parse("{ 'a:b': { advancements: ['x:y'] }, 'c:d': 5 }");
 		assertEquals("x:y", r.get("a:b").needs().get(0).title());
