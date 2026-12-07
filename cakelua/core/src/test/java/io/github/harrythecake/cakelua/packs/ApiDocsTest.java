@@ -23,7 +23,7 @@ class ApiDocsTest {
 	@Test
 	void everyGlobalIsDocumentedAndNothingElse() {
 		Set<String> real = new TreeSet<>(ScriptEngine.baseGlobals());
-		real.addAll(PackLibraries.GLOBALS);
+		real.addAll(PackLibraries.allGlobals());
 		assertEquals(real, new TreeSet<>(ApiDocs.globals()));
 	}
 
@@ -43,6 +43,7 @@ class ApiDocsTest {
 			m.load();
 			m.setOn("p", true);
 			for (ApiDocs.Lib lib : ApiDocs.LIBS) {
+				if (lib.global() == null && !lib.className().startsWith("cakelua.ServerStore") && !lib.className().equals("cakelua.Store")) continue;
 				String path = lib.global() != null ? lib.global()
 						: lib.className().startsWith("cakelua.ServerStore") ? "storage.server" : "storage.global";
 				Outcome o = m.entry("p").pack().runChunk("scripts/test.lua",

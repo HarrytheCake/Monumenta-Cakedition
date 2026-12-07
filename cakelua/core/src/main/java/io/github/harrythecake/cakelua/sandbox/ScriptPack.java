@@ -119,6 +119,10 @@ public final class ScriptPack {
 	private long totalNanos;
 	private long calls;
 
+	// The per-pack memory count.
+	private final MemoryCounter memory = new MemoryCounter();
+	private long nextMemoryTick;
+
 	ScriptPack(ScriptEngine engine, String id, PackFiles files) {
 		this.engine = engine;
 		this.id = id;
@@ -154,6 +158,11 @@ public final class ScriptPack {
 
 	public int waitingTasks() {
 		return waiting.size() + due.size();
+	}
+
+	/** The last per-pack memory count in bytes (an estimate), or -1 before the first count finished. */
+	public long memoryBytes() {
+		return memory.lastBytes();
 	}
 
 	/** Time this pack used, for the pack list (M1). */
@@ -709,7 +718,34 @@ public final class ScriptPack {
 		engine.reportFailure(f);
 	}
 
+	/**
+	 * Go on with this pack's memory count (the engine calls it between calls, never during one).
+	 *
+	 * @return Values looked at.
+	 */
+	int countMemory(long tick, int maxValues) {
+		LuaState s = state;
+		if (status != Status.RUNNING || s == null || inCall) return 0;
+		if (!memory.walking()) {
+			if (tick < nextMemoryTick) return 0;
+			nextMemoryTick = tick + limits.memoryEveryTicks();
+			List<LuaThread> roots = new ArrayList<>(taskThreads);
+			for (WeakReference<LuaThread> ref : coroutines) {
+				LuaThread t = ref.get();
+				if (t != null) roots.add(t);
+			}
+			memory.begin(s, roots);
+		}
+		long result = memory.step(maxValues, limits.packMemoryMax());
+		if (result > limits.packMemoryMax()) {
+			stopWith(failure(Failure.Kind.MEMORY, "this script pack holds more than " + (limits.packMemoryMax() / (1024 * 1024))
+					+ " MB of Lua data (counted about " + (result / (1024 * 1024)) + " MB), so it was stopped", null, -1, "", true));
+		}
+		return maxValues;
+	}
+
 	private void dropState() {
+		memory.reset();
 		state = null;
 		due.clear();
 		waiting.clear();

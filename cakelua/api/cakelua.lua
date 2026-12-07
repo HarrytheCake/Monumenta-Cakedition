@@ -82,13 +82,13 @@ local cakelua_ServerStore = {}
 ---@return boolean available
 function cakelua_ServerStore.available() end
 
---- Pack events between script packs. A name is "<pack id>:<event>"; a pack may only emit under its own id. Each listener gets its own copy of the data as a new task at the next tick: handler(data, fromPack). (The game's own events come with a later CakeLua.)
+--- Events. A name without a colon is one of the game's events (see the list below the libraries): tick, key, command, join, leave, world_change, screen_open, screen_close, death, respawn, chat, title, actionbar. A name "<pack id>:<event>" is a pack event between script packs; a pack may only emit under its own id, and each listener gets its own copy of the data as a new task at the next tick: handler(data, fromPack).
 ---@class cakelua.events
 events = {}
 
---- Calls the handler for every such event (also the pack's own). At most 256 handlers per pack.
----@param name string "<pack id>:<event>".
----@param handler fun(data: any, from: string)
+--- Calls the handler for every such event (pack events: also the pack's own). At most 256 handlers per pack. chat, title and actionbar need the permission chat.read.
+---@param name string A game event's name, or "<pack id>:<event>".
+---@param handler function Gets the event's data (see the event list).
 function events.on(name, handler) end
 
 --- Stops calling the handler.
@@ -101,4 +101,404 @@ function events.off(name, handler) end
 ---@param name string "<this pack's id>:<event>".
 ---@param data any? Plain data.
 function events.emit(name, data) end
+
+--- JSON for plain data (the same rules as storage values).
+---@class cakelua.json
+json = {}
+
+--- The value as compact JSON text.
+---@param value any Plain data.
+---@return string json
+function json.encode(value) end
+
+--- Reads JSON (JSON5 is accepted too) into fresh tables.
+---@param json string
+---@return any value
+function json.decode(json) end
+
+--- Text components for chat lines, titles, toasts, the HUD and screens. A text is a string, or a table {text = "...", color = "gold" | "#ff8800", bold, italic, underline, strike, obfuscated, hover = <text>, extra = {<text>, ...}}. No click actions.
+---@class cakelua.text
+text = {}
+
+--- A text table from a string and a style.
+---@param text string
+---@param style table? Like {color = "gold", bold = true}.
+---@return table text
+function text.of(text, style) end
+
+--- One text made of the parts in order.
+---@param ... string|table Texts.
+---@return table text
+function text.join(...) end
+
+--- All the text without styles.
+---@param text string|table
+---@return string plain
+function text.plain(text) end
+
+--- The 16 colour names.
+---@return string[] names
+function text.colors() end
+
+--- 3D vectors {x, y, z} with + - * / and == (multiplying by a number scales). Every function also works as a method: v:length(). Vectors are new tables; tables like {x=, y=, z=} or {1, 2, 3} are accepted wherever a vector is.
+---@class cakelua.vec
+vec = {}
+
+--- A vector.
+---@param x number
+---@param y number
+---@param z number
+---@return table v
+function vec.new(x, y, z) end
+
+--- A vector from {x=, y=, z=} or {1, 2, 3}.
+---@param t table
+---@return table v
+function vec.from(t) end
+
+--- a + b.
+---@param a table
+---@param b table
+---@return table v
+function vec.add(a, b) end
+
+--- a - b.
+---@param a table
+---@param b table
+---@return table v
+function vec.sub(a, b) end
+
+--- a * factor.
+---@param a table
+---@param factor number
+---@return table v
+function vec.scale(a, factor) end
+
+--- The dot product.
+---@param a table
+---@param b table
+---@return number d
+function vec.dot(a, b) end
+
+--- The cross product.
+---@param a table
+---@param b table
+---@return table v
+function vec.cross(a, b) end
+
+--- The length.
+---@param a table
+---@return number l
+function vec.length(a) end
+
+--- The distance between two points.
+---@param a table
+---@param b table
+---@return number d
+function vec.distance(a, b) end
+
+--- Length 1 in the same direction (0, 0, 0 stays).
+---@param a table
+---@return table v
+function vec.normalize(a) end
+
+--- From a towards b: t = 0 is a, 1 is b.
+---@param a table
+---@param b table
+---@param t number
+---@return table v
+function vec.lerp(a, b, t) end
+
+--- Each part rounded down (a block position).
+---@param a table
+---@return table v
+function vec.floor(a) end
+
+--- x, y, z.
+---@param a table
+---@return number x
+---@return number y
+---@return number z
+function vec.unpack(a) end
+
+--- Timers and clocks. A timer's function starts as a new task (it may wait). At most 256 timers per pack.
+---@class cakelua.time
+time = {}
+
+--- Runs the function once after that many ticks.
+---@param ticks integer 1 or more (20 per second).
+---@param fn function
+---@return integer id
+function time.after(ticks, fn) end
+
+--- Runs the function every that many ticks.
+---@param ticks integer
+---@param fn function
+---@return integer id
+function time.every(ticks, fn) end
+
+--- Stops a timer.
+---@param id integer
+---@return boolean cancelled
+function time.cancel(id) end
+
+--- Ticks since CakeLua started its packs.
+---@return integer ticks
+function time.ticks() end
+
+--- Seconds since CakeLua started its packs (for smooth animation).
+---@return number seconds
+function time.seconds() end
+
+--- The pack's own translations, assets/lang/<code>.json (flat "key": "text"), in the game's language, else en_us, else the key itself.
+---@class cakelua.i18n
+i18n = {}
+
+--- The text for the key; each %s takes the next argument, %% is a percent sign.
+---@param key string
+---@param ... any Arguments.
+---@return string text
+function i18n.t(key, ...) end
+
+--- Whether the key has a text.
+---@param key string
+---@return boolean has
+function i18n.has(key) end
+
+--- The game's language code (en_us, zh_cn, ...).
+---@return string code
+function i18n.language() end
+
+--- The game. Fair play (ADR 0017): strict mode on every server, Realms and someone else's LAN world (reads only in line of sight, no drawing through walls); open mode in your own single-player world. Reads return fresh copies; nothing a script changes in them reaches the game.
+---@class cakelua.client
+---@field player cakelua.client.player 
+---@field world cakelua.client.world 
+---@field hud cakelua.client.hud 
+---@field draw3d cakelua.client.draw3d 
+---@field screen cakelua.client.screen 
+---@field sound cakelua.client.sound 
+---@field particles cakelua.client.particles 
+---@field chat cakelua.client.chat 
+---@field title cakelua.client.title 
+---@field keys cakelua.client.keys 
+---@field send cakelua.client.send 
+client = {}
+
+--- "strict" or "open".
+---@return string mode
+function client.mode() end
+
+--- Whether a world is loaded (false on the title screen and in menus).
+---@return boolean inWorld
+function client.inWorld() end
+
+--- Shows a toast (top right). At most 8 messages per tick together with chat.show and title.
+---@param title string|table A text.
+---@param text string|table? A second line.
+function client.toast(title, text) end
+
+--- The player's own state (nil without a world).
+---@class cakelua.client.player
+client.player = {}
+
+--- name, uuid, x, y, z, yaw, pitch, health, maxHealth, absorption, food, saturation, armor, air, level, xp (0-1), slot (1-9), gameMode, onGround, sneaking, sprinting, swimming, flying, dimension, effects = {{id, amplifier, duration}}.
+---@return table? player
+function client.player.get() end
+
+--- 41 slots: 1-9 hotbar, 10-36 main, 37-40 armor (feet to head), 41 offhand; empty slots are nil. An item is {id, count, name, lore = {lines}, damage, maxDamage, enchanted}.
+---@return table? slots
+function client.player.inventory() end
+
+--- The item in the main hand, or in the offhand with "offhand".
+---@param hand string? "main" (default) or "offhand".
+---@return table? item
+function client.player.held(hand) end
+
+--- The world around the player. Strict mode: only blocks and entities in line of sight (invisible entities only when glowing), blocks within 64 and entities within 64 blocks.
+---@class cakelua.client.world
+client.world = {}
+
+--- dimension, time (of day, 0-23999), day, raining, thundering, biome, server (address or nil in single player).
+---@return table? info
+function client.world.info() end
+
+--- {id, x, y, z, properties} of the block, or nil (not loaded, too far, or not visible in strict mode). At most 1024 per tick.
+---@param x number
+---@param y number
+---@param z number
+---@return table? block
+function client.world.block(x, y, z) end
+
+--- Entities around the player, nearest first: {id, type, name, x, y, z, yaw, pitch, distance, player, health, maxHealth, glowing, hostile}. At most 16 lists per tick.
+---@param radius number? At most 64 (strict) or 128 (open).
+---@param type string? Only this type, like "minecraft:zombie".
+---@return table entities
+function client.world.entities(radius, type) end
+
+--- What the crosshair points at: {kind = "block", ...block} or {kind = "entity", ...entity}, or nil.
+---@return table? target
+function client.world.target() end
+
+--- Things on the HUD: set up once, CakeLua draws them every frame (hidden with F1). Properties: kind (text, rect, bar, image, item), x, y, anchor (top_left, top, top_right, left, center, right, bottom_left, bottom, bottom_right; x/y count inwards from that edge), width, height, color, background, value (bar, 0-1), text, shadow, scale, image ("textures/x.png" = the pack's assets/textures/x.png), item (an item id), z (higher on top), visible. At most 256 per pack.
+---@class cakelua.client.hud
+client.hud = {}
+
+--- Adds an element.
+---@param props table
+---@return cakelua.Handle handle
+function client.hud.add(props) end
+
+--- Removes every element of this pack.
+function client.hud.clear() end
+
+--- How many elements this pack has.
+---@return integer count
+function client.hud.count() end
+
+--- Drawings in the world, set up once and drawn every frame (at most 256 blocks away, 512 per pack). Box and line: x1, y1, z1, x2, y2, z2, color, fill (box), throughWalls, visible. Text: x, y, z, text, color, scale, background, throughWalls, visible. throughWalls works only in open mode; in strict mode blocks hide them.
+---@class cakelua.client.draw3d
+client.draw3d = {}
+
+--- A box from corner 1 to corner 2.
+---@param props table
+---@return cakelua.Handle handle
+function client.draw3d.box(props) end
+
+--- A line from point 1 to point 2.
+---@param props table
+---@return cakelua.Handle handle
+function client.draw3d.line(props) end
+
+--- A label facing the camera.
+---@param props table
+---@return cakelua.Handle handle
+function client.draw3d.text(props) end
+
+--- Removes every drawing of this pack.
+function client.draw3d.clear() end
+
+--- How many drawings this pack has.
+---@return integer count
+function client.draw3d.count() end
+
+--- A HUD element or world drawing; h:set{...} and h:remove() (h.set{...} works too).
+---@class cakelua.Handle
+---@field id integer 
+local cakelua_Handle = {}
+
+--- Changes the given properties (not kind).
+---@param props table
+function cakelua_Handle.set(props) end
+
+--- Removes it.
+---@return boolean removed
+function cakelua_Handle.remove() end
+
+--- A simple screen of the pack's own: {title, width, height, widgets = {...}, onClose}. A widget: {id, kind = "label" | "button" | "image" | "item" | "input", x, y, width, height, text, tooltip, color, image, item, value, maxLength, active, visible, onPress, onChange, onSubmit}; x and y count from the panel's top-left. onPress (button) and onSubmit (Enter in an input) are presses: they may send once. onChange runs as a task.
+---@class cakelua.client.screen
+client.screen = {}
+
+--- Opens it (instead of any screen this pack has open). Needs the permission "screens".
+---@param def table
+---@return cakelua.ScreenHandle screen
+function client.screen.open(def) end
+
+--- Closes this pack's screen.
+function client.screen.close() end
+
+--- Whether this pack's screen is showing.
+---@return boolean open
+function client.screen.isOpen() end
+
+--- An open screen.
+---@class cakelua.ScreenHandle
+local cakelua_ScreenHandle = {}
+
+--- Changes a widget's properties (not id or kind).
+---@param id string
+---@param props table
+function cakelua_ScreenHandle.set(id, props) end
+
+--- An input's text, or a widget's text without styles.
+---@param id string
+---@return string? value
+function cakelua_ScreenHandle.get(id) end
+
+--- Closes it.
+function cakelua_ScreenHandle.close() end
+
+--- Whether it is still showing.
+---@return boolean open
+function cakelua_ScreenHandle.isOpen() end
+
+--- Sounds only this player hears.
+---@class cakelua.client.sound
+client.sound = {}
+
+--- Plays a sound the game knows (game sounds and resource packs) at the player. At most 16 per tick.
+---@param id string Like "block.note_block.bell".
+---@param volume number? 0-1 (1).
+---@param pitch number? 0.5-2 (1).
+---@return boolean played
+function client.sound.play(id, volume, pitch) end
+
+--- Particles only this player sees.
+---@class cakelua.client.particles
+client.particles = {}
+
+--- {id, x, y, z, dx, dy, dz, count (0-256), speed}: simple particles only (no block or item particles). At most 64 calls per tick.
+---@param props table
+---@return boolean spawned
+function client.particles.spawn(props) end
+
+--- Chat lines only this player sees (never sent).
+---@class cakelua.client.chat
+client.chat = {}
+
+--- Adds a line to the chat.
+---@param text string|table
+function client.chat.show(text) end
+
+--- Titles and the action bar, only for this player.
+---@class cakelua.client.title
+client.title = {}
+
+--- Shows a title and subtitle.
+---@param title string|table?
+---@param subtitle string|table?
+---@param times table? {fadeIn, stay, fadeOut} in ticks (10, 70, 20).
+function client.title.show(title, subtitle, times) end
+
+--- Shows a line above the hotbar.
+---@param text string|table
+function client.title.actionbar(text) end
+
+--- The pack's own keys, declared in cakelua.json5 (keys: [{id, name, default}]) and shown in the Controls screen under the pack's name. A pack added while the game runs gets its keys after a restart. Presses arrive as the key event.
+---@class cakelua.client.keys
+client.keys = {}
+
+--- Whether the key is held down. Needs the permission "keys".
+---@param id string
+---@return boolean down
+function client.keys.isDown(id) end
+
+--- The ids of the pack's keys.
+---@return string[] ids
+function client.keys.list() end
+
+--- The send gate (ADR 0012): only while the player presses something of this pack (a key or command handler, a screen button's onPress, an input's onSubmit; not after a wait), and only one command or chat line per press. Never on a timer or event.
+---@class cakelua.client.send
+client.send = {}
+
+--- Sends a chat line to the server (at most 256 characters, one line). Needs the permission "send".
+---@param text string
+function client.send.chat(text) end
+
+--- Sends a command (with or without the /). Needs the permission "send".
+---@param command string
+function client.send.command(command) end
+
+--- Whether a send would be allowed right now.
+---@return boolean can
+function client.send.canSend() end
 

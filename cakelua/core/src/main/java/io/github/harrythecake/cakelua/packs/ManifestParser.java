@@ -27,10 +27,12 @@ public final class ManifestParser {
 	public static final int MAX_AUTHORS = 16;
 	public static final int MAX_REQUIRES = 32;
 	public static final Pattern SETTING_ID = Pattern.compile("[a-z0-9_]{1,32}");
+	public static final int MAX_KEYS = 16;
+	private static final Pattern KEY_NAME = Pattern.compile("[a-z0-9.]{1,32}");
 	private static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_-]{0,63}");
 	private static final Pattern PACK_ID = Pattern.compile("[a-z0-9_-]{1,64}");
 	private static final Set<String> TOP = Set.of("id", "name", "version", "authors", "description", "api", "requires",
-			"permissions", "settings");
+			"permissions", "settings", "keys");
 
 	private final String file;
 	private final List<String> warnings = new ArrayList<>();
@@ -133,9 +135,34 @@ public final class ManifestParser {
 			throw problem(st, "'settings' must be a list of settings");
 		}
 
+		List<KeyDef> keys = new ArrayList<>();
+		JValue ks = o.get("keys");
+		if (ks instanceof JValue.JArray arr) {
+			if (arr.list.size() > MAX_KEYS) throw problem(arr, "at most " + MAX_KEYS + " keys");
+			if (!arr.list.isEmpty() && !permissions.contains(Permission.KEYS)) {
+				throw problem(arr, "keys need the permission \"keys\" (permissions: [\"keys\"])");
+			}
+			Set<String> seen = new HashSet<>();
+			for (JValue v : arr.list) {
+				if (!(v instanceof JValue.JObject ko)) throw problem(v, "a key must be an object { id: …, name: …, default: … }");
+				String kid = string(ko, "id", true, 32);
+				if (!SETTING_ID.matcher(kid).matches()) throw problem(ko.get("id"), "key id '" + kid + "' must be 1–32 lowercase letters, digits or _");
+				if (!seen.add(kid)) throw problem(v, "key '" + kid + "' appears twice");
+				String kname = string(ko, "name", false, 64);
+				String def = string(ko, "default", false, 48);
+				if (def != null) {
+					if (def.startsWith("key.keyboard.")) def = def.substring("key.keyboard.".length());
+					if (!KEY_NAME.matcher(def).matches()) throw problem(ko.get("default"), "default must be a key name like \"g\", \"f6\" or \"left.shift\"");
+				}
+				keys.add(new KeyDef(kid, kname == null ? kid : kname, def));
+			}
+		} else if (ks != null) {
+			throw problem(ks, "'keys' must be a list of keys");
+		}
+
 		return new Manifest(id, name == null ? id : name, version, List.copyOf(authors), description == null ? "" : description,
 				api, Collections2.copy(mods), Collections2.copy(packs), Set.copyOf(permissions), List.copyOf(settings),
-				List.copyOf(warnings));
+				List.copyOf(keys), List.copyOf(warnings));
 	}
 
 	private void ranges(JValue v, Map<String, VersionRange> out, Pattern idPattern, String what) throws ManifestException {

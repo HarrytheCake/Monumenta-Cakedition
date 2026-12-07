@@ -3,7 +3,35 @@
 Written so another agent can take over from the files alone. The full reference is [`AGENTS.md`](AGENTS.md); the design is `../docs/cakelua-design.md` (local), sandbox ADR 0016, fair play ADR 0017.
 
 - **M0 (engine): done 2026-12-03**, committed `65317ad` (`cakelua/` is whitelisted). Notes kept below.
-- **M1 (script packs): done 2026-12-03** on the author's go (S1-S4 below). Nothing pushed, ever; commits path-limited (`git commit -- cakelua`). Next: the author's look in game, then M2 on their go.
+- **M1 (script packs): done 2026-12-03** on the author's go (S1-S4 below). Nothing pushed, ever; commits path-limited (`git commit -- cakelua`).
+- **M2 (client API + strict/open modes): started 2026-12-08** on the author's go (via Discord). Plan and status below.
+
+## M2: author's answers (2026-12-08, "all yes" to the 9 recommendations)
+
+1. Game API under `client.*` (`client.player`, `client.world`, `client.hud`, `client.draw3d`, `client.screen`, `client.sound`, `client.particles`, `client.chat`, `client.title`, `client.keys`, `client.send`); plain helpers as globals (`json`, `text`, `vec`, `time`, `i18n`, `events`). `world.*` stays free for the later world side.
+2. Drawing is retained ("set up once, it stays"): HUD and 3D elements with handles (`h:set{}`, `h:remove()`); no Lua runs per frame. (So there is no `frame` event.)
+3. Keys declared in `cakelua.json5` (`keys: [{id, name, default}]`, permission `keys`), registered at game start in vanilla Controls (category = pack name); a pack added later gets its keys after a restart.
+4. Pack commands: `/<packid> ...` only when no server command (or other client command) has that name; `/cakelua run <pack> ...` always works.
+5. Images from the pack's own `assets/` (HUD, screens) in M2; the pack's own sounds in M3 (CakeCinematic audio); M2 plays the game's sounds (incl. resource packs).
+6. Per-pack memory count: estimate every ~2 s; over 64 MB stops only that pack; shown in the pack list.
+7. Strict: entities in line of sight only, invisible ones hidden unless glowing, player names readable, block reads only for visible blocks.
+8. Script text: colours, styles, hover; no click actions.
+9. Dev mode: `/cakelua dev on|off`; packs reload on file save; `/cakelua eval <pack> <lua>` only in your own world (open mode).
+Also: limits get tuned on the author's low-tier PC later with a bench pack (not blocking).
+
+## M2 decisions (taken while building; flag to the author)
+
+- The one-press send rule holds in open mode too (ADR 0012 binds CakeLua everywhere; the world side can relax it later).
+- `client.player`/`client.world` stay tables; their functions return nil without a world (`client.inWorld()`), instead of the design's "player and world are nil".
+- Press events (`key`, `command`) and screen presses (button `onPress`, input `onSubmit`) run at once; every other event is a task at the next tick. A send is allowed only inside a press, once, not after a `wait`.
+- Per-tick allowances per pack: 1024 block reads, 16 entity lists, 16 sounds, 64 particle calls, 8 messages (toast/chat.show/title). Entity radius: 64 strict, 128 open. Strict block reads within 64 blocks.
+- Memory count: rough JVM sizes (tables, entries, strings, closures, prototypes, task stacks), walked 20 000 values per tick across packs, a pack's walk starts every 40 ticks. `Limits.packMemoryMax` = 64 MiB.
+
+## M2 slices
+
+- [x] **S1+S2 core** (2026-12-08; `ClientApiTest` 13 + all 144 core tests PASS): `game/` (GameEvent, GameView + NONE, Mode, TextData, Props, HudElement, WorldElement, PackScreen, PackClient, ImagePath, ItemIds), `packs/` HelperLibraries (json, text, vec, time, i18n), ClientLibraries (`client`), KeyDef + manifest `keys`, PackEvents game events, PackManager (ticks, timers, `fire`, `press`, screen callbacks, send gate, `runningClients`), `sandbox/MemoryCounter` + Limits (packMemoryMax, memoryEveryTicks, memoryStepValues); ApiDocs + generated `api/`.
+- [ ] **S3 Fabric 1.20.4**: GameView on Minecraft (line-of-sight with a few-tick cache, mode from the integrated server), HUD + world renderers, PackScreen as a Minecraft screen, keys at init, `/<pack>` + `/cakelua run`, chat/title/actionbar/join/leave/world_change/screen/death/respawn events, images from pack assets, dev mode + `/cakelua eval`, pack list shows memory.
+- [ ] **S4**: example pack(s) + bench pack, `-Dcakelua.selftest=client` self-test, docs (AGENTS, design status, CLAUDE.md), jar in the test instance for the author's game test.
 
 ## Author's answers to the M0 questions (2026-12-03)
 

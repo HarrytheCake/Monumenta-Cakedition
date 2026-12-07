@@ -118,6 +118,12 @@ public final class ScriptEngine implements AutoCloseable {
 		}
 		// Next tick: start with the first pack this one didn't reach, else with the next pack.
 		rotation = first + (reached < n ? reached : 1);
+
+		// The per-pack memory count: a share of the values to look at, one pack after another.
+		int values = limits.memoryStepValues();
+		for (int i = 0; i < n && values > 0; i++) {
+			values -= running.get((first + i) % n).countMemory(tick, values);
+		}
 	}
 
 	/** Stop every running pack with the same failure (the heap watchdog). */

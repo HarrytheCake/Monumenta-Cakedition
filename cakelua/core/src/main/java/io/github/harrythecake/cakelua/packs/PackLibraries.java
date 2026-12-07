@@ -1,6 +1,7 @@
 package io.github.harrythecake.cakelua.packs;
 
 import io.github.harrythecake.cakelua.CakeLua;
+import io.github.harrythecake.cakelua.game.GameEvent;
 import io.github.harrythecake.cakelua.lib.LuaData;
 import io.github.harrythecake.cakelua.lib.PackSettings;
 import io.github.harrythecake.cakelua.lib.PackStorage;
@@ -34,6 +35,14 @@ public final class PackLibraries implements LibraryInstaller {
 	/** The globals this installer adds (on top of {@code SafeLibraries.GLOBALS}). */
 	public static final List<String> GLOBALS = List.of("cakelua", "settings", "storage", "events");
 
+	/** Every global CakeLua adds to the safe base library (this installer, the helpers, the client API). */
+	public static List<String> allGlobals() {
+		List<String> all = new java.util.ArrayList<>(GLOBALS);
+		all.addAll(HelperLibraries.GLOBALS);
+		all.addAll(ClientLibraries.GLOBALS);
+		return all;
+	}
+
 	private final PackManager manager;
 
 	PackLibraries(PackManager manager) {
@@ -60,7 +69,7 @@ public final class PackLibraries implements LibraryInstaller {
 
 		globals.rawset("settings", settings(e));
 		globals.rawset("storage", storage(e, m));
-		globals.rawset("events", events(pack.id()));
+		globals.rawset("events", events(pack.id(), m));
 	}
 
 	private static LuaTable settings(PackManager.Entry e) {
@@ -138,15 +147,27 @@ public final class PackLibraries implements LibraryInstaller {
 		}
 	}
 
-	private LuaTable events(String packId) {
+	private LuaTable events(String packId, Manifest m) {
 		PackEvents events = manager.events();
 		LuaTable t = new LuaTable();
 		t.rawset("on", RegisteredFunction.of("on", (s, name, fn) -> {
-			events.on(packId, LuaData.string(name.checkLuaString()), fn.checkFunction());
+			String n = LuaData.string(name.checkLuaString());
+			GameEvent game = gameEvent(n);
+			if (game != null) {
+				if (game.permission != null && !m.has(game.permission)) {
+					throw new LuaError("the event '" + n + "' needs the permission \"" + game.permission.id + "\" in cakelua.json5");
+				}
+				events.on(packId, game, fn.checkFunction());
+			} else {
+				events.on(packId, n, fn.checkFunction());
+			}
 			return Constants.NIL;
 		}).create());
-		t.rawset("off", RegisteredFunction.of("off", (s, name, fn) ->
-				valueOf(events.off(packId, LuaData.string(name.checkLuaString()), fn.checkFunction()))).create());
+		t.rawset("off", RegisteredFunction.of("off", (s, name, fn) -> {
+			String n = LuaData.string(name.checkLuaString());
+			GameEvent game = gameEvent(n);
+			return valueOf(game != null ? events.off(packId, game, fn.checkFunction()) : events.off(packId, n, fn.checkFunction()));
+		}).create());
 		t.rawset("emit", RegisteredFunction.of("emit", (s, name, data) -> {
 			String n = LuaData.string(name.checkLuaString());
 			PackEvents.checkName(n);
@@ -155,6 +176,14 @@ public final class PackLibraries implements LibraryInstaller {
 			return Constants.NIL;
 		}).create());
 		return t;
+	}
+
+	/** A name without a colon is one of the game's events (or a mistake, which {@code checkName} reports). */
+	private static @org.jetbrains.annotations.Nullable GameEvent gameEvent(String name) throws LuaError {
+		if (name.contains(":")) return null;
+		GameEvent e = GameEvent.byId(name);
+		if (e == null) PackEvents.checkName(name);
+		return e;
 	}
 
 	private static String cut(String s) {

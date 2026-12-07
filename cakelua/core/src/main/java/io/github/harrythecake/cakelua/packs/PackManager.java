@@ -1,6 +1,13 @@
 package io.github.harrythecake.cakelua.packs;
 
 import io.github.harrythecake.cakelua.CakeLua;
+import io.github.harrythecake.cakelua.game.GameEvent;
+import io.github.harrythecake.cakelua.game.GameView;
+import io.github.harrythecake.cakelua.game.PackClient;
+import io.github.harrythecake.cakelua.game.PackScreen;
+import io.github.harrythecake.cakelua.lib.Timers;
+import io.github.harrythecake.cakelua.shadow.cobalt.LuaError;
+import io.github.harrythecake.cakelua.shadow.cobalt.function.LuaFunction;
 import io.github.harrythecake.cakelua.lib.PackLang;
 import io.github.harrythecake.cakelua.lib.PackSettings;
 import io.github.harrythecake.cakelua.lib.PackStorage;
@@ -63,6 +70,11 @@ public final class PackManager implements AutoCloseable {
 		/** A line for the game's own log. */
 		default void log(String message) {
 		}
+
+		/** The game, for the client API (tests: a fake; none at all by default). */
+		default GameView game() {
+			return GameView.NONE;
+		}
 	}
 
 	/** Where one script pack stands, for the pack list. */
@@ -89,6 +101,8 @@ public final class PackManager implements AutoCloseable {
 		@Nullable PackSettings settings;
 		@Nullable PackStorage storage;
 		final @Nullable PackLang lang;
+		final Timers timers = new Timers();
+		@Nullable PackClient client;
 
 		Entry(PackDiscovery.Candidate candidate) {
 			this.candidate = candidate;
@@ -128,6 +142,11 @@ public final class PackManager implements AutoCloseable {
 			return storage;
 		}
 
+		/** The pack's HUD elements, world drawings and screen while it runs (null before its first start). */
+		public @Nullable PackClient client() {
+			return client;
+		}
+
 		public @Nullable PackLang lang() {
 			return lang;
 		}
@@ -157,6 +176,10 @@ public final class PackManager implements AutoCloseable {
 	private @Nullable ScriptEngine engine;
 	private PackConfig config = PackConfig.empty();
 	private long ticks;
+	private long startNanos;
+	/** The send gate (ADR 0012): the pack whose press handler is running right now, and whether it sent already. */
+	private @Nullable String pressPack;
+	private boolean pressUsed;
 
 	/**
 	 * @param engineOptions Extra engine settings (tests: a fake clock, a fake memory source).
@@ -191,6 +214,19 @@ public final class PackManager implements AutoCloseable {
 
 	PackEvents events() {
 		return events;
+	}
+
+	/** Ticks since the manager started (the client API's clock: timers, per-tick allowances). */
+	public long ticks() {
+		return ticks;
+	}
+
+	long startNanos() {
+		return startNanos;
+	}
+
+	public GameView game() {
+		return host.game();
 	}
 
 	/** Find, check and start everything (again): storage is saved first, every running pack stops. */
@@ -235,9 +271,12 @@ public final class PackManager implements AutoCloseable {
 				.logSink(log::line)
 				.exportResolver(this::resolveExport)
 				.failureListener(this::onFailure)
-				.install(new PackLibraries(this));
+				.install(new PackLibraries(this))
+				.install(new HelperLibraries(this))
+				.install(new ClientLibraries(this));
 		engineOptions.accept(b);
 		engine = b.build();
+		startNanos = engine.clock().nanoTime();
 		for (String id : order.order()) {
 			Entry e = entries.get(id);
 			e.settings = new PackSettings(host.configDir().resolve("settings").resolve(id + ".json"), e.manifest(), this::note);
@@ -258,6 +297,7 @@ public final class PackManager implements AutoCloseable {
 		if (e == null || e.pack == null) return false;
 		flush(e);
 		events.forget(id);
+		closeScreenOf(e);
 		Outcome o = e.pack.start();
 		note(id + (o.status() == Outcome.Status.FAILED ? " failed to start again" : " started again"));
 		log.flush();
@@ -287,6 +327,11 @@ public final class PackManager implements AutoCloseable {
 		if (en == null) return;
 		ticks++;
 		events.deliver(this::running, this::note);
+		for (Entry e : entries.values()) {
+			ScriptPack p = running(e.id());
+			if (p != null) HelperLibraries.runTimers(e, ticks, p);
+		}
+		if (events.anyListens(GameEvent.TICK)) events.fire(GameEvent.TICK, this::running, this::note, ticks);
 		en.tick();
 		if (ticks % FLUSH_TICKS == 0) flush();
 		if (ticks % 20 == 0) log.flush();
@@ -295,6 +340,112 @@ public final class PackManager implements AutoCloseable {
 	private @Nullable ScriptPack running(String id) {
 		Entry e = entries.get(id);
 		return e != null && e.pack != null && e.pack.status() == ScriptPack.Status.RUNNING ? e.pack : null;
+	}
+
+	/**
+	 * A game event (the game side calls this): every listener gets it as a new task, run at the next engine tick.
+	 * Press events go through {@link #press} instead.
+	 */
+	public void fire(GameEvent event, @Nullable Object... data) {
+		if (engine == null || event.press) return;
+		events.fire(event, this::running, this::note, data);
+	}
+
+	/** Whether any running pack listens (the game side skips building data nobody wants). */
+	public boolean listens(GameEvent event) {
+		return engine != null && events.anyListens(event);
+	}
+
+	/**
+	 * A press for one pack ({@code key}, {@code command}): its handlers run at once, and each may use the send gate
+	 * once in total for this press (ADR 0012).
+	 *
+	 * @return Whether the pack is running and has a handler.
+	 */
+	public boolean press(String packId, GameEvent event, @Nullable Object... data) {
+		ScriptPack p = running(packId);
+		if (p == null || !event.press) return false;
+		List<LuaFunction> handlers = events.pressHandlers(packId, event);
+		if (handlers.isEmpty()) return false;
+		openGate(packId);
+		try {
+			for (LuaFunction fn : handlers) {
+				if (running(packId) == null) break;
+				p.call(fn, PackEvents.args(data));
+			}
+		} finally {
+			closeGate();
+		}
+		log.flush();
+		return true;
+	}
+
+	/** A button pressed or Enter in an input on a pack's screen: the widget's handler runs at once, as a press. */
+	public void screenPress(PackScreen screen, String widgetId, boolean submit) {
+		ScriptPack p = running(screen.pack);
+		PackScreen.Widget w = screen.widgets().stream().filter(x -> x.id.equals(widgetId)).findFirst().orElse(null);
+		if (p == null || w == null || screen.closed()) return;
+		LuaFunction fn = submit ? w.onSubmit() : w.onPress();
+		if (fn == null) return;
+		openGate(screen.pack);
+		try {
+			p.call(fn, PackEvents.args(widgetId, w.kind == PackScreen.Kind.INPUT ? w.value : null));
+		} finally {
+			closeGate();
+		}
+	}
+
+	/** Typing in an input on a pack's screen: kept, and its onChange (if any) runs as a task (not a press). */
+	public void screenTyped(PackScreen screen, String widgetId, String text) {
+		screen.typed(widgetId, text);
+		ScriptPack p = running(screen.pack);
+		PackScreen.Widget w = screen.widgets().stream().filter(x -> x.id.equals(widgetId)).findFirst().orElse(null);
+		if (p == null || w == null || w.onChange() == null) return;
+		p.spawn(w.onChange(), PackEvents.args(widgetId, w.value));
+	}
+
+	/** The pack's screen closed (Esc, another screen, the script): onClose runs as a task. */
+	public void screenClosed(PackScreen screen) {
+		Entry e = entries.get(screen.pack);
+		if (e != null && e.client != null) e.client.screenClosed(screen);
+		else screen.closedByGame();
+		ScriptPack p = running(screen.pack);
+		if (p != null && screen.onClose() != null) p.spawn(screen.onClose(), io.github.harrythecake.cakelua.shadow.cobalt.Constants.NONE);
+	}
+
+	private void openGate(String packId) {
+		pressPack = packId;
+		pressUsed = false;
+	}
+
+	private void closeGate() {
+		pressPack = null;
+		pressUsed = false;
+	}
+
+	/** Whether the pack may send now (inside its press handler, nothing sent yet for this press). */
+	boolean canSend(String packId) {
+		return packId.equals(pressPack) && !pressUsed;
+	}
+
+	/** Use the press's one send, or fail with the rule. */
+	void useSend(Manifest m, String what) throws LuaError {
+		ClientLibraries.need(m, Permission.SEND, what);
+		if (!m.id().equals(pressPack)) {
+			throw new LuaError(what + " works only while the player presses something: in an events.on(\"key\") or "
+					+ "events.on(\"command\") handler, or a screen button's onPress (not after a wait)");
+		}
+		if (pressUsed) throw new LuaError(what + ": only one command or chat line per press");
+		pressUsed = true;
+	}
+
+	/** Every running pack's game-side state (the renderer draws these). */
+	public List<PackClient> runningClients() {
+		List<PackClient> out = new ArrayList<>();
+		for (Entry e : entries.values()) {
+			if (e.client != null && running(e.id()) != null) out.add(e.client);
+		}
+		return out;
 	}
 
 	/** Save every pack's changed storage. */
@@ -312,8 +463,17 @@ public final class PackManager implements AutoCloseable {
 		}
 	}
 
+	private void closeScreenOf(Entry e) {
+		if (e.client != null && e.client.screen() != null) {
+			PackScreen s = e.client.screen();
+			host.game().closeScreen(s);
+			e.client.screenClosed(s);
+		}
+	}
+
 	private void stopAll() {
 		flush();
+		for (Entry e : entries.values()) closeScreenOf(e);
 		if (engine != null) engine.close();
 		engine = null;
 		events.clear();
@@ -342,6 +502,8 @@ public final class PackManager implements AutoCloseable {
 		if (e != null) {
 			if (f.stopped()) {
 				events.forget(f.packId());
+				e.timers.clear();
+				closeScreenOf(e);
 				flush(e);
 			}
 			host.onFailure(e, f);

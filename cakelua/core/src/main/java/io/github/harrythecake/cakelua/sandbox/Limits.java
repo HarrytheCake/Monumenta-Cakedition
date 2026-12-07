@@ -29,6 +29,10 @@ import io.github.harrythecake.cakelua.shadow.cobalt.LengthLimit;
  * @param errorWindowMillis The window for {@link #errorsToStop}.
  * @param logLinesPerTick   Lines a script pack may print per tick; the rest are counted, not kept.
  * @param logLineMax        Characters of one printed line; longer lines are cut.
+ * @param packMemoryMax     Estimated bytes one script pack's Lua values may hold (the per-pack memory count); over it,
+ *                          only that pack stops.
+ * @param memoryEveryTicks  Ticks between the starts of two memory counts of one pack.
+ * @param memoryStepValues  Lua values the memory count looks at per tick (for all packs together).
  */
 public record Limits(
 		long callInstructions,
@@ -50,7 +54,10 @@ public record Limits(
 		int errorsToStop,
 		long errorWindowMillis,
 		int logLinesPerTick,
-		int logLineMax
+		int logLineMax,
+		long packMemoryMax,
+		int memoryEveryTicks,
+		int memoryStepValues
 ) {
 	/** The longest string a script may build, in bytes (1 MiB). */
 	public static final int STRING_MAX = LengthLimit.DEFAULT_MAX;
@@ -64,6 +71,7 @@ public record Limits(
 		if (hookInterval < 1) throw new IllegalArgumentException("hook interval must be positive");
 		if (heapThreshold <= 0 || heapThreshold > 1) throw new IllegalArgumentException("heap threshold must be in (0, 1]");
 		if (heapSamples < 1 || errorsToStop < 1) throw new IllegalArgumentException("counts must be positive");
+		if (packMemoryMax < 1 || memoryEveryTicks < 1 || memoryStepValues < 1) throw new IllegalArgumentException("memory count settings must be positive");
 	}
 
 	public long callNanos() {
@@ -108,6 +116,9 @@ public record Limits(
 		b.errorWindowMillis = errorWindowMillis;
 		b.logLinesPerTick = logLinesPerTick;
 		b.logLineMax = logLineMax;
+		b.packMemoryMax = packMemoryMax;
+		b.memoryEveryTicks = memoryEveryTicks;
+		b.memoryStepValues = memoryStepValues;
 		return b;
 	}
 
@@ -132,6 +143,9 @@ public record Limits(
 		private long errorWindowMillis = 10_000;
 		private int logLinesPerTick = 200;
 		private int logLineMax = 4_096;
+		private long packMemoryMax = 64L * 1024 * 1024;
+		private int memoryEveryTicks = 40;
+		private int memoryStepValues = 20_000;
 
 		private Builder() {
 		}
@@ -176,10 +190,17 @@ public record Limits(
 
 		public Builder logLineMax(int v) { logLineMax = v; return this; }
 
+		public Builder packMemoryMax(long v) { packMemoryMax = v; return this; }
+
+		public Builder memoryEveryTicks(int v) { memoryEveryTicks = v; return this; }
+
+		public Builder memoryStepValues(int v) { memoryStepValues = v; return this; }
+
 		public Limits build() {
 			return new Limits(callInstructions, callMillis, loadInstructions, loadMillis, tickBudgetMicros, hookInterval,
 					maxCoroutines, maxWaitingTasks, unpackMax, sortMax, moveMax, concatMax, patternComplexity, scriptFileMax,
-					heapThreshold, heapSamples, errorsToStop, errorWindowMillis, logLinesPerTick, logLineMax);
+					heapThreshold, heapSamples, errorsToStop, errorWindowMillis, logLinesPerTick, logLineMax,
+					packMemoryMax, memoryEveryTicks, memoryStepValues);
 		}
 	}
 }

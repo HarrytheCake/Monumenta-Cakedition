@@ -74,13 +74,118 @@ public final class ApiDocs {
 			new Lib(null, "cakelua.ServerStore : cakelua.Store", "storage.server: the functions of cakelua.Store for the server or world the player is in (they error when none is loaded: title screen, menus), plus available().",
 					List.of(),
 					List.of(fn("available", "Whether a server or world is loaded.", List.of(), List.of(p("available", "boolean", "")), "storage"))),
-			new Lib("events", "cakelua.events", "Pack events between script packs. A name is \"<pack id>:<event>\"; a pack may only emit under its own id. Each listener gets its own copy of the data as a new task at the next tick: handler(data, fromPack). (The game's own events come with a later CakeLua.)",
+			new Lib("events", "cakelua.events", "Events. A name without a colon is one of the game's events (see the list below the libraries): tick, key, command, join, leave, world_change, screen_open, screen_close, death, respawn, chat, title, actionbar. A name \"<pack id>:<event>\" is a pack event between script packs; a pack may only emit under its own id, and each listener gets its own copy of the data as a new task at the next tick: handler(data, fromPack).",
 					List.of(),
-					List.of(fn("on", "Calls the handler for every such event (also the pack's own). At most 256 handlers per pack.",
-									List.of(p("name", "string", "\"<pack id>:<event>\"."), p("handler", "fun(data: any, from: string)", "")), List.of(), null),
+					List.of(fn("on", "Calls the handler for every such event (pack events: also the pack's own). At most 256 handlers per pack. chat, title and actionbar need the permission chat.read.",
+									List.of(p("name", "string", "A game event's name, or \"<pack id>:<event>\"."), p("handler", "function", "Gets the event's data (see the event list).")), List.of(), null),
 							fn("off", "Stops calling the handler.", List.of(p("name", "string", ""), p("handler", "function", "")), List.of(p("removed", "boolean", "")), null),
 							fn("emit", "Sends an event to every listener (copied; at most 64 KiB of data, 64 events per tick).",
-									List.of(p("name", "string", "\"<this pack's id>:<event>\"."), p("data", "any?", "Plain data.")), List.of(), null))));
+									List.of(p("name", "string", "\"<this pack's id>:<event>\"."), p("data", "any?", "Plain data.")), List.of(), null))),
+			new Lib("json", "cakelua.json", "JSON for plain data (the same rules as storage values).",
+					List.of(),
+					List.of(fn("encode", "The value as compact JSON text.", List.of(p("value", "any", "Plain data.")), List.of(p("json", "string", "")), null),
+							fn("decode", "Reads JSON (JSON5 is accepted too) into fresh tables.", List.of(p("json", "string", "")), List.of(p("value", "any", "")), null))),
+			new Lib("text", "cakelua.text", "Text components for chat lines, titles, toasts, the HUD and screens. A text is a string, or a table {text = \"...\", color = \"gold\" | \"#ff8800\", bold, italic, underline, strike, obfuscated, hover = <text>, extra = {<text>, ...}}. No click actions.",
+					List.of(),
+					List.of(fn("of", "A text table from a string and a style.", List.of(p("text", "string", ""), p("style", "table?", "Like {color = \"gold\", bold = true}.")), List.of(p("text", "table", "")), null),
+							fn("join", "One text made of the parts in order.", List.of(p("...", "string|table", "Texts.")), List.of(p("text", "table", "")), null),
+							fn("plain", "All the text without styles.", List.of(p("text", "string|table", "")), List.of(p("plain", "string", "")), null),
+							fn("colors", "The 16 colour names.", List.of(), List.of(p("names", "string[]", "")), null))),
+			new Lib("vec", "cakelua.vec", "3D vectors {x, y, z} with + - * / and == (multiplying by a number scales). Every function also works as a method: v:length(). Vectors are new tables; tables like {x=, y=, z=} or {1, 2, 3} are accepted wherever a vector is.",
+					List.of(),
+					List.of(fn("new", "A vector.", List.of(p("x", "number", ""), p("y", "number", ""), p("z", "number", "")), List.of(p("v", "table", "")), null),
+							fn("from", "A vector from {x=, y=, z=} or {1, 2, 3}.", List.of(p("t", "table", "")), List.of(p("v", "table", "")), null),
+							fn("add", "a + b.", List.of(p("a", "table", ""), p("b", "table", "")), List.of(p("v", "table", "")), null),
+							fn("sub", "a - b.", List.of(p("a", "table", ""), p("b", "table", "")), List.of(p("v", "table", "")), null),
+							fn("scale", "a * factor.", List.of(p("a", "table", ""), p("factor", "number", "")), List.of(p("v", "table", "")), null),
+							fn("dot", "The dot product.", List.of(p("a", "table", ""), p("b", "table", "")), List.of(p("d", "number", "")), null),
+							fn("cross", "The cross product.", List.of(p("a", "table", ""), p("b", "table", "")), List.of(p("v", "table", "")), null),
+							fn("length", "The length.", List.of(p("a", "table", "")), List.of(p("l", "number", "")), null),
+							fn("distance", "The distance between two points.", List.of(p("a", "table", ""), p("b", "table", "")), List.of(p("d", "number", "")), null),
+							fn("normalize", "Length 1 in the same direction (0, 0, 0 stays).", List.of(p("a", "table", "")), List.of(p("v", "table", "")), null),
+							fn("lerp", "From a towards b: t = 0 is a, 1 is b.", List.of(p("a", "table", ""), p("b", "table", ""), p("t", "number", "")), List.of(p("v", "table", "")), null),
+							fn("floor", "Each part rounded down (a block position).", List.of(p("a", "table", "")), List.of(p("v", "table", "")), null),
+							fn("unpack", "x, y, z.", List.of(p("a", "table", "")), List.of(p("x", "number", ""), p("y", "number", ""), p("z", "number", "")), null))),
+			new Lib("time", "cakelua.time", "Timers and clocks. A timer's function starts as a new task (it may wait). At most 256 timers per pack.",
+					List.of(),
+					List.of(fn("after", "Runs the function once after that many ticks.", List.of(p("ticks", "integer", "1 or more (20 per second)."), p("fn", "function", "")), List.of(p("id", "integer", "")), null),
+							fn("every", "Runs the function every that many ticks.", List.of(p("ticks", "integer", ""), p("fn", "function", "")), List.of(p("id", "integer", "")), null),
+							fn("cancel", "Stops a timer.", List.of(p("id", "integer", "")), List.of(p("cancelled", "boolean", "")), null),
+							fn("ticks", "Ticks since CakeLua started its packs.", List.of(), List.of(p("ticks", "integer", "")), null),
+							fn("seconds", "Seconds since CakeLua started its packs (for smooth animation).", List.of(), List.of(p("seconds", "number", "")), null))),
+			new Lib("i18n", "cakelua.i18n", "The pack's own translations, assets/lang/<code>.json (flat \"key\": \"text\"), in the game's language, else en_us, else the key itself.",
+					List.of(),
+					List.of(fn("t", "The text for the key; each %s takes the next argument, %% is a percent sign.", List.of(p("key", "string", ""), p("...", "any", "Arguments.")), List.of(p("text", "string", "")), null),
+							fn("has", "Whether the key has a text.", List.of(p("key", "string", "")), List.of(p("has", "boolean", "")), null),
+							fn("language", "The game's language code (en_us, zh_cn, ...).", List.of(), List.of(p("code", "string", "")), null))),
+			new Lib("client", "cakelua.client", "The game. Fair play (ADR 0017): strict mode on every server, Realms and someone else's LAN world (reads only in line of sight, no drawing through walls); open mode in your own single-player world. Reads return fresh copies; nothing a script changes in them reaches the game.",
+					List.of(p("player", "cakelua.client.player", ""), p("world", "cakelua.client.world", ""), p("hud", "cakelua.client.hud", ""),
+							p("draw3d", "cakelua.client.draw3d", ""), p("screen", "cakelua.client.screen", ""), p("sound", "cakelua.client.sound", ""),
+							p("particles", "cakelua.client.particles", ""), p("chat", "cakelua.client.chat", ""), p("title", "cakelua.client.title", ""),
+							p("keys", "cakelua.client.keys", ""), p("send", "cakelua.client.send", "")),
+					List.of(fn("mode", "\"strict\" or \"open\".", List.of(), List.of(p("mode", "string", "")), null),
+							fn("inWorld", "Whether a world is loaded (false on the title screen and in menus).", List.of(), List.of(p("inWorld", "boolean", "")), null),
+							fn("toast", "Shows a toast (top right). At most 8 messages per tick together with chat.show and title.", List.of(p("title", "string|table", "A text."), p("text", "string|table?", "A second line.")), List.of(), null))),
+			new Lib("client.player", "cakelua.client.player", "The player's own state (nil without a world).",
+					List.of(),
+					List.of(fn("get", "name, uuid, x, y, z, yaw, pitch, health, maxHealth, absorption, food, saturation, armor, air, level, xp (0-1), slot (1-9), gameMode, onGround, sneaking, sprinting, swimming, flying, dimension, effects = {{id, amplifier, duration}}.", List.of(), List.of(p("player", "table?", "")), null),
+							fn("inventory", "41 slots: 1-9 hotbar, 10-36 main, 37-40 armor (feet to head), 41 offhand; empty slots are nil. An item is {id, count, name, lore = {lines}, damage, maxDamage, enchanted}.", List.of(), List.of(p("slots", "table?", "")), null),
+							fn("held", "The item in the main hand, or in the offhand with \"offhand\".", List.of(p("hand", "string?", "\"main\" (default) or \"offhand\".")), List.of(p("item", "table?", "")), null))),
+			new Lib("client.world", "cakelua.client.world", "The world around the player. Strict mode: only blocks and entities in line of sight (invisible entities only when glowing), blocks within 64 and entities within 64 blocks.",
+					List.of(),
+					List.of(fn("info", "dimension, time (of day, 0-23999), day, raining, thundering, biome, server (address or nil in single player).", List.of(), List.of(p("info", "table?", "")), null),
+							fn("block", "{id, x, y, z, properties} of the block, or nil (not loaded, too far, or not visible in strict mode). At most 1024 per tick.", List.of(p("x", "number", ""), p("y", "number", ""), p("z", "number", "")), List.of(p("block", "table?", "")), null),
+							fn("entities", "Entities around the player, nearest first: {id, type, name, x, y, z, yaw, pitch, distance, player, health, maxHealth, glowing, hostile}. At most 16 lists per tick.", List.of(p("radius", "number?", "At most 64 (strict) or 128 (open)."), p("type", "string?", "Only this type, like \"minecraft:zombie\".")), List.of(p("entities", "table", "")), null),
+							fn("target", "What the crosshair points at: {kind = \"block\", ...block} or {kind = \"entity\", ...entity}, or nil.", List.of(), List.of(p("target", "table?", "")), null))),
+			new Lib("client.hud", "cakelua.client.hud", "Things on the HUD: set up once, CakeLua draws them every frame (hidden with F1). Properties: kind (text, rect, bar, image, item), x, y, anchor (top_left, top, top_right, left, center, right, bottom_left, bottom, bottom_right; x/y count inwards from that edge), width, height, color, background, value (bar, 0-1), text, shadow, scale, image (\"textures/x.png\" = the pack's assets/textures/x.png), item (an item id), z (higher on top), visible. At most 256 per pack.",
+					List.of(),
+					List.of(fn("add", "Adds an element.", List.of(p("props", "table", "")), List.of(p("handle", "cakelua.Handle", "")), null),
+							fn("clear", "Removes every element of this pack.", List.of(), List.of(), null),
+							fn("count", "How many elements this pack has.", List.of(), List.of(p("count", "integer", "")), null))),
+			new Lib("client.draw3d", "cakelua.client.draw3d", "Drawings in the world, set up once and drawn every frame (at most 256 blocks away, 512 per pack). Box and line: x1, y1, z1, x2, y2, z2, color, fill (box), throughWalls, visible. Text: x, y, z, text, color, scale, background, throughWalls, visible. throughWalls works only in open mode; in strict mode blocks hide them.",
+					List.of(),
+					List.of(fn("box", "A box from corner 1 to corner 2.", List.of(p("props", "table", "")), List.of(p("handle", "cakelua.Handle", "")), null),
+							fn("line", "A line from point 1 to point 2.", List.of(p("props", "table", "")), List.of(p("handle", "cakelua.Handle", "")), null),
+							fn("text", "A label facing the camera.", List.of(p("props", "table", "")), List.of(p("handle", "cakelua.Handle", "")), null),
+							fn("clear", "Removes every drawing of this pack.", List.of(), List.of(), null),
+							fn("count", "How many drawings this pack has.", List.of(), List.of(p("count", "integer", "")), null))),
+			new Lib(null, "cakelua.Handle", "A HUD element or world drawing; h:set{...} and h:remove() (h.set{...} works too).",
+					List.of(p("id", "integer", "")),
+					List.of(fn("set", "Changes the given properties (not kind).", List.of(p("props", "table", "")), List.of(), null),
+							fn("remove", "Removes it.", List.of(), List.of(p("removed", "boolean", "")), null))),
+			new Lib("client.screen", "cakelua.client.screen", "A simple screen of the pack's own: {title, width, height, widgets = {...}, onClose}. A widget: {id, kind = \"label\" | \"button\" | \"image\" | \"item\" | \"input\", x, y, width, height, text, tooltip, color, image, item, value, maxLength, active, visible, onPress, onChange, onSubmit}; x and y count from the panel's top-left. onPress (button) and onSubmit (Enter in an input) are presses: they may send once. onChange runs as a task.",
+					List.of(),
+					List.of(fn("open", "Opens it (instead of any screen this pack has open).", List.of(p("def", "table", "")), List.of(p("screen", "cakelua.ScreenHandle", "")), "screens"),
+							fn("close", "Closes this pack's screen.", List.of(), List.of(), null),
+							fn("isOpen", "Whether this pack's screen is showing.", List.of(), List.of(p("open", "boolean", "")), null))),
+			new Lib(null, "cakelua.ScreenHandle", "An open screen.",
+					List.of(),
+					List.of(fn("set", "Changes a widget's properties (not id or kind).", List.of(p("id", "string", ""), p("props", "table", "")), List.of(), null),
+							fn("get", "An input's text, or a widget's text without styles.", List.of(p("id", "string", "")), List.of(p("value", "string?", "")), null),
+							fn("close", "Closes it.", List.of(), List.of(), null),
+							fn("isOpen", "Whether it is still showing.", List.of(), List.of(p("open", "boolean", "")), null))),
+			new Lib("client.sound", "cakelua.client.sound", "Sounds only this player hears.",
+					List.of(),
+					List.of(fn("play", "Plays a sound the game knows (game sounds and resource packs) at the player. At most 16 per tick.", List.of(p("id", "string", "Like \"block.note_block.bell\"."), p("volume", "number?", "0-1 (1)."), p("pitch", "number?", "0.5-2 (1).")), List.of(p("played", "boolean", "False for an unknown sound.")), null))),
+			new Lib("client.particles", "cakelua.client.particles", "Particles only this player sees.",
+					List.of(),
+					List.of(fn("spawn", "{id, x, y, z, dx, dy, dz, count (0-256), speed}: simple particles only (no block or item particles). At most 64 calls per tick.", List.of(p("props", "table", "")), List.of(p("spawned", "boolean", "")), null))),
+			new Lib("client.chat", "cakelua.client.chat", "Chat lines only this player sees (never sent).",
+					List.of(),
+					List.of(fn("show", "Adds a line to the chat.", List.of(p("text", "string|table", "")), List.of(), null))),
+			new Lib("client.title", "cakelua.client.title", "Titles and the action bar, only for this player.",
+					List.of(),
+					List.of(fn("show", "Shows a title and subtitle.", List.of(p("title", "string|table?", ""), p("subtitle", "string|table?", ""), p("times", "table?", "{fadeIn, stay, fadeOut} in ticks (10, 70, 20).")), List.of(), null),
+							fn("actionbar", "Shows a line above the hotbar.", List.of(p("text", "string|table", "")), List.of(), null))),
+			new Lib("client.keys", "cakelua.client.keys", "The pack's own keys, declared in cakelua.json5 (keys: [{id, name, default}]) and shown in the Controls screen under the pack's name. A pack added while the game runs gets its keys after a restart. Presses arrive as the key event.",
+					List.of(),
+					List.of(fn("isDown", "Whether the key is held down.", List.of(p("id", "string", "")), List.of(p("down", "boolean", "")), "keys"),
+							fn("list", "The ids of the pack's keys.", List.of(), List.of(p("ids", "string[]", "")), null))),
+			new Lib("client.send", "cakelua.client.send", "The send gate (ADR 0012): only while the player presses something of this pack (a key or command handler, a screen button's onPress, an input's onSubmit; not after a wait), and only one command or chat line per press. Never on a timer or event.",
+					List.of(),
+					List.of(fn("chat", "Sends a chat line to the server (at most 256 characters, one line).", List.of(p("text", "string", "")), List.of(), "send"),
+							fn("command", "Sends a command (with or without the /).", List.of(p("command", "string", "")), List.of(), "send"),
+							fn("canSend", "Whether a send would be allowed right now.", List.of(), List.of(p("can", "boolean", "")), null))));
 
 	/** Standard Lua 5.2 globals scripts get as they are (or limited as said). */
 	public static final List<String> STANDARD = List.of("_G", "_VERSION", "assert", "error", "getmetatable", "ipairs", "load",
@@ -102,7 +207,7 @@ public final class ApiDocs {
 	public static List<String> globals() {
 		List<String> all = new ArrayList<>(STANDARD);
 		FUNCTIONS.forEach(f -> all.add(f.name()));
-		LIBS.stream().filter(l -> l.global() != null).forEach(l -> all.add(l.global()));
+		LIBS.stream().filter(l -> l.global() != null && !l.global().contains(".")).forEach(l -> all.add(l.global()));
 		return all;
 	}
 
@@ -169,12 +274,18 @@ public final class ApiDocs {
 			for (Param x : l.fields()) sb.append("- `").append(l.global()).append('.').append(x.name()).append("` (").append(x.type().replace("|", "\\|")).append("): ").append(x.desc()).append('\n');
 			if (!l.fields().isEmpty()) sb.append('\n');
 			String prefix = l.global() != null ? l.global() + "."
-					: l.className().startsWith("cakelua.ServerStore") ? "storage.server." : "storage.global.";
+					: l.className().startsWith("cakelua.ServerStore") ? "storage.server."
+					: l.className().equals("cakelua.Store") ? "storage.global." : "handle:";
 			for (Fn f : l.fns()) fnMd(sb, f, prefix);
 		}
 		sb.append("## Permissions\n\nDeclared in the manifest (`permissions: [...]`), shown in the pack list before a pack is turned on. Calling something that needs an undeclared permission is an error.\n\n");
 		for (Permission p : Permission.values()) sb.append("- `").append(p.id).append("`").append(p.warn ? " (marked with a warning)" : "").append('\n');
-		sb.append("\nIn API ").append(CakeLua.API_VERSION).append(" only `storage` has functions; the others are for the client API to come.\n");
+		sb.append("\n## Game events\n\nevents.on(name, handler). Press events run at once while the player presses (the handler may send once); the others reach every listener as a new task.\n\n");
+		for (io.github.harrythecake.cakelua.game.GameEvent e : io.github.harrythecake.cakelua.game.GameEvent.values()) {
+			sb.append("- `").append(e.id).append("`").append(e.press ? " (press)" : "")
+					.append(e.permission != null ? " (permission `" + e.permission.id + "`)" : "").append(": ").append(e.data).append('\n');
+		}
+		sb.append("\n## Manifest keys\n\n`keys: [{ id: \"open\", name: \"Open the map\", default: \"g\" }]` (permission `keys`, at most 16): shown in the Controls screen under the pack's name; the pack's lang file may name them `key.<id>`.\n");
 		return sb.toString();
 	}
 

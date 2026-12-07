@@ -114,14 +114,14 @@ Whether a server or world is loaded. Needs the permission `storage`.
 
 ## `events`
 
-Pack events between script packs. A name is "<pack id>:<event>"; a pack may only emit under its own id. Each listener gets its own copy of the data as a new task at the next tick: handler(data, fromPack). (The game's own events come with a later CakeLua.)
+Events. A name without a colon is one of the game's events (see the list below the libraries): tick, key, command, join, leave, world_change, screen_open, screen_close, death, respawn, chat, title, actionbar. A name "<pack id>:<event>" is a pack event between script packs; a pack may only emit under its own id, and each listener gets its own copy of the data as a new task at the next tick: handler(data, fromPack).
 
 ### `events.on(name, handler)`
 
-Calls the handler for every such event (also the pack's own). At most 256 handlers per pack.
+Calls the handler for every such event (pack events: also the pack's own). At most 256 handlers per pack. chat, title and actionbar need the permission chat.read.
 
-- `name` (string): "<pack id>:<event>".
-- `handler` (fun(data: any, from: string))
+- `name` (string): A game event's name, or "<pack id>:<event>".
+- `handler` (function): Gets the event's data (see the event list).
 
 ### `events.off(name, handler)` → `boolean`
 
@@ -137,6 +137,461 @@ Sends an event to every listener (copied; at most 64 KiB of data, 64 events per 
 - `name` (string): "<this pack's id>:<event>".
 - `data` (any?): Plain data.
 
+## `json`
+
+JSON for plain data (the same rules as storage values).
+
+### `json.encode(value)` → `string`
+
+The value as compact JSON text.
+
+- `value` (any): Plain data.
+
+### `json.decode(json)` → `any`
+
+Reads JSON (JSON5 is accepted too) into fresh tables.
+
+- `json` (string)
+
+## `text`
+
+Text components for chat lines, titles, toasts, the HUD and screens. A text is a string, or a table {text = "...", color = "gold" | "#ff8800", bold, italic, underline, strike, obfuscated, hover = <text>, extra = {<text>, ...}}. No click actions.
+
+### `text.of(text, style)` → `table`
+
+A text table from a string and a style.
+
+- `text` (string)
+- `style` (table?): Like {color = "gold", bold = true}.
+
+### `text.join(...)` → `table`
+
+One text made of the parts in order.
+
+- `...` (string\|table): Texts.
+
+### `text.plain(text)` → `string`
+
+All the text without styles.
+
+- `text` (string\|table)
+
+### `text.colors()` → `string[]`
+
+The 16 colour names.
+
+## `vec`
+
+3D vectors {x, y, z} with + - * / and == (multiplying by a number scales). Every function also works as a method: v:length(). Vectors are new tables; tables like {x=, y=, z=} or {1, 2, 3} are accepted wherever a vector is.
+
+### `vec.new(x, y, z)` → `table`
+
+A vector.
+
+- `x` (number)
+- `y` (number)
+- `z` (number)
+
+### `vec.from(t)` → `table`
+
+A vector from {x=, y=, z=} or {1, 2, 3}.
+
+- `t` (table)
+
+### `vec.add(a, b)` → `table`
+
+a + b.
+
+- `a` (table)
+- `b` (table)
+
+### `vec.sub(a, b)` → `table`
+
+a - b.
+
+- `a` (table)
+- `b` (table)
+
+### `vec.scale(a, factor)` → `table`
+
+a * factor.
+
+- `a` (table)
+- `factor` (number)
+
+### `vec.dot(a, b)` → `number`
+
+The dot product.
+
+- `a` (table)
+- `b` (table)
+
+### `vec.cross(a, b)` → `table`
+
+The cross product.
+
+- `a` (table)
+- `b` (table)
+
+### `vec.length(a)` → `number`
+
+The length.
+
+- `a` (table)
+
+### `vec.distance(a, b)` → `number`
+
+The distance between two points.
+
+- `a` (table)
+- `b` (table)
+
+### `vec.normalize(a)` → `table`
+
+Length 1 in the same direction (0, 0, 0 stays).
+
+- `a` (table)
+
+### `vec.lerp(a, b, t)` → `table`
+
+From a towards b: t = 0 is a, 1 is b.
+
+- `a` (table)
+- `b` (table)
+- `t` (number)
+
+### `vec.floor(a)` → `table`
+
+Each part rounded down (a block position).
+
+- `a` (table)
+
+### `vec.unpack(a)` → `number`, `number`, `number`
+
+x, y, z.
+
+- `a` (table)
+
+## `time`
+
+Timers and clocks. A timer's function starts as a new task (it may wait). At most 256 timers per pack.
+
+### `time.after(ticks, fn)` → `integer`
+
+Runs the function once after that many ticks.
+
+- `ticks` (integer): 1 or more (20 per second).
+- `fn` (function)
+
+### `time.every(ticks, fn)` → `integer`
+
+Runs the function every that many ticks.
+
+- `ticks` (integer)
+- `fn` (function)
+
+### `time.cancel(id)` → `boolean`
+
+Stops a timer.
+
+- `id` (integer)
+
+### `time.ticks()` → `integer`
+
+Ticks since CakeLua started its packs.
+
+### `time.seconds()` → `number`
+
+Seconds since CakeLua started its packs (for smooth animation).
+
+## `i18n`
+
+The pack's own translations, assets/lang/<code>.json (flat "key": "text"), in the game's language, else en_us, else the key itself.
+
+### `i18n.t(key, ...)` → `string`
+
+The text for the key; each %s takes the next argument, %% is a percent sign.
+
+- `key` (string)
+- `...` (any): Arguments.
+
+### `i18n.has(key)` → `boolean`
+
+Whether the key has a text.
+
+- `key` (string)
+
+### `i18n.language()` → `string`
+
+The game's language code (en_us, zh_cn, ...).
+
+## `client`
+
+The game. Fair play (ADR 0017): strict mode on every server, Realms and someone else's LAN world (reads only in line of sight, no drawing through walls); open mode in your own single-player world. Reads return fresh copies; nothing a script changes in them reaches the game.
+
+- `client.player` (cakelua.client.player): 
+- `client.world` (cakelua.client.world): 
+- `client.hud` (cakelua.client.hud): 
+- `client.draw3d` (cakelua.client.draw3d): 
+- `client.screen` (cakelua.client.screen): 
+- `client.sound` (cakelua.client.sound): 
+- `client.particles` (cakelua.client.particles): 
+- `client.chat` (cakelua.client.chat): 
+- `client.title` (cakelua.client.title): 
+- `client.keys` (cakelua.client.keys): 
+- `client.send` (cakelua.client.send): 
+
+### `client.mode()` → `string`
+
+"strict" or "open".
+
+### `client.inWorld()` → `boolean`
+
+Whether a world is loaded (false on the title screen and in menus).
+
+### `client.toast(title, text)`
+
+Shows a toast (top right). At most 8 messages per tick together with chat.show and title.
+
+- `title` (string\|table): A text.
+- `text` (string\|table?): A second line.
+
+## `client.player`
+
+The player's own state (nil without a world).
+
+### `client.player.get()` → `table?`
+
+name, uuid, x, y, z, yaw, pitch, health, maxHealth, absorption, food, saturation, armor, air, level, xp (0-1), slot (1-9), gameMode, onGround, sneaking, sprinting, swimming, flying, dimension, effects = {{id, amplifier, duration}}.
+
+### `client.player.inventory()` → `table?`
+
+41 slots: 1-9 hotbar, 10-36 main, 37-40 armor (feet to head), 41 offhand; empty slots are nil. An item is {id, count, name, lore = {lines}, damage, maxDamage, enchanted}.
+
+### `client.player.held(hand)` → `table?`
+
+The item in the main hand, or in the offhand with "offhand".
+
+- `hand` (string?): "main" (default) or "offhand".
+
+## `client.world`
+
+The world around the player. Strict mode: only blocks and entities in line of sight (invisible entities only when glowing), blocks within 64 and entities within 64 blocks.
+
+### `client.world.info()` → `table?`
+
+dimension, time (of day, 0-23999), day, raining, thundering, biome, server (address or nil in single player).
+
+### `client.world.block(x, y, z)` → `table?`
+
+{id, x, y, z, properties} of the block, or nil (not loaded, too far, or not visible in strict mode). At most 1024 per tick.
+
+- `x` (number)
+- `y` (number)
+- `z` (number)
+
+### `client.world.entities(radius, type)` → `table`
+
+Entities around the player, nearest first: {id, type, name, x, y, z, yaw, pitch, distance, player, health, maxHealth, glowing, hostile}. At most 16 lists per tick.
+
+- `radius` (number?): At most 64 (strict) or 128 (open).
+- `type` (string?): Only this type, like "minecraft:zombie".
+
+### `client.world.target()` → `table?`
+
+What the crosshair points at: {kind = "block", ...block} or {kind = "entity", ...entity}, or nil.
+
+## `client.hud`
+
+Things on the HUD: set up once, CakeLua draws them every frame (hidden with F1). Properties: kind (text, rect, bar, image, item), x, y, anchor (top_left, top, top_right, left, center, right, bottom_left, bottom, bottom_right; x/y count inwards from that edge), width, height, color, background, value (bar, 0-1), text, shadow, scale, image ("textures/x.png" = the pack's assets/textures/x.png), item (an item id), z (higher on top), visible. At most 256 per pack.
+
+### `client.hud.add(props)` → `cakelua.Handle`
+
+Adds an element.
+
+- `props` (table)
+
+### `client.hud.clear()`
+
+Removes every element of this pack.
+
+### `client.hud.count()` → `integer`
+
+How many elements this pack has.
+
+## `client.draw3d`
+
+Drawings in the world, set up once and drawn every frame (at most 256 blocks away, 512 per pack). Box and line: x1, y1, z1, x2, y2, z2, color, fill (box), throughWalls, visible. Text: x, y, z, text, color, scale, background, throughWalls, visible. throughWalls works only in open mode; in strict mode blocks hide them.
+
+### `client.draw3d.box(props)` → `cakelua.Handle`
+
+A box from corner 1 to corner 2.
+
+- `props` (table)
+
+### `client.draw3d.line(props)` → `cakelua.Handle`
+
+A line from point 1 to point 2.
+
+- `props` (table)
+
+### `client.draw3d.text(props)` → `cakelua.Handle`
+
+A label facing the camera.
+
+- `props` (table)
+
+### `client.draw3d.clear()`
+
+Removes every drawing of this pack.
+
+### `client.draw3d.count()` → `integer`
+
+How many drawings this pack has.
+
+## `cakelua.Handle`
+
+A HUD element or world drawing; h:set{...} and h:remove() (h.set{...} works too).
+
+- `null.id` (integer): 
+
+### `handle:set(props)`
+
+Changes the given properties (not kind).
+
+- `props` (table)
+
+### `handle:remove()` → `boolean`
+
+Removes it.
+
+## `client.screen`
+
+A simple screen of the pack's own: {title, width, height, widgets = {...}, onClose}. A widget: {id, kind = "label" | "button" | "image" | "item" | "input", x, y, width, height, text, tooltip, color, image, item, value, maxLength, active, visible, onPress, onChange, onSubmit}; x and y count from the panel's top-left. onPress (button) and onSubmit (Enter in an input) are presses: they may send once. onChange runs as a task.
+
+### `client.screen.open(def)` → `cakelua.ScreenHandle`
+
+Opens it (instead of any screen this pack has open). Needs the permission `screens`.
+
+- `def` (table)
+
+### `client.screen.close()`
+
+Closes this pack's screen.
+
+### `client.screen.isOpen()` → `boolean`
+
+Whether this pack's screen is showing.
+
+## `cakelua.ScreenHandle`
+
+An open screen.
+
+### `handle:set(id, props)`
+
+Changes a widget's properties (not id or kind).
+
+- `id` (string)
+- `props` (table)
+
+### `handle:get(id)` → `string?`
+
+An input's text, or a widget's text without styles.
+
+- `id` (string)
+
+### `handle:close()`
+
+Closes it.
+
+### `handle:isOpen()` → `boolean`
+
+Whether it is still showing.
+
+## `client.sound`
+
+Sounds only this player hears.
+
+### `client.sound.play(id, volume, pitch)` → `boolean`
+
+Plays a sound the game knows (game sounds and resource packs) at the player. At most 16 per tick.
+
+- `id` (string): Like "block.note_block.bell".
+- `volume` (number?): 0-1 (1).
+- `pitch` (number?): 0.5-2 (1).
+
+## `client.particles`
+
+Particles only this player sees.
+
+### `client.particles.spawn(props)` → `boolean`
+
+{id, x, y, z, dx, dy, dz, count (0-256), speed}: simple particles only (no block or item particles). At most 64 calls per tick.
+
+- `props` (table)
+
+## `client.chat`
+
+Chat lines only this player sees (never sent).
+
+### `client.chat.show(text)`
+
+Adds a line to the chat.
+
+- `text` (string\|table)
+
+## `client.title`
+
+Titles and the action bar, only for this player.
+
+### `client.title.show(title, subtitle, times)`
+
+Shows a title and subtitle.
+
+- `title` (string\|table?)
+- `subtitle` (string\|table?)
+- `times` (table?): {fadeIn, stay, fadeOut} in ticks (10, 70, 20).
+
+### `client.title.actionbar(text)`
+
+Shows a line above the hotbar.
+
+- `text` (string\|table)
+
+## `client.keys`
+
+The pack's own keys, declared in cakelua.json5 (keys: [{id, name, default}]) and shown in the Controls screen under the pack's name. A pack added while the game runs gets its keys after a restart. Presses arrive as the key event.
+
+### `client.keys.isDown(id)` → `boolean`
+
+Whether the key is held down. Needs the permission `keys`.
+
+- `id` (string)
+
+### `client.keys.list()` → `string[]`
+
+The ids of the pack's keys.
+
+## `client.send`
+
+The send gate (ADR 0012): only while the player presses something of this pack (a key or command handler, a screen button's onPress, an input's onSubmit; not after a wait), and only one command or chat line per press. Never on a timer or event.
+
+### `client.send.chat(text)`
+
+Sends a chat line to the server (at most 256 characters, one line). Needs the permission `send`.
+
+- `text` (string)
+
+### `client.send.command(command)`
+
+Sends a command (with or without the /). Needs the permission `send`.
+
+- `command` (string)
+
+### `client.send.canSend()` → `boolean`
+
+Whether a send would be allowed right now.
+
 ## Permissions
 
 Declared in the manifest (`permissions: [...]`), shown in the pack list before a pack is turned on. Calling something that needs an undeclared permission is an error.
@@ -148,4 +603,24 @@ Declared in the manifest (`permissions: [...]`), shown in the pack list before a
 - `screens`
 - `keys`
 
-In API 1 only `storage` has functions; the others are for the client API to come.
+## Game events
+
+events.on(name, handler). Press events run at once while the player presses (the handler may send once); the others reach every listener as a new task.
+
+- `tick`: the tick number (integer)
+- `key` (press): the key's id from cakelua.json5 (string)
+- `command` (press): the words after the command (string[]), then the whole text after it (string)
+- `join`: {server: string?, mode: "strict"|"open"}
+- `leave`: nothing
+- `world_change`: {dimension: string}
+- `screen_open`: {kind: string, title: string}
+- `screen_close`: {kind: string}
+- `death`: {message: string}
+- `respawn`: nothing
+- `chat` (permission `chat.read`): {text: string, component: table}
+- `title` (permission `chat.read`): {kind: "title"|"subtitle", text: string, component: table}
+- `actionbar` (permission `chat.read`): {text: string, component: table}
+
+## Manifest keys
+
+`keys: [{ id: "open", name: "Open the map", default: "g" }]` (permission `keys`, at most 16): shown in the Controls screen under the pack's name; the pack's lang file may name them `key.<id>`.
