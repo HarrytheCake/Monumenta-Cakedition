@@ -43,7 +43,8 @@ import java.util.Optional;
  * are saved and stopped when it closes. {@code /cakelua} is a client command (never sent to the server).
  * <p>
  * Self-tests (dev client): {@code -Dcakelua.selftest=engine} runs {@link EngineSelfTest} at start-up;
- * {@code -Dcakelua.selftest=packs} (in a world) runs {@link PacksSelfTest}.
+ * {@code -Dcakelua.selftest=packs} (in a world) runs {@link PacksSelfTest}; {@code =client} (in a world) runs
+ * {@link ClientSelfTest}.
  */
 public final class CakeLuaFabric implements ClientModInitializer {
 	private static final Logger LOGGER = LoggerFactory.getLogger(CakeLua.NAME);
@@ -62,6 +63,8 @@ public final class CakeLuaFabric implements ClientModInitializer {
 		}
 		boolean packsTest = "packs".equals(selfTest);
 		if (packsTest) PacksSelfTest.prepare(FabricLoader.getInstance().getGameDir());
+		boolean clientTest = "client".equals(selfTest);
+		if (clientTest) ClientSelfTest.prepare(FabricLoader.getInstance().getGameDir());
 
 		Path gameDir = FabricLoader.getInstance().getGameDir();
 		Host host = new Host(gameDir);
@@ -83,17 +86,14 @@ public final class CakeLuaFabric implements ClientModInitializer {
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> CakeLuaClient.close());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
 			dispatcher.register(CakeLuaCommand.<FabricClientCommandSource>build(FabricClientCommandSource::sendFeedback));
-			// /<pack>: only names neither the server nor another client command uses (Fabric calls this after the
-			// server's command list arrived)
-			var connection = Minecraft.getInstance().getConnection();
-			var server = connection == null ? null : connection.getCommands();
+			// /<pack>: usable only while the server has no command of that name (checked when it's typed)
 			for (var cmd : CakeLuaCommand.<FabricClientCommandSource>packCommands(
-					name -> dispatcher.getRoot().getChild(name) != null || (server != null && server.getRoot().getChild(name) != null),
-					FabricClientCommandSource::sendFeedback)) {
+					name -> dispatcher.getRoot().getChild(name) != null, FabricClientCommandSource::sendFeedback)) {
 				dispatcher.register(cmd);
 			}
 		});
 		if (packsTest) ClientTickEvents.END_CLIENT_TICK.register(PacksSelfTest::tick);
+		if (clientTest) ClientTickEvents.END_CLIENT_TICK.register(ClientSelfTest::tick);
 	}
 
 	/** What Fabric and the game give the pack manager. */

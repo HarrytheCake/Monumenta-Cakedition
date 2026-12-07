@@ -125,17 +125,33 @@ public final class CakeLuaCommand {
 		return 1;
 	}
 
+	/** The root command names the server sent last (set when its command list arrives). */
+	private static volatile java.util.Set<String> serverRoots = java.util.Set.of();
+
+	public static void serverCommands(java.util.Set<String> names) {
+		serverRoots = java.util.Set.copyOf(names);
+	}
+
+	/** Whether {@code /<pack>} is ours right now: the pack runs, listens for {@code command}, and the server has no such command. */
+	public static boolean packCommandAvailable(String id) {
+		PackManager m = CakeLuaClient.manager();
+		return m != null && !serverRoots.contains(id) && m.commandPacks().contains(id);
+	}
+
 	/**
-	 * {@code /<pack>} for each running pack listening for {@code command}, unless {@code taken} says the name is in
-	 * use (the server's commands, another client command, our own root).
+	 * {@code /<pack>} for every pack found (registered once per join, when Fabric builds its client commands). Each
+	 * node is usable only while {@link #packCommandAvailable}: otherwise Brigadier treats it as unknown and Fabric
+	 * passes the command on to the server, so a server command of the same name always wins. {@code taken} = names
+	 * another client command already uses (skipped).
 	 */
 	public static <S> List<LiteralArgumentBuilder<S>> packCommands(Predicate<String> taken, BiConsumer<S, Component> feedback) {
 		List<LiteralArgumentBuilder<S>> out = new ArrayList<>();
 		PackManager m = CakeLuaClient.manager();
 		if (m == null) return out;
-		for (String id : m.commandPacks()) {
+		for (String id : m.usableIds()) {
 			if (id.equals(CommandHelp.ROOT) || taken.test(id)) continue;
 			out.add(LiteralArgumentBuilder.<S>literal(id)
+					.requires(src -> packCommandAvailable(id))
 					.executes(ctx -> run(ctx.getSource(), feedback, id, ""))
 					.then(RequiredArgumentBuilder.<S, String>argument("words", StringArgumentType.greedyString())
 							.executes(ctx -> run(ctx.getSource(), feedback, id, StringArgumentType.getString(ctx, "words")))));

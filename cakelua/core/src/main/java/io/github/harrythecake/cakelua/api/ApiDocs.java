@@ -150,7 +150,7 @@ public final class ApiDocs {
 							fn("clear", "Removes every drawing of this pack.", List.of(), List.of(), null),
 							fn("count", "How many drawings this pack has.", List.of(), List.of(p("count", "integer", "")), null))),
 			new Lib(null, "cakelua.Handle", "A HUD element or world drawing; h:set{...} and h:remove() (h.set{...} works too).",
-					List.of(p("id", "integer", "")),
+					List.of(p("id", "integer", "The element's number (unique within the pack).")),
 					List.of(fn("set", "Changes the given properties (not kind).", List.of(p("props", "table", "")), List.of(), null),
 							fn("remove", "Removes it.", List.of(), List.of(p("removed", "boolean", "")), null))),
 			new Lib("client.screen", "cakelua.client.screen", "A simple screen of the pack's own: {title, width, height, widgets = {...}, onClose}. A widget: {id, kind = \"label\" | \"button\" | \"image\" | \"item\" | \"input\", x, y, width, height, text, tooltip, color, image, item, value, maxLength, active, visible, onPress, onChange, onSubmit}; x and y count from the panel's top-left. onPress (button) and onSubmit (Enter in an input) are presses: they may send once. onChange runs as a task.",
@@ -271,7 +271,7 @@ public final class ApiDocs {
 		for (Lib l : LIBS) {
 			String title = l.global() != null ? "`" + l.global() + "`" : "`" + l.className().split(" ")[0] + "`";
 			sb.append("## ").append(title).append("\n\n").append(l.desc()).append("\n\n");
-			for (Param x : l.fields()) sb.append("- `").append(l.global()).append('.').append(x.name()).append("` (").append(x.type().replace("|", "\\|")).append("): ").append(x.desc()).append('\n');
+			for (Param x : l.fields()) sb.append("- `").append(l.global() != null ? l.global() + "." : "handle.").append(x.name()).append("` (").append(x.type().replace("|", "\\|")).append("): ").append(x.desc()).append('\n');
 			if (!l.fields().isEmpty()) sb.append('\n');
 			String prefix = l.global() != null ? l.global() + "."
 					: l.className().startsWith("cakelua.ServerStore") ? "storage.server."

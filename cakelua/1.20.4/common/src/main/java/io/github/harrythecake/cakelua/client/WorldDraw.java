@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -82,15 +83,18 @@ public final class WorldDraw {
 		if (anyFill) tess.end();
 		else b.end().release();
 
-		RenderSystem.lineWidth(2);
-		b.begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
+		// lines as vanilla draws its block outline: the lines shader with normals (screen-space width)
+		RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
+		RenderSystem.lineWidth(2.5f);
+		b.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
 		boolean anyLine = false;
+		Matrix3f normal = pose.last().normal();
 		for (WorldElement el : els) {
 			if (el.kind == WorldElement.Kind.LINE) {
-				line(b, mat, el.color, el.x1, el.y1, el.z1, el.x2, el.y2, el.z2);
+				line(b, mat, normal, el.color, el.x1, el.y1, el.z1, el.x2, el.y2, el.z2);
 				anyLine = true;
 			} else if (el.kind == WorldElement.Kind.BOX && !el.fill) {
-				box(b, mat, el);
+				box(b, mat, normal, el);
 				anyLine = true;
 			}
 		}
@@ -131,27 +135,34 @@ public final class WorldDraw {
 		}
 	}
 
-	private static void box(BufferBuilder b, Matrix4f m, WorldElement el) {
+	private static void box(BufferBuilder b, Matrix4f m, Matrix3f n, WorldElement el) {
 		double x1 = Math.min(el.x1, el.x2), y1 = Math.min(el.y1, el.y2), z1 = Math.min(el.z1, el.z2);
 		double x2 = Math.max(el.x1, el.x2), y2 = Math.max(el.y1, el.y2), z2 = Math.max(el.z1, el.z2);
 		int c = el.color;
-		line(b, m, c, x1, y1, z1, x2, y1, z1);
-		line(b, m, c, x2, y1, z1, x2, y1, z2);
-		line(b, m, c, x2, y1, z2, x1, y1, z2);
-		line(b, m, c, x1, y1, z2, x1, y1, z1);
-		line(b, m, c, x1, y2, z1, x2, y2, z1);
-		line(b, m, c, x2, y2, z1, x2, y2, z2);
-		line(b, m, c, x2, y2, z2, x1, y2, z2);
-		line(b, m, c, x1, y2, z2, x1, y2, z1);
-		line(b, m, c, x1, y1, z1, x1, y2, z1);
-		line(b, m, c, x2, y1, z1, x2, y2, z1);
-		line(b, m, c, x2, y1, z2, x2, y2, z2);
-		line(b, m, c, x1, y1, z2, x1, y2, z2);
+		line(b, m, n, c, x1, y1, z1, x2, y1, z1);
+		line(b, m, n, c, x2, y1, z1, x2, y1, z2);
+		line(b, m, n, c, x2, y1, z2, x1, y1, z2);
+		line(b, m, n, c, x1, y1, z2, x1, y1, z1);
+		line(b, m, n, c, x1, y2, z1, x2, y2, z1);
+		line(b, m, n, c, x2, y2, z1, x2, y2, z2);
+		line(b, m, n, c, x2, y2, z2, x1, y2, z2);
+		line(b, m, n, c, x1, y2, z2, x1, y2, z1);
+		line(b, m, n, c, x1, y1, z1, x1, y2, z1);
+		line(b, m, n, c, x2, y1, z1, x2, y2, z1);
+		line(b, m, n, c, x2, y1, z2, x2, y2, z2);
+		line(b, m, n, c, x1, y1, z2, x1, y2, z2);
 	}
 
-	private static void line(BufferBuilder b, Matrix4f m, int c, double x1, double y1, double z1, double x2, double y2, double z2) {
-		vertex(b, m, c, (float) x1, (float) y1, (float) z1);
-		vertex(b, m, c, (float) x2, (float) y2, (float) z2);
+	private static void line(BufferBuilder b, Matrix4f m, Matrix3f n, int c, double x1, double y1, double z1, double x2, double y2, double z2) {
+		float dx = (float) (x2 - x1), dy = (float) (y2 - y1), dz = (float) (z2 - z1);
+		float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+		if (len < 1e-6f) return;
+		dx /= len;
+		dy /= len;
+		dz /= len;
+		int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, bl = c & 0xFF, a = (c >>> 24) & 0xFF;
+		b.vertex(m, (float) x1, (float) y1, (float) z1).color(r, g, bl, a).normal(n, dx, dy, dz).endVertex();
+		b.vertex(m, (float) x2, (float) y2, (float) z2).color(r, g, bl, a).normal(n, dx, dy, dz).endVertex();
 	}
 
 	private static void vertex(BufferBuilder b, Matrix4f m, int argb, float x, float y, float z) {

@@ -383,7 +383,7 @@ function client.draw3d.count() end
 
 --- A HUD element or world drawing; h:set{...} and h:remove() (h.set{...} works too).
 ---@class cakelua.Handle
----@field id integer 
+---@field id integer The element's number (unique within the pack).
 local cakelua_Handle = {}
 
 --- Changes the given properties (not kind).

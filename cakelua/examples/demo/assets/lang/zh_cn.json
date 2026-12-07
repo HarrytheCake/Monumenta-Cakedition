@@ -1,0 +1,12 @@
+{
+  "key.menu": "打开演示菜单",
+  "mode.strict": "严格模式",
+  "mode.open": "开放模式",
+  "joined": "演示包:你以%s进入。",
+  "menu.title": "演示菜单",
+  "menu.about": "目前收到的聊天行:%s",
+  "menu.sayTip": "输入后按回车发送到聊天",
+  "menu.ding": "叮",
+  "menu.dinged": "叮!",
+  "menu.close": "关闭"
+}

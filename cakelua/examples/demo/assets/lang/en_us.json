@@ -1,0 +1,12 @@
+{
+  "key.menu": "Open the demo menu",
+  "mode.strict": "strict mode",
+  "mode.open": "open mode",
+  "joined": "Demo pack: you joined in %s.",
+  "menu.title": "Demo menu",
+  "menu.about": "Chat lines heard so far: %s",
+  "menu.sayTip": "Type and press Enter to send it to chat",
+  "menu.ding": "Ding",
+  "menu.dinged": "Ding!",
+  "menu.close": "Close"
+}

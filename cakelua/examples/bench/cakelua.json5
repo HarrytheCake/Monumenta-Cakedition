@@ -1,0 +1,19 @@
+// CakeLua's bench pack: load you can turn up step by step to see what a pack costs on your PC (the pack list shows
+// ms per tick and memory). For the author to tune CakeLua's limits; not a pack for players.
+// Copy into <game>/cakelua/packs/, turn on with /cakelua, change the sliders behind ⚙, then ⟳.
+{
+  id: "bench",
+  name: "Bench",
+  version: "1.0.0",
+  authors: ["HarrytheCake"],
+  description: "Load for measuring CakeLua: math per tick, HUD elements, world drawings, block and entity reads, memory.",
+  api: 1,
+  settings: [
+    { id: "math", type: "slider", min: 0, max: 200000, step: 10000, default: 0 },
+    { id: "hud", type: "slider", min: 0, max: 256, step: 16, default: 0 },
+    { id: "boxes", type: "slider", min: 0, max: 512, step: 32, default: 0 },
+    { id: "blocks", type: "slider", min: 0, max: 1024, step: 64, default: 0 },
+    { id: "entities", type: "slider", min: 0, max: 16, step: 1, default: 0 },
+    { id: "memoryMb", type: "slider", min: 0, max: 80, step: 4, default: 0 },
+  ],
+}

@@ -72,7 +72,11 @@ public final class McGameView implements GameView {
 		return modeNow();
 	}
 
+	/** The client self-test only: pretend strict (or open) mode in its single-player world. */
+	public static @Nullable Mode forced;
+
 	public static Mode modeNow() {
+		if (forced != null) return forced;
 		Minecraft mc = mc();
 		return mc.level != null && mc.hasSingleplayerServer() ? Mode.OPEN : Mode.STRICT;
 	}

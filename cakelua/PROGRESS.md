@@ -4,7 +4,7 @@ Written so another agent can take over from the files alone. The full reference 
 
 - **M0 (engine): done 2026-12-03**, committed `65317ad` (`cakelua/` is whitelisted). Notes kept below.
 - **M1 (script packs): done 2026-12-03** on the author's go (S1-S4 below). Nothing pushed, ever; commits path-limited (`git commit -- cakelua`).
-- **M2 (client API + strict/open modes): started 2026-12-08** on the author's go (via Discord). Plan and status below.
+- **M2 (client API + strict/open modes): built 2026-12-08** on the author's go (via Discord): S1+S2 `0ec68c3`, S3 `db75759`, S4 in the commit after it. 143 core tests + client self-test 42 checks PASS (Fabric 1.20.4). Needs the author's game test (on Monumenta: strict mode, keys, the demo menu; in single player: open mode). Decisions to look at below.
 
 ## M2: author's answers (2026-12-08, "all yes" to the 9 recommendations)
 
@@ -26,12 +26,19 @@ Also: limits get tuned on the author's low-tier PC later with a bench pack (not 
 - Press events (`key`, `command`) and screen presses (button `onPress`, input `onSubmit`) run at once; every other event is a task at the next tick. A send is allowed only inside a press, once, not after a `wait`.
 - Per-tick allowances per pack: 1024 block reads, 16 entity lists, 16 sounds, 64 particle calls, 8 messages (toast/chat.show/title). Entity radius: 64 strict, 128 open. Strict block reads within 64 blocks.
 - Memory count: rough JVM sizes (tables, entries, strings, closures, prototypes, task stacks), walked 20 000 values per tick across packs, a pack's walk starts every 40 ticks. `Limits.packMemoryMax` = 64 MiB.
+- Strict line of sight: blocks by a ray to the centre or any corner (128 new checks per tick, answers kept 5 ticks); entities by a ray to eyes, centre or feet. A block you can see only a sliver of counts as visible.
+- `/<pack>` is registered for every pack found at join and hidden (Brigadier `requires`) while the pack has no `command` handler or the server's command list has that name. The server list is what this player may use: on a server where you can't use `/list`, a pack called `list` takes `/list` (a server command you can't use fails anyway); when the server later sends it (op), the server wins again.
+- Open mode = this client runs the world (single player, also when opened to LAN for others). A LAN guest is strict.
+- Chat lines from `client.chat.show` carry an orange tag ("From a CakeLua script pack" on hover), so a pack can't pass a line off as the server's.
+- Script titles/action bar don't come back as `title`/`actionbar` events (a pack echoing them would loop).
+- Keys of a pack added while the game runs appear after a restart (Minecraft reads key bindings once).
+- Dev mode reload checks folder packs every second (newest file time); zips and mod packs aren't watched. `eval` tries the text as an expression first.
 
 ## M2 slices
 
 - [x] **S1+S2 core** (2026-12-08; `ClientApiTest` 13 + all 144 core tests PASS): `game/` (GameEvent, GameView + NONE, Mode, TextData, Props, HudElement, WorldElement, PackScreen, PackClient, ImagePath, ItemIds), `packs/` HelperLibraries (json, text, vec, time, i18n), ClientLibraries (`client`), KeyDef + manifest `keys`, PackEvents game events, PackManager (ticks, timers, `fire`, `press`, screen callbacks, send gate, `runningClients`), `sandbox/MemoryCounter` + Limits (packMemoryMax, memoryEveryTicks, memoryStepValues); ApiDocs + generated `api/`.
-- [ ] **S3 Fabric 1.20.4**: GameView on Minecraft (line-of-sight with a few-tick cache, mode from the integrated server), HUD + world renderers, PackScreen as a Minecraft screen, keys at init, `/<pack>` + `/cakelua run`, chat/title/actionbar/join/leave/world_change/screen/death/respawn events, images from pack assets, dev mode + `/cakelua eval`, pack list shows memory.
-- [ ] **S4**: example pack(s) + bench pack, `-Dcakelua.selftest=client` self-test, docs (AGENTS, design status, CLAUDE.md), jar in the test instance for the author's game test.
+- [x] **S3 Fabric 1.20.4** (`db75759`): GameView on Minecraft (line-of-sight with a few-tick cache, mode from the integrated server), HUD + world renderers, PackScreen as a Minecraft screen, keys at init, `/<pack>` + `/cakelua run`, chat/title/actionbar/join/leave/world_change/screen/death/respawn events, images from pack assets, dev mode + `/cakelua eval`, pack list shows memory.
+- [x] **S4**: `examples/demo` (client API tour) + `examples/bench` (load sliders for tuning limits), `-Dcakelua.selftest=client` (`ClientSelfTest`, 42 checks PASS; how to run in `AGENTS.md`; screenshots looked at: HUD line + health bar, yellow box on the looked-at block, demo menu, sent line in chat), world lines drawn like vanilla's outline (lines shader with normals; the first try with debug lines showed only the corners), `/<pack>` via `requires` (Fabric builds client commands once per join, before the server's list), docs (AGENTS, CLAUDE.md), jar in the test instance.
 
 ## Author's answers to the M0 questions (2026-12-03)
 

@@ -1,0 +1,12 @@
+{
+  "key.menu": "開啟示範選單",
+  "mode.strict": "嚴格模式",
+  "mode.open": "開放模式",
+  "joined": "示範包:你以%s進入。",
+  "menu.title": "示範選單",
+  "menu.about": "目前收到的聊天行:%s",
+  "menu.sayTip": "輸入後按 Enter 傳送到聊天",
+  "menu.ding": "叮",
+  "menu.dinged": "叮!",
+  "menu.close": "關閉"
+}

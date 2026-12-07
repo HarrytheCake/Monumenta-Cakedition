@@ -453,7 +453,7 @@ How many drawings this pack has.
 
 A HUD element or world drawing; h:set{...} and h:remove() (h.set{...} works too).
 
-- `null.id` (integer): 
+- `handle.id` (integer): The element's number (unique within the pack).
 
 ### `handle:set(props)`
 

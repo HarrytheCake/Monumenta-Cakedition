@@ -1,0 +1,19 @@
+// CakeLua's client API example. To try it: copy this folder into <game>/cakelua/packs/, restart the game (keys are
+// registered at start-up), then turn it on with /cakelua. Bind "Open the demo menu" in Controls, or type /demo.
+{
+  id: "demo",
+  name: "Demo",
+  version: "1.0.0",
+  authors: ["HarrytheCake"],
+  description: "CakeLua's client API example: a HUD line, a box around the block you look at, a menu with a text box, chat events.",
+  api: 1,
+  // screens: its own menu; keys: a key in Controls; chat.read: chat/title events; send: the menu's text box sends
+  // a chat line when you press Enter (one line per press, never by itself).
+  permissions: ["screens", "keys", "chat.read", "send"],
+  keys: [
+    { id: "menu", name: "Open the demo menu" },
+  ],
+  settings: [
+    { id: "box", type: "switch", default: true },
+  ],
+}
