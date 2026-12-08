@@ -48,6 +48,14 @@ _Avoid_: Debug log, latest.log (the game's own log)
 Turning shared settings on in an instance: pick a profile and a direction, "use the profile's settings here" or "put this instance's settings into the profile"; the touched files are backed up first.
 _Avoid_: Link, subscribe
 
+**Join offer** (加入提示 / 加入提示):
+The local chat line on the first world/server join of a game start that offers shared settings to an instance that has never joined a profile while profiles exist: [Use favorite profile X] (join X with "use the profile's settings here"), [Choose a profile…] (the Shared settings page), [Don't show again] (off for this instance). Never sent to the server; another mod can hold it for one start.
+_Avoid_: Popup, notification (it is one chat line), prompt
+
+**Favorite profile** (首选配置档案 / 首選設定檔案):
+The profile the join offer suggests on this PC, stored by name in the Cake folder's `device.json5`: the last profile joined in any instance, or one marked "★ Make favorite"; when that name is gone, the most recently changed profile.
+_Avoid_: Default profile (sounds like something the pack ships), main profile ("Main" is a usual profile name)
+
 **Sync**:
 The exchange between an instance and its profile: newer profile values applied at game start, this instance's changes put back (found at exit and at the next start); per setting, the newest change wins.
 _Avoid_: Upload/download (no network in the local storage)
