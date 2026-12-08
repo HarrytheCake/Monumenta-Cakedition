@@ -4,7 +4,7 @@
 
 ## Rules
 
-- The server binds to **127.0.0.1 / ::1 only** (`CakeCloudServer.loopbackOnly`), and the client talks only to `http://<loopback>:<port>` (`Api.parseServer`). It uses plain HTTP; TLS waits for a real host.
+- The server binds to **127.0.0.1 / ::1 only** (`CakeCloudServer.loopbackOnly`), and the client talks only to `http://<loopback>:<port>` (`Api.parseServer`). It uses plain HTTP; TLS waits for a real host. This is a **prototype limit**: the real service allows **self-hosting** (author, 2026-12-08, ADR 0022): an official host as the default, any `https://` server address accepted, a public protocol spec versioned by path (`/v1`), the server jar with each release. Lift the limit only together with TLS + accounts; plain HTTP stays loopback-only. Don't design anything that assumes one official server.
 - **Nothing is automatic.** There is no network at start. Pair, Sync now and Sign out are presses (C5).
 - CakeCloud **never edits CakeConfighub's code** and never touches profile files itself. It reaches them through CakeConfighub's storage API (`confighub/`). Anything missing goes to `PROGRESS.md` under "What CakeConfighub's API is missing".
 - **Never touch the real `%APPDATA%/.cake`** in tests. Use `-Dcakeconfighub.sharedDir=<scratch Cake folder>` and `-Dcakecloud.dir=<scratch>`, or temp folders in unit tests.
