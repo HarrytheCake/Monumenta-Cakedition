@@ -1,0 +1,42 @@
+// Jade 26.x on 26.1.2 (config/jade/jade.json), filling a gap of CakeConfighub's first wave (its jade maps cover
+// 1.20.1 Jade 11 and 1.21.1 Jade 15). Setting ids are those maps' ids: Jade 26 moved text-to-speech and flipMainHand
+// into an "accessibility" section, so those three options give the old ids through shareId.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The active theme (a resource id), plugin switches, profiles and the history block aren't mapped.
+// Samples: samples/26.1.2-neoforge-jade-26.1.8
+{
+  format: 1,
+  mod: "jade",
+  versions: ">=26 <27",
+  file: "config/jade/jade.json",
+  type: "json",
+  hub: false,
+  title: "Jade",
+  options: [
+    { key: "general.displayTooltip", type: "bool" },
+    { key: "general.displayBlocks", type: "bool" },
+    { key: "general.displayEntities", type: "bool" },
+    { key: "general.displayBosses", type: "bool" },
+    { key: "general.displayMode", type: "enum", values: ["HOLD", "TOGGLE", "LITE"] },
+    { key: "general.fluidMode", type: "enum", values: ["NONE", "ANY", "SOURCE_ONLY"] },
+    { key: "general.extendedReach", type: "float" },
+    { key: "general.itemModNameTooltip", type: "bool" },
+    { key: "general.bossBarOverlapMode", type: "enum", values: ["NO_OPERATION", "HIDE_BOSS_BAR", "HIDE_TOOLTIP", "PUSH_DOWN"] },
+    { key: "general.builtinCamouflage", type: "bool" },
+    { key: "general.hideFromTabList", type: "bool" },
+    { key: "general.hideFromGUIs", type: "bool" },
+    { key: "overlay.overlayPosX", type: "float" },
+    { key: "overlay.overlayPosY", type: "float" },
+    { key: "overlay.overlayScale", type: "float" },
+    { key: "overlay.overlayAnchorX", type: "float" },
+    { key: "overlay.overlayAnchorY", type: "float" },
+    { key: "overlay.autoScaleThreshold", type: "float" },
+    { key: "overlay.alpha", type: "float", min: 0, max: 1 },
+    { key: "overlay.iconMode", type: "enum", values: ["TOP", "CENTERED", "HIDE"] },
+    { key: "overlay.animation", type: "bool" },
+    { key: "overlay.disappearingDelay", type: "float" },
+    { key: "accessibility.enableTextToSpeech", type: "bool", shareId: "general.enableTextToSpeech" },
+    { key: "accessibility.ttsMode", type: "enum", values: ["TOGGLE", "PRESS"], shareId: "general.ttsMode" },
+    { key: "accessibility.flipMainHand", type: "bool", shareId: "overlay.flipMainHand" },
+  ],
+}

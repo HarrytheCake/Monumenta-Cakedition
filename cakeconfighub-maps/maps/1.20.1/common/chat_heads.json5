@@ -1,0 +1,20 @@
+// Chat Heads (config/chat_heads.json5, 0.13-0.x on 1.20.1).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// nameAliases (player names) is never mapped.
+// Samples: samples/1.20.1-fabric-chat_heads-0.15.1, samples/1.20.1-forge-chat_heads-0.13.18
+{
+  format: 1,
+  mod: "chat_heads",
+  versions: ">=0.13 <1",
+  file: "config/chat_heads.json5",
+  type: "json5",
+  hub: false,
+  title: "Chat Heads",
+  options: [
+    { key: "renderPosition", type: "enum", values: ["NONE", "BEFORE_NAME", "BEFORE_LINE"] },
+    { key: "senderDetection", type: "enum", values: ["HEURISTIC_ONLY", "UUID_AND_HEURISTIC", "UUID_ONLY"] },
+    { key: "offsetNonPlayerText", type: "bool" },
+    { key: "smartHeuristics", type: "bool" },
+    { key: "handleSystemMessages", type: "bool" },
+  ],
+}

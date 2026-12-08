@@ -1,0 +1,17 @@
+{
+  "enableHat": true,
+  "enableJacket": true,
+  "enableLeftSleeve": true,
+  "enableRightSleeve": true,
+  "enableLeftPants": true,
+  "enableRightPants": true,
+  "baseVoxelSize": 1.1620001,
+  "bodyVoxelWidthSize": 1.05,
+  "headVoxelSize": 1.18,
+  "renderDistanceLOD": 10,
+  "enableSkulls": false,
+  "enableSkullsItems": true,
+  "skullVoxelSize": 1.1040001,
+  "fastRender": true,
+  "firstPersonPixelScaling": 1.1
+}

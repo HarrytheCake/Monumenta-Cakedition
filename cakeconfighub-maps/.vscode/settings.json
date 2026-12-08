@@ -1,0 +1,6 @@
+{
+  // Points editors that read VS Code's json.schemas (and JSON5 extensions that honour it) at the map schema.
+  "json.schemas": [
+    { "fileMatch": ["/maps/**/*.json5"], "url": "./schema/configmap.schema.json" }
+  ]
+}

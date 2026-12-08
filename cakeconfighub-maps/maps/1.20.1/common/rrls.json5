@@ -1,0 +1,26 @@
+// Remove Reloading Screen (config/rrls.toml, 4.x). 1.20.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// reloadText (free text) is never mapped.
+// Samples: samples/1.20.1-fabric-rrls-4.0.6.1
+{
+  format: 1,
+  mod: "rrls",
+  versions: ">=4 <5",
+  file: "config/rrls.toml",
+  type: "toml",
+  hub: false,
+  title: "Remove Reloading Screen",
+  options: [
+    { key: "hideType", type: "enum", values: ["ALL", "LOADING", "RELOADING", "NONE"] },
+    { key: "rgbProgress", type: "bool" },
+    { key: "forceClose", type: "bool" },
+    { key: "blockOverlay", type: "bool" },
+    { key: "miniRender", type: "bool" },
+    { key: "resetResources", type: "bool" },
+    { key: "reInitScreen", type: "bool" },
+    { key: "removeOverlayAtEnd", type: "bool" },
+    { key: "earlyPackStatusSend", type: "bool" },
+    { key: "doubleLoad", type: "enum", values: ["NONE", "LOAD", "FORCE_LOAD"] },
+    { key: "animationSpeed", type: "float" },
+  ],
+}

@@ -1,0 +1,34 @@
+// More Culling (config/moreculling.toml). 0.24 (1.20.1; versions "*": its versions are "<mc>-<x>").
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Device-only (map-level): culling is a speed choice that follows the PC. The per-mod compatibility table isn't shared.
+// Samples: samples/1.20.1-fabric-moreculling-1.20.1_0.24.5
+{
+  format: 1,
+  mod: "moreculling",
+  versions: "*",
+  file: "config/moreculling.toml",
+  type: "toml",
+  hub: false,
+  title: "More Culling",
+  device: true,
+  options: [
+    { key: "enableSodiumMenu", type: "bool" },
+    { key: "cloudCulling", type: "bool" },
+    { key: "signTextCulling", type: "bool" },
+    { key: "rainCulling", type: "bool" },
+    { key: "useBlockStateCulling", type: "bool" },
+    { key: "useCustomItemFrameRenderer", type: "bool" },
+    { key: "itemFrameMapCulling", type: "bool" },
+    { key: "useItemFrameLOD", type: "bool" },
+    { key: "itemFrameLODRange", type: "int" },
+    { key: "useItemFrame3FaceCulling", type: "bool" },
+    { key: "itemFrame3FaceCullingRange", type: "float" },
+    { key: "leavesCullingMode", type: "enum", values: ["DEFAULT", "FAST", "STATE", "CHECK", "DEPTH", "RANDOM"] },
+    { key: "leavesCullingAmount", type: "int" },
+    { key: "includeMangroveRoots", type: "bool" },
+    { key: "endGatewayCulling", type: "bool" },
+    { key: "beaconBeamCulling", type: "bool" },
+    { key: "useOnModdedBlocksByDefault", type: "bool" },
+    { key: "entityModelCulling", type: "bool" },
+  ],
+}

@@ -1,0 +1,45 @@
+# Checks maps and samples on every push and pull request. A green run is necessary, not sufficient:
+# every PR also needs a maintainer's review (CONTRIBUTING.md).
+name: validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Schema check
+        run: |
+          pip install jsonschema==4.26.0 json5==0.17.3
+          python tools/schema_check.py .
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # TODO(CakeConfighub 0.2.0): download the CakeConfighub maps CLI jar from the CakeConfighub release
+      # (it bundles CakeConfighub's parsers, its own maps and tools/validator) and check its sha256, e.g.
+      #   curl -fsSL -o cli.jar https://github.com/HarrytheCake/CakeConfighub/releases/download/v0.2.0/cakeconfighub-maps-cli-0.2.0.jar
+      #   echo "<sha256>  cli.jar" | sha256sum -c -
+      # Until that release exists this step only warns, and the validator has to be run by hand (tools/validator/README.md).
+      - name: Download the validator (TODO)
+        id: cli
+        run: |
+          echo "::warning::The CakeConfighub maps CLI isn't released yet (CakeConfighub 0.2.0): run tools/validator by hand before merging."
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+
+      - name: Validate maps and samples
+        if: steps.cli.outputs.ready == 'true'
+        run: java -jar cli.jar --repo .

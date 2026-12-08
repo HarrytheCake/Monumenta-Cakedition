@@ -1,0 +1,25 @@
+// LambDynamicLights 4.x (config/lambdynlights.toml). 1.21.1 (4.8: block entities have no switch any more; beam, glowing effect, guardian laser are new).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Device-only (map-level), like CakeConfighub's bundled 1.20.4 map for 2.3 (same ids). The per-entity tables aren't shared.
+// Samples: samples/1.21.1-neoforge-lambdynlights-4.8.11
+{
+  format: 1,
+  mod: "lambdynlights",
+  versions: ">=4 <5",
+  file: "config/lambdynlights.toml",
+  type: "toml",
+  hub: false,
+  title: "LambDynamicLights",
+  device: true,
+  options: [
+    { key: "mode", type: "enum", values: ["off", "fastest", "fast", "fancy"] },
+    { key: "light_sources.entities", type: "bool" },
+    { key: "light_sources.self", type: "bool" },
+    { key: "light_sources.water_sensitive_check", type: "bool" },
+    { key: "light_sources.creeper", type: "enum", values: ["off", "simple", "fancy"] },
+    { key: "light_sources.tnt", type: "enum", values: ["off", "simple", "fancy"] },
+    { key: "light_sources.beam", type: "bool" },
+    { key: "light_sources.glowing_effect", type: "bool" },
+    { key: "light_sources.guardian_laser", type: "bool" },
+  ],
+}

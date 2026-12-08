@@ -1,0 +1,35 @@
+// JEI 15.0-15.19 on 1.20.1 (config/jei/jei-client.ini, the early capitalised layout with an [advanced] section),
+// filling a gap of CakeConfighub's first wave (its jei maps start at 15.20). shareId gives the ids of CakeConfighub's
+// jei maps (JEI's newest layout), so they meet. Sort orders aren't shared.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Samples: samples/1.20.1-forge-jei-15.2.0.23
+{
+  format: 1,
+  mod: "jei",
+  versions: ">=15 <15.20",
+  file: "config/jei/jei-client.ini",
+  type: "ini",
+  hub: false,
+  title: "JEI",
+  shareAs: "jei",
+  options: [
+    { key: "search.ModNameSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"], shareId: "search.modNameSearchMode" },
+    { key: "search.TooltipSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"], shareId: "search.tooltipSearchMode" },
+    { key: "search.TagSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"], shareId: "search.tagSearchMode" },
+    { key: "search.ColorSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"], shareId: "search.colorSearchMode" },
+    { key: "search.ResourceLocationSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"], shareId: "search.resourceLocationSearchMode" },
+    { key: "search.SearchAdvancedTooltips", type: "bool", shareId: "search.searchAdvancedTooltips" },
+    { key: "IngredientList.MaxRows", type: "int", min: 1, max: 100, shareId: "ingredientList.maxRows" },
+    { key: "IngredientList.MaxColumns", type: "int", min: 2, max: 100, shareId: "ingredientList.maxColumns" },
+    { key: "IngredientList.HorizontalAlignment", type: "enum", values: ["LEFT", "CENTER", "RIGHT"], shareId: "ingredientList.horizontalAlignment" },
+    { key: "IngredientList.VerticalAlignment", type: "enum", values: ["TOP", "CENTER", "BOTTOM"], shareId: "ingredientList.verticalAlignment" },
+    { key: "BookmarkList.MaxRows", type: "int", min: 1, max: 100, shareId: "bookmarkList.maxRows" },
+    { key: "BookmarkList.MaxColumns", type: "int", min: 2, max: 100, shareId: "bookmarkList.maxColumns" },
+    { key: "BookmarkList.HorizontalAlignment", type: "enum", values: ["LEFT", "CENTER", "RIGHT"], shareId: "bookmarkList.horizontalAlignment" },
+    { key: "BookmarkList.VerticalAlignment", type: "enum", values: ["TOP", "CENTER", "BOTTOM"], shareId: "bookmarkList.verticalAlignment" },
+    { key: "advanced.GiveMode", type: "enum", values: ["INVENTORY", "MOUSE_PICKUP"], shareId: "cheating.giveMode" },
+    { key: "advanced.CheatToHotbarUsingHotkeysEnabled", type: "bool", shareId: "cheating.cheatToHotbarUsingHotkeysEnabled" },
+    { key: "advanced.RecipeGuiHeight", type: "int", min: 175, shareId: "recipes.recipeGuiHeight" },
+    { key: "advanced.LookupFluidContents", type: "bool", shareId: "lookups.lookupFluidContentsEnabled" },
+  ],
+}

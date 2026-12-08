@@ -1,0 +1,17 @@
+// Continuity (config/continuity.json): connected and emissive textures from resource packs. 3.x (1.21.11).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Samples: samples/1.21.11-fabric-continuity-3.0.1_beta.1
+{
+  format: 1,
+  mod: "continuity",
+  versions: ">=3 <4",
+  file: "config/continuity.json",
+  type: "json",
+  hub: false,
+  title: "Continuity",
+  options: [
+    { key: "connected_textures", type: "bool" },
+    { key: "emissive_textures", type: "bool" },
+    { key: "custom_block_layers", type: "bool" },
+  ],
+}

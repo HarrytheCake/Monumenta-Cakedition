@@ -1,0 +1,168 @@
+# AGENTS.md: guide for coding agents
+
+You are adding or fixing **CakeConfighub config maps** in a data-only repo. Every map you write decides which file
+CakeConfighub writes on players' PCs and which keys it changes. Be exact; when unsure whether a key is safe or what it
+means, leave it out and say so in the PR.
+
+Licence: CC0-1.0 for everything. Don't copy text from a mod's source beyond key names and enum values.
+
+## Hard rules (the validator enforces them; don't work around them)
+
+- `file` = plain relative path under `config/`, extension `.json .json5 .toml .properties .cfg .ini .txt .conf`, no `..`.
+  Never `options.txt`, `servers.dat`, `saves/`, `resourcepacks/`, `shaderpacks/`, `mods/`, `.jar .dat .nbt`.
+- No `type: "string"` / `"text"`. Text values → `type: "enum"` + `values` of plain words (`[A-Za-z0-9_.+-]{1,64}`).
+  A setting that is really free text is **not mapped**.
+- Never map a key holding: URL/link, chat or teleport command/format, file/folder path, server address/host/IP/port,
+  player name/nickname/UUID, account/token/password, chat-link prompt, resource-pack/shader-pack list or name,
+  audio/input device name, free display text (reload text, custom messages). `deniedKeyWords` in
+  `tools/validator/rules.json5` catches most by name. A plain bool/number that trips it → add
+  `{ id: "<ns>:<id>", why: "<what it is>" }` to `allowedKeys`; never add a key that really holds such a value.
+- Nothing personal in maps or samples: paths, Windows/Unix user names, player names, UUIDs, server addresses, e-mails,
+  URLs, `.zip` pack names, shader-pack names. Placeholders are no better: delete the line.
+- `hub: false` on every map you write. Say in the PR if you think a mod belongs on the hub page; a maintainer decides.
+- Don't reuse a map id CakeConfighub bundles for the same Minecraft version (validator: "already bundles"). Use
+  `<modid>-shared` + `shareAs: "<modid>"`.
+- Don't edit `tools/validator/rules.json5`, the schema or the workflow except to add an `allowedKeys` / `singleIds`
+  entry with a reason, unless the task says so.
+
+## Layout
+
+```
+maps/<mc>/<part>/<id>.json5
+samples/<mc>-<loader>-<modid>-<version>/_sample.json5
+samples/<mc>-<loader>-<modid>-<version>/config/<path of the mod's file>
+```
+
+- `<mc>`: `1.20.1` (fabric, forge), `1.20.4` (fabric, neoforge), `1.21.1` (fabric, neoforge), `1.21.11` (fabric),
+  `26.1.2` (fabric, neoforge). `targets` in `rules.json5` is the source of truth.
+- `<part>`: `common` when every loader of that version uses the same file and keys; else the loader (`fabric`, `forge`,
+  `neoforge`). A loader part's maps are added to `common`'s for that loader (CakeConfighub's jar for a loader merges
+  common + loader resources). Example: Falling Leaves 1.20.1 is `forge/` (TOML) because Fabric's file is JSON.
+- `<id>` = map id = file name without `.json5`, `[a-z0-9_.-]+`. Usually the mod id. Extra maps for other file layouts
+  of the same mod: `<modid>-legacy` (older layout), `<modid>-<ver>` (e.g. `jei-152`), all with `shareAs: "<modid>"`.
+
+## Map format reference (format 1)
+
+```json5
+// What the file is, which versions, what is not shared and why. "Samples: samples/<case>"
+{
+  format: 1,
+  mod: "modid",                 // or ["modid", "forkid"]: any loaded applies the map
+  versions: ">=1.5 <1.6",       // mod version range, see below
+  file: "config/modid.json",
+  type: "json",                 // json | json5 | toml | options | properties | ini
+  hub: false,
+  title: "Mod Name",
+  shareAs: "modid",             // optional: namespace of setting ids (default: map id)
+  device: true,                 // optional: every option device-only unless it says device: false
+  options: [
+    { key: "someSwitch", type: "bool" },
+    { key: "render.distance", type: "int", min: 2, max: 32, device: true },
+    { key: "mode", type: "enum", values: ["FAST", "FANCY"] },
+    { key: "OldName", type: "bool", shareId: "newName" },
+    { key: "style", type: "enum", values: ["replace_bugs", "icon"], rename: { replace_bugs: "replace" } },
+    { key: "timerMs", type: "float", shareId: "timer_s", scale: 0.001 },
+  ],
+}
+```
+
+Top-level fields: `format` (1, required), `mod` (required), `versions` (required here), `file` (required), `type`
+(required), `hub` (required here), `title`, `reload` (`auto` default, or `restart`), `share` (false = nothing shared),
+`shareAs`, `group` (`vanilla` | `mods`), `device`, `keyAliases` (vanilla key bindings only; not for community maps),
+and either `options` or `sections: [{ title, options }]`. Unknown fields are errors.
+
+Option fields: `key` (required; a string, or a list of parts when a part contains a dot), `type` (required: `bool`,
+`int`, `float`, `enum`, `colour`), `min`, `max`, `step`, `values` (enum: plain words, numbers, booleans, or
+`{ value, label }`), `default`, `label`, `colourAs` (`string` = `"#RRGGBB"`, or `int`), `alpha`, and the sharing
+fields `shareId`, `share` (false = never shared), `device`, `scale`, `offset`, `rename`.
+
+Keys per `type`:
+- `json`, `json5`: dotted path through objects (`overlay.alpha`). A name with a dot in it: `key: ["plugins", "a.b"]`.
+- `toml`: dotted path through tables (`light_sources.creeper` = `[light_sources]` → `creeper`).
+- `options`: `key:value` lines (Xaero's old `.txt` files). Keys are flat.
+- `properties`: `key=value` lines (also `key = value` `.cfg` files like Xaero's new profiles). Keys are flat.
+- `ini`: `[section]` + `key=value`; the map key is `section.key`.
+In `options`/`properties`/`ini` every value is text: the map's `type` says how to read it (`true`, `12`, `0.5`).
+
+**Versions:** space-separated conditions that must all hold: `>=v`, `>v`, `<=v`, `<v`, `=v`, bare `v` (exactly), or
+`*`. `+build` is ignored (`2.15.2+1.20.4` = 2.15.2); `-x` marks a pre-release (lower than the release). Mods that
+version as `<mc>-<x>` (No Chat Reports `1.20.1-v2.2.2`, Simple Voice Chat, Sound Physics Remastered, More Culling
+0.24) get `versions: "*"` inside their Minecraft folder, with a comment saying why. Make ranges stop where the file
+layout changes (`<25.3` / `>=25.3`) so two layouts never apply at once.
+
+## Setting ids
+
+`<shareAs or map id>:<shareId or key>`. Rules:
+- Use the **newest layout's key** as the id. Older layouts give it via `shareId` (Xaero's old `minimap` →
+  `display_minimap`; JEI 15.2's `advanced.GiveMode` → `cheating.giveMode`).
+- When the first wave in CakeConfighub already names an id (Jade, JEI, Zoomify, Sodium...), use **its** ids.
+- Same meaning, same unit, same type, or don't pair them. Units differ → `scale`/`offset` (shared = file × scale +
+  offset; Xaero World Map's old ms timer uses `scale: 0.001` to meet the new seconds). Meaning inverted (`disableX` vs
+  `enableX`) → don't pair (no invert field yet).
+- Enum values renamed between versions → `rename: { "<value in this file>": "<shared value>" }` in the older map.
+- An id must appear in at least two samples of its namespace, else it's probably a typo. A setting only one mod
+  version has goes into `singleIds` in `rules.json5` with a reason.
+
+## Device-only and never shared
+
+- **Device-only** (`device: true`, per option or map-level): anything that follows the PC's hardware: render/culling
+  distances, LOD, batching, buffers, threads, cache sizes, update rates, GPU switches, audio gains/buffers. Speed mods
+  (Sodium, ImmediatelyFast, More Culling, Entity Culling, Enhanced Block Entities, Distant Horizons graphics,
+  LambDynamicLights) are map-level `device: true` with the few preferences marked `device: false`.
+- **Shared** (default): look and behaviour preferences: HUD layout, colours, keys' behaviour, animations, which
+  features are on.
+- **Not mapped** (leave the key out): debug switches, config/format versions, onboarding/"seen" flags, mute state,
+  update-check timestamps, per-server or per-world data, profile names, lists of items/blocks/dimensions/mods, anything
+  from the hard rules above. If a key must stay in the map for the hub, `share: false`.
+- `rules.json5` holds globs (`deviceOnly`, `notDeviceOnly`, `neverShared`) that the validator checks; extend them when
+  you add a mod with clear hardware settings.
+
+## Samples
+
+A sample is **the mod's own file**, written by the mod, so keys and value formats are real.
+
+1. Get the file, in this order: an instance where the mod already ran (read-only: copy, never edit in place); a
+   throwaway instance with only the mod and its dependencies, started once, settings screen opened and saved; the mod's
+   published default config from its source repository (record the source URL's project and the licence in `source`).
+2. Copy to `samples/<mc>-<loader>-<modid>-<version>/config/<path>`. `<version>` = the mod's version with `+build`
+   removed and `-` → `_` (`1.20.1-v2.2.2` → `1.20.1_v2.2.2`).
+3. Strip: comments, lists/arrays (item ids, dimensions, history), per-server/per-world tables, anything personal or
+   external (see hard rules). Keep every value the maps read. Max 256 KiB per file.
+4. Write `_sample.json5`:
+
+```json5
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.20.1",
+  loader: "fabric",
+  mod: "modid",
+  version: "1.2.3+mc1.20.1",
+  source: "Written by the mod itself in a test install; copied, comments and lists stripped.",
+  missing: ["someKeyThisVersionLacks"],   // optional: map keys this mod version doesn't have
+}
+```
+
+One sample per **mod version range × file layout** a map covers; more samples (other loaders, versions) are welcome.
+
+## Running the checks
+
+```sh
+python tools/schema_check.py                 # pip install jsonschema json5
+# full validator: see tools/validator/README.md (needs CakeConfighub's core sources until its CLI jar is released)
+```
+
+Read every `ERROR`. Typical fixes: "has no value in the sample" → wrong key/path, wrong `type` for the text, or the
+version lacks it (`missing`); "meets no other sample" → `shareId` typo, or a real single id (`singleIds` + reason);
+"must be device-only" → mark it or rethink; "looks like it holds..." → don't map it, or `allowedKeys` + reason if it is
+truly a plain switch.
+
+## Done checklist
+
+- [ ] Map header comment: file, versions, what isn't shared and why, `// Samples: ...`.
+- [ ] Hard rules hold; `hub: false`.
+- [ ] Every option read in every sample of its map (or listed in `missing`).
+- [ ] Ids meet across versions/loaders; single ids listed with reasons.
+- [ ] Device-only/never-shared decisions follow the section above.
+- [ ] `schema_check.py` and the validator: 0 errors.
+- [ ] `data/top30.md` (or the next round's list) updated if you added a mod.
+- [ ] No personal data in the diff (search it once more yourself).

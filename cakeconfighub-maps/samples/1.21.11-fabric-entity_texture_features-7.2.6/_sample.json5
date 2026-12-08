@@ -1,0 +1,8 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.21.11",
+  loader: "fabric",
+  mod: "entity_texture_features",
+  version: "7.2.6",
+  source: "Written by the mod itself in the maintainer's Wynncraft Plus (modpack) install (1.21.11 fabric); copied read-only, comments, lists and per-instance values stripped.",
+}

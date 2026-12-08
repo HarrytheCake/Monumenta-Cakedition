@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "displayDebugData": false,
+  "enabled": true,
+  "alwaysUseVanillaParticles": false,
+  "useVanillaTextures": false,
+  "leafSize": 5,
+  "leafLifespan": 200,
+  "leafSpawnRate": 20,
+  "coniferLeafSpawnRate": 0,
+  "snowflakeSpawnRate": 30,
+  "dropFromPlayerPlacedBlocks": true,
+  "leavesOnBlockHit": true,
+  "minimumFreeSpaceBelow": 1,
+  "windEnabled": true,
+  "fallSpawnRateFactor": 1.8,
+  "winterSpawnRateFactor": 0.1,
+  "startingSpawnRadius": 0,
+  "decaySpawnRateFactor": 2.6,
+  "maxDecayLeaves": 9,
+  "registerParticles": true
+}

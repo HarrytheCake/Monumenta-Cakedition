@@ -1,0 +1,18 @@
+// Continuity (config/continuity.json): connected and emissive textures from resource packs. 3.x (1.20.1). use_manual_culling (a speed switch, device-only) is gone in later 3.x builds.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Samples: samples/1.20.1-fabric-continuity-3.0.0
+{
+  format: 1,
+  mod: "continuity",
+  versions: ">=3 <4",
+  file: "config/continuity.json",
+  type: "json",
+  hub: false,
+  title: "Continuity",
+  options: [
+    { key: "connected_textures", type: "bool" },
+    { key: "emissive_textures", type: "bool" },
+    { key: "custom_block_layers", type: "bool" },
+    { key: "use_manual_culling", type: "bool", device: true },
+  ],
+}

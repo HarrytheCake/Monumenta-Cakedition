@@ -1,0 +1,8 @@
+mode = "fastest"
+[light_sources]
+	entities = false
+	self = true
+	block_entities = false
+	water_sensitive_check = false
+	creeper = "off"
+	tnt = "off"

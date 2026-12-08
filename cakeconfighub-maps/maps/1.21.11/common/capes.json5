@@ -1,0 +1,21 @@
+// Capes (config/capes.json5): which cape services to show, and your own cape's source. 1.5 (1.21.11; the Wynntils switch is gone).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Samples: samples/1.21.11-fabric-capes-1.5.10
+{
+  format: 1,
+  mod: "capes",
+  versions: ">=1.5 <1.6",
+  file: "config/capes.json5",
+  type: "json5",
+  hub: false,
+  title: "Capes",
+  options: [
+    { key: "clientCapeType", type: "enum", values: ["MINECRAFT", "OPTIFINE", "LABYMOD", "WYNNTILS", "COSMETICA", "MINECRAFTCAPES", "CLOAKSPLUS"] },
+    { key: "enableOptifine", type: "bool" },
+    { key: "enableLabyMod", type: "bool" },
+    { key: "enableMinecraftCapesMod", type: "bool" },
+    { key: "enableCosmetica", type: "bool" },
+    { key: "enableCloaksPlus", type: "bool" },
+    { key: "enableElytraTexture", type: "bool" },
+  ],
+}

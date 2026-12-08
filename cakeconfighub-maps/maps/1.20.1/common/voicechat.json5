@@ -1,0 +1,49 @@
+// Simple Voice Chat client settings (config/voicechat/voicechat-client.properties; versions "*": the mod's versions are
+// "<mc>-<x>" and this layout hasn't changed).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Microphone/speaker device names, the recording folder, mute state and onboarding are never mapped; gain, noise and
+// buffer settings follow the audio hardware (device-only). Per-player volumes (player-volumes.properties) aren't mapped.
+// Samples: samples/1.20.1-fabric-voicechat-1.20.1_2.6.16, samples/1.20.1-forge-voicechat-1.20.1_2.6.4
+{
+  format: 1,
+  mod: "voicechat",
+  versions: "*",
+  file: "config/voicechat/voicechat-client.properties",
+  type: "properties",
+  hub: false,
+  title: "Simple Voice Chat",
+  options: [
+    { key: "voice_chat_volume", type: "float" },
+    { key: "voice_activation_threshold", type: "float", device: true },
+    { key: "voice_activity_detection", type: "bool" },
+    { key: "microphone_gain", type: "float", device: true },
+    { key: "automatic_gain_control", type: "bool", device: true },
+    { key: "microphone_activation_type", type: "enum", values: ["PTT", "VOICE"] },
+    { key: "output_buffer_size", type: "int", device: true },
+    { key: "audio_packet_threshold", type: "int", device: true },
+    { key: "voice_deactivation_delay", type: "int" },
+    { key: "ptt_deactivation_delay", type: "int" },
+    { key: "hide_icons", type: "bool" },
+    { key: "show_nametag_icons", type: "bool" },
+    { key: "show_hud_icons", type: "bool" },
+    { key: "show_group_hud", type: "bool" },
+    { key: "show_own_group_icon", type: "bool" },
+    { key: "group_hud_icon_scale", type: "float" },
+    { key: "group_player_icon_orientation", type: "enum", values: ["VERTICAL", "HORIZONTAL"] },
+    { key: "group_player_icon_pos_x", type: "int" },
+    { key: "group_player_icon_pos_y", type: "int" },
+    { key: "hud_icon_pos_x", type: "int" },
+    { key: "hud_icon_pos_y", type: "int" },
+    { key: "hud_icon_scale", type: "float" },
+    { key: "recording_quality", type: "int" },
+    { key: "denoiser", type: "bool", device: true },
+    { key: "run_local_server", type: "bool" },
+    { key: "java_microphone_implementation", type: "bool", device: true },
+    { key: "show_fake_players_disconnected", type: "bool" },
+    { key: "offline_player_volume_adjustment", type: "bool" },
+    { key: "audio_type", type: "enum", values: ["NORMAL", "REDUCED", "OFF"] },
+    { key: "use_natives", type: "bool", device: true },
+    { key: "freecam_mode", type: "enum", values: ["CAMERA", "PLAYER"] },
+    { key: "mute_on_join", type: "bool" },
+  ],
+}

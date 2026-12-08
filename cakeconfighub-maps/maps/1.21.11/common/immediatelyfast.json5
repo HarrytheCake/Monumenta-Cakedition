@@ -1,0 +1,25 @@
+// ImmediatelyFast (config/immediatelyfast.json, the same file on Fabric, Forge and NeoForge). 1.14.x (1.21.11): HUD batching became enhanced_batching (a different setting, its own id).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Device-only (map-level device: true): these are speed settings that follow the PC's GPU. The cosmetic
+// dont_add_info_into_debug_hud is a preference. Debug options aren't shared.
+// Samples: samples/1.21.11-fabric-immediatelyfast-1.14.3
+{
+  format: 1,
+  mod: "immediatelyfast",
+  versions: ">=1.14 <1.15",
+  file: "config/immediatelyfast.json",
+  type: "json",
+  hub: false,
+  title: "ImmediatelyFast",
+  device: true,
+  options: [
+    { key: "font_atlas_resizing", type: "bool" },
+    { key: "map_atlas_generation", type: "bool" },
+    { key: "fast_text_lookup", type: "bool" },
+    { key: "experimental_disable_resource_pack_conflict_handling", type: "bool" },
+    { key: "experimental_sign_text_buffering", type: "bool" },
+    { key: "enhanced_batching", type: "bool" },
+    { key: "skip_text_translucency_sorting", type: "bool" },
+    { key: "avoid_redundant_framebuffer_switching", type: "bool" },
+  ],
+}

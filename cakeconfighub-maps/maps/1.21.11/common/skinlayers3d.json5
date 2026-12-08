@@ -1,0 +1,30 @@
+// 3D Skin Layers (config/skinlayers.json, the same file on Fabric and Forge). 1.11+ (1.21.11).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The level-of-detail distance and fast rendering are device-only; the layer switches and sizes are preferences.
+// Samples: samples/1.21.11-fabric-skinlayers3d-1.11.3
+{
+  format: 1,
+  mod: "skinlayers3d",
+  versions: ">=1.11 <2",
+  file: "config/skinlayers.json",
+  type: "json",
+  hub: false,
+  title: "3D Skin Layers",
+  options: [
+    { key: "enableHat", type: "bool" },
+    { key: "enableJacket", type: "bool" },
+    { key: "enableLeftSleeve", type: "bool" },
+    { key: "enableRightSleeve", type: "bool" },
+    { key: "enableLeftPants", type: "bool" },
+    { key: "enableRightPants", type: "bool" },
+    { key: "baseVoxelSize", type: "float" },
+    { key: "bodyVoxelWidthSize", type: "float" },
+    { key: "headVoxelSize", type: "float" },
+    { key: "renderDistanceLOD", type: "int", device: true },
+    { key: "enableSkulls", type: "bool" },
+    { key: "enableSkullsItems", type: "bool" },
+    { key: "skullVoxelSize", type: "float" },
+    { key: "fastRender", type: "bool", device: true },
+    { key: "firstPersonPixelScaling", type: "float" },
+  ],
+}

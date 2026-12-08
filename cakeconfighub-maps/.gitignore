@@ -1,0 +1,6 @@
+# Build output and local scratch; never commit jars (CI downloads the validator).
+tools/validator/build/
+*.jar
+.scratch/
+__pycache__/
+.idea/

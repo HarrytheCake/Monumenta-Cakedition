@@ -1,0 +1,41 @@
+// Distant Horizons (config/DistantHorizons.toml). 2.2 (1.21.1).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Setting ids use the 3.x keys; 2.2 gives them through shareId (DH moved many keys between sections). Map-level
+// device-only: LOD distance, quality and culling follow the GPU. The options button and auto-updater choices are
+// preferences. Never mapped: the [server] table (server ids/keys), block lists, debug, fog numbers stored as text.
+// Samples: samples/1.21.1-fabric-distanthorizons-2.2.1_a
+{
+  format: 1,
+  mod: "distanthorizons",
+  versions: ">=2.2 <2.3",
+  file: "config/DistantHorizons.toml",
+  type: "toml",
+  hub: false,
+  title: "Distant Horizons",
+  device: true,
+  options: [
+    { key: "client.optionsButton", type: "bool", shareId: "client.showDhOptionsButtonInMinecraftUi", device: false },
+    { key: "client.advanced.graphics.quality.lodChunkRenderDistanceRadius", type: "int" },
+    { key: "client.advanced.graphics.quality.maxHorizontalResolution", type: "enum", values: ["CHUNK", "HALF_CHUNK", "FOUR_BLOCKS", "TWO_BLOCKS", "BLOCK"] },
+    { key: "client.advanced.graphics.quality.verticalQuality", type: "enum", values: ["HEIGHT_MAP", "LOW", "MEDIUM", "HIGH", "EXTREME"] },
+    { key: "client.advanced.graphics.quality.horizontalQuality", type: "enum", values: ["LOWEST", "LOW", "MEDIUM", "HIGH", "EXTREME"] },
+    { key: "client.advanced.graphics.quality.transparency", type: "enum", values: ["DISABLED", "FAKE", "COMPLETE"] },
+    { key: "client.advanced.graphics.advancedGraphics.lodShading", type: "enum", values: ["AUTO", "ENABLED", "DISABLED"], shareId: "client.advanced.graphics.quality.lodShading" },
+    { key: "client.advanced.graphics.advancedGraphics.grassSideRendering", type: "enum", values: ["AS_GRASS", "FADE_TO_DIRT", "AS_DIRT"], shareId: "client.advanced.graphics.quality.grassSideRendering" },
+    { key: "client.advanced.graphics.quality.blocksToIgnore", type: "enum", values: ["NONE", "NON_COLLIDING"], shareId: "client.advanced.graphics.culling.blocksToIgnore" },
+    { key: "client.advanced.graphics.quality.tintWithAvoidedBlocks", type: "bool", shareId: "client.advanced.graphics.culling.tintWithAvoidedBlocks" },
+    { key: "client.advanced.graphics.advancedGraphics.enableCaveCulling", type: "bool", shareId: "client.advanced.graphics.culling.enableCaveCulling" },
+    { key: "client.advanced.graphics.advancedGraphics.caveCullingHeight", type: "int", shareId: "client.advanced.graphics.culling.caveCullingHeight" },
+    { key: "client.advanced.graphics.advancedGraphics.disableBeaconDistanceCulling", type: "bool", shareId: "client.advanced.graphics.culling.disableBeaconDistanceCulling" },
+    { key: "client.advanced.graphics.advancedGraphics.earthCurveRatio", type: "int", shareId: "client.advanced.graphics.experimental.earthCurveRatio" },
+    { key: "client.advanced.graphics.genericRendering.enableCloudRendering", type: "bool" },
+    { key: "client.advanced.graphics.genericRendering.enableBeaconRendering", type: "bool" },
+    { key: "client.advanced.graphics.fog.colorMode", type: "enum", values: ["USE_DEFAULT_FOG_COLOR", "USE_SKY_COLOR", "USE_WORLD_FOG_COLOR"] },
+    { key: "client.advanced.graphics.noiseTextureSettings.noiseEnabled", type: "bool", shareId: "client.advanced.graphics.noiseTexture.enableNoiseTexture" },
+    { key: "client.advanced.graphics.noiseTextureSettings.noiseSteps", type: "int", shareId: "client.advanced.graphics.noiseTexture.noiseSteps" },
+    { key: "client.advanced.graphics.noiseTextureSettings.noiseDropoff", type: "int", shareId: "client.advanced.graphics.noiseTexture.noiseDropoff" },
+    { key: "client.advanced.autoUpdater.updateBranch", type: "enum", values: ["AUTO", "STABLE", "NIGHTLY"], device: false },
+    { key: "client.advanced.autoUpdater.enableAutoUpdater", type: "bool", device: false },
+    { key: "client.advanced.autoUpdater.enableSilentUpdates", type: "bool", device: false },
+  ],
+}

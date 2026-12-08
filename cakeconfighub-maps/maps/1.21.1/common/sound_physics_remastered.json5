@@ -1,0 +1,44 @@
+// Sound Physics Remastered (config/sound_physics_remastered/soundphysics.properties; versions "*": the mod's versions
+// are "<mc>-<x>" and this layout is the same on 1.20.1 Fabric and 1.21.1 NeoForge). 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// How sound behaves is a preference; ray counts, update interval and processing distance are device-only (CPU cost).
+// Debug, logging and unsafe level access aren't shared.
+// Samples: samples/1.21.1-neoforge-sound_physics_remastered-1.21.1_1.5.1
+{
+  format: 1,
+  mod: "sound_physics_remastered",
+  versions: "*",
+  file: "config/sound_physics_remastered/soundphysics.properties",
+  type: "properties",
+  hub: false,
+  title: "Sound Physics Remastered",
+  options: [
+    { key: "enabled", type: "bool" },
+    { key: "attenuation_factor", type: "float" },
+    { key: "reverb_attenuation_distance", type: "float" },
+    { key: "reverb_gain", type: "float" },
+    { key: "reverb_brightness", type: "float" },
+    { key: "reverb_distance", type: "float" },
+    { key: "block_absorption", type: "float" },
+    { key: "occlusion_variation", type: "float" },
+    { key: "default_block_reflectivity", type: "float" },
+    { key: "default_block_occlusion_factor", type: "float" },
+    { key: "sound_distance_allowance", type: "float" },
+    { key: "air_absorption", type: "float" },
+    { key: "underwater_filter", type: "float" },
+    { key: "evaluate_ambient_sounds", type: "bool" },
+    { key: "environment_evaluation_ray_count", type: "int", device: true },
+    { key: "environment_evaluation_ray_bounces", type: "int", device: true },
+    { key: "non_full_block_occlusion_factor", type: "float" },
+    { key: "max_occlusion_rays", type: "int", device: true },
+    { key: "max_occlusion", type: "float" },
+    { key: "strict_occlusion", type: "bool" },
+    { key: "sound_direction_evaluation", type: "bool" },
+    { key: "redirect_non_occluded_sounds", type: "bool" },
+    { key: "update_moving_sounds", type: "bool" },
+    { key: "sound_update_interval", type: "int", device: true },
+    { key: "max_sound_processing_distance", type: "float", device: true },
+    { key: "simple_voice_chat_integration", type: "bool" },
+    { key: "simple_voice_chat_hear_self", type: "bool" },
+  ],
+}

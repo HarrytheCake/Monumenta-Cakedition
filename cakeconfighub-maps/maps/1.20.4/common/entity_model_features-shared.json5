@@ -1,0 +1,28 @@
+// Entity Model Features (config/entity_model_features.json). 3.0 (1.20.4). CakeConfighub's bundled map entity_model_features gives three of these ids too
+// (device-only there as well); this one adds the rest (shareAs).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Animation detail and update rates are device-only (cost); the rest are preferences. Debug, export and the override
+// tables aren't shared.
+// Samples: samples/1.20.4-fabric-entity_model_features-3.0.17
+{
+  format: 1,
+  mod: "entity_model_features",
+  versions: ">=3.0 <3.1",
+  file: "config/entity_model_features.json",
+  type: "json",
+  hub: false,
+  title: "Entity Model Features",
+  shareAs: "entity_model_features",
+  options: [
+    { key: "modelUpdateFrequency", type: "enum", values: ["Never", "Slow", "Average", "Fast", "Instant"], device: true },
+    { key: "animationLODDistance", type: "int", device: true },
+    { key: "retainDetailOnLowFps", type: "bool", device: true },
+    { key: "retainDetailOnLargerMobs", type: "bool", device: true },
+    { key: "animationFrameSkipDuringIrisShadowPass", type: "bool", device: true },
+    { key: "preventFirstPersonHandAnimating", type: "bool" },
+    { key: "onlyClientPlayerModel", type: "bool" },
+    { key: "doubleChestAnimFix", type: "bool" },
+    { key: "showReloadErrorToast", type: "bool" },
+    { key: "allowEBEModConfigModify", type: "bool" },
+  ],
+}

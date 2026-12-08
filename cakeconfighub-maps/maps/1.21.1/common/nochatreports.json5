@@ -1,0 +1,34 @@
+// No Chat Reports client settings (config/NoChatReports/NCR-Client.json; the same file on every loader and version so far,
+// so versions: "*" in each Minecraft folder: NCR's versions are "<mc>-v<x>").
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The per-server signing choices (NCR-ServerPreferences.json, keyed by server address) are never mapped.
+// Samples: samples/1.21.1-neoforge-nochatreports-1.21.1_v2.9.1
+{
+  format: 1,
+  mod: "nochatreports",
+  versions: "*",
+  file: "config/NoChatReports/NCR-Client.json",
+  type: "json",
+  hub: false,
+  title: "No Chat Reports",
+  options: [
+    { key: "defaultSigningMode", type: "enum", values: ["ALWAYS", "ON_DEMAND", "PROMPT", "NEVER"] },
+    { key: "enableMod", type: "bool" },
+    { key: "showNCRButton", type: "bool" },
+    { key: "showReloadButton", type: "bool" },
+    { key: "verifiedIconEnabled", type: "bool" },
+    { key: "showServerSafety", type: "bool" },
+    { key: "hideInsecureMessageIndicators", type: "bool" },
+    { key: "hideModifiedMessageIndicators", type: "bool" },
+    { key: "hideSystemMessageIndicators", type: "bool" },
+    { key: "hideWarningToast", type: "bool" },
+    { key: "hideSigningRequestMessage", type: "bool" },
+    { key: "alwaysHideReportButton", type: "bool" },
+    { key: "skipRealmsWarning", type: "bool" },
+    { key: "disableTelemetry", type: "bool" },
+    { key: "removeTelemetryButton", type: "bool" },
+    { key: "demandOnServer", type: "bool" },
+    { key: "verifiedIconOffsetX", type: "int" },
+    { key: "verifiedIconOffsetY", type: "int" },
+  ],
+}

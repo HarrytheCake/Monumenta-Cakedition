@@ -1,0 +1,23 @@
+// Falling Leaves: the Fabric build's JSON file (1.21.11).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The Forge build keeps a TOML file (config/fallingleaves-client.toml), the Fabric build a JSON file
+// (config/fallingleaves2.json); the six options both have meet by name. disableWind (Forge) and windEnabled (Fabric)
+// are opposites, so they aren't mapped (a map can't invert a switch). Dimension and leaf lists aren't shared.
+// Samples: samples/1.21.11-fabric-fallingleaves-2.0.3
+{
+  format: 1,
+  mod: "fallingleaves",
+  versions: ">=2 <3",
+  file: "config/fallingleaves2.json",
+  type: "json",
+  hub: false,
+  title: "Falling Leaves",
+  options: [
+    { key: "leafSize", type: "int" },
+    { key: "leafLifespan", type: "int" },
+    { key: "leafSpawnRate", type: "int" },
+    { key: "coniferLeafSpawnRate", type: "int" },
+    { key: "dropFromPlayerPlacedBlocks", type: "bool" },
+    { key: "minimumFreeSpaceBelow", type: "int" },
+  ],
+}

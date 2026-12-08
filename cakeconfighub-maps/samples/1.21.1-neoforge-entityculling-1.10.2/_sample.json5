@@ -1,0 +1,8 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.21.1",
+  loader: "neoforge",
+  mod: "entityculling",
+  version: "1.10.2",
+  source: "Written by the mod itself in the maintainer's own 1.21.1 NeoForge instance (1.21.1 neoforge); copied read-only, comments, lists and per-instance values stripped.",
+}

@@ -1,0 +1,7 @@
+leafSize = 4
+leafLifespan = 200
+leafSpawnRate = 10
+coniferLeafSpawnRate = 2
+dropFromPlayerPlacedBlocks = true
+minimumFreeSpaceBelow = 1
+disableWind = false

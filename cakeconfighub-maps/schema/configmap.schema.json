@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/HarrytheCake/CakeConfighub-Maps/main/schema/configmap.schema.json",
+  "title": "CakeConfighub config map (community repo rules)",
+  "description": "A CakeConfighub config map (format 1) as this repo accepts it. Stricter than CakeConfighub itself: no free text options, files only under config/, explicit hub. tools/validator checks everything here and more (denied keys, samples, device-only rules). CC0-1.0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "mod", "versions", "file", "type", "hub"],
+  "oneOf": [
+    { "required": ["options"], "not": { "required": ["sections"] } },
+    { "required": ["sections"], "not": { "required": ["options"] } }
+  ],
+  "properties": {
+    "format": { "const": 1, "description": "Map format version. Always 1." },
+    "mod": {
+      "description": "The mod id (from fabric.mod.json / mods.toml / neoforge.mods.toml), or a list when forks share one file (any of them being loaded applies the map).",
+      "oneOf": [
+        { "$ref": "#/definitions/modId" },
+        { "type": "array", "items": { "$ref": "#/definitions/modId" }, "minItems": 1, "uniqueItems": true }
+      ]
+    },
+    "versions": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Mod versions this map fits: \"*\", or space-separated bounds like \">=1.5 <1.6\". +build is ignored; -x marks a pre-release.",
+      "pattern": "^(\\*|(\\s*(>=|<=|>|<|=)?\\s*[0-9][0-9A-Za-z.+_-]*)+\\s*)$"
+    },
+    "file": {
+      "type": "string",
+      "description": "The config file, relative to the game folder. Only files under config/ with a plain config extension; never options.txt, servers.dat, saves/, resourcepacks/, mods/, .jar/.dat/.nbt.",
+      "pattern": "^config/([A-Za-z0-9_.+-]+/)*[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\\.(json|json5|toml|properties|cfg|ini|txt|conf)$",
+      "not": { "pattern": "(^|/)\\.\\.(/|$)" }
+    },
+    "type": {
+      "enum": ["json", "json5", "toml", "options", "properties", "ini"],
+      "description": "File format. options = key:value lines (options.txt style), properties = key=value lines, ini = [section] key=value (keys are section.key)."
+    },
+    "reload": { "enum": ["auto", "restart"], "description": "auto (default): the mod rereads the file. restart: changes need a game restart." },
+    "hub": { "type": "boolean", "description": "Required in this repo. false = a share map (only shared settings use it). true = also listed on the hub page: the maintainer decides." },
+    "title": { "type": "string", "maxLength": 64, "description": "Mod name shown to players." },
+    "share": { "type": "boolean", "description": "false = nothing in this map is shared." },
+    "shareAs": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]{1,64}$",
+      "description": "Namespace of the setting ids (default: the map id). Use it when this map has another id than the maps it must meet."
+    },
+    "group": { "enum": ["vanilla", "mods"] },
+    "device": { "type": "boolean", "description": "true = every option is device-only by default (video/performance/hardware). An option can say device: false." },
+    "keyAliases": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$" }
+    },
+    "options": { "$ref": "#/definitions/options" },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["options"],
+        "properties": {
+          "title": { "type": "string", "maxLength": 64 },
+          "options": { "$ref": "#/definitions/options" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "modId": { "type": "string", "pattern": "^[a-z0-9_.-]{1,64}$" },
+    "word": {
+      "description": "A short plain value: letters, digits, _ . + - (at most 64).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.+-]{1,64}$"
+    },
+    "scalar": {
+      "oneOf": [ { "$ref": "#/definitions/word" }, { "type": "number" }, { "type": "boolean" } ]
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/option" }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "type"],
+      "properties": {
+        "key": {
+          "description": "The key in the file. Dots go into tables (json/toml); a list of parts keeps dots inside one part. ini: section.key.",
+          "oneOf": [
+            { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$" },
+            { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$" } }
+          ]
+        },
+        "type": {
+          "description": "Free text (string/text) is not allowed in this repo: use enum with values.",
+          "enum": ["bool", "boolean", "int", "integer", "float", "number", "double", "enum", "colour", "color"]
+        },
+        "label": { "type": "string", "maxLength": 80 },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "default": {
+          "description": "Value used when the file lacks the key. A colour can be \"#RRGGBB\" / \"#AARRGGBB\".",
+          "oneOf": [ { "$ref": "#/definitions/scalar" }, { "type": "string", "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$" } ]
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/definitions/scalar" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["value"],
+                "properties": { "value": { "$ref": "#/definitions/scalar" }, "label": { "type": "string", "maxLength": 80 } }
+              }
+            ]
+          }
+        },
+        "colourAs": { "enum": ["int", "string"], "description": "string (default) = \"#RRGGBB\" (\"#AARRGGBB\" with alpha), int = a packed number." },
+        "colorAs": { "enum": ["int", "string"] },
+        "alpha": { "type": "boolean" },
+        "shareId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+          "description": "The setting id's name part when it differs from key (so this option meets another map's option)."
+        },
+        "share": { "type": "boolean", "description": "false = never shared (instance state, debug)." },
+        "device": { "type": "boolean", "description": "true = device-only: stays on each PC (video/performance/hardware)." },
+        "scale": { "type": "number", "not": { "const": 0 }, "description": "shared = file value x scale + offset (numbers only)." },
+        "offset": { "type": "number" },
+        "rename": {
+          "type": "object",
+          "description": "{ \"<value in this file>\": \"<shared value>\" } for enums whose names changed between versions.",
+          "additionalProperties": { "$ref": "#/definitions/word" }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "enum" } } }, "then": { "required": ["values"] } }
+      ]
+    }
+  }
+}

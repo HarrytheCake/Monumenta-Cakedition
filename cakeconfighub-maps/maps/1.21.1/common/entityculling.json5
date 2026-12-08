@@ -1,0 +1,27 @@
+// Entity Culling (config/entityculling.json, the same file on every loader). 1.10-1.11 (1.21.1).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Device-only (map-level): culling distances and switches follow the PC. renderNametagsThroughWalls and disableF3 are
+// preferences. The white lists (entity/block entity ids) and debugMode aren't shared.
+// Samples: samples/1.21.1-neoforge-entityculling-1.10.2
+{
+  format: 1,
+  mod: "entityculling",
+  versions: ">=1.10 <1.12",
+  file: "config/entityculling.json",
+  type: "json",
+  hub: false,
+  title: "Entity Culling",
+  device: true,
+  options: [
+    { key: "renderNametagsThroughWalls", type: "bool", device: false },
+    { key: "disableF3", type: "bool", device: false },
+    { key: "tracingDistance", type: "int" },
+    { key: "sleepDelay", type: "int" },
+    { key: "hitboxLimit", type: "int" },
+    { key: "captureRate", type: "int" },
+    { key: "tickCulling", type: "bool" },
+    { key: "skipEntityCulling", type: "bool" },
+    { key: "skipBlockEntityCulling", type: "bool" },
+    { key: "blockEntityFrustumCulling", type: "bool" },
+  ],
+}

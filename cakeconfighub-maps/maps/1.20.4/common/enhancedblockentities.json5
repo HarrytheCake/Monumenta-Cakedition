@@ -1,0 +1,34 @@
+// Enhanced Block Entities (config/enhanced_bes.properties). 0.10 (1.20.4).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Device-only (map-level): which block entities get the faster models is a speed choice. christmas_chests is a preference.
+// Samples: samples/1.20.4-fabric-enhancedblockentities-0.10.1
+{
+  format: 1,
+  mod: "enhancedblockentities",
+  versions: ">=0.10 <0.11",
+  file: "config/enhanced_bes.properties",
+  type: "properties",
+  hub: false,
+  title: "Enhanced Block Entities",
+  device: true,
+  options: [
+    { key: "render_enhanced_chests", type: "bool" },
+    { key: "render_enhanced_signs", type: "bool" },
+    { key: "render_enhanced_bells", type: "bool" },
+    { key: "render_enhanced_beds", type: "bool" },
+    { key: "render_enhanced_shulker_boxes", type: "bool" },
+    { key: "render_enhanced_decorated_pots", type: "bool" },
+    { key: "chest_ao", type: "bool" },
+    { key: "sign_ao", type: "bool" },
+    { key: "bell_ao", type: "bool" },
+    { key: "bed_ao", type: "bool" },
+    { key: "shulker_box_ao", type: "bool" },
+    { key: "decorated_pot_ao", type: "bool" },
+    { key: "experimental_chests", type: "bool" },
+    { key: "experimental_signs", type: "bool" },
+    { key: "experimental_beds", type: "bool" },
+    { key: "sign_text_rendering", type: "enum", values: ["all", "most", "some", "few", "smart"] },
+    { key: "christmas_chests", type: "enum", values: ["allowed", "forced", "disabled"], device: false },
+    { key: "force_resource_pack_compat", type: "bool" },
+  ],
+}

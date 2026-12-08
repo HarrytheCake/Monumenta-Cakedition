@@ -1,0 +1,125 @@
+_version = 2
+[client]
+	optionsButton = true
+		[client.advanced.lodBuilding]
+			worldCompression = "VISUALLY_EQUAL"
+			pullLightingForPregeneratedChunks = false
+			dataCompression = "LZMA2"
+			minTimeBetweenChunkUpdatesInSeconds = 1
+			disableUnchangedChunkCheck = false
+		[client.advanced.autoUpdater]
+			updateBranch = "AUTO"
+			enableAutoUpdater = true
+			enableSilentUpdates = false
+		[client.advanced.multiThreading]
+			numberOfLodBuilderThreads = 3
+			enableLodBuilderThreadLimiting = true
+			runTimeRatioForWorldGenerationThreads = "0.5"
+			runTimeRatioForLodBuilderThreads = "0.25"
+			runTimeRatioForFileHandlerThreads = "0.5"
+			runTimeRatioForUpdatePropagatorThreads = "0.25"
+			numberOfFileHandlerThreads = 3
+			numberOfUpdatePropagatorThreads = 3
+			numberOfWorldGenerationThreads = 3
+		[client.advanced.logging]
+			logRendererGLEvent = "LOG_ERROR_TO_CHAT_AND_INFO_TO_FILE"
+			logWorldGenPerformance = "LOG_ERROR_TO_CHAT_AND_INFO_TO_FILE"
+			logFileSubDimEvent = "LOG_ERROR_TO_CHAT_AND_INFO_TO_FILE"
+			showLowMemoryWarningOnStartup = true
+			showReplayWarningOnStartup = true
+			logFileReadWriteEvent = "LOG_ERROR_TO_CHAT_AND_INFO_TO_FILE"
+			logNetworkEvent = "LOG_ERROR_TO_CHAT_AND_INFO_TO_FILE"
+			showModCompatibilityWarningsOnStartup = true
+			logRendererBufferEvent = "LOG_ERROR_TO_CHAT_AND_INFO_TO_FILE"
+			logLodBuilderEvent = "LOG_ERROR_TO_CHAT_AND_INFO_TO_FILE"
+			logWorldGenEvent = "LOG_ERROR_TO_CHAT_AND_INFO_TO_FILE"
+			logWorldGenLoadEvent = "LOG_ERROR_TO_CHAT_AND_INFO_TO_FILE"
+		[client.advanced.debugging]
+			lodOnlyMode = false
+			enableWhiteWorld = false
+			rendererMode = "DEFAULT"
+			renderWireframe = false
+			enableDebugKeybindings = false
+			showOverlappingQuadErrors = false
+			debugRendering = "OFF"
+			logBufferGarbageCollection = false
+			[client.advanced.debugging.debugWireframe]
+				showRenderSectionStatus = false
+				showFullDataUpdateStatus = false
+				showWorldGenQueue = false
+				showQuadTreeRenderStatus = false
+				enableRendering = false
+			[client.advanced.debugging.openGl]
+				overrideVanillaGLLogger = false
+				glProfileMode = "CORE"
+				glErrorHandlingMode = "IGNORE"
+				enableGlForwardCompatibilityMode = true
+				glContextMajorVersion = 0
+				enableGlDebugContext = false
+				glContextMinorVersion = 0
+			[client.advanced.graphics.ssao]
+				sampleCount = 6
+				strength = "0.2"
+				blurRadius = 2
+				bias = "0.02"
+				minLight = "0.25"
+				radius = "4.0"
+				enabled = true
+			[client.advanced.graphics.advancedGraphics]
+				disableBeaconDistanceCulling = false
+				lodBias = "0.0"
+				grassSideRendering = "FADE_TO_DIRT"
+				overdrawPrevention = "0.4"
+				brightnessMultiplier = "1.0"
+				enableCaveCulling = true
+				disableShadowPassFrustumCulling = false
+				caveCullingHeight = 60
+				lodShading = "AUTO"
+				saturationMultiplier = "1.0"
+				earthCurveRatio = 0
+				disableFrustumCulling = false
+			[client.advanced.graphics.genericRendering]
+				enableCloudRendering = true
+				enableBeaconRendering = true
+				enableRendering = true
+			[client.advanced.graphics.quality]
+				maxHorizontalResolution = "BLOCK"
+				lodChunkRenderDistanceRadius = 128
+				tintWithAvoidedBlocks = true
+				horizontalQuality = "MEDIUM"
+				transparency = "COMPLETE"
+				verticalQuality = "MEDIUM"
+				blocksToIgnore = "NON_COLLIDING"
+			[client.advanced.graphics.fog]
+				drawMode = "FOG_ENABLED"
+				colorMode = "USE_WORLD_FOG_COLOR"
+				disableVanillaFog = true
+				[client.advanced.graphics.fog.advancedFog]
+					farFogMax = "1.0"
+					farFogStart = "0.4"
+					farFogMin = "0.0"
+					farFogFalloff = "EXPONENTIAL_SQUARED"
+					farFogDensity = "2.5"
+					farFogEnd = "1.0"
+					[client.advanced.graphics.fog.advancedFog.heightFog]
+						heightFogMin = "0.0"
+						heightFogMode = "ABOVE_AND_BELOW_CAMERA"
+						heightFogBaseHeight = "70.0"
+						heightFogMax = "1.0"
+						heightFogFalloff = "EXPONENTIAL_SQUARED"
+						heightFogDensity = "2.5"
+						heightFogMixMode = "BASIC"
+						heightFogStart = "0.0"
+						heightFogEnd = "1.0"
+			[client.advanced.graphics.noiseTextureSettings]
+				noiseDropoff = 1024
+				noiseSteps = 4
+				noiseEnabled = true
+				noiseIntensity = "5.0"
+		[client.advanced.worldGenerator]
+			distantGeneratorMode = "FEATURES"
+			worldGenerationTimeoutLengthInSeconds = 180
+			enableDistantGeneration = true
+		[client.advanced.multiplayer]
+			multiverseSimilarityRequiredPercent = "0.0"
+			serverFolderNameMode = "NAME_ONLY"

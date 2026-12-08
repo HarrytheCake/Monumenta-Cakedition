@@ -1,0 +1,98 @@
+// Rules the validator enforces on top of CakeConfighub's own map parser. CC0-1.0.
+// Changing this file needs the same human review as a map (see CONTRIBUTING.md).
+{
+  // Minecraft versions and loaders CakeConfighub targets: maps/<mc>/<part>/ and samples must be one of these.
+  targets: {
+    "1.20.1": ["fabric", "forge"],
+    "1.20.4": ["fabric", "neoforge"],
+    "1.21.1": ["fabric", "neoforge"],
+    "1.21.11": ["fabric"],
+    "26.1.2": ["fabric", "neoforge"],
+  },
+
+  // Words in an option key (or shareId) that mean the value can hold a URL, a command, a file path, a server address,
+  // a player name or UUID, a chat-link prompt, a resource/shader pack name or a device name. Such keys are never
+  // mapped. Regex fragments, matched case-insensitively anywhere in the key.
+  deniedKeyWords: [
+    "url", "uri(?![a-z])", "(?<![a-z])link", "web_?hook",
+    "command", "(?<![a-z])cmd", "teleport.*format", "tp_?command", "chat_?prompt", "prompt_?text",
+    "path", "dir(ectory)?(?![a-z])", "folder", "(?<![a-z])file", "destination",
+    "server", "address", "host", "(?<![a-z])ip(?![a-z])", "(?<![a-z])port(?![a-z])", "proxy",
+    "uuid", "username", "player_?name", "name_?alias", "nickname", "account", "token", "password", "secret",
+    "resource_?packs?", "shader_?packs?", "texture_?packs?",
+    "microphone$", "speaker$", "audio_?device", "(?<![a-z])device_?name",
+    "reload_?text", "custom_?text(?!ure)", "message_?text(?!ure)",
+  ],
+
+  // Plain switches or numbers whose key happens to contain one of the words above (id, why).
+  allowedKeys: [
+    { id: "citresewn:broken_paths", why: "a bool: whether CIT Resewn accepts resource packs with broken paths; holds no path" },
+    { id: "xaerominimap:waypoint_teleport_cross_dimension", why: "a bool: allow cross-dimension teleport from the waypoint menu" },
+    { id: "xaerominimap:waypoint_partial_y_teleport", why: "a bool (old key partialYTeleportation); holds no command" },
+    { id: "xaeroworldmap:partial_y_teleport", why: "a bool; holds no command" },
+    { id: "xaeroworldmap:map_teleport_allowed", why: "a bool; holds no command" },
+    { id: "nochatreports:showServerSafety", why: "a bool: show the server safety status icon; holds no address" },
+    { id: "nochatreports:demandOnServer", why: "a bool; holds no address" },
+    { id: "voicechat:run_local_server", why: "a bool: host voice chat in single-player; holds no address" },
+    { id: "distanthorizons:client.showDhOptionsButtonInMinecraftUi", why: "a bool (old key optionsButton): show DH's button in the video settings" },
+    { id: "modmenu:hide_mod_links", why: "a bool: hide the links row in Mod Menu's mod list; holds no link" },
+    { id: "immediatelyfast:experimental_disable_resource_pack_conflict_handling", why: "a bool; holds no pack name" },
+    { id: "enhancedblockentities:force_resource_pack_compat", why: "a bool: keep vanilla models when a resource pack changes them; holds no pack name" },
+    { id: "entity_texture_features:optifine_preventBaseTextureInOptifineDirectory", why: "a bool about how OptiFine-format packs are read; holds no path" },
+  ],
+
+  // Setting ids that must be device-only (they follow the PC's hardware), as globs.
+  deviceOnly: [
+    "sodium:*", "iris:maxShadowRenderDistance",
+    "immediatelyfast:font_atlas_resizing", "immediatelyfast:map_atlas_generation", "immediatelyfast:hud_batching",
+    "immediatelyfast:fast_*", "immediatelyfast:experimental_*", "immediatelyfast:enhanced_batching", "immediatelyfast:skip_*",
+    "immediatelyfast:avoid_*", "entityculling:tracingDistance", "entityculling:sleepDelay", "entityculling:hitboxLimit",
+    "entityculling:captureRate", "entityculling:tickCulling", "entityculling:skip*", "entityculling:blockEntityFrustumCulling",
+    "moreculling:*", "distanthorizons:client.advanced.graphics.*", "lambdynlights:*", "enhancedblockentities:render_enhanced_*",
+    "enhancedblockentities:*_ao", "enhancedblockentities:experimental_*", "enhancedblockentities:sign_text_rendering",
+    "entity_model_features:animationLODDistance", "entity_model_features:retainDetail*", "entity_model_features:modelUpdateFrequency",
+    "entity_texture_features:textureUpdateFrequency_V2", "entity_texture_features:advanced_IncreaseCacheSizeModifier",
+    "sound_physics_remastered:environment_evaluation_ray_*", "sound_physics_remastered:max_occlusion_rays",
+    "sound_physics_remastered:sound_update_interval", "sound_physics_remastered:max_sound_processing_distance",
+    "skinlayers3d:renderDistanceLOD", "skinlayers3d:fastRender",
+    "xaeroworldmap:map_writing_distance", "voicechat:output_buffer_size", "voicechat:audio_packet_threshold",
+    "voicechat:java_microphone_implementation", "voicechat:use_natives", "voicechat:microphone_gain",
+    "voicechat:voice_activation_threshold", "voicechat:denoiser", "voicechat:automatic_gain_control",
+  ],
+
+  // Preferences that must stay shared on every PC (not device-only), as globs.
+  notDeviceOnly: [
+    "iris:disableUpdateMessage", "modmenu:*", "nochatreports:*", "notenoughanimations:*", "chat_heads:*", "capes:*",
+    "immediatelyfast:dont_add_info_into_debug_hud", "entityculling:renderNametagsThroughWalls", "entityculling:disableF3",
+    "distanthorizons:client.showDhOptionsButtonInMinecraftUi", "distanthorizons:client.advanced.autoUpdater.*",
+    "xaerominimap:display_minimap", "xaerominimap:minimap_size", "xaerominimap:minimap_shape", "xaerominimap:minimap_north_locked",
+  ],
+
+  // Setting ids that are never shared: per-instance state, debug switches, things that mean nothing elsewhere.
+  neverShared: [
+    "iris:enableShaders", "iris:shaderPack", "mousetweaks:Debug", "jade:general.debug",
+    "*:debug*", "*:configVersion", "*:config_version", "*:version", "*:_version", "*:format_version",
+    "voicechat:onboarding_finished", "voicechat:muted", "voicechat:disabled", "voicechat:microphone", "voicechat:speaker",
+    "voicechat:recording_destination", "xaerominimap:profile_name", "xaeroworldmap:profile_name", "xaerominimap:ignoreUpdate",
+    "xaeroworldmap:ignoreUpdate", "xaerominimap:differentiateByServerAddress", "xaeroworldmap:differentiateByServerAddress",
+    "xaerominimap:allowInternetAccess", "xaeroworldmap:allowInternetAccess", "rrls:reloadText",
+    "distanthorizons:serverKey", "distanthorizons:serverId", "distanthorizons:levelKeyPrefix",
+  ],
+
+  // Setting ids only one mod version has (so they meet no other sample). Checked by hand when this list changes.
+  singleIds: [
+    { id: "capes:enableWynntils", why: "Capes 1.5 on 1.20.4 only; later builds dropped the Wynntils service" },
+    { id: "citresewn:enabled", why: "the only CIT Resewn 1.1 sample (1.20.4); the 1.20.1 sample's file holds broken_paths only" },
+    { id: "citresewn:mute_errors", why: "as citresewn:enabled" },
+    { id: "citresewn:mute_warns", why: "as citresewn:enabled" },
+    { id: "citresewn:cache_ms", why: "as citresewn:enabled" },
+    { id: "continuity:use_manual_culling", why: "early Continuity 3.0 builds only (1.20.1)" },
+    { id: "immediatelyfast:enhanced_batching", why: "new in ImmediatelyFast 1.14 (1.21.11); replaces hud_batching with a different meaning" },
+    { id: "immediatelyfast:skip_text_translucency_sorting", why: "new in ImmediatelyFast 1.14 (1.21.11)" },
+    { id: "immediatelyfast:avoid_redundant_framebuffer_switching", why: "new in ImmediatelyFast 1.14 (1.21.11)" },
+    { id: "lambdynlights:light_sources.beam", why: "new in LambDynamicLights 4.8 (1.21.1)" },
+    { id: "lambdynlights:light_sources.glowing_effect", why: "new in LambDynamicLights 4.8 (1.21.1)" },
+    { id: "lambdynlights:light_sources.guardian_laser", why: "new in LambDynamicLights 4.8 (1.21.1)" },
+    { id: "moreculling:paintingCulling", why: "new in More Culling 1.6 (1.21.11)" },
+  ],
+}

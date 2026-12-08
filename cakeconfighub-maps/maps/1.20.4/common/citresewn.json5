@@ -1,0 +1,20 @@
+// CIT Resewn (config/citresewn.json, 1.1 on 1.20.4).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// cache_ms is device-only. broken_paths is a switch (accept packs with broken paths), it holds no path.
+// Samples: samples/1.20.4-fabric-citresewn-1.1.4
+{
+  format: 1,
+  mod: "citresewn",
+  versions: ">=1.1 <1.2",
+  file: "config/citresewn.json",
+  type: "json",
+  hub: false,
+  title: "CIT Resewn",
+  options: [
+    { key: "enabled", type: "bool" },
+    { key: "mute_errors", type: "bool" },
+    { key: "mute_warns", type: "bool" },
+    { key: "cache_ms", type: "int", device: true },
+    { key: "broken_paths", type: "bool" },
+  ],
+}
