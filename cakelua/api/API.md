@@ -623,6 +623,77 @@ Sets the background colour.
 
 - `colour` (integer\|string)
 
+## `riscv`
+
+RISC-V computers run in Java: RV32IM (integer instructions plus multiply/divide), little-endian, one flat memory from address 0, no operating system. ecall and ebreak stop run() and hand control back to the script, which plays the operating system (read the registers, answer, run again). Pure computation: no permission, nothing reaches the game. At most 16 machines and 16 MiB of their memory per script pack (counted from the pack's start).
+
+- `riscv.maxMemory` (integer): The most memory (bytes) a script pack's machines may have together.
+
+### `riscv.new(memory)` → `cakelua.RiscvMachine`
+
+A new machine with all registers, pc and memory 0.
+
+- `memory` (integer?): Memory in bytes, a multiple of 4 (1 MiB).
+
+## `cakelua.RiscvMachine`
+
+One RISC-V machine. Every function works with : and with . Registers and pc are read as 0 … 2^32-1 and may be set from a negative number too (two's complement).
+
+### `handle:run(steps, millis)` → `string`, `integer`, `string?`
+
+Runs until it has done that many instructions, an ecall or ebreak (pc then points after it), a fault (pc stays on the faulting instruction), or its time is up: at most `millis` (default and most 20), and always ending 5 ms before this call's time limit so the script can wait(). Call it once per tick (with a wait) for long programs.
+
+- `steps` (number): The most instructions to run.
+- `millis` (number?): The most milliseconds (20).
+
+### `handle:getReg(index)` → `integer`
+
+A register (0-31; x0 is always 0).
+
+- `index` (integer)
+
+### `handle:setReg(index, value)`
+
+Sets a register (setting x0 does nothing).
+
+- `index` (integer)
+- `value` (integer)
+
+### `handle:getPc()` → `integer`
+
+The program counter.
+
+### `handle:setPc(pc)`
+
+Sets the program counter.
+
+- `pc` (integer)
+
+### `handle:write(address, bytes)`
+
+Copies the bytes of a string into memory.
+
+- `address` (integer)
+- `bytes` (string)
+
+### `handle:writeWords(address, words)`
+
+Writes 32-bit words (little-endian), e.g. a program's instructions.
+
+- `address` (integer)
+- `words` (integer[])
+
+### `handle:read(address, length)` → `string`
+
+Memory as a string of bytes (at most 1 MiB at a time).
+
+- `address` (integer)
+- `length` (integer)
+
+### `handle:memorySize()` → `integer`
+
+The machine's memory in bytes.
+
 ## `client.sound`
 
 Sounds only this player hears.

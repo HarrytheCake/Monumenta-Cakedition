@@ -137,6 +137,14 @@ public final class ScriptPack {
 		return id;
 	}
 
+	/**
+	 * Nanoseconds left of the call running now (0 outside a call), for library code that works in Java without Lua
+	 * instructions (the RISC-V CPU), so it can hand control back before the call's time limit stops the pack.
+	 */
+	public long nanosLeftInCall() {
+		return inCall ? Math.max(0, deadline - clock.nanoTime()) : 0;
+	}
+
 	public Status status() {
 		return status;
 	}

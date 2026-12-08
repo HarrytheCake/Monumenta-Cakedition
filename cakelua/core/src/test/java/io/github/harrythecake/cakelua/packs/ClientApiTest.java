@@ -171,6 +171,37 @@ class ClientApiTest {
 	}
 
 	@Test
+	void riscvMachinesRunInJava() throws IOException {
+		pack("p", "", "", "");
+		load("p");
+		value("p", "m = riscv.new(4096) m:writeWords(0, { 0x93, 0x113, 0x1001b7, 0x10000313, 0x110133, 0x5514213, 0x321293, 0x532023, 0x32383, 0x13e433, 0x108093, 0xfe30c2e3, 0x100073 })");
+		assertEquals("steps 8004", value("p", "local stop, n = m:run(8004) return stop .. ' ' .. n"));
+		assertEquals("1000", value("p", "return m:getReg(1)"));
+		assertEquals("16", value("p", "return m:getPc()"), "back at the loop's start (instruction 4)");
+
+		value("p", "e = riscv.new(64) e.writeWords(0, { 0x73 })");
+		assertEquals("ecall 1 4", value("p", "local stop, n = e:run(10) return stop .. ' ' .. n .. ' ' .. e:getPc()"));
+		value("p", "f = riscv.new(64) f:writeWords(0, { 0xFFFFFFFF })");
+		assertTrue(String.valueOf(value("p", "local stop, n, why = f:run(10) return stop .. ' ' .. n .. ' ' .. why")).startsWith("fault 0 unknown instruction"));
+
+		assertEquals("4294967295 0", value("p", "e:setReg(5, -1) e:setReg(0, 5) return e:getReg(5) .. ' ' .. e:getReg(0)"));
+		assertEquals("hi", value("p", "e:write(10, 'hi') return e:read(10, 2)"));
+		assertTrue(error("p", "e:write(63, 'hi')").contains("don't fit"));
+		assertTrue(error("p", "e:read(60, 8)").contains("outside memory"));
+		assertTrue(error("p", "riscv.new(6)").contains("multiple of 4"));
+		assertTrue(error("p", "e:setReg(32, 1)").contains("0-31"));
+		assertTrue(error("p", "e:setPc(1.5)").contains("32-bit whole number"));
+
+		// caps per pack: 16 MiB of memory, 16 machines
+		assertTrue(error("p", "riscv.new(riscv.maxMemory)").contains("16 MiB"), "4096 + 64 + 64 bytes are already used");
+		assertTrue(error("p", "for i = 1, 20 do riscv.new(4) end").contains("at most 16 machines"));
+
+		String documented = io.github.harrythecake.cakelua.api.ApiDocs.LIBS.stream().filter(l -> l.className().equals("cakelua.RiscvMachine"))
+				.flatMap(l -> l.fns().stream()).map(f -> f.name()).sorted().collect(java.util.stream.Collectors.joining(","));
+		assertEquals(documented, value("p", "local n = {} for k in pairs(e) do n[#n + 1] = k end table.sort(n) return table.concat(n, ',')"));
+	}
+
+	@Test
 	void jsonTextAndVec() throws IOException {
 		pack("p", "", "", "");
 		load("p");

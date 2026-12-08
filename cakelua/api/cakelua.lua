@@ -524,6 +524,66 @@ function cakelua_Terminal.setBackgroundColor(color) end
 ---@param colour integer|string
 function cakelua_Terminal.setBackgroundColour(colour) end
 
+--- RISC-V computers run in Java: RV32IM (integer instructions plus multiply/divide), little-endian, one flat memory from address 0, no operating system. ecall and ebreak stop run() and hand control back to the script, which plays the operating system (read the registers, answer, run again). Pure computation: no permission, nothing reaches the game. At most 16 machines and 16 MiB of their memory per script pack (counted from the pack's start).
+---@class cakelua.riscv
+---@field maxMemory integer The most memory (bytes) a script pack's machines may have together.
+riscv = {}
+
+--- A new machine with all registers, pc and memory 0.
+---@param memory integer? Memory in bytes, a multiple of 4 (1 MiB).
+---@return cakelua.RiscvMachine machine
+function riscv.new(memory) end
+
+--- One RISC-V machine. Every function works with : and with . Registers and pc are read as 0 … 2^32-1 and may be set from a negative number too (two's complement).
+---@class cakelua.RiscvMachine
+local cakelua_RiscvMachine = {}
+
+--- Runs until it has done that many instructions, an ecall or ebreak (pc then points after it), a fault (pc stays on the faulting instruction), or its time is up: at most `millis` (default and most 20), and always ending 5 ms before this call's time limit so the script can wait(). Call it once per tick (with a wait) for long programs.
+---@param steps number The most instructions to run.
+---@param millis number? The most milliseconds (20).
+---@return string stop
+---@return integer done
+---@return string? fault
+function cakelua_RiscvMachine.run(steps, millis) end
+
+--- A register (0-31; x0 is always 0).
+---@param index integer
+---@return integer value
+function cakelua_RiscvMachine.getReg(index) end
+
+--- Sets a register (setting x0 does nothing).
+---@param index integer
+---@param value integer
+function cakelua_RiscvMachine.setReg(index, value) end
+
+--- The program counter.
+---@return integer pc
+function cakelua_RiscvMachine.getPc() end
+
+--- Sets the program counter.
+---@param pc integer
+function cakelua_RiscvMachine.setPc(pc) end
+
+--- Copies the bytes of a string into memory.
+---@param address integer
+---@param bytes string
+function cakelua_RiscvMachine.write(address, bytes) end
+
+--- Writes 32-bit words (little-endian), e.g. a program's instructions.
+---@param address integer
+---@param words integer[]
+function cakelua_RiscvMachine.writeWords(address, words) end
+
+--- Memory as a string of bytes (at most 1 MiB at a time).
+---@param address integer
+---@param length integer
+---@return string bytes
+function cakelua_RiscvMachine.read(address, length) end
+
+--- The machine's memory in bytes.
+---@return integer bytes
+function cakelua_RiscvMachine.memorySize() end
+
 --- Sounds only this player hears.
 ---@class cakelua.client.sound
 client.sound = {}

@@ -335,6 +335,8 @@ final class ClientSelfTest {
 				check(run(mc, CommandHelp.ROOT + " run terminal") == 1 && mc.screen instanceof LuaScreen ls && ls.model().pack.equals("terminal"),
 						"/cakelua run terminal still opens it: " + name(mc));
 				io.github.harrythecake.cakelua.client.CakeLuaCommand.serverCommands(java.util.Set.of());
+				String rv = lua(pack(m, "st-client"), "(function() local c = riscv.new(64) c:writeWords(0, { 0x02A00093, 0x73 }) local stop, n = c:run(10) return stop .. ' ' .. n .. ' ' .. c:getReg(1) end)()");
+				check("ecall 2 42".equals(rv), "a riscv machine runs in the game (addi x1, x0, 42; ecall): " + rv);
 			}
 			case 246 -> {
 				if (mc.screen != null) mc.setScreen(null);

@@ -278,7 +278,8 @@ public final class PackManager implements AutoCloseable {
 				.failureListener(this::onFailure)
 				.install(new PackLibraries(this))
 				.install(new HelperLibraries(this))
-				.install(new ClientLibraries(this));
+				.install(new ClientLibraries(this))
+				.install(new RiscvLibrary());
 		engineOptions.accept(b);
 		engine = b.build();
 		startNanos = engine.clock().nanoTime();

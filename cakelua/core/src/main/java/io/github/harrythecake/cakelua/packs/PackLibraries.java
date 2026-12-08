@@ -40,6 +40,7 @@ public final class PackLibraries implements LibraryInstaller {
 		List<String> all = new java.util.ArrayList<>(GLOBALS);
 		all.addAll(HelperLibraries.GLOBALS);
 		all.addAll(ClientLibraries.GLOBALS);
+		all.addAll(RiscvLibrary.GLOBALS);
 		return all;
 	}
 
