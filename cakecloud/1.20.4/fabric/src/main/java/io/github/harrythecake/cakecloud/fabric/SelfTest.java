@@ -120,6 +120,11 @@ final class SelfTest {
 	}
 
 	private static void build() {
+		if (System.getProperty(CakePaths.PROP_CLOUD, "").isBlank() || System.getProperty(CakePaths.PROP_SHARED, "").isBlank()) {
+			// CakeCloud's own files would otherwise go to the real %APPDATA%/.cake/cloud
+			check(false, "the self-test runs only with scratch folders: -D" + CakePaths.PROP_CLOUD + " and -D" + CakePaths.PROP_SHARED);
+			return;
+		}
 		boolean pc = "pcA".equals(MODE) || "pcB".equals(MODE);
 		STEPS.add((mc, t) -> {
 			CommandDispatcher<FabricClientCommandSource> d = ClientCommandManager.getActiveDispatcher();
@@ -137,6 +142,8 @@ final class SelfTest {
 			String cake = System.getProperty(CakePaths.PROP_SHARED, "");
 			check(!cake.isBlank() && CakeCloudClient.service().paths().cakeRoot().equals(java.nio.file.Path.of(cake).toAbsolutePath().normalize()),
 					"the Cake folder is the scratch one from -D" + CakePaths.PROP_SHARED);
+			check(CakeCloudClient.service().paths().cloudDir().equals(java.nio.file.Path.of(System.getProperty(CakePaths.PROP_CLOUD)).toAbsolutePath().normalize()),
+					"CakeCloud's own files are in the scratch folder from -D" + CakePaths.PROP_CLOUD);
 			return true;
 		});
 		STEPS.add((mc, t) -> {

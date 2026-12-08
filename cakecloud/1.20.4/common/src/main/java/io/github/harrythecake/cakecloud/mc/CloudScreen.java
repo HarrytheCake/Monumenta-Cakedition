@@ -89,7 +89,7 @@ public final class CloudScreen extends Screen {
 	private void refresh() {
 		config = CakeCloudClient.service().config();
 		CloudService.Message s = CakeCloudClient.service().status();
-		status = Component.translatable(s.key(), s.args().toArray());
+		status = CakeCloudClient.plain(s);
 		boolean free = !CakeCloudClient.busy();
 		saveServer.active = free;
 		pair.active = free;

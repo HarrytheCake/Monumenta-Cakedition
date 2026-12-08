@@ -4,6 +4,7 @@ import io.github.harrythecake.cakecloud.CakeCloud;
 import io.github.harrythecake.cakecloud.CloudService;
 import io.github.harrythecake.cakecloud.confighub.Confighub;
 import io.github.harrythecake.cakecloud.local.CakePaths;
+import io.github.harrythecake.cakecloud.protocol.Api;
 import java.time.Clock;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -36,8 +37,10 @@ public final class CakeCloudClient {
 		if (service == null) {
 			// the Cake folder as CakeConfighub resolves it (its public cakeFolder()); without CakeConfighub, the same rules here
 			java.nio.file.Path cake = Confighub.cakeFolder();
-			service = new CloudService(cake != null ? CakePaths.of(cake) : CakePaths.forGame(Minecraft.getInstance().gameDirectory.toPath()),
-					Clock.systemUTC());
+			CakePaths paths = cake != null ? CakePaths.of(cake) : CakePaths.forGame(Minecraft.getInstance().gameDirectory.toPath());
+			// the token and sync state are per PC: out of a (maybe shared) Cake folder, where they were before 2026-12-08
+			paths.migrateOldCloudFiles();
+			service = new CloudService(paths, Clock.systemUTC());
 			// a sync that changed this PC's profiles: CakeConfighub applies the newer values at its next tick
 			service.onProfilesChanged(() -> Minecraft.getInstance().execute(Confighub::requestPull));
 			CakeCloud.LOG.info("[CakeCloud] Cake folder {}, cloud folder {}, CakeConfighub {}", service.paths().cakeRoot(), service.paths().cloudDir(),
@@ -68,7 +71,7 @@ public final class CakeCloudClient {
 	public static void announce(CloudService.Message m) {
 		Minecraft mc = Minecraft.getInstance();
 		SystemToast.addOrUpdate(mc.getToasts(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.translatable("cakecloud.name"),
-				Component.translatable(m.key(), m.args().toArray()));
+				plain(m));
 		if (mc.player != null) {
 			mc.player.displayClientMessage(text(m), false);
 		}
@@ -113,6 +116,16 @@ public final class CakeCloudClient {
 
 	/** The message as chat text: green when it went well, red when not. */
 	public static Component text(CloudService.Message m) {
-		return Component.translatable(m.key(), m.args().toArray()).withStyle(m.ok() ? ChatFormatting.GREEN : ChatFormatting.RED);
+		return plain(m).withStyle(m.ok() ? ChatFormatting.GREEN : ChatFormatting.RED);
+	}
+
+	/**
+	 * The message without colour. Its arguments (the account label a server sent, the server address, …) go in as
+	 * literal text only, cleaned once more ({@link Api#cleanText}: no {@code §} codes, no control characters, at most
+	 * {@link Api#MAX_SHOWN} characters), so a server can't style, break or flood the line.
+	 */
+	public static net.minecraft.network.chat.MutableComponent plain(CloudService.Message m) {
+		Object[] args = m.args().stream().map(a -> Component.literal(Api.cleanText(a, Api.MAX_SHOWN))).toArray();
+		return Component.translatable(m.key(), args);
 	}
 }

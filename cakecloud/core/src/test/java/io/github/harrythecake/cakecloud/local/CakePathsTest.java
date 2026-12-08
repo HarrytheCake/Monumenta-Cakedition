@@ -52,9 +52,11 @@ class CakePathsTest {
 	}
 
 	@Test
-	void cloudFilesSitInTheCakeFolderUnlessMoved() {
+	void cloudFilesStayInTheDefaultFolderUnlessMoved() {
+		// per-PC files never follow a moved (maybe shared) Cake folder; CloudDirTest has the rest
 		Map<String, String> props = new HashMap<>(Map.of(CakePaths.PROP_SHARED, dir.resolve("cake").toString()));
-		assertEquals(dir.resolve("cake").resolve("cloud").toAbsolutePath().normalize(), paths(null, props, Map.of(), "Windows", "h").cloudDir());
+		Map<String, String> env = Map.of("APPDATA", dir.resolve("roaming").toString());
+		assertEquals(dir.resolve("roaming").resolve(".cake").resolve("cloud").toAbsolutePath().normalize(), paths(null, props, env, "Windows", "h").cloudDir());
 		props.put(CakePaths.PROP_CLOUD, dir.resolve("elsewhere").toString());
 		assertEquals(dir.resolve("elsewhere").toAbsolutePath().normalize(), paths(null, props, Map.of(), "Windows", "h").cloudDir());
 	}

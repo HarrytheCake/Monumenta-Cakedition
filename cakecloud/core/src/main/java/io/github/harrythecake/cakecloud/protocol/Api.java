@@ -39,10 +39,21 @@ public final class Api {
 	public static final String SERVICE = "cakecloud-test";
 	public static final int DEFAULT_PORT = 8253;
 
-	/** Largest request body the server reads (a profile is a few KiB; 256 KiB leaves room). */
+	/** Largest document body (a profile is a few KiB; 256 KiB leaves room). */
 	public static final int MAX_BODY = 256 * 1024;
+	/**
+	 * Largest message either side reads, in bytes: a request the server reads, and an answer the client reads (a
+	 * document body plus room for the fields around it). Anything longer is refused without reading the rest.
+	 */
+	public static final int MAX_MESSAGE = MAX_BODY + 4096;
 	/** Most documents one account may keep. */
 	public static final int MAX_DOCUMENTS = 100;
+	/** Most entries a {@code documents} list answer may hold (an account keeps at most {@link #MAX_DOCUMENTS}). */
+	public static final int MAX_LIST = MAX_DOCUMENTS;
+	/** Longest free-text field (label, time, error code) the client accepts from a server, in characters. */
+	public static final int MAX_FIELD = 1024;
+	/** Longest server-provided text the client shows (account label, …), in characters, after {@link #cleanText}. */
+	public static final int MAX_SHOWN = 64;
 	/** How long a pairing code works. */
 	public static final long CODE_MINUTES = 10;
 
@@ -51,6 +62,9 @@ public final class Api {
 
 	private static final Pattern KIND = Pattern.compile("[a-z0-9_.-]{1,32}");
 	private static final Pattern DEVICE = Pattern.compile("[A-Za-z0-9-]{8,64}");
+	/** A device token as a server may send it: RFC 6750's b64token characters, 16–256 of them (it goes into a header). */
+	private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9._~+/=-]{16,256}");
+	private static final Pattern ACCOUNT = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 	private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 	private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -83,6 +97,51 @@ public final class Api {
 
 	public static boolean validDevice(String device) {
 		return device != null && DEVICE.matcher(device).matches();
+	}
+
+	/** A token the client will keep and send in its {@code Authorization} header. */
+	public static boolean validToken(String token) {
+		return token != null && TOKEN.matcher(token).matches();
+	}
+
+	/** An account id the client will keep (letters, digits, {@code _ -}; 1–64). */
+	public static boolean validAccount(String account) {
+		return account != null && ACCOUNT.matcher(account).matches();
+	}
+
+	/**
+	 * Text from a server (or a file a server's answer was saved in), made safe to show: {@code §} formatting codes
+	 * (the {@code §} and the character after it), control characters, invisible format characters (bidi overrides,
+	 * zero-width ones), line/paragraph separators and lone surrogates removed, then at most {@code max} characters
+	 * (code points), trimmed. Null → "".
+	 */
+	public static String cleanText(String s, int max) {
+		if (s == null) {
+			return "";
+		}
+		StringBuilder sb = new StringBuilder(Math.min(s.length(), max));
+		int kept = 0;
+		for (int i = 0; i < s.length() && kept < max; ) {
+			int cp = s.codePointAt(i);
+			i += Character.charCount(cp);
+			if (cp == 0xA7) {  // §
+				if (i < s.length()) {
+					i += Character.charCount(s.codePointAt(i));
+				}
+				continue;
+			}
+			switch (Character.getType(cp)) {
+				case Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE,
+						Character.PRIVATE_USE, Character.UNASSIGNED -> {
+					continue;
+				}
+				default -> {
+				}
+			}
+			sb.appendCodePoint(cp);
+			kept++;
+		}
+		return sb.toString().strip();
 	}
 
 	/** A new pairing code, {@code XXXX-XXXX} from 32 unambiguous letters and digits (40 bits). */

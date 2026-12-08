@@ -39,5 +39,5 @@ ends up in the jar. Releases (`v<version>` on GitHub) are built that way.
 ## Where things are
 
 - Your profiles stay in CakeConfighub's shared folder (`%APPDATA%/.cake/confighub/`). CakeCloud reads and writes them only through CakeConfighub.
-- CakeCloud keeps this PC's token and its sync state in `%APPDATA%/.cake/cloud/`. The token is per PC; the server stores only a hash of it.
+- CakeCloud keeps this PC's token and its sync state in `%APPDATA%/.cake/cloud/` (macOS `~/Library/Application Support/cake/cloud/`, Linux `~/.local/share/cake/cloud/`), even when you move the Cake folder elsewhere (for example into OneDrive), so the token never travels with a shared folder. The token is per PC; the server stores only a hash of it.
 - The test server keeps its data in `server/run-data/`.

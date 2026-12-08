@@ -15,7 +15,10 @@ public final class Json {
 	private Json() {
 	}
 
-	/** Parses JSON or JSON5 text; throws {@link Json5Exception} on bad input. */
+	/**
+	 * Parses JSON or JSON5 text; throws {@link Json5Exception} on bad input, also on text nested deeper than
+	 * {@link Json5#MAX_DEPTH} (so the recursive helpers here never see deeper values from outside).
+	 */
 	public static Object parse(String text, String file) {
 		return toJava(Json5.parse(text, file));
 	}

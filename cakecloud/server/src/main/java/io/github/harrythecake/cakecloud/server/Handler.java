@@ -50,10 +50,19 @@ final class Handler implements HttpHandler {
 				}
 				send(ex, r.status, m);
 			} catch (Json5Exception e) {
+				// bad JSON, also nested deeper than Json5.MAX_DEPTH
 				send(ex, 400, Map.of("error", "bad_request"));
 			} catch (RuntimeException e) {
 				System.err.println("[cakecloud] " + ex.getRequestMethod() + " " + ex.getRequestURI().getRawPath() + " failed: " + e);
 				send(ex, 500, Map.of("error", "server"));
+			} catch (StackOverflowError | OutOfMemoryError e) {
+				// backstop: answer and close the exchange instead of losing a pool thread with the request left hanging
+				System.err.println("[cakecloud] " + ex.getRequestMethod() + " " + ex.getRequestURI().getRawPath() + " failed: " + e.getClass().getSimpleName());
+				try {
+					send(ex, 500, Map.of("error", "server"));
+				} catch (IOException | RuntimeException | Error ignored) {
+					// the answer may have started already; closing the exchange is what matters
+				}
 			}
 		}
 	}
@@ -264,9 +273,9 @@ final class Handler implements HttpHandler {
 		}
 		byte[] bytes;
 		try (InputStream in = ex.getRequestBody()) {
-			bytes = in.readNBytes(Api.MAX_BODY + 4096 + 1);
+			bytes = in.readNBytes(Api.MAX_MESSAGE + 1);
 		}
-		if (bytes.length > Api.MAX_BODY + 4096) {
+		if (bytes.length > Api.MAX_MESSAGE) {
 			throw new Store.Refused(413, "too_large");
 		}
 		if (bytes.length == 0) {

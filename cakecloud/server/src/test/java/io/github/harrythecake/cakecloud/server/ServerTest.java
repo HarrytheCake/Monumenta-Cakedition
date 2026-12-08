@@ -158,6 +158,21 @@ class ServerTest {
 	}
 
 	@Test
+	void deeplyNestedBodiesAreABadRequestNotAHang() throws Exception {
+		// ~200 KB of '[' used to throw StackOverflowError on a pool thread: no answer, the request hung
+		String deep = "{\"base\":0,\"body\":{\"x\":" + "[".repeat(200_000) + "}}";
+		Answer r = call("POST", "/pair", null, deep);
+		assertEquals(400, r.status());
+		String t = pairNew("A");
+		assertEquals(400, call("PUT", "/documents/confighub.profile/Main", t, deep).status());
+		// the server still answers afterwards (no pool thread lost)
+		for (int i = 0; i < 6; i++) {
+			assertEquals(200, call("GET", "/hello", null, null).status());
+		}
+		assertEquals(404, call("GET", "/documents/confighub.profile/Main", t, null).status(), "nothing was stored");
+	}
+
+	@Test
 	void unpairStopsTheToken() throws Exception {
 		String t = pairNew("A");
 		assertEquals(200, call("GET", "/me", t, null).status());

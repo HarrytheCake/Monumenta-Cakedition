@@ -9,6 +9,12 @@
 - CakeCloud **never edits CakeConfighub's code** and never touches profile files itself. It reaches them through CakeConfighub's storage API (`confighub/`). Anything missing goes to `PROGRESS.md` under "What CakeConfighub's API is missing".
 - **Never touch the real `%APPDATA%/.cake`** in tests. Use `-Dcakeconfighub.sharedDir=<scratch Cake folder>` and `-Dcakecloud.dir=<scratch>`, or temp folders in unit tests.
 - **Never travels:** the profile's `device` part (device-only values) and pins (CakeConfighub keeps pins per instance, outside the profile). Device-only *marks* (`deviceOnly`) do travel, so other PCs know a setting is device-only.
+- **A server's answers are untrusted** (servers may be self-hosted, ADR 0022), and so is any request the server reads. Limits (security fixes 2026-12-08):
+  - JSON nests at most `Json5.MAX_DEPTH` = 64 levels; deeper is a `Json5Exception` (never a `StackOverflowError`). The server answers 400 for it, and catches `StackOverflowError`/`OutOfMemoryError` around each request as a backstop (500, exchange closed).
+  - A message is at most `Api.MAX_MESSAGE` = 256 KiB + 4 KiB, both ways: the server refuses longer requests (413), `HttpCloud` stops reading a longer answer (by Content-Length, or as it arrives) and fails with `TOO_LARGE`. One call takes at most `HttpCloud.TOTAL` = 20 s, body included.
+  - A `documents` list holds at most `Api.MAX_LIST` = 100 entries (= `MAX_DOCUMENTS`); an entry without a valid kind/name, a version that isn't a whole number ≥ 0, or a text field over `Api.MAX_FIELD` = 1024 characters makes the whole answer `PROTOCOL`.
+  - Pairing: the token must match `Api.validToken` (16–256 b64token characters; it goes into a header), the account `Api.validAccount`; otherwise `PROTOCOL`. `CloudConfig.load` treats a stored token/account that fails these as not paired.
+  - **Server text shown to the player** (account label, server address, args of the last result) goes through `Api.cleanText` (no `§` codes, control/format characters, separators, lone surrogates; at most `Api.MAX_SHOWN` = 64 characters) and into chat/screen only as `Component.literal` args (`CakeCloudClient.plain`). `lastResult` only shows CakeCloud's own lang keys. Server error codes are cleaned before they reach the log.
 - Only Fabric 1.20.4 is built (kit layout kept). Dev clients take turns through `F:/cake-worktrees/.devclient.lock`.
 
 ## Layout
@@ -61,16 +67,19 @@ tools/twopc_test.py   the two-PC test (C7)
 
 ## Client files
 
-- `<Cake folder>/cloud/client.json`: server, token, account, label, paired. It is per PC; every instance on the PC shares the pairing.
-- `<Cake folder>/cloud/sync-state.json`: belongs to one server + account.
+CakeCloud's own files are per PC, so they are **never in the Cake folder** (the player may move that into OneDrive/Dropbox to share profiles, which would copy the token to every PC and the provider). They are always in the **system's default Cake folder's `cloud/`**: `%APPDATA%/.cake/cloud` (macOS `~/Library/Application Support/cake/cloud`, Linux `$XDG_DATA_HOME/cake/cloud` or `~/.local/share/cake/cloud`), whatever Cake folder CakeConfighub resolved (`CakePaths.cloudDir`). `-Dcakecloud.dir` overrides it (tests).
+
+- `<cloud dir>/client.json`: server, token, account, label, paired. Every instance on the PC shares the pairing.
+- `<cloud dir>/sync-state.json`: belongs to one server + account.
+- **Migration** (`CakePaths.migrateOldCloudFiles`, at client start in `CakeCloudClient.service()`): before 2026-12-08 both files were in `<Cake folder>/cloud/`. If `client.json` is there and none is in the cloud dir, both files move once (sync state first; the emptied old folder is removed) and it is logged. An old `client.json` next to an existing new one is left alone with a warning. Never with `-Dcakecloud.dir` set.
 - The device id comes from CakeConfighub's `<Cake folder>/device.json5` (`{ format: 1, id }`). Without CakeConfighub, `CakePaths.deviceId()` reads or makes the same file.
 
 ## Tests
 
 - `./gradlew build` (JDK 25) builds everything and runs all unit tests.
-  - `core`: `ApiJsonTest`, `ProfileMergeTest`, `CakePathsTest` (agrees with `SharedDirs`), `SyncTest` (two Cake folders with the real `FolderStorage` + the real server in-process on a free port: travel both ways, newest wins, server down, revoked token, 409 race, groups/marks, unreadable entries, newer format, no CakeConfighub), `LangTest`.
-  - `server`: `ServerTest` (pairing once, rate limit, tokens, 409, accounts apart, names, 413, unpair, restart, one server per folder, Host check, loopback-only bind, console).
-- Dev-client self-test: `-Dcakecloud.selftest=commands|pcA|pcB|pcA2` (see `SelfTest` javadoc), with `-Dcakecloud.testserver`, `-Dcakecloud.testcode`, `-Dcakeconfighub.sharedDir`, `-Dcakecloud.dir`. It needs a world (`--world=docs/multiloader/smoke-world`); done line `cakecloud self-test done: PASS|FAIL`. Every mode opens CakeConfighub's real Shared settings page and finds the "CakeCloud: Sync now" button; pcB joins "Main" and checks that a server-side change arrives live through `requestPull()`; pcA2 clicks the page's button.
+  - `core`: `ApiJsonTest`, `JsonDepthTest`, `HttpCloudLimitsTest` (a hostile `HttpServer` on 127.0.0.1: long/chunked answers, deep JSON, list cap, odd fields, label), `CloudDirTest` (token stays put when the Cake folder moves, one-time migration, all in temp folders), `UntrustedTextTest`, `ProfileMergeTest`, `CakePathsTest` (agrees with `SharedDirs`), `SyncTest` (two Cake folders with the real `FolderStorage` + the real server in-process on a free port: travel both ways, newest wins, server down, revoked token, 409 race, groups/marks, unreadable entries, newer format, no CakeConfighub), `LangTest`.
+  - `server`: `ServerTest` (pairing once, rate limit, tokens, 409, accounts apart, names, 413, deep JSON → 400, unpair, restart, one server per folder, Host check, loopback-only bind, console).
+- Dev-client self-test: `-Dcakecloud.selftest=commands|pcA|pcB|pcA2` (see `SelfTest` javadoc), with `-Dcakecloud.testserver`, `-Dcakecloud.testcode`, `-Dcakeconfighub.sharedDir`, `-Dcakecloud.dir` (the last two are required: without them it fails at once, since CakeCloud's files would go to the real `%APPDATA%/.cake/cloud`). It needs a world (`--world=docs/multiloader/smoke-world`); done line `cakecloud self-test done: PASS|FAIL`. Every mode opens CakeConfighub's real Shared settings page and finds the "CakeCloud: Sync now" button; pcB joins "Main" and checks that a server-side change arrives live through `requestPull()`; pcA2 clicks the page's button.
 - **The dev client runs CakeConfighub's real Fabric mod:** `runClient` first copies `confighub-api`'s `buildConfighubMod` output (CakeConfighub's Fabric 1.20.4 jar, built from the same git ref under `confighub-api/build/confighub-mod/<commit>/`, its own Gradle via its wrapper) to `1.20.4/fabric/run/mods/cakeconfighub-dev.jar`. CakeConfighub's core is no longer put on the dev classpath (`folderStorage()`/`cakeFolder()` need its platform service, i.e. the whole mod).
 - **Two-PC test:** `python cakecloud/tools/twopc_test.py`. It starts the server, then runs three dev clients (pcA, pcB, pcA2), each with its own run folder, Cake folder and cloud folder, checks the files, stops the server and puts `1.20.4/fabric/run` back. Scratch: `%TEMP%/cakecloud-twopc` (no spaces allowed).
 - **`confighub-api`** has two modes (`confighub-api/build.gradle`):

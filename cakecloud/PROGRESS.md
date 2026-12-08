@@ -1,4 +1,4 @@
-# CakeCloud prototype: progress (updated 2026-12-03)
+# CakeCloud prototype: progress (updated 2026-12-08)
 
 Hand-over notes. Spec: `docs/cakecloud-design.md` (C1–C7, the author's answers Q12/Q14), ADR 0018 + `docs/cakeconfighub-shared-settings-design.md` (profile format). Full reference: `AGENTS.md`. The folder is committed and whitelisted (`65317ad`); the public mirror is `HarrytheCake/CakeCloud` (remote `cakecloud`, in `tools/push_all.py` TARGETS). Never push it yourself.
 
@@ -21,13 +21,28 @@ Rules:
 | Kit scaffold (Fabric 1.20.4 only) + Apache-2.0 `LICENSE`/`NOTICE` | built |
 | CakeConfighub link through **public hooks only** (`cakeFolder()`, `folderStorage()`, `Profile.replaceWith`, `addSharedSettingsAction`, `requestPull()`) | built 2026-12-03, against `cakeconfighub-shared` `2ce2db9` |
 | `confighub-api/`: real mode (CakeConfighub core from git) / stub mode (`confighub-api/stub`, for CI) + `checkConfighubStub` | built; stub check PASS (10 classes) |
-| Server (`server/`) | built, **ServerTest 14/14 PASS** |
-| Protocol, JSON, merge, sync | built, **core tests 29/29 PASS** (ApiJsonTest 6, ProfileMergeTest 6, CakePathsTest 3, SyncTest 10, LangTest 4); stub mode runs 16 of them (SyncTest, CakePathsTest need the real CakeConfighub) |
+| Server (`server/`) | built, **ServerTest 15/15 PASS** |
+| Protocol, JSON, merge, sync | built, **core tests 49/49 PASS** (ApiJsonTest 6, JsonDepthTest 3, HttpCloudLimitsTest 8, CloudDirTest 5, UntrustedTextTest 4, ProfileMergeTest 6, CakePathsTest 3, SyncTest 10, LangTest 4); stub mode runs 36 of them (SyncTest, CakePathsTest need the real CakeConfighub) |
 | Lang en_us / zh_cn / zh_tw (42 keys each) | `LangTest` PASS |
 | Fabric mod: screen, `/cakecloud`, Mod Menu, page button, self-test | built; dev client now runs **CakeConfighub's real Fabric mod** |
 | Two-PC harness `tools/twopc_test.py` | **22 PASS, 0 FAIL** (2026-12-03, with the real CakeConfighub mod; in-game pcA 20, pcB 35, pcA2 18 checks, all PASS; smoke error lines 0). The first run had 2 FAIL: a test baseline (fixed) and the guiScale clamp below |
 | CI `.github/workflows/build.yml` (mirror) | written, not run yet (runs on the first mirror push) |
 | README.md / AGENTS.md | updated (README says plainly: prototype, server for local testing only) |
+
+## Security fixes 2026-12-08
+
+The real service will allow self-hosted servers (ADR 0022), so the client treats every answer as untrusted. The prototype stays loopback-only. Limits and rules are in `AGENTS.md` "Rules".
+
+1. **JSON nesting limit:** `Json5` refuses more than 64 nested objects/lists with a `Json5Exception` (was a `StackOverflowError` on ~200 KB of `[`, which `catch (IOException | RuntimeException)` missed). The server answers 400 for it, and catches `StackOverflowError`/`OutOfMemoryError` per request as a backstop (500, exchange closed; before, the pool thread died and the request hung).
+2. **Bounded answers:** `HttpCloud` reads at most `Api.MAX_MESSAGE` (256 KiB + 4 KiB, the server's request limit) with its own body subscriber: a longer answer (Content-Length or streamed) is cut off, `TOO_LARGE`. One call ends after 20 s in all (a slow sender can't hold a press). A list answer holds at most `Api.MAX_LIST` = 100 entries; bad kind/name/version or a text field over 1024 characters → `PROTOCOL`; the pairing token/account are checked (`Api.validToken`/`validAccount`).
+3. **Token location:** `client.json` and `sync-state.json` now always live in the system's default Cake folder's `cloud/` (`%APPDATA%/.cake/cloud`), not in the Cake folder the player may have moved into a synced folder. `-Dcakecloud.dir` still overrides. One-time move from `<Cake folder>/cloud/` at client start, logged. The self-test now refuses to run without `-Dcakecloud.dir` and `-Dcakeconfighub.sharedDir`.
+4. **Untrusted text:** the account label, server address and last-result args are cleaned (`Api.cleanText`: no `§` codes, control/format characters; ≤ 64 characters) and shown only as literal component args; `lastResult` shows only CakeCloud's own lang keys; server error codes are cleaned before the log.
+
+Tests: core 29 → 49 (stub mode 16 → 36), server 14 → 15, all PASS; build PASS in real and stub mode. Dev-client `commands` self-test PASS (11 checks, incl. the new "own files in the -Dcakecloud.dir scratch folder"); two-PC test `tools/twopc_test.py` 22 PASS, 0 FAIL (real `%APPDATA%/.cake` never created).
+
+Left for the author:
+- If a Cake folder was already shared between PCs, every PC got the same `client.json` (and the migration moves whichever copy is there). After this update, pairing each PC again is the clean fix. Same root cause in CakeConfighub: `device.json5` (the device id) also sits in the Cake folder, so PCs sharing a Cake folder share one device id and their device-only values. That is CakeConfighub's file, not changed here.
+- The protocol spec should state the client's limits (message size, list size, depth, field formats) once it is written for self-hosters.
 
 ## What changed on 2026-12-03 (third agent: public hooks + CI)
 

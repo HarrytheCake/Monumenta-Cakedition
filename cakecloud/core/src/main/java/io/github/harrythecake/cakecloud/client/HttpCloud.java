@@ -3,21 +3,36 @@ package io.github.harrythecake.cakecloud.client;
 import io.github.harrythecake.cakecloud.json.Json;
 import io.github.harrythecake.cakecloud.protocol.Api;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Flow;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Talks to a CakeCloud server ({@link Api}). The prototype accepts only {@code http://} on this PC
  * ({@link Api#parseServer}); no proxy, no redirects. Blocking: call it off the render thread.
+ * <p>
+ * <b>Every answer is untrusted</b> (servers may be self-hosted, ADR 0022): an answer is read up to
+ * {@link Api#MAX_MESSAGE} bytes and refused past that without reading the rest ({@code TOO_LARGE}); one call takes at
+ * most {@link #TOTAL} in all; JSON nests at most {@code Json5.MAX_DEPTH} deep; a list holds at most
+ * {@link Api#MAX_LIST} entries; tokens, account ids, names and text fields are checked, and anything else is
+ * {@code PROTOCOL}. Text meant for the player (the account label) comes back already cleaned
+ * ({@link Api#cleanText}).
  */
 public final class HttpCloud {
 	public record Pairing(String token, String account, String label) {
@@ -35,6 +50,8 @@ public final class HttpCloud {
 
 	private static final Duration CONNECT = Duration.ofSeconds(3);
 	private static final Duration REQUEST = Duration.ofSeconds(10);
+	/** The longest one call may take, answer body included (a server that sends slowly can't hold a press forever). */
+	static final Duration TOTAL = Duration.ofSeconds(20);
 
 	private final URI base;
 	private final String token;
@@ -78,10 +95,10 @@ public final class HttpCloud {
 		Map<String, Object> m = call("POST", "/pair", body, false);
 		String t = Json.str(m.get("token"));
 		String a = Json.str(m.get("account"));
-		if (t == null || a == null) {
-			throw new CloudException(CloudException.Reason.PROTOCOL, "pair: no token");
+		if (!Api.validToken(t) || !Api.validAccount(a)) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, "pair: no usable token or account");
 		}
-		return new Pairing(t, a, String.valueOf(m.getOrDefault("label", "")));
+		return new Pairing(t, a, Api.cleanText(text(m, "label"), Api.MAX_SHOWN));
 	}
 
 	public Map<String, Object> me() throws CloudException {
@@ -98,11 +115,23 @@ public final class HttpCloud {
 		if (!(m.get("documents") instanceof List<?> l)) {
 			throw new CloudException(CloudException.Reason.PROTOCOL, "documents: no list");
 		}
+		if (l.size() > Api.MAX_LIST) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, "documents: " + l.size() + " entries (at most " + Api.MAX_LIST + ")");
+		}
 		for (Object o : l) {
 			Map<String, Object> d = Json.obj(o);
-			if (d != null && Json.str(d.get("kind")) != null && Json.str(d.get("name")) != null) {
-				out.add(new DocInfo(Json.str(d.get("kind")), Json.str(d.get("name")), Json.num(d.get("version"), 0), Json.str(d.get("changed"))));
+			if (d == null) {
+				throw new CloudException(CloudException.Reason.PROTOCOL, "documents: an entry isn't an object");
 			}
+			String k = Json.str(d.get("kind"));
+			String n = Json.str(d.get("name"));
+			if (!Api.validKind(k) || !Api.validName(n)) {
+				throw new CloudException(CloudException.Reason.PROTOCOL, "documents: an entry without a usable kind and name");
+			}
+			if (kind != null && !kind.equals(k)) {
+				continue;  // asked for one kind only
+			}
+			out.add(new DocInfo(k, n, version(d), text(d, "changed")));
 		}
 		return out;
 	}
@@ -115,7 +144,7 @@ public final class HttpCloud {
 			if (body == null) {
 				throw new CloudException(CloudException.Reason.PROTOCOL, "document without body");
 			}
-			return new Doc(kind, name, Json.num(m.get("version"), 0), Json.str(m.get("changed")), body);
+			return new Doc(kind, name, version(m), text(m, "changed"), body);
 		} catch (CloudException e) {
 			if (e.status == 404) {
 				return null;
@@ -131,13 +160,37 @@ public final class HttpCloud {
 		req.put("body", body);
 		try {
 			Map<String, Object> m = call("PUT", docPath(kind, name), req, true);
-			return new Put(false, Json.num(m.get("version"), base + 1));
+			return new Put(false, m.containsKey("version") ? version(m) : base + 1);
 		} catch (CloudException e) {
 			if (e.status == 409 && e.getCause() instanceof ConflictBody c) {
 				return new Put(true, c.version);
 			}
 			throw e;
 		}
+	}
+
+	/** A version field: a whole number ≥ 0 (absent = 0); anything else is a protocol error. */
+	private static long version(Map<String, Object> m) throws CloudException {
+		Object v = m.get("version");
+		if (v == null) {
+			return 0;
+		}
+		if (!(v instanceof Long l) || l < 0) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, "bad version field");
+		}
+		return l;
+	}
+
+	/** A free-text field: a string of at most {@link Api#MAX_FIELD} characters, or null when absent. */
+	private static String text(Map<String, Object> m, String key) throws CloudException {
+		Object v = m.get(key);
+		if (v == null) {
+			return null;
+		}
+		if (!(v instanceof String s) || s.length() > Api.MAX_FIELD) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, "bad " + key + " field");
+		}
+		return s;
 	}
 
 	private static String docPath(String kind, String name) throws CloudException {
@@ -158,7 +211,7 @@ public final class HttpCloud {
 	}
 
 	private Map<String, Object> call(String method, String path, Map<String, Object> body, boolean auth) throws CloudException {
-		if (auth && (token == null || token.isEmpty())) {
+		if (auth && !Api.validToken(token)) {
 			throw new CloudException(CloudException.Reason.NOT_PAIRED, "not paired");
 		}
 		HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(base + Api.PREFIX + path))
@@ -173,26 +226,18 @@ public final class HttpCloud {
 		} else {
 			b.method(method, HttpRequest.BodyPublishers.noBody());
 		}
-		HttpResponse<String> res;
-		try {
-			res = http.send(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-		} catch (IOException e) {
-			throw new CloudException(CloudException.Reason.UNREACHABLE, -1, "no answer from " + base + ": " + e, e);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-			throw new CloudException(CloudException.Reason.UNREACHABLE, -1, "interrupted", e);
-		}
+		HttpResponse<byte[]> res = send(b.build(), Api.MAX_MESSAGE);
+		int s = res.statusCode();
 		Map<String, Object> m;
 		try {
-			m = Json.parseObject(res.body(), "answer");
+			m = Json.parseObject(new String(res.body(), StandardCharsets.UTF_8), "answer");
 		} catch (RuntimeException e) {
-			throw new CloudException(CloudException.Reason.PROTOCOL, res.statusCode(), "unreadable answer (HTTP " + res.statusCode() + ")", e);
+			throw new CloudException(CloudException.Reason.PROTOCOL, s, "unreadable answer (HTTP " + s + ")", e);
 		}
-		int s = res.statusCode();
 		if (s >= 200 && s < 300) {
 			return m;
 		}
-		String error = String.valueOf(m.getOrDefault("error", "http_" + s));
+		String error = m.get("error") instanceof String e ? Api.cleanText(e, Api.MAX_SHOWN) : "http_" + s;
 		CloudException.Reason r = switch (s) {
 			case 401 -> CloudException.Reason.UNAUTHORIZED;
 			case 403 -> error.equals("bad_code") ? CloudException.Reason.BAD_CODE
@@ -202,7 +247,103 @@ public final class HttpCloud {
 			case 429 -> CloudException.Reason.TOO_MANY_ATTEMPTS;
 			default -> CloudException.Reason.PROTOCOL;
 		};
-		Throwable cause = s == 409 ? new ConflictBody(Json.num(m.get("version"), -1)) : null;
+		Throwable cause = s == 409 ? new ConflictBody(m.get("version") instanceof Long v && v >= 0 ? v : -1) : null;
 		throw new CloudException(r, s, method + " " + path + ": HTTP " + s + " " + error, cause);
+	}
+
+	/**
+	 * Sends the request and reads at most {@code max} bytes of the answer: a longer one (by its Content-Length, or
+	 * while it arrives) is cut off and refused as {@code TOO_LARGE} without keeping the rest. The whole call, body
+	 * included, ends after {@link #TOTAL}.
+	 */
+	private HttpResponse<byte[]> send(HttpRequest req, int max) throws CloudException {
+		CompletableFuture<HttpResponse<byte[]>> f = http.sendAsync(req, info -> new Capped(max,
+				info.headers().firstValueAsLong("Content-Length").orElse(-1)));
+		try {
+			return f.get(TOTAL.toMillis(), TimeUnit.MILLISECONDS);
+		} catch (ExecutionException e) {
+			Throwable c = e.getCause();
+			for (int i = 0; c != null && i < 8; i++, c = c.getCause()) {
+				if (c instanceof TooLarge) {
+					throw new CloudException(CloudException.Reason.TOO_LARGE, -1, "the answer from " + base + " is longer than " + max + " bytes", null);
+				}
+			}
+			Throwable why = e.getCause() == null ? e : e.getCause();
+			throw new CloudException(CloudException.Reason.UNREACHABLE, -1, "no answer from " + base + ": " + why, why);
+		} catch (TimeoutException e) {
+			f.cancel(true);
+			throw new CloudException(CloudException.Reason.UNREACHABLE, -1, "no full answer from " + base + " within " + TOTAL.toSeconds() + " s", e);
+		} catch (InterruptedException e) {
+			f.cancel(true);
+			Thread.currentThread().interrupt();
+			throw new CloudException(CloudException.Reason.UNREACHABLE, -1, "interrupted", e);
+		}
+	}
+
+	/** Marks an answer cut off for being too long. */
+	private static final class TooLarge extends IOException {
+		TooLarge() {
+			super("answer too large");
+		}
+	}
+
+	/** Collects an answer body up to {@code max} bytes; past that it cancels the download and fails with {@link TooLarge}. */
+	private static final class Capped implements HttpResponse.BodySubscriber<byte[]> {
+		private final CompletableFuture<byte[]> result = new CompletableFuture<>();
+		private final ByteArrayOutputStream out = new ByteArrayOutputStream();
+		private final int max;
+		private final long declared;
+		private Flow.Subscription subscription;
+
+		Capped(int max, long declared) {
+			this.max = max;
+			this.declared = declared;
+		}
+
+		@Override
+		public CompletionStage<byte[]> getBody() {
+			return result;
+		}
+
+		@Override
+		public void onSubscribe(Flow.Subscription s) {
+			subscription = s;
+			if (declared > max) {
+				tooLarge();
+				return;
+			}
+			s.request(Long.MAX_VALUE);
+		}
+
+		@Override
+		public void onNext(List<ByteBuffer> items) {
+			if (result.isDone()) {
+				return;
+			}
+			for (ByteBuffer b : items) {
+				if (out.size() + (long) b.remaining() > max) {
+					tooLarge();
+					return;
+				}
+				byte[] chunk = new byte[b.remaining()];
+				b.get(chunk);
+				out.write(chunk, 0, chunk.length);
+			}
+		}
+
+		private void tooLarge() {
+			subscription.cancel();
+			result.completeExceptionally(new TooLarge());
+		}
+
+		@Override
+		public void onError(Throwable t) {
+			result.completeExceptionally(t);
+		}
+
+		@Override
+		public void onComplete() {
+			result.complete(out.toByteArray());
+		}
 	}
 }

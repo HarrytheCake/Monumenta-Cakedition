@@ -38,7 +38,7 @@ final class CakeCloudCommands {
 				}))
 				.then(ClientCommandManager.literal("status").executes(ctx -> {
 					CloudService.Message m = CakeCloudClient.service().status();
-					ctx.getSource().sendFeedback(Component.translatable(m.key(), m.args().toArray()));
+					ctx.getSource().sendFeedback(CakeCloudClient.plain(m));
 					CloudService.Message last = CakeCloudClient.service().lastResult();
 					if (last != null) {
 						ctx.getSource().sendFeedback(CakeCloudClient.text(last));

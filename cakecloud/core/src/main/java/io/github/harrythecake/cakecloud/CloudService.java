@@ -113,11 +113,11 @@ public final class CloudService {
 			HttpCloud.Pairing p = cloud.pair(code, deviceId());
 			c.token = p.token();
 			c.account = p.account();
-			c.label = p.label();
+			c.label = Api.cleanText(p.label(), Api.MAX_SHOWN);  // HttpCloud cleaned it already; kept clean here too
 			c.paired = clock.instant().toString();
 			c.save(paths.cloudDir());
-			CakeCloud.LOG.info("[CakeCloud] paired with {} (account \"{}\")", cloud.base(), p.label());
-			return Message.ok("cakecloud.pair.done", p.label());
+			CakeCloud.LOG.info("[CakeCloud] paired with {} (account \"{}\")", cloud.base(), c.label);
+			return Message.ok("cakecloud.pair.done", c.label);
 		} catch (CloudException e) {
 			return fail(e);
 		} catch (IOException e) {
@@ -199,11 +199,12 @@ public final class CloudService {
 	public synchronized Message status() {
 		CloudConfig c = config();
 		if (!c.paired()) {
-			return Message.ok("cakecloud.status.not_paired", c.server);
+			return Message.ok("cakecloud.status.not_paired", Api.cleanText(c.server, Api.MAX_SHOWN));
 		}
 		SyncState state = SyncState.load(paths.cloudDir(), String.valueOf(Api.parseServer(c.server)), c.account);
-		return Message.ok("cakecloud.status.paired", c.label == null ? "?" : c.label, c.server,
-				state.lastSync == null ? "-" : state.lastSync);
+		String label = Api.cleanText(c.label, Api.MAX_SHOWN);
+		return Message.ok("cakecloud.status.paired", label.isEmpty() ? "?" : label, Api.cleanText(c.server, Api.MAX_SHOWN),
+				state.lastSync == null ? "-" : Api.cleanText(state.lastSync, Api.MAX_SHOWN));
 	}
 
 	/** The last sync's result as a message, or null. */
@@ -217,7 +218,11 @@ public final class CloudService {
 			return null;
 		}
 		String[] p = state.lastResult.split("\\|", -1);
-		return new Message(!p[0].startsWith("cakecloud.error."), p[0], List.of(p).subList(1, p.length));
+		if (!p[0].matches("cakecloud\\.[a-z_.]{1,64}")) {
+			return null;  // not one of CakeCloud's own lang keys
+		}
+		return new Message(!p[0].startsWith("cakecloud.error."), p[0],
+				List.of(p).subList(1, p.length).stream().map(a -> Api.cleanText(a, Api.MAX_SHOWN)).toList());
 	}
 
 	private Message fail(CloudException e) {

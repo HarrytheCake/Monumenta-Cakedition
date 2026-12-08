@@ -1,4 +1,4 @@
-// Copied from CakeConfighub (MIT, Copyright (c) 2026 HarrytheCake) and changed by CakeCloud: package name.
+// Copied from CakeConfighub (MIT, Copyright (c) 2026 HarrytheCake) and changed by CakeCloud: package name, nesting limit.
 package io.github.harrythecake.cakecloud.json;
 
 import java.util.ArrayList;
@@ -10,12 +10,19 @@ import java.util.Map;
  * A JSON5 reader that keeps the line of every value, so layout problems can name file and line.
  * Supports comments, trailing commas, unquoted keys, single-quoted strings, hex numbers,
  * leading/trailing dots, + signs, Infinity and NaN.
+ * <p>
+ * Objects and lists nest at most {@value #MAX_DEPTH} deep: deeper text is a {@link Json5Exception}, never a
+ * {@link StackOverflowError} (text from a server or a request is untrusted).
  */
 public final class Json5 {
+	/** Most objects/lists inside one another (a profile needs about 4). */
+	public static final int MAX_DEPTH = 64;
+
 	private final String text;
 	private final String file;
 	private int pos;
 	private int line = 1;
+	private int depth;
 
 	private Json5(String text, String file) {
 		this.text = text;
@@ -77,8 +84,15 @@ public final class Json5 {
 		}
 	}
 
+	private void deeper() {
+		if (++depth > MAX_DEPTH) {
+			throw error("nested deeper than " + MAX_DEPTH + " levels");
+		}
+	}
+
 	private JValue.JObject object() {
 		int at = line;
+		deeper();
 		pos++; // {
 		Map<String, JValue> map = new LinkedHashMap<>();
 		Map<String, Integer> keyLines = new LinkedHashMap<>();
@@ -89,6 +103,7 @@ public final class Json5 {
 			}
 			if (text.charAt(pos) == '}') {
 				pos++;
+				depth--;
 				return new JValue.JObject(map, keyLines, file, at);
 			}
 			int keyLine = line;
@@ -124,6 +139,7 @@ public final class Json5 {
 
 	private JValue.JArray array() {
 		int at = line;
+		deeper();
 		pos++; // [
 		List<JValue> list = new ArrayList<>();
 		while (true) {
@@ -133,6 +149,7 @@ public final class Json5 {
 			}
 			if (text.charAt(pos) == ']') {
 				pos++;
+				depth--;
 				return new JValue.JArray(list, file, at);
 			}
 			list.add(value());

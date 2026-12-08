@@ -1,12 +1,16 @@
 package io.github.harrythecake.cakecloud.local;
 
+import io.github.harrythecake.cakecloud.CakeCloud;
 import io.github.harrythecake.cakecloud.json.Json;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -26,8 +30,14 @@ import java.util.function.Function;
  * In the game CakeCloud asks CakeConfighub for it ({@code CakeConfighubApi.cakeFolder()}, {@link #of}); this
  * resolution is the fallback when CakeConfighub 0.2.0 isn't installed (CakeCloud then can't sync, but its screen still
  * shows the right folders and the device id).
- * CakeCloud's own files (this PC's token and sync state) are in {@code <Cake folder>/cloud/}; {@code -Dcakecloud.dir=…}
- * moves them (tests). The profiles themselves are CakeConfighub's: CakeCloud reaches them only through its storage API.
+ * <p>
+ * <b>CakeCloud's own files</b> (this PC's device token and sync state) are per PC, so they are <b>never</b> in the Cake
+ * folder: the player may move that one into a cloud-synced folder (OneDrive, Dropbox, …) to share profiles, which
+ * would copy the token to every PC and to the folder's provider. They are always in the system's default Cake folder's
+ * {@code cloud/} ({@code %APPDATA%/.cake/cloud}, macOS {@code ~/Library/Application Support/cake/cloud}, Linux
+ * {@code $XDG_DATA_HOME/cake/cloud}), whatever Cake folder CakeConfighub resolved; {@code -Dcakecloud.dir=…} moves them
+ * (tests). Before 2026-12-08 they were in {@code <Cake folder>/cloud/}: {@link #migrateOldCloudFiles} moves them once.
+ * The profiles themselves are CakeConfighub's: CakeCloud reaches them only through its storage API.
  */
 public record CakePaths(Path cakeRoot, Path cloudDir) {
 	public static final String PROP_SHARED = "cakeconfighub.sharedDir";
@@ -37,15 +47,79 @@ public record CakePaths(Path cakeRoot, Path cloudDir) {
 		return cakeRoot.resolve("device.json5");
 	}
 
-	/** The paths for a Cake folder CakeConfighub resolved ({@code -Dcakecloud.dir} still moves CakeCloud's own files). */
-	public static CakePaths of(Path cakeRoot) {
-		return withCloud(cakeRoot.toAbsolutePath().normalize(), System::getProperty);
+	/** Where CakeCloud's files were before 2026-12-08: inside the Cake folder, which may be a shared one. */
+	public Path oldCloudDir() {
+		return cakeRoot.resolve("cloud");
 	}
 
-	private static CakePaths withCloud(Path root, Function<String, String> prop) {
+	/** The paths for a Cake folder CakeConfighub resolved (CakeCloud's own files stay in the system's default place). */
+	public static CakePaths of(Path cakeRoot) {
+		return of(cakeRoot, System::getProperty, System::getenv, System.getProperty("os.name", ""), System.getProperty("user.home", "."));
+	}
+
+	/** Testable form of {@link #of(Path)}. */
+	public static CakePaths of(Path cakeRoot, Function<String, String> prop, Function<String, String> env, String osName, String home) {
+		return new CakePaths(cakeRoot.toAbsolutePath().normalize(), cloudDir(prop, env, osName, home));
+	}
+
+	/** {@code -Dcakecloud.dir}, else {@code cloud/} in the system's default Cake folder (never a moved one). */
+	static Path cloudDir(Function<String, String> prop, Function<String, String> env, String osName, String home) {
 		String c = prop.apply(PROP_CLOUD);
-		Path cloud = c != null && !c.isBlank() ? Path.of(c.strip()).toAbsolutePath().normalize() : root.resolve("cloud");
-		return new CakePaths(root, cloud);
+		Path cloud = c != null && !c.isBlank() ? Path.of(c.strip()) : defaultRoot(env, osName, home).resolve("cloud");
+		return cloud.toAbsolutePath().normalize();
+	}
+
+	/**
+	 * Once, at client start: when {@code <Cake folder>/cloud/client.json} (where it was before 2026-12-08) exists and
+	 * {@link #cloudDir} has none, moves it there together with {@code sync-state.json}, and logs it. Nothing when
+	 * {@code -Dcakecloud.dir} is set (tests), or when the Cake folder is the default one (same place).
+	 *
+	 * @return true when files were moved
+	 */
+	public boolean migrateOldCloudFiles() {
+		return migrateOldCloudFiles(System::getProperty);
+	}
+
+	boolean migrateOldCloudFiles(Function<String, String> prop) {
+		String c = prop.apply(PROP_CLOUD);
+		if (c != null && !c.isBlank()) {
+			return false;
+		}
+		Path from = oldCloudDir().toAbsolutePath().normalize();
+		Path to = cloudDir.toAbsolutePath().normalize();
+		if (from.equals(to) || !Files.isRegularFile(from.resolve(CloudConfig.FILE))) {
+			return false;
+		}
+		if (Files.exists(to.resolve(CloudConfig.FILE))) {
+			CakeCloud.LOG.warn("[CakeCloud] an old {} is still in {} (the Cake folder); CakeCloud uses the one in {} and no longer reads the old one. "
+					+ "It holds a device token: delete it if that folder is shared.", CloudConfig.FILE, from, to);
+			return false;
+		}
+		List<String> moved = new ArrayList<>();
+		try {
+			Files.createDirectories(to);
+			// the sync state first: client.json is the "not moved yet" mark, so an interrupted move is finished next time
+			for (String name : List.of(SyncState.FILE, CloudConfig.FILE)) {
+				Path f = from.resolve(name);
+				if (Files.isRegularFile(f) && !Files.exists(to.resolve(name))) {
+					Files.move(f, to.resolve(name));
+					moved.add(name);
+				}
+			}
+		} catch (IOException e) {
+			CakeCloud.LOG.warn("[CakeCloud] can't move CakeCloud's files from {} to {}: {}", from, to, e.toString());
+			return !moved.isEmpty();
+		}
+		try {
+			Files.deleteIfExists(from);  // only when empty
+		} catch (DirectoryNotEmptyException e) {
+			// other files: left alone
+		} catch (IOException e) {
+			CakeCloud.LOG.debug("[CakeCloud] can't remove {}: {}", from, e.toString());
+		}
+		CakeCloud.LOG.info("[CakeCloud] moved this PC's CakeCloud files {} from the Cake folder ({}) to {}: the token is per PC and must not "
+				+ "travel with a shared Cake folder", moved, from, to);
+		return true;
 	}
 
 	/** Without CakeConfighub: the real game's paths, resolved as CakeConfighub would (properties, environment, OS). */
@@ -65,7 +139,7 @@ public record CakePaths(Path cakeRoot, Path cloudDir) {
 		} else {
 			root = defaultRoot(env, osName, home);
 		}
-		return withCloud(root.toAbsolutePath().normalize(), prop);
+		return of(root, prop, env, osName, home);
 	}
 
 	/** The system's place for the Cake folder, as CakeConfighub's {@code SharedDirs.defaultRoot}. */
