@@ -1,5 +1,5 @@
 -- Bench: each setting adds one kind of load every tick. Watch "ms per tick" and "MB" in /cakelua, and the game's
--- FPS (F3). memoryMb over 64 should stop the pack (the per-pack memory limit).
+-- FPS (F3). memory_mb over 64 should stop the pack (the per-pack memory limit).
 local s = settings.all()
 
 -- retained drawing: set up once, CakeLua draws it every frame (costs FPS, not Lua time)
@@ -12,9 +12,9 @@ for i = 1, s.boxes do
   boxes[i] = client.draw3d.box{ x1 = 0, y1 = 0, z1 = 0, x2 = 1, y2 = 1, z2 = 1, color = 0x8055FF55, visible = false }
 end
 
--- memory: a table of strings of about memoryMb MB (counted every ~2 s)
+-- memory: a table of strings of about memory_mb MB (counted every ~2 s)
 local hold = {}
-for i = 1, s.memoryMb * 16 do
+for i = 1, s.memory_mb * 16 do
   hold[i] = string.rep(string.char(65 + i % 26), 64 * 1024)
 end
 

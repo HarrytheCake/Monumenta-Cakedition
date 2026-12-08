@@ -108,6 +108,26 @@ class ClientApiTest {
 
 	// region helpers
 
+	/** Every pack in examples/ loads, turns on and runs a few seconds with no failure (bench once had a bad setting id). */
+	@Test
+	void everyExamplePackRuns() throws IOException {
+		Path examples = PackManagerTest.examples();
+		List<String> ids;
+		try (var dirs = Files.list(examples)) {
+			ids = dirs.filter(Files::isDirectory).map(p -> p.getFileName().toString()).sorted().toList();
+		}
+		assertTrue(ids.containsAll(List.of("bench", "demo", "hello")), ids.toString());
+		for (String id : ids) PackManagerTest.copy(examples.resolve(id), game.resolve("cakelua/packs/" + id));
+		load(ids.toArray(String[]::new));
+		for (int i = 0; i < 100; i++) manager.tick();
+		for (String id : ids) {
+			PackManager.Entry e = manager.entry(id);
+			assertNotNull(e, id);
+			assertEquals(PackManager.State.RUNNING, e.state(), id + ": " + e.reason());
+		}
+		assertTrue(failures.isEmpty(), failures.toString());
+	}
+
 	@Test
 	void jsonTextAndVec() throws IOException {
 		pack("p", "", "", "");

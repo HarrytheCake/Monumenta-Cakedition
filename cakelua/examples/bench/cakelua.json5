@@ -14,6 +14,6 @@
     { id: "boxes", type: "slider", min: 0, max: 512, step: 32, default: 0 },
     { id: "blocks", type: "slider", min: 0, max: 1024, step: 64, default: 0 },
     { id: "entities", type: "slider", min: 0, max: 16, step: 1, default: 0 },
-    { id: "memoryMb", type: "slider", min: 0, max: 80, step: 4, default: 0 },
+    { id: "memory_mb", type: "slider", min: 0, max: 80, step: 4, default: 0 },
   ],
 }

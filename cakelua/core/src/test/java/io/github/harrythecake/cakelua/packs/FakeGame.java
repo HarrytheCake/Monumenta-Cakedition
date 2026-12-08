@@ -44,6 +44,7 @@ final class FakeGame implements GameView {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("name", "Tester");
 		m.put("health", 20.0);
+		m.put("maxHealth", 20.0);
 		m.put("x", 1.5);
 		m.put("y", 64.0);
 		m.put("z", -2.5);
