@@ -1,0 +1,49 @@
+name: Request a map
+description: Ask for a config map for a client mod that doesn't ship its own.
+title: "Map request: <mod name>"
+labels: ["map request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Everything in this repo is CC0-1.0, so anything you paste here (including a sample config) may end
+        up in the repo under CC0-1.0. Mod authors: you can ship a map in your own jar instead (README, "For mod authors").
+  - type: input
+    id: mod
+    attributes:
+      label: Mod name
+      placeholder: e.g. Entity Culling
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Modrinth or CurseForge link
+      placeholder: https://modrinth.com/mod/...
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Minecraft versions and loaders
+      placeholder: e.g. 1.20.1 Forge, 1.21.1 NeoForge, 1.21.11 Fabric
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Which settings should follow you between instances?
+      description: The settings you change in this mod and want shared. Hardware/performance settings stay per PC.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample config (optional)
+      description: |
+        The mod's config file from `config/`, written by the mod itself (open its settings screen, change something,
+        save). **Remove anything personal first:** paths, user or player names, UUIDs, server addresses, e-mails,
+        URLs, resource-pack or shader-pack names, audio/input device names.
+      render: text
+    validations:
+      required: false
