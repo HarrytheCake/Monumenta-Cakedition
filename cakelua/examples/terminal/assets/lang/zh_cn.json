@@ -1,0 +1,6 @@
+{
+  "pack.name": "终端",
+  "pack.description": "ComputerCraft 风格的终端：带历史记录和颜色的 Lua 提示符，外加几个命令（help、clear、colors、history、exit）。",
+  "key.open": "打开终端",
+  "title": "终端"
+}

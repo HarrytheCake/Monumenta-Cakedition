@@ -48,7 +48,7 @@ import java.util.stream.Stream;
  */
 final class ClientSelfTest {
 	private static final Logger LOG = LoggerFactory.getLogger(CakeLua.MOD_ID);
-	private static final String[] TEST_PACKS = {"demo", "st-client", "list"};
+	private static final String[] TEST_PACKS = {"demo", "st-client", "list", "terminal"};
 	private static Path game;
 	private static int ticks = -1;
 	private static int failures;
@@ -69,6 +69,13 @@ final class ClientSelfTest {
 				LOG.error("cakelua client self-test: examples/demo not found above {} FAIL", gameDir);
 			} else {
 				copy(demo, packs.resolve("demo"));
+			}
+			Path terminal = findExample(gameDir, "terminal");
+			if (terminal == null) {
+				failures++;
+				LOG.error("cakelua client self-test: examples/terminal not found above {} FAIL", gameDir);
+			} else {
+				copy(terminal, packs.resolve("terminal"));
 			}
 			write(packs.resolve("st-client"), """
 					{ id: "st-client", name: "Client test", version: "1.0.0", api: 1,
@@ -176,6 +183,7 @@ final class ClientSelfTest {
 				m.setOn("demo", true);
 				m.setOn("st-client", true);
 				m.setOn("list", true);
+				m.setOn("terminal", true);
 				check(state(m, "demo") == PackManager.State.RUNNING && state(m, "st-client") == PackManager.State.RUNNING,
 						"demo and st-client run: " + state(m, "demo") + ", " + state(m, "st-client"));
 				// the scene: a floor high up, a wall at x = 5, four pigs
@@ -289,6 +297,35 @@ final class ClientSelfTest {
 			}
 			case 220 -> {
 				check("true".equals(lua(pack(m, "st-client"), "seen.respawn")), "the respawn event arrived");
+				check(m.press("terminal", GameEvent.COMMAND, List.of(), ""), "the terminal pack's command handler ran");
+			}
+			case 226 -> {
+				// typed through the screen's own input methods, as the keyboard handler would
+				if (!(mc.screen instanceof LuaScreen ls) || !ls.model().pack.equals("terminal")) {
+					check(false, "the terminal screen opened: " + name(mc));
+					return;
+				}
+				PackScreen.Widget w = ls.model().widgets().get(0);
+				check(w.term != null && w.term.line(1).startsWith("CakeLua Terminal"), "the terminal shows its welcome line: " + (w.term == null ? null : w.term.line(1).strip()));
+				typeInto(ls, "1 + 2");
+				check("> 1 + 2".equals(w.term.line(3).strip()) && "3".equals(w.term.line(4).strip()), "Enter ran 1 + 2: " + w.term.line(4).strip());
+				typeInto(ls, "print(('ab'):rep(3))");
+				check("ababab".equals(w.term.line(6).strip()), "print wrote to the terminal: " + w.term.line(6).strip());
+				typeInto(ls, "colors"); // 16 lines: the grid scrolls up 5
+				check(w.term.line(3).strip().startsWith("white") && w.term.bgLine(3).startsWith("0")
+						&& w.term.line(18).strip().startsWith("black") && w.term.bgLine(18).startsWith("f"),
+						"colors drew the palette with blit, the grid scrolled: " + w.term.line(3).strip() + " / " + w.term.line(18).strip());
+				ls.charTyped('x', 0);
+				ls.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT, 0, 0);
+				ls.keyReleased(org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT, 0, 0);
+				ls.charTyped('y', 0);
+				check("> yx".equals(w.term.line(19).strip()) && w.term.cursorY() == 19, "left arrow, then typing inserts before the cursor: " + w.term.line(19).strip());
+			}
+			case 236 -> {
+				shot(mc, 3);
+				check(pack(m, "terminal").failures().isEmpty(), "the terminal pack had no script errors: " + pack(m, "terminal").failures());
+			}
+			case 246 -> {
 				if (mc.screen != null) mc.setScreen(null);
 				for (String id : TEST_PACKS) {
 					if (m.entry(id) != null) m.setOn(id, false);
@@ -306,6 +343,12 @@ final class ClientSelfTest {
 			default -> {
 			}
 		}
+	}
+
+	private static void typeInto(LuaScreen ls, String text) {
+		for (char c : text.toCharArray()) ls.charTyped(c, 0);
+		ls.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0);
+		ls.keyReleased(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0);
 	}
 
 	private static KeyMapping key(String name) {

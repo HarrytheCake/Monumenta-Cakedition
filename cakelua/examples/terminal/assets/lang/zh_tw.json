@@ -1,0 +1,6 @@
+{
+  "pack.name": "終端機",
+  "pack.description": "ComputerCraft 風格的終端機：帶歷史紀錄和顏色的 Lua 提示字元，另有幾個指令（help、clear、colors、history、exit）。",
+  "key.open": "開啟終端機",
+  "title": "終端機"
+}

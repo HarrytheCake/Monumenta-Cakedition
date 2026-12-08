@@ -1,0 +1,16 @@
+// CakeLua's terminal example: a ComputerCraft-style shell on a pack screen. Type Lua (or a command) and press Enter.
+// To try it: copy this folder into <game>/cakelua/packs/, turn it on with /cakelua, then type /terminal (or bind
+// "Open the terminal" in Controls after a restart).
+{
+  id: "terminal",
+  name: "Terminal",
+  version: "1.0.0",
+  authors: ["HarrytheCake"],
+  description: "A ComputerCraft-style terminal: a Lua prompt with history, colours and a few commands (help, clear, colors, history, exit).",
+  api: 1,
+  // screens: the terminal itself; keys: a key in Controls to open it; storage: the command history.
+  permissions: ["screens", "keys", "storage"],
+  keys: [
+    { id: "open", name: "Open the terminal" },
+  ],
+}

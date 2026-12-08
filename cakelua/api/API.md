@@ -467,7 +467,9 @@ Removes it.
 
 ## `client.screen`
 
-A simple screen of the pack's own: {title, width, height, widgets = {...}, onClose}. A widget: {id, kind = "label" | "button" | "image" | "item" | "input", x, y, width, height, text, tooltip, color, image, item, value, maxLength, active, visible, onPress, onChange, onSubmit}; x and y count from the panel's top-left. onPress (button) and onSubmit (Enter in an input) are presses: they may send once. onChange runs as a task.
+A simple screen of the pack's own: {title, width, height, widgets = {...}, onClose}. A widget: {id, kind = "label" | "button" | "image" | "item" | "input" | "terminal", x, y, width, height, text, tooltip, color, image, item, value, maxLength, active, visible, onPress, onChange, onSubmit}; x and y count from the panel's top-left. onPress (button) and onSubmit (Enter in an input) are presses: they may send once. onChange runs as a task. A terminal is a grid of characters like ComputerCraft's, cols × rows cells of 6 × 9 pixels (default 51 × 19, at most 120 × 60, 4 per screen), drawn with screen:term(id); while it has the focus (the first terminal, or the one last clicked) the player's input reaches its handlers at once, in order: onKey(id, key, held, mods) with key a name like "a", "5", "enter", "backspace", "left", "f1" and mods {ctrl, shift, alt}; onChar(id, character); onPaste(id, text) (Ctrl+V); onClick(id, button, x, y) (button 1 left, 2 right, 3 middle; x, y the cell); onScroll(id, direction, x, y) (-1 up, 1 down). onKey for Enter and onClick are presses: they may send once. Esc still closes the screen.
+
+- `client.screen.colors` (table<string, integer>): The 16 terminal colours by name, with ComputerCraft's values: white = 1, orange = 2, magenta = 4, lightBlue = 8, yellow = 16, lime = 32, pink = 64, gray = 128, lightGray = 256, cyan = 512, purple = 1024, blue = 2048, brown = 4096, green = 8192, red = 16384, black = 32768 (grey and lightGrey too).
 
 ### `client.screen.open(def)` → `cakelua.ScreenHandle`
 
@@ -507,6 +509,117 @@ Closes it.
 ### `handle:isOpen()` → `boolean`
 
 Whether it is still showing.
+
+### `handle:term(id)` → `cakelua.Terminal`
+
+A terminal widget's term functions.
+
+- `id` (string)
+
+## `cakelua.Terminal`
+
+A terminal widget, driven like ComputerCraft's term (positions start at 1; writing outside the grid is cut off). Every function works with : and with . A colour is a value from client.screen.colors or its name.
+
+### `handle:write(text)`
+
+Writes text at the cursor in the current colours and moves the cursor to the right (no wrapping, no new lines).
+
+- `text` (string\|number): At most 4096 characters.
+
+### `handle:blit(text, fg, bg)`
+
+Writes text with a colour for each character: fg and bg are hex digits as long as the text (0 = white … f = black).
+
+- `text` (string)
+- `fg` (string)
+- `bg` (string)
+
+### `handle:clear()`
+
+Fills the grid with spaces in the background colour.
+
+### `handle:clearLine()`
+
+Clears the cursor's line.
+
+### `handle:scroll(n)`
+
+Moves everything up n lines (down if negative); new lines are blank.
+
+- `n` (integer)
+
+### `handle:getCursorPos()` → `integer`, `integer`
+
+The cursor's column and line.
+
+### `handle:setCursorPos(x, y)`
+
+Moves the cursor.
+
+- `x` (integer)
+- `y` (integer)
+
+### `handle:getCursorBlink()` → `boolean`
+
+Whether the cursor blinks.
+
+### `handle:setCursorBlink(blink)`
+
+Shows a blinking cursor (or not).
+
+- `blink` (boolean)
+
+### `handle:getSize()` → `integer`, `integer`
+
+Columns and lines.
+
+### `handle:isColor()` → `boolean`
+
+Always true.
+
+### `handle:isColour()` → `boolean`
+
+Always true.
+
+### `handle:getTextColor()` → `integer`
+
+The text colour.
+
+### `handle:getTextColour()` → `integer`
+
+The text colour.
+
+### `handle:setTextColor(color)`
+
+Sets the text colour.
+
+- `color` (integer\|string)
+
+### `handle:setTextColour(colour)`
+
+Sets the text colour.
+
+- `colour` (integer\|string)
+
+### `handle:getBackgroundColor()` → `integer`
+
+The background colour.
+
+### `handle:getBackgroundColour()` → `integer`
+
+The background colour.
+
+### `handle:setBackgroundColor(color)`
+
+Sets the background colour.
+
+- `color` (integer\|string)
+
+### `handle:setBackgroundColour(colour)`
+
+Sets the background colour.
+
+- `colour` (integer\|string)
 
 ## `client.sound`
 
@@ -574,7 +687,7 @@ The ids of the pack's keys.
 
 ## `client.send`
 
-The send gate (ADR 0012): only while the player presses something of this pack (a key or command handler, a screen button's onPress, an input's onSubmit; not after a wait), and only one command or chat line per press. Never on a timer or event.
+The send gate (ADR 0012): only while the player presses something of this pack (a key or command handler, a screen button's onPress, an input's onSubmit, a terminal's Enter key or click; not after a wait), and only one command or chat line per press. Never on a timer or event.
 
 ### `client.send.chat(text)`
 

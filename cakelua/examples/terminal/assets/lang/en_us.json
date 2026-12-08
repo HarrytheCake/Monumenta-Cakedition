@@ -1,0 +1,6 @@
+{
+  "pack.name": "Terminal",
+  "pack.description": "A ComputerCraft-style terminal: a Lua prompt with history, colours and a few commands (help, clear, colors, history, exit).",
+  "key.open": "Open the terminal",
+  "title": "Terminal"
+}

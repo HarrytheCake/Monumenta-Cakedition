@@ -6,6 +6,7 @@ import io.github.harrythecake.cakelua.game.HudElement;
 import io.github.harrythecake.cakelua.game.Mode;
 import io.github.harrythecake.cakelua.game.PackClient;
 import io.github.harrythecake.cakelua.game.PackScreen;
+import io.github.harrythecake.cakelua.game.Terminal;
 import io.github.harrythecake.cakelua.game.WorldElement;
 import io.github.harrythecake.cakelua.sandbox.Failure;
 import io.github.harrythecake.cakelua.sandbox.Limits;
@@ -126,6 +127,47 @@ class ClientApiTest {
 			assertEquals(PackManager.State.RUNNING, e.state(), id + ": " + e.reason());
 		}
 		assertTrue(failures.isEmpty(), failures.toString());
+	}
+
+	/** The terminal example pack's shell, typed into like a player would. */
+	@Test
+	void terminalExampleRunsLua() throws IOException {
+		PackManagerTest.copy(PackManagerTest.examples().resolve("terminal"), game.resolve("cakelua/packs/terminal"));
+		load("terminal");
+		assertTrue(manager.press("terminal", GameEvent.COMMAND, List.of(), ""));
+		PackScreen screen = fake.screen;
+		assertNotNull(screen, String.valueOf(failures));
+		Terminal t = screen.widgets().get(0).term;
+		assertEquals(51, t.cols());
+		assertTrue(t.line(1).startsWith("CakeLua Terminal 0.1.0  (strict mode)"), t.line(1));
+		assertEquals(">", t.line(3).strip());
+
+		Map<String, Object> none = Map.of("ctrl", false, "shift", false, "alt", false);
+		java.util.function.Consumer<String> type = text -> {
+			text.codePoints().forEach(cp -> manager.terminalEvent(screen, "term", "char", false, Character.toString(cp)));
+			manager.terminalEvent(screen, "term", "key", true, "enter", false, none);
+		};
+		type.accept("1 + 2");
+		assertEquals("> 1 + 2", t.line(3).strip());
+		assertEquals("3", t.line(4).strip());
+		type.accept("print('hi', 7) return 'x', {a = 1}");
+		assertEquals("hi  7", t.line(6).strip());
+		assertEquals("\"x\", { a = 1 }", t.line(7).strip());
+		type.accept("nope(");
+		assertTrue(t.line(9).contains("lua:1:"), t.line(9));
+		assertEquals('e', t.fgLine(9).charAt(0), "errors in red");
+
+		manager.terminalEvent(screen, "term", "key", false, "up", false, none);
+		assertEquals("> nope(", t.line(10).strip(), "history");
+		manager.terminalEvent(screen, "term", "key", false, "l", false, Map.of("ctrl", true, "shift", false, "alt", false));
+		assertEquals("> nope(", t.line(1).strip(), "Ctrl+L clears, the line stays");
+		for (int i = 0; i < 30; i++) type.accept("'line " + i + "'");
+		assertEquals("\"line 29\"", t.line(18).strip(), "scrolls at the bottom");
+		assertEquals(">", t.line(19).strip());
+		assertTrue(failures.isEmpty(), failures.toString());
+
+		type.accept("exit");
+		assertTrue(screen.closed());
 	}
 
 	@Test
@@ -349,6 +391,68 @@ class ClientApiTest {
 		assertEquals("false", value("p", "return tostring(client.screen.isOpen())"));
 
 		assertTrue(error("noscreens", "client.screen.open{ title = 'x' }").contains("needs the permission \"screens\""));
+	}
+
+	@Test
+	void terminalsDrawLikeCcAndHandTheScriptKeys() throws IOException {
+		pack("p", "'screens', 'send'", "", """
+				got = {}
+				s = client.screen.open{
+				  title = 'Term', width = 60, height = 40,
+				  widgets = {
+				    { id = 't', kind = 'terminal', cols = 10, rows = 3,
+				      onKey = function(id, key, held, mods)
+				        got[#got + 1] = 'key ' .. key .. (mods.ctrl and '+ctrl' or '')
+				        if key == 'enter' then client.send.chat('ran') end
+				      end,
+				      onChar = function(id, ch) got[#got + 1] = 'char ' .. ch; client.send.chat('no') end,
+				      onPaste = function(id, text) got[#got + 1] = 'paste ' .. text end,
+				      onClick = function(id, button, x, y) got[#got + 1] = 'click ' .. button .. ' ' .. x .. ',' .. y end,
+				      onScroll = function(id, dir, x, y) got[#got + 1] = 'scroll ' .. dir end },
+				  },
+				}
+				term = s:term('t')
+				local c = client.screen.colors
+				term.setBackgroundColor(c.blue)
+				term:clear()
+				term.setCursorPos(2, 1)
+				term:setTextColour('yellow')
+				term.write('hi ' .. 42)
+				term.setCursorPos(1, 3)
+				term.blit('xyz', '012', 'fff')
+				""");
+		load("p");
+		PackScreen screen = fake.screen;
+		assertNotNull(screen, manager.entry("p").state() + " " + manager.entry("p").reason() + " " + failures);
+		PackScreen.Widget w = screen.widgets().get(0);
+		assertEquals(60, w.width, "10 cells of 6 pixels");
+		assertEquals(27, w.height, "3 cells of 9 pixels");
+		assertEquals(" hi 42    ", w.term.line(1));
+		assertEquals("0444440000", w.term.fgLine(1), "yellow text from column 2 (clear used the white text colour)");
+		assertEquals("bbbbbbbbbb", w.term.bgLine(1));
+		assertEquals("xyz       ", w.term.line(3));
+		assertEquals("012", w.term.fgLine(3).substring(0, 3));
+		assertEquals("6", value("p", "local x, y = term.getCursorPos() return x + y - 1"), "after 3 characters at (1, 3): x = 4");
+		assertEquals("10x3", value("p", "local w, h = term.getSize() return w .. 'x' .. h"));
+		String documented = io.github.harrythecake.cakelua.api.ApiDocs.LIBS.stream().filter(l -> l.className().equals("cakelua.Terminal"))
+				.flatMap(l -> l.fns().stream()).map(f -> f.name()).sorted().collect(java.util.stream.Collectors.joining(","));
+		assertEquals(documented, value("p", "local n = {} for k in pairs(term) do n[#n + 1] = k end table.sort(n) return table.concat(n, ',')"),
+				"the term functions are the documented ones");
+		assertEquals("16", value("p", "return term.getTextColor()"));
+		assertEquals("2048", value("p", "return term.getBackgroundColour()"));
+		assertTrue(error("p", "term.setTextColor(3)").contains("isn't a colour"));
+		assertTrue(error("p", "s:term('nope')").contains("no terminal 'nope'"));
+		assertTrue(error("p", "client.screen.open{ widgets = { { kind = 'label', cols = 3 } } }").contains("for terminal widgets"));
+
+		manager.terminalEvent(screen, "t", "char", false, "a");
+		manager.terminalEvent(screen, "t", "key", false, "left", false, Map.of("ctrl", true, "shift", false, "alt", false));
+		manager.terminalEvent(screen, "t", "paste", false, "pasted");
+		manager.terminalEvent(screen, "t", "click", true, 1, 3, 2);
+		manager.terminalEvent(screen, "t", "scroll", false, -1, 1, 1);
+		manager.terminalEvent(screen, "t", "key", true, "enter", false, Map.of("ctrl", false, "shift", false, "alt", false));
+		assertEquals("char a|key left+ctrl|paste pasted|click 1 3,2|scroll -1|key enter", value("p", "return table.concat(got, '|')"),
+				"handlers run at once, in order");
+		assertEquals(List.of("SEND chat ran"), fake.sends(), "Enter is a press; a typed character isn't");
 	}
 
 	// endregion

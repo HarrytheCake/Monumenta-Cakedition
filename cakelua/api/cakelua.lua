@@ -394,8 +394,9 @@ function cakelua_Handle.set(props) end
 ---@return boolean removed
 function cakelua_Handle.remove() end
 
---- A simple screen of the pack's own: {title, width, height, widgets = {...}, onClose}. A widget: {id, kind = "label" | "button" | "image" | "item" | "input", x, y, width, height, text, tooltip, color, image, item, value, maxLength, active, visible, onPress, onChange, onSubmit}; x and y count from the panel's top-left. onPress (button) and onSubmit (Enter in an input) are presses: they may send once. onChange runs as a task.
+--- A simple screen of the pack's own: {title, width, height, widgets = {...}, onClose}. A widget: {id, kind = "label" | "button" | "image" | "item" | "input" | "terminal", x, y, width, height, text, tooltip, color, image, item, value, maxLength, active, visible, onPress, onChange, onSubmit}; x and y count from the panel's top-left. onPress (button) and onSubmit (Enter in an input) are presses: they may send once. onChange runs as a task. A terminal is a grid of characters like ComputerCraft's, cols × rows cells of 6 × 9 pixels (default 51 × 19, at most 120 × 60, 4 per screen), drawn with screen:term(id); while it has the focus (the first terminal, or the one last clicked) the player's input reaches its handlers at once, in order: onKey(id, key, held, mods) with key a name like "a", "5", "enter", "backspace", "left", "f1" and mods {ctrl, shift, alt}; onChar(id, character); onPaste(id, text) (Ctrl+V); onClick(id, button, x, y) (button 1 left, 2 right, 3 middle; x, y the cell); onScroll(id, direction, x, y) (-1 up, 1 down). onKey for Enter and onClick are presses: they may send once. Esc still closes the screen.
 ---@class cakelua.client.screen
+---@field colors table<string, integer> The 16 terminal colours by name, with ComputerCraft's values: white = 1, orange = 2, magenta = 4, lightBlue = 8, yellow = 16, lime = 32, pink = 64, gray = 128, lightGray = 256, cyan = 512, purple = 1024, blue = 2048, brown = 4096, green = 8192, red = 16384, black = 32768 (grey and lightGrey too).
 client.screen = {}
 
 --- Opens it (instead of any screen this pack has open). Needs the permission "screens".
@@ -430,6 +431,98 @@ function cakelua_ScreenHandle.close() end
 --- Whether it is still showing.
 ---@return boolean open
 function cakelua_ScreenHandle.isOpen() end
+
+--- A terminal widget's term functions.
+---@param id string
+---@return cakelua.Terminal term
+function cakelua_ScreenHandle.term(id) end
+
+--- A terminal widget, driven like ComputerCraft's term (positions start at 1; writing outside the grid is cut off). Every function works with : and with . A colour is a value from client.screen.colors or its name.
+---@class cakelua.Terminal
+local cakelua_Terminal = {}
+
+--- Writes text at the cursor in the current colours and moves the cursor to the right (no wrapping, no new lines).
+---@param text string|number At most 4096 characters.
+function cakelua_Terminal.write(text) end
+
+--- Writes text with a colour for each character: fg and bg are hex digits as long as the text (0 = white … f = black).
+---@param text string
+---@param fg string
+---@param bg string
+function cakelua_Terminal.blit(text, fg, bg) end
+
+--- Fills the grid with spaces in the background colour.
+function cakelua_Terminal.clear() end
+
+--- Clears the cursor's line.
+function cakelua_Terminal.clearLine() end
+
+--- Moves everything up n lines (down if negative); new lines are blank.
+---@param n integer
+function cakelua_Terminal.scroll(n) end
+
+--- The cursor's column and line.
+---@return integer x
+---@return integer y
+function cakelua_Terminal.getCursorPos() end
+
+--- Moves the cursor.
+---@param x integer
+---@param y integer
+function cakelua_Terminal.setCursorPos(x, y) end
+
+--- Whether the cursor blinks.
+---@return boolean blink
+function cakelua_Terminal.getCursorBlink() end
+
+--- Shows a blinking cursor (or not).
+---@param blink boolean
+function cakelua_Terminal.setCursorBlink(blink) end
+
+--- Columns and lines.
+---@return integer width
+---@return integer height
+function cakelua_Terminal.getSize() end
+
+--- Always true.
+---@return boolean color
+function cakelua_Terminal.isColor() end
+
+--- Always true.
+---@return boolean colour
+function cakelua_Terminal.isColour() end
+
+--- The text colour.
+---@return integer color
+function cakelua_Terminal.getTextColor() end
+
+--- The text colour.
+---@return integer colour
+function cakelua_Terminal.getTextColour() end
+
+--- Sets the text colour.
+---@param color integer|string
+function cakelua_Terminal.setTextColor(color) end
+
+--- Sets the text colour.
+---@param colour integer|string
+function cakelua_Terminal.setTextColour(colour) end
+
+--- The background colour.
+---@return integer color
+function cakelua_Terminal.getBackgroundColor() end
+
+--- The background colour.
+---@return integer colour
+function cakelua_Terminal.getBackgroundColour() end
+
+--- Sets the background colour.
+---@param color integer|string
+function cakelua_Terminal.setBackgroundColor(color) end
+
+--- Sets the background colour.
+---@param colour integer|string
+function cakelua_Terminal.setBackgroundColour(colour) end
 
 --- Sounds only this player hears.
 ---@class cakelua.client.sound
@@ -486,7 +579,7 @@ function client.keys.isDown(id) end
 ---@return string[] ids
 function client.keys.list() end
 
---- The send gate (ADR 0012): only while the player presses something of this pack (a key or command handler, a screen button's onPress, an input's onSubmit; not after a wait), and only one command or chat line per press. Never on a timer or event.
+--- The send gate (ADR 0012): only while the player presses something of this pack (a key or command handler, a screen button's onPress, an input's onSubmit, a terminal's Enter key or click; not after a wait), and only one command or chat line per press. Never on a timer or event.
 ---@class cakelua.client.send
 client.send = {}
 

@@ -16,17 +16,26 @@ import java.util.Set;
 
 /**
  * A simple screen of a pack's own ({@code client.screen.open}, permission {@code screens}): a panel with a title and
- * widgets (labels, buttons, images, items, text inputs) at positions inside the panel. The game side shows it like any
- * screen (Esc closes it) and calls back: a button press or Enter in an input is a <b>press</b> (the handler may use the
- * send gate once); typing and closing are ordinary events.
+ * widgets (labels, buttons, images, items, text inputs, terminals) at positions inside the panel. The game side shows it
+ * like any screen (Esc closes it) and calls back: a button press, Enter in an input, and Enter or a click on a terminal
+ * are <b>presses</b> (the handler may use the send gate once); typing and closing are ordinary events.
+ * <p>
+ * A {@code terminal} widget is a {@link Terminal} (a character grid driven like ComputerCraft's {@code term}); its size
+ * comes from {@code cols} × {@code rows}, and it hands the player's keys, characters, pastes, clicks and wheel turns to
+ * the script while it has the focus.
  */
 public final class PackScreen {
-	public enum Kind {LABEL, BUTTON, IMAGE, ITEM, INPUT}
+	public enum Kind {LABEL, BUTTON, IMAGE, ITEM, INPUT, TERMINAL}
 
 	public static final Set<String> SCREEN_PROPS = Set.of("title", "width", "height", "widgets", "onClose");
 	public static final Set<String> WIDGET_PROPS = Set.of("id", "kind", "x", "y", "width", "height", "text", "color",
-			"image", "item", "value", "maxLength", "active", "visible", "onPress", "onChange", "onSubmit", "tooltip");
-	public static final Set<String> KINDS = Set.of("label", "button", "image", "item", "input");
+			"image", "item", "value", "maxLength", "active", "visible", "onPress", "onChange", "onSubmit", "tooltip", "cols", "rows",
+			"onKey", "onChar", "onPaste", "onClick", "onScroll");
+	public static final Set<String> KINDS = Set.of("label", "button", "image", "item", "input", "terminal");
+	/** A terminal's handlers, in the order the game side may call them. */
+	public static final Set<String> TERMINAL_EVENTS = Set.of("key", "char", "paste", "click", "scroll");
+	/** At most this many terminals on one screen. */
+	public static final int MAX_TERMINALS = 4;
 	public static final int MAX_WIDGETS = 128;
 
 	/** One widget; the game side reads these fields. */
@@ -49,10 +58,19 @@ public final class PackScreen {
 		@Nullable LuaFunction onPress;
 		@Nullable LuaFunction onChange;
 		@Nullable LuaFunction onSubmit;
+		/** The grid of a terminal widget, else null. */
+		public final @Nullable Terminal term;
+		private final Map<String, LuaFunction> termHandlers = new LinkedHashMap<>();
 
 		Widget(String id, Kind kind) {
 			this.id = id;
 			this.kind = kind;
+			this.term = kind == Kind.TERMINAL ? new Terminal(Terminal.DEFAULT_COLS, Terminal.DEFAULT_ROWS) : null;
+		}
+
+		/** A terminal's handler for "key", "char", "paste", "click" or "scroll", or null. */
+		public @Nullable LuaFunction termHandler(String event) {
+			return termHandlers.get(event);
 		}
 
 		public @Nullable LuaFunction onPress() {
@@ -87,6 +105,18 @@ public final class PackScreen {
 			onPress = fn(p, "onPress", onPress);
 			onChange = fn(p, "onChange", onChange);
 			onSubmit = fn(p, "onSubmit", onSubmit);
+			if (term != null) {
+				term.resize(p.integer("cols", term.cols(), 1, Terminal.MAX_COLS), p.integer("rows", term.rows(), 1, Terminal.MAX_ROWS));
+				width = term.cols() * Terminal.CELL_WIDTH;
+				height = term.rows() * Terminal.CELL_HEIGHT;
+				for (String event : TERMINAL_EVENTS) {
+					String key = "on" + Character.toUpperCase(event.charAt(0)) + event.substring(1);
+					LuaFunction f = fn(p, key, termHandlers.get(event));
+					if (f != null) termHandlers.put(event, f);
+				}
+			} else if (p.has("cols") || p.has("rows") || p.has("onKey") || p.has("onChar") || p.has("onPaste") || p.has("onClick") || p.has("onScroll")) {
+				throw new LuaError("cols, rows, onKey, onChar, onPaste, onClick and onScroll are for terminal widgets");
+			}
 		}
 	}
 
@@ -128,6 +158,9 @@ public final class PackScreen {
 		if (id == null) id = "#" + (widgets.size() + 1);
 		if (widgets.containsKey(id)) throw new LuaError("screen widget id '" + id + "' appears twice");
 		Widget w = new Widget(id, Kind.valueOf(p.choice("kind", "label", KINDS).toUpperCase(java.util.Locale.ROOT)));
+		if (w.kind == Kind.TERMINAL && widgets.values().stream().filter(x -> x.kind == Kind.TERMINAL).count() >= MAX_TERMINALS) {
+			throw new LuaError("at most " + MAX_TERMINALS + " terminals on one screen");
+		}
 		w.apply(p);
 		widgets.put(id, w);
 		version++;
@@ -143,7 +176,7 @@ public final class PackScreen {
 		version++;
 	}
 
-	@Nullable Widget widget(String id) {
+	public @Nullable Widget widget(String id) {
 		return widgets.get(id);
 	}
 

@@ -7,6 +7,7 @@ import io.github.harrythecake.cakelua.game.Mode;
 import io.github.harrythecake.cakelua.game.PackClient;
 import io.github.harrythecake.cakelua.game.PackScreen;
 import io.github.harrythecake.cakelua.game.Props;
+import io.github.harrythecake.cakelua.game.Terminal;
 import io.github.harrythecake.cakelua.game.TextData;
 import io.github.harrythecake.cakelua.game.WorldElement;
 import io.github.harrythecake.cakelua.lib.LuaData;
@@ -225,6 +226,13 @@ final class ClientLibraries implements LibraryInstaller {
 				return Constants.NIL;
 			}).create());
 			h.rawset("isOpen", RegisteredFunction.of("isOpen", st -> valueOf(!screen.closed())).create());
+			h.rawset("term", RegisteredFunction.ofV("term", (st, args) -> {
+				int i = args.first() == h ? 2 : 1;
+				String id = name(args.arg(i));
+				PackScreen.Widget w = screen.widget(id);
+				if (w == null || w.term == null) throw new LuaError("no terminal '" + (id.length() > 64 ? id.substring(0, 64) : id) + "' on this screen");
+				return term(w.term);
+			}).create());
 			return h;
 		}).create());
 		t.rawset("close", RegisteredFunction.of("close", s -> {
@@ -236,7 +244,85 @@ final class ClientLibraries implements LibraryInstaller {
 			return Constants.NIL;
 		}).create());
 		t.rawset("isOpen", RegisteredFunction.of("isOpen", s -> valueOf(pc.screen() != null)).create());
+		LuaTable colors = new LuaTable();
+		Terminal.colors().forEach((k, v) -> colors.rawset(k, valueOf(v)));
+		t.rawset("colors", colors);
 		return t;
+	}
+
+	/** One terminal widget as a table of CC-style term functions; each works with : and with . */
+	private static LuaTable term(Terminal term) {
+		LuaTable t = new LuaTable();
+		termFn(t, "write", (args, i) -> {
+			term.write(text(args.arg(i), "write"));
+			return Constants.NONE;
+		});
+		termFn(t, "blit", (args, i) -> {
+			term.blit(text(args.arg(i), "blit"), text(args.arg(i + 1), "blit"), text(args.arg(i + 2), "blit"));
+			return Constants.NONE;
+		});
+		termFn(t, "clear", (args, i) -> {
+			term.clear();
+			return Constants.NONE;
+		});
+		termFn(t, "clearLine", (args, i) -> {
+			term.clearLine();
+			return Constants.NONE;
+		});
+		termFn(t, "scroll", (args, i) -> {
+			term.scroll(args.arg(i).checkInteger());
+			return Constants.NONE;
+		});
+		termFn(t, "getCursorPos", (args, i) -> io.github.harrythecake.cakelua.shadow.cobalt.ValueFactory.varargsOf(valueOf(term.cursorX()), valueOf(term.cursorY())));
+		termFn(t, "setCursorPos", (args, i) -> {
+			term.setCursorPos(args.arg(i).checkInteger(), args.arg(i + 1).checkInteger());
+			return Constants.NONE;
+		});
+		termFn(t, "getCursorBlink", (args, i) -> valueOf(term.blink()));
+		termFn(t, "setCursorBlink", (args, i) -> {
+			term.setBlink(args.arg(i).checkBoolean());
+			return Constants.NONE;
+		});
+		termFn(t, "getSize", (args, i) -> io.github.harrythecake.cakelua.shadow.cobalt.ValueFactory.varargsOf(valueOf(term.cols()), valueOf(term.rows())));
+		termFn(t, "isColor", (args, i) -> Constants.TRUE);
+		for (String spelling : List.of("Color", "Colour")) {
+			termFn(t, "getText" + spelling, (args, i) -> valueOf(1 << term.textColor()));
+			termFn(t, "setText" + spelling, (args, i) -> {
+				term.setTextColor(Terminal.colorIndex(colorArg(args.arg(i)), "setText" + spelling));
+				return Constants.NONE;
+			});
+			termFn(t, "getBackground" + spelling, (args, i) -> valueOf(1 << term.backgroundColor()));
+			termFn(t, "setBackground" + spelling, (args, i) -> {
+				term.setBackgroundColor(Terminal.colorIndex(colorArg(args.arg(i)), "setBackground" + spelling));
+				return Constants.NONE;
+			});
+		}
+		t.rawset("isColour", t.rawget("isColor"));
+		return t;
+	}
+
+	private interface TermBody {
+		io.github.harrythecake.cakelua.shadow.cobalt.Varargs run(io.github.harrythecake.cakelua.shadow.cobalt.Varargs args, int first) throws LuaError;
+	}
+
+	private static void termFn(LuaTable t, String name, TermBody body) {
+		t.rawset(name, RegisteredFunction.ofV(name, (s, args) -> body.run(args, args.first() == t ? 2 : 1)).create());
+	}
+
+	private static Object colorArg(LuaValue v) throws LuaError {
+		if (v instanceof LuaString s) return LuaData.string(s);
+		if (v.isNumber()) return v.checkDouble();
+		return null;
+	}
+
+	/** A string or number argument as text (like CC's term.write). */
+	private static String text(LuaValue v, String fn) throws LuaError {
+		if (v instanceof LuaString s) {
+			if (s.length() > 4096) throw new LuaError(fn + ": at most 4096 characters at a time");
+			return LuaData.string(s);
+		}
+		if (v.isNumber()) return v.toString();
+		throw new LuaError(fn + ": expected a string");
 	}
 
 	private static String name(LuaValue v) throws LuaError {

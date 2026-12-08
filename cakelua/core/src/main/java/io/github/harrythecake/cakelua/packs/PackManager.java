@@ -409,6 +409,28 @@ public final class PackManager implements AutoCloseable {
 		}
 	}
 
+	/**
+	 * The player used a terminal widget on a pack's screen ({@code event}: key, char, paste, click, scroll). Its handler
+	 * runs at once, so keys and characters reach the script in the order they were typed; {@code press} (Enter, a click)
+	 * opens the send gate for that call, as for a button.
+	 */
+	public void terminalEvent(PackScreen screen, String widgetId, String event, boolean press, Object... values) {
+		ScriptPack p = running(screen.pack);
+		PackScreen.Widget w = screen.widget(widgetId);
+		if (p == null || w == null || w.term == null || screen.closed()) return;
+		LuaFunction fn = w.termHandler(event);
+		if (fn == null) return;
+		Object[] all = new Object[values.length + 1];
+		all[0] = widgetId;
+		System.arraycopy(values, 0, all, 1, values.length);
+		if (press) openGate(screen.pack);
+		try {
+			p.call(fn, PackEvents.args(all));
+		} finally {
+			if (press) closeGate();
+		}
+	}
+
 	/** Typing in an input on a pack's screen: kept, and its onChange (if any) runs as a task (not a press). */
 	public void screenTyped(PackScreen screen, String widgetId, String text) {
 		screen.typed(widgetId, text);
