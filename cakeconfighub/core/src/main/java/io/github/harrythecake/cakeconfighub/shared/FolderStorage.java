@@ -102,9 +102,11 @@ public final class FolderStorage implements Storage {
 	private static Profile readFile(Path f) throws ProfileException {
 		String text;
 		try {
-			text = Files.readString(f, StandardCharsets.UTF_8);
+			text = Limits.read(f, Limits.PROFILE_BYTES);  // a bigger file isn't read (and stays as it is)
 		} catch (NoSuchFileException e) {
 			return null;
+		} catch (ProfileException e) {
+			throw e;
 		} catch (IOException e) {
 			throw new ProfileException("can't read " + f.getFileName() + ": " + e.getMessage(), e);
 		}

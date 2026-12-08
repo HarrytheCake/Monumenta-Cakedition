@@ -79,7 +79,7 @@ public final class InstanceState {
 			return s;
 		}
 		try {
-			JValue root = Json5.parse(Files.readString(file, StandardCharsets.UTF_8), file.getFileName().toString());
+			JValue root = Json5.parse(Limits.read(file, Limits.STATE_BYTES), file.getFileName().toString());
 			if (!(root instanceof JValue.JObject o)) {
 				problems.add(file.getFileName() + " isn't an object; shared settings are off until it is fixed or deleted");
 				return s;
@@ -121,6 +121,9 @@ public final class InstanceState {
 		} catch (IOException | RuntimeException e) {
 			problems.add("can't read " + file.getFileName() + " (" + e.getMessage() + "); shared settings are off until it is fixed or deleted");
 			s.enabled = false;
+		} catch (StackOverflowError | OutOfMemoryError e) {
+			problems.add("can't read " + file.getFileName() + " (" + Limits.errorText(e) + "); shared settings are off until it is fixed or deleted");
+			return new InstanceState();
 		}
 		return s;
 	}

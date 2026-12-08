@@ -7,6 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 /**
  * A config map: one JSON5 file describing another mod's config file for CakeConfighub (ADR 0011, glossary "Config map").
@@ -35,12 +37,27 @@ import java.util.Map;
  * file's value as written in {@code values} → the shared name). A map may give {@code keyAliases}
  * ({ "<binding name here>": "<binding name in the profile>" }) for key bindings renamed between versions.
  *
- * Option types: bool, int, float (min, max, step), enum (values: scalars or {value, label}), string, colour
+ * Option types: bool, int, float (min, max, step), enum (values: scalars or {value, label}), string (optional
+ * {@code pattern}: a Java regex the whole value must match; a map whose pattern doesn't compile is refused), colour
  * (colourAs: "string" = "#RRGGBB" / "#AARRGGBB" with alpha: true, or "int"). Option keys are dotted paths
  * ("overlay.overlayTextScale"; "\." for a dot inside a key) or a list of keys. {@code default} is the option's own
  * default for "Reset this mod" where the pack sets none.
  */
 public final class ConfigMap {
+	/**
+	 * What a string option without {@code pattern} accepts <b>from a shared-settings profile</b> (profiles are untrusted:
+	 * another PC, a cloud): a plain word of letters, digits and {@code _ . : -}, 1 to 64 characters. The hub and pack
+	 * defaults aren't limited by it (the player and the pack write those themselves).
+	 */
+	public static final Pattern DEFAULT_SHARED_TEXT = Pattern.compile("[A-Za-z0-9_.:-]{1,64}");
+
+	/** A map that can't be used at all (a pattern that doesn't compile). */
+	private static final class BadMap extends RuntimeException {
+		BadMap(String message) {
+			super(message, null, false, false);
+		}
+	}
+
 	public final String source;
 	/** The first mod id (for messages); {@link #mods} has every id the mod may have. */
 	public final String mod;
@@ -189,18 +206,11 @@ public final class ConfigMap {
 		boolean mapDevice = o.get("device") instanceof JValue.JBool db && db.value;
 		String title = str(o, "title") != null ? str(o, "title") : mods.get(0);
 		List<Section> sections = new ArrayList<>();
-		if (o.get("sections") instanceof JValue.JArray arr) {
-			for (JValue sv : arr.list) {
-				if (!(sv instanceof JValue.JObject so)) {
-					problems.add(sv.where() + ": a section is an object { title, options }");
-					continue;
-				}
-				sections.add(new Section(str(so, "title") != null ? str(so, "title") : "", options(so.get("options"), type, mapDevice, problems)));
-			}
-		} else if (o.get("options") != null) {
-			sections.add(new Section("", options(o.get("options"), type, mapDevice, problems)));  // a map with one section
-		} else {
-			problems.add(o.where() + ": no \"sections\" (or \"options\")");
+		try {
+			readSections(o, type, mapDevice, sections, problems);
+		} catch (BadMap e) {
+			problems.add(e.getMessage() + "; the map is not used");
+			return new Read(null, problems);
 		}
 		boolean share = !(o.get("share") instanceof JValue.JBool sb) || sb.value;
 		String shareAs = str(o, "shareAs");
@@ -227,6 +237,22 @@ public final class ConfigMap {
 		}
 		return new Read(new ConfigMap(source, List.copyOf(mods), versions, file, type, !"restart".equals(reload), hub, title,
 				List.copyOf(sections), share, shareAs, group, Map.copyOf(aliases)), problems);
+	}
+
+	private static void readSections(JValue.JObject o, Format type, boolean mapDevice, List<Section> sections, List<String> problems) {
+		if (o.get("sections") instanceof JValue.JArray arr) {
+			for (JValue sv : arr.list) {
+				if (!(sv instanceof JValue.JObject so)) {
+					problems.add(sv.where() + ": a section is an object { title, options }");
+					continue;
+				}
+				sections.add(new Section(str(so, "title") != null ? str(so, "title") : "", options(so.get("options"), type, mapDevice, problems)));
+			}
+		} else if (o.get("options") != null) {
+			sections.add(new Section("", options(o.get("options"), type, mapDevice, problems)));  // a map with one section
+		} else {
+			problems.add(o.where() + ": no \"sections\" (or \"options\")");
+		}
 	}
 
 	private static List<Option> options(JValue v, Format type, boolean mapDevice, List<String> problems) {
@@ -275,9 +301,11 @@ public final class ConfigMap {
 		public final boolean colourAsInt;
 		public final boolean alpha;
 		public final Share share;
+		/** String options: the regex the whole value must match ({@code pattern} in the map), or null for none. */
+		public final Pattern pattern;
 
 		private Option(String key, List<String> path, Kind kind, Format format, String label, Double min, Double max,
-				Double step, List<Choice> choices, Object fallback, boolean colourAsInt, boolean alpha, Share share) {
+				Double step, List<Choice> choices, Object fallback, boolean colourAsInt, boolean alpha, Share share, Pattern pattern) {
 			this.key = key;
 			this.path = path;
 			this.kind = kind;
@@ -291,6 +319,7 @@ public final class ConfigMap {
 			this.colourAsInt = colourAsInt;
 			this.alpha = alpha;
 			this.share = share;
+			this.pattern = pattern;
 		}
 
 		static Option read(JValue v, Format format, boolean mapDevice, List<String> problems) {
@@ -352,17 +381,32 @@ public final class ConfigMap {
 					}
 				}
 			}
+			Pattern pattern = null;
+			if (o.get("pattern") != null) {
+				if (kind != Kind.STRING) {
+					problems.add(o.get("pattern").where() + ": option " + key + ": \"pattern\" is for string options");
+				} else if (!(o.get("pattern") instanceof JValue.JString ps) || ps.value.isEmpty()) {
+					throw new BadMap(o.get("pattern").where() + ": option " + key + ": \"pattern\" is a regular expression (text)");
+				} else {
+					try {
+						pattern = Pattern.compile(ps.value);
+					} catch (PatternSyntaxException e) {
+						throw new BadMap(o.get("pattern").where() + ": option " + key + ": \"pattern\" doesn't compile: "
+								+ e.getDescription());
+					}
+				}
+			}
 			String colourAs = str(o, "colourAs") != null ? str(o, "colourAs") : str(o, "colorAs");
 			boolean alpha = o.get("alpha") instanceof JValue.JBool b && b.value;
 			Share share = share(o, key, kind, choices, mapDevice, problems);
 			Option opt = new Option(key, path, kind, format, str(o, "label") != null ? str(o, "label") : key, min, max, step,
-					List.copyOf(choices), null, "int".equals(colourAs), alpha, share);
+					List.copyOf(choices), null, "int".equals(colourAs), alpha, share, pattern);
 			Object fallback = o.get("default") == null ? null : opt.read(fileValue(scalar(o.get("default")), format));
 			if (o.get("default") != null && fallback == null) {
 				problems.add(o.get("default").where() + ": option " + key + ": the default doesn't fit the option's type");
 			}
 			return fallback == null ? opt : new Option(key, path, kind, format, opt.label, min, max, step, opt.choices,
-					fallback, opt.colourAsInt, alpha, share);
+					fallback, opt.colourAsInt, alpha, share, pattern);
 		}
 
 		private static Share share(JValue.JObject o, String key, Kind kind, List<Choice> choices, boolean mapDevice, List<String> problems) {
@@ -548,9 +592,20 @@ public final class ConfigMap {
 				case INT, FLOAT -> typed instanceof Number n && (min == null || n.doubleValue() >= min)
 						&& (max == null || n.doubleValue() <= max);
 				case ENUM -> choices.stream().anyMatch(c -> ConfigDoc.same(c.value, typed));
-				case STRING -> typed instanceof String;
+				case STRING -> typed instanceof String s && (pattern == null || pattern.matcher(s).matches());
 				case COLOUR -> typed instanceof Number;
 			};
+		}
+
+		/**
+		 * Whether a string option takes this text from a shared-settings profile: it matches the option's
+		 * {@code pattern}, or, without one, {@link #DEFAULT_SHARED_TEXT}. Other kinds: true (their checks are their own).
+		 */
+		public boolean takesSharedText(String text) {
+			if (kind != Kind.STRING) {
+				return true;
+			}
+			return text != null && (pattern != null ? pattern.matcher(text).matches() : DEFAULT_SHARED_TEXT.matcher(text).matches());
 		}
 	}
 }

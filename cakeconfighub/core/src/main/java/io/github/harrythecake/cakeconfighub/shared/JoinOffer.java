@@ -116,7 +116,7 @@ public final class JoinOffer {
 			Instant t;
 			try {
 				t = lastChanged.apply(p);
-			} catch (RuntimeException e) {
+			} catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
 				t = null;
 			}
 			if (t != null && (bestTime == null || t.isAfter(bestTime))) {
@@ -141,16 +141,16 @@ public final class JoinOffer {
 		try {
 			st = storage.open();
 			profiles = st.list();
-		} catch (ProfileException | RuntimeException e) {
-			return new Info(false, null, 0, off, joined, isHeld, e.getMessage() == null ? e.toString() : e.getMessage());
+		} catch (ProfileException | RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			return new Info(false, null, 0, off, joined, isHeld, Limits.errorText(e));
 		}
 		Storage opened = st;
 		String favorite = pickFavorite(device.favorite(), profiles, name -> {
 			try {
 				Profile p = opened.read(name);
 				return p == null ? null : p.lastChanged();
-			} catch (ProfileException e) {
-				return null;
+			} catch (ProfileException | RuntimeException | StackOverflowError | OutOfMemoryError e) {
+				return null;  // a broken profile has no time: it isn't picked, and it stays as it is
 			}
 		});
 		if (favorite != null && useCommand(favorite) == null) {
@@ -234,21 +234,10 @@ public final class JoinOffer {
 	/**
 	 * Untrusted text (a profile name, a summary holding one) for chat or a screen: formatting codes ({@code §x}) and
 	 * control characters removed, so a name from another PC can't restyle or fake a chat line. Show it as a literal.
+	 * Same as {@link SafeText#display}.
 	 */
 	public static String display(String text) {
-		if (text == null) {
-			return "";
-		}
-		StringBuilder sb = new StringBuilder(text.length());
-		for (int i = 0; i < text.length(); i++) {
-			char c = text.charAt(i);
-			if (c == '§') {
-				i++;  // the code letter after it goes too
-			} else if (c >= 0x20 && c != 0x7f) {
-				sb.append(c);
-			}
-		}
-		return sb.toString();
+		return SafeText.display(text);
 	}
 
 	/** The storage's spelling of a typed profile name (case ignored), or null when there is none. */

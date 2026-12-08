@@ -35,9 +35,16 @@ public final class EarlyStart {
 				CakeConfighub.LOGGER.warn("CakeConfighub self-test: hub files not written: {}", e.toString());
 			}
 		}
-		ConfigHub.applyPackDefaults();
-		// shared settings (ADR 0018): after the pack defaults, before the game and mods read their files
-		SharedSettings.preLaunch();
+		try {
+			ConfigHub.applyPackDefaults();
+			// shared settings (ADR 0018): after the pack defaults, before the game and mods read their files
+			SharedSettings.preLaunch();
+		} catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			// both say "never throws"; this is the last net, so a hostile file can never stop the game from starting
+			CakeConfighub.LOGGER.error("CakeConfighub early start: skipped: {}", e.toString());
+			SharedSettings.log(io.github.harrythecake.cakeconfighub.shared.SharedText.tr("cakeconfighub.log.startFailed",
+					io.github.harrythecake.cakeconfighub.shared.Limits.errorText(e)));
+		}
 	}
 
 	/**
@@ -50,9 +57,13 @@ public final class EarlyStart {
 		}
 		ranAt = "first tick (no early hook)";
 		CakeConfighub.LOGGER.warn("CakeConfighub: no early hook ran; pack defaults apply from the next start, shared settings sync live now");
-		ConfigHub.applyPackDefaults();
-		SharedSettings.noteStart();
-		SharedSettings.log(io.github.harrythecake.cakeconfighub.shared.SharedText.tr("cakeconfighub.log.noEarlyHook"));
+		try {
+			ConfigHub.applyPackDefaults();
+			SharedSettings.noteStart();
+			SharedSettings.log(io.github.harrythecake.cakeconfighub.shared.SharedText.tr("cakeconfighub.log.noEarlyHook"));
+		} catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			CakeConfighub.LOGGER.error("CakeConfighub late start: skipped: {}", e.toString());
+		}
 	}
 
 	/** Where the start run happened ("fabric preLaunch", "options", "first tick (no early hook)"), or null before it. */

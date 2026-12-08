@@ -187,8 +187,9 @@ public final class SharedSettings {
 			}
 			SyncEngine.Result r = sync(SyncEngine.Mode.START, List.of(files(null)), "start");
 			appliedAtStart.addAll(r.appliedIds);
-		} catch (RuntimeException e) {
-			log(SharedText.tr("cakeconfighub.log.startFailed", e));
+		} catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			// a broken or hostile file never stops the game: the sync is skipped and the log says why
+			log(SharedText.tr("cakeconfighub.log.startFailed", Limits.errorText(e)));
 		}
 	}
 
@@ -220,8 +221,8 @@ public final class SharedSettings {
 				saveState();
 				r.held.forEach(l -> log(SharedText.tr("cakeconfighub.log.line.held", l)));
 			}
-		} catch (RuntimeException e) {
-			log(SharedText.tr("cakeconfighub.log.heldFailed", e));
+		} catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			log(SharedText.tr("cakeconfighub.log.heldFailed", Limits.errorText(e)));
 		}
 	}
 
@@ -244,10 +245,11 @@ public final class SharedSettings {
 				// applied live: the game has them now (options.txt saved after its reload); what did it make of them?
 				SyncEngine.noteHeld(state(), List.of(files(null)), r.appliedIds, r);
 			}
-		} catch (ProfileException | RuntimeException e) {
+		} catch (ProfileException | RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			// the profile (or a file) couldn't be read: nothing was written to it, the sync log says why
 			r = new SyncEngine.Result();
 			r.profile = state().profile;
-			r.problems.add(e.getMessage() == null ? e.toString() : e.getMessage());
+			r.problems.add(Limits.errorText(e));
 		}
 		saveState();
 		logResult(why, r);
@@ -271,10 +273,10 @@ public final class SharedSettings {
 				st.create(new Profile(profile));
 			}
 			backups().make(touched, "join " + profile, Instant.now());
-		} catch (IOException e) {
+		} catch (IOException | RuntimeException | StackOverflowError | OutOfMemoryError e) {
 			SyncEngine.Result r = new SyncEngine.Result();
 			r.profile = profile;
-			r.problems.add(SharedText.tr("cakeconfighub.log.notJoined", e.getMessage()));
+			r.problems.add(SharedText.tr("cakeconfighub.log.notJoined", Limits.errorText(e)));
 			logResult("join", r);
 			return r;
 		}
@@ -393,9 +395,17 @@ public final class SharedSettings {
 		log(SharedText.tr("cakeconfighub.log.profile.exported", name, p.settings.size()));
 	}
 
-	/** Imports a profile file as a new profile (a free name); returns its name. */
+	/**
+	 * Imports a profile file as a new profile (a free name); returns its name. A file over {@link Limits#IMPORT_BYTES}
+	 * or one that isn't a profile is refused (ProfileException) and nothing is made.
+	 */
 	public static synchronized String importProfile(Path from) throws IOException {
-		Profile p = ProfileTransfer.importText(Files.readString(from, StandardCharsets.UTF_8), from.getFileName().toString());
+		Profile p;
+		try {
+			p = ProfileTransfer.importText(Limits.read(from, Limits.IMPORT_BYTES), from.getFileName().toString());
+		} catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			throw new ProfileException(Limits.errorText(e));
+		}
 		Storage st = storage();
 		p.name = ProfileTransfer.freeName(p.name, st.list());
 		st.create(p);
@@ -481,11 +491,12 @@ public final class SharedSettings {
 					Profile.Entry newest = p.newest(st.deviceId());
 					out.add(newest == null || newest.changed() == null ? SharedText.tr("cakeconfighub.log.status.count", p.settings.size())
 							: SharedText.tr("cakeconfighub.log.status.countChanged", p.settings.size(),
-									newest.by() == null ? SharedText.tr("cakeconfighub.log.anotherInstance") : newest.by(), ago(newest.changed())));
+									newest.by() == null ? SharedText.tr("cakeconfighub.log.anotherInstance") : SafeText.clip(newest.by(), SafeText.SHOWN_CHARS),
+									ago(newest.changed())));
 				}
 			}
-		} catch (ProfileException e) {
-			out.add(SharedText.tr("cakeconfighub.log.status.storageProblem", e.getMessage()));
+		} catch (ProfileException | RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			out.add(SharedText.tr("cakeconfighub.log.status.storageProblem", Limits.errorText(e)));
 		}
 		if (s.lastSync != null) {
 			out.add(SharedText.tr("cakeconfighub.log.status.lastSync", ago(s.lastSync), s.lastSummary));
@@ -538,6 +549,7 @@ public final class SharedSettings {
 	 * pass text in the game's language ({@link SharedText#tr}); the file keeps whatever language each line was written in.
 	 */
 	public static synchronized void log(String line) {
+		line = SafeText.display(line);  // one line, no formatting codes (names and values in it may come from another PC)
 		CakeConfighub.LOGGER.info("CakeConfighub shared settings: {}", line);
 		try {
 			Path f = logFile();
@@ -559,7 +571,7 @@ public final class SharedSettings {
 	public static List<String> logTail(int n) {
 		try {
 			List<String> lines = Files.readAllLines(logFile(), StandardCharsets.UTF_8);
-			return lines.subList(Math.max(0, lines.size() - n), lines.size());
+			return lines.subList(Math.max(0, lines.size() - n), lines.size()).stream().map(SafeText::display).toList();
 		} catch (IOException e) {
 			return List.of();
 		}
@@ -577,7 +589,7 @@ public final class SharedSettings {
 			Storage st = storage();
 			dev = st.deviceId();
 			p = state().profile.isBlank() ? null : st.read(state().profile);
-		} catch (ProfileException e) {
+		} catch (ProfileException | RuntimeException | StackOverflowError | OutOfMemoryError e) {
 			// list without the profile's values
 		}
 		for (LocalSettings side : sides) {

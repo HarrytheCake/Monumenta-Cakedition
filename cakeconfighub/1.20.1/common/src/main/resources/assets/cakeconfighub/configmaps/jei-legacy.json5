@@ -2,7 +2,7 @@
 // older 15.x between 15.21 and 15.58 isn't covered).
 // Share map (ADR 0018, design Q12): hub: false = not on the hub page, only shared settings use it.
 // Setting ids jei:<section>.<key> as in JEI's newest layout (MezzConfig, client/default/jei-client.ini); the older
-// layouts (jei-legacy, jei-1520) give shareId so they meet. Enums are plain texts. Sort orders, colours and debug aren't shared.
+// layouts (jei-legacy, jei-1520) give shareId so they meet. Enums list the values of JEI's own enums (checked in its jars). Sort orders, colours and debug aren't shared.
 {
   format: 1,
   mod: "jei",
@@ -13,12 +13,12 @@
   title: "JEI",
   shareAs: "jei",
   options: [
-    { key: "search.modNameSearchMode", type: "string" },
-    { key: "search.tagSearchMode", type: "string" },
-    { key: "search.tooltipSearchMode", type: "string" },
-    { key: "search.colorSearchMode", type: "string" },
-    { key: "search.creativeTabSearchMode", type: "string" },
-    { key: "search.resourceLocationSearchMode", type: "string" },
+    { key: "search.modNameSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"] },
+    { key: "search.tagSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"] },
+    { key: "search.tooltipSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"] },
+    { key: "search.colorSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"] },
+    { key: "search.creativeTabSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"] },
+    { key: "search.resourceLocationSearchMode", type: "enum", values: ["ENABLED", "REQUIRE_PREFIX", "DISABLED"] },
     { key: "search.searchAdvancedTooltips", type: "bool" },
     { key: "search.searchModIds", type: "bool" },
     { key: "search.searchModAliases", type: "bool" },
@@ -26,12 +26,12 @@
     { key: "search.searchIngredientAliases", type: "bool" },
     { key: "ingredientList.maxRows", type: "int", min: 1, max: 100 },
     { key: "ingredientList.maxColumns", type: "int", min: 2, max: 100 },
-    { key: "ingredientList.horizontalAlignment", type: "string" },
-    { key: "ingredientList.verticalAlignment", type: "string" },
+    { key: "ingredientList.horizontalAlignment", type: "enum", values: ["LEFT", "CENTER", "RIGHT"] },
+    { key: "ingredientList.verticalAlignment", type: "enum", values: ["TOP", "CENTER", "BOTTOM"] },
     { key: "bookmarkList.maxRows", type: "int", min: 1, max: 100 },
     { key: "bookmarkList.maxColumns", type: "int", min: 2, max: 100 },
-    { key: "bookmarkList.horizontalAlignment", type: "string" },
-    { key: "bookmarkList.verticalAlignment", type: "string" },
+    { key: "bookmarkList.horizontalAlignment", type: "enum", values: ["LEFT", "CENTER", "RIGHT"] },
+    { key: "bookmarkList.verticalAlignment", type: "enum", values: ["TOP", "CENTER", "BOTTOM"] },
     { key: "bookmarks.bookmarkOutputAsRecipe", type: "bool", shareId: "bookmarkList.bookmarkOutputAsRecipe" },
     { key: "bookmarks.dragToRearrangeBookmarksEnabled", type: "bool", shareId: "bookmarkList.dragToRearrangeBookmarksEnabled" },
     { key: "tooltips.holdShiftToShowBookmarkTooltipFeatures", type: "bool", shareId: "bookmarkList.holdShiftToShowBookmarkTooltipFeatures" },
@@ -42,7 +42,7 @@
     { key: "tooltips.hideSingleTagContentTooltipEnabled", type: "bool" },
     { key: "lookups.lookupFluidContentsEnabled", type: "bool" },
     { key: "lookups.lookupBlockTagsEnabled", type: "bool" },
-    { key: "cheating.giveMode", type: "string" },
+    { key: "cheating.giveMode", type: "enum", values: ["INVENTORY", "MOUSE_PICKUP"] },
     { key: "cheating.cheatToHotbarUsingHotkeysEnabled", type: "bool" },
     { key: "cheating.showHiddenIngredients", type: "bool" },
     { key: "input.dragDelayInMilliseconds", type: "int", min: 0 },

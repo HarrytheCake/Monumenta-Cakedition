@@ -205,7 +205,11 @@ public final class SyncEngine {
 		for (Map.Entry<LocalSettings, List<Apply>> e : bySide.entrySet()) {
 			List<Apply> done = new ArrayList<>();
 			for (Apply a : e.getValue()) {
-				String why = a.side.apply(a.local.id(), a.entry.value());
+				// a value over a length cap (Limits) is never handed to a side: it doesn't fit, like any other misfit
+				String why = Limits.valueProblem(a.entry.value());
+				if (why == null) {
+					why = a.side.apply(a.local.id(), a.entry.value());
+				}
 				if (why == null) {
 					done.add(a);
 				} else {
@@ -289,7 +293,7 @@ public final class SyncEngine {
 	}
 
 	private static String nameOf(Profile.Entry e) {
-		return e.by() == null || e.by().isBlank() ? SharedText.tr("cakeconfighub.log.anotherInstance") : e.by();
+		return e.by() == null || e.by().isBlank() ? SharedText.tr("cakeconfighub.log.anotherInstance") : SafeText.clip(e.by(), SafeText.SHOWN_CHARS);
 	}
 
 	private static String display(Value v) {

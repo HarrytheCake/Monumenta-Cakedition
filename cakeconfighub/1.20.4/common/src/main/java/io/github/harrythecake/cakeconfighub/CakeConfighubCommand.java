@@ -75,6 +75,9 @@ public final class CakeConfighubCommand {
 		String typed = b.getRemaining().toLowerCase(Locale.ROOT);
 		try {
 			for (String p : SharedSettings.storage().list()) {
+				if (JoinOffer.useCommand(p) == null) {
+					continue;  // a name with formatting codes or control characters (from another PC) isn't suggested
+				}
 				String shown = p.contains(" ") ? JoinOffer.quote(p) : p;
 				if (shown.toLowerCase(Locale.ROOT).startsWith(typed) || p.toLowerCase(Locale.ROOT).startsWith(typed)) {
 					b.suggest(shown);

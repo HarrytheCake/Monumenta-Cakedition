@@ -73,6 +73,10 @@ public final class Convert {
 				if (v.type() != Value.Type.TEXT) {
 					return Fit.no(SharedText.tr("cakeconfighub.log.fit.text", v.type().id()));
 				}
+				if (!o.takesSharedText(v.asText())) {
+					// profiles are untrusted: free text only as the map's pattern (or the plain-word default) allows
+					return Fit.no(SharedText.tr("cakeconfighub.log.fit.pattern", v.display()));
+				}
 				typed = v.asText();
 			}
 			case COLOUR -> {

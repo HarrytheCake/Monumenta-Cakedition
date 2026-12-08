@@ -247,5 +247,11 @@
 	"cakeconfighub.shared.favorite.made": "%s 现在是这台电脑上的首选配置档案。",
 	"cakeconfighub.log.favorite": "这台电脑上的首选配置档案：%s",
 	"cakeconfighub.log.offer.off": "已在本实例关闭加入提示",
-	"cakeconfighub.log.offer.on": "已在本实例开启加入提示"
+	"cakeconfighub.log.offer.on": "已在本实例开启加入提示",
+	"cakeconfighub.log.tooBig": "%s 大于 %s：未读取，文件保持原样",
+	"cakeconfighub.log.tooManySettings": "%s 含有 %s 个设置，超过 %s：未使用，文件保持原样",
+	"cakeconfighub.log.error.tooDeep": "某个文件嵌套过深，无法读取；已跳过，未做任何更改，文件保持原样",
+	"cakeconfighub.log.error.tooBig": "某个文件过大，无法读取；已跳过，未做任何更改，文件保持原样",
+	"cakeconfighub.log.fit.tooLong": "它有 %s 个字符，超过共享值允许的 %s 个",
+	"cakeconfighub.log.fit.pattern": "%s 不是此设置可从配置档案接受的值"
 }

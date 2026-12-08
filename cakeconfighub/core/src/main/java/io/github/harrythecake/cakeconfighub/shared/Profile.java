@@ -167,8 +167,26 @@ public final class Profile {
 		return p;
 	}
 
-	/** Reads a profile file; throws {@link ProfileException} when it isn't one or its format is newer. */
+	/**
+	 * Reads a profile file; throws {@link ProfileException} when it isn't one, its format is newer, or it is over a
+	 * {@link Limits} cap (text longer than {@link Limits#PROFILE_BYTES}, nested deeper than {@link Limits#JSON_DEPTH},
+	 * more than {@link Limits#SETTINGS} settings). Profile text is untrusted (another PC, a cloud): no input makes this
+	 * throw anything but a ProfileException.
+	 */
 	public static Profile read(String text, String fileName) throws ProfileException {
+		if (text.length() > Limits.PROFILE_BYTES) {
+			throw new ProfileException(SharedText.tr("cakeconfighub.log.tooBig", fileName, Limits.size(Limits.PROFILE_BYTES)));
+		}
+		try {
+			return readChecked(text, fileName);
+		} catch (StackOverflowError | OutOfMemoryError e) {
+			throw new ProfileException(fileName + ": " + Limits.errorText(e));
+		} catch (RuntimeException e) {
+			throw new ProfileException(fileName + ": " + (e.getMessage() == null ? e.toString() : e.getMessage()), e);
+		}
+	}
+
+	private static Profile readChecked(String text, String fileName) throws ProfileException {
 		JValue root;
 		try {
 			root = Json5.parse(text, fileName);
@@ -213,7 +231,23 @@ public final class Profile {
 			}
 		});
 		p.unreadable.values().removeIf(Map::isEmpty);
+		int count = p.settingCount();
+		if (count > Limits.SETTINGS) {
+			throw new ProfileException(SharedText.tr("cakeconfighub.log.tooManySettings", fileName, count, Limits.SETTINGS));
+		}
 		return p;
+	}
+
+	/** Settings in the profile: the shared part, every device part and the entries kept for newer versions. */
+	public int settingCount() {
+		long n = settings.size();
+		for (Map<String, Entry> d : device.values()) {
+			n += d.size();
+		}
+		for (Map<String, JValue> u : unreadable.values()) {
+			n += u.size();
+		}
+		return (int) Math.min(Integer.MAX_VALUE, n);
 	}
 
 	private static void readEntries(JValue.JObject from, Map<String, Entry> into, Map<String, JValue> unreadable) {

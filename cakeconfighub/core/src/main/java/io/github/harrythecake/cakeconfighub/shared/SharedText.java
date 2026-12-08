@@ -59,8 +59,13 @@ public final class SharedText {
 		return key == null ? why : tr(key);
 	}
 
-	/** The text in one language; the key itself when no language has it. */
+	/**
+	 * The text in one language; the key itself when no language has it. Arguments that aren't numbers are shown through
+	 * {@link SafeText#display} (they may hold profile names and values from another PC: no formatting codes or control
+	 * characters reach the log, chat or a screen).
+	 */
 	public static String in(String code, String key, Object... args) {
+		args = safe(args);
 		String pattern = lang(code).get(key);
 		if (pattern == null) {
 			pattern = lang(EN).get(key);
@@ -73,6 +78,22 @@ public final class SharedText {
 		} catch (IllegalFormatException e) {
 			return pattern + " " + List.of(args);
 		}
+	}
+
+	private static Object[] safe(Object[] args) {
+		Object[] out = args;
+		for (int i = 0; i < args.length; i++) {
+			if (args[i] != null && !(args[i] instanceof Number)) {
+				String shown = SafeText.display(args[i]);
+				if (out == args && !shown.equals(args[i])) {
+					out = args.clone();
+				}
+				if (out != args) {
+					out[i] = shown;
+				}
+			}
+		}
+		return out;
 	}
 
 	/** Every key of a language file (for tests). */

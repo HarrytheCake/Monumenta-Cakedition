@@ -122,6 +122,8 @@ final class JsonDoc extends ConfigDoc {
 	// --- scanning --------------------------------------------------------------------------------------------
 
 	private int pos;
+	/** How deep another mod's file may nest (far more than any config file needs). */
+	static final int MAX_DEPTH = 256;
 
 	private void scan() {
 		values = new HashMap<>();
@@ -144,6 +146,9 @@ final class JsonDoc extends ConfigDoc {
 		}
 		int start = pos;
 		char c = text.charAt(pos);
+		if ((c == '{' || c == '[') && path.size() >= MAX_DEPTH) {
+			throw err("nested deeper than " + MAX_DEPTH + " levels");  // the scanner is recursive: never overflow the stack
+		}
 		if (c == '{') {
 			object(path);
 			values.put(path, new Val(start, pos, OTHER, true));

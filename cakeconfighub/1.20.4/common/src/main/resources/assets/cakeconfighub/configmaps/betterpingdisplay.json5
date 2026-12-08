@@ -28,6 +28,7 @@
     {
       "key": "pingTextFormatString",
       "type": "string",
+      "pattern": "[^%\u00a7\\p{Cntrl}]{0,24}%d[^%\u00a7\\p{Cntrl}]{0,24}",
       "label": "cakeconfighub.map.betterpingdisplay.pingTextFormatString",
       "default": "%dms"
     }

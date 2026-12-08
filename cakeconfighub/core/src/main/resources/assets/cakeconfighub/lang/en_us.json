@@ -247,5 +247,11 @@
 	"cakeconfighub.shared.favorite.made": "%s is now the favorite profile on this PC.",
 	"cakeconfighub.log.favorite": "favorite profile on this PC: %s",
 	"cakeconfighub.log.offer.off": "join offer turned off in this instance",
-	"cakeconfighub.log.offer.on": "join offer turned on in this instance"
+	"cakeconfighub.log.offer.on": "join offer turned on in this instance",
+	"cakeconfighub.log.tooBig": "%s is larger than %s: not read, and left as it is",
+	"cakeconfighub.log.tooManySettings": "%s holds %s settings, more than %s: not used, and left as it is",
+	"cakeconfighub.log.error.tooDeep": "a file is nested too deeply to read; skipped, nothing was changed and the file is left as it is",
+	"cakeconfighub.log.error.tooBig": "a file is too big to read; skipped, nothing was changed and the file is left as it is",
+	"cakeconfighub.log.fit.tooLong": "it is %s characters long, more than the %s a shared value may have",
+	"cakeconfighub.log.fit.pattern": "%s isn't a value this setting takes from a profile"
 }

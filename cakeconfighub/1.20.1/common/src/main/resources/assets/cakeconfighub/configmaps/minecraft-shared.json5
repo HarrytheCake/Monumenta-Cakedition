@@ -26,7 +26,7 @@
         { key: "graphicsMode", type: "enum", values: [0, 1, 2], rename: { "0": "fast", "1": "fancy", "2": "fabulous" }, label: "options.graphics", device: true },
         { key: "mipmapLevels", type: "int", min: 0, max: 4, label: "options.mipmapLevels", device: true },
         { key: "biomeBlendRadius", type: "int", min: 0, max: 7, label: "options.biomeBlendRadius", device: true },
-        { key: "soundDevice", type: "string", label: "options.audioDevice", device: true },
+        { key: "soundDevice", type: "string", pattern: "\"[^\\p{Cntrl}\u00a7]{0,250}\"", label: "options.audioDevice", device: true },
       ],
     },
     {
@@ -67,7 +67,7 @@
     {
       title: "Chat, language and accessibility",
       options: [
-        { key: "lang", type: "string", label: "options.language" },
+        { key: "lang", type: "string", pattern: "[a-z]{2,4}(_[a-z0-9]{2,4})?", label: "options.language" },
         { key: "chatVisibility", type: "enum", values: [0, 1, 2], rename: { "0": "full", "1": "system", "2": "hidden" }, label: "options.chat.visibility" },
         { key: "chatDelay", type: "float", min: 0, max: 6, label: "Chat delay" },
         { key: "narrator", type: "enum", values: [0, 1, 2, 3], rename: { "0": "off", "1": "all", "2": "chat", "3": "system" }, label: "options.narrator" },

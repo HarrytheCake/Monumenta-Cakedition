@@ -91,8 +91,9 @@ public final class SharedSettingsClient {
 		try {
 			mc.options.save();
 			SharedSettings.sync(SyncEngine.Mode.PUSH_ONLY, sides(mc, false, optionsTime(mc)), "exit");
-		} catch (RuntimeException e) {
-			SharedSettings.log(SharedText.tr("cakeconfighub.log.exitFailed", e));
+		} catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			// a broken or hostile file never stops the game from closing: skipped, and the log says why
+			SharedSettings.log(SharedText.tr("cakeconfighub.log.exitFailed", io.github.harrythecake.cakeconfighub.shared.Limits.errorText(e)));
 		}
 	}
 

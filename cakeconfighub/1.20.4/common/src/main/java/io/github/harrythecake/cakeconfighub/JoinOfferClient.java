@@ -116,7 +116,7 @@ public final class JoinOfferClient {
 		try {
 			all = SharedSettings.storage().list();
 			profile = JoinOffer.findProfile(name, all);
-		} catch (Exception e) {
+		} catch (Exception | StackOverflowError | OutOfMemoryError e) {
 			out.accept(Component.translatable("cakeconfighub.shared.problem", name(e.getMessage() == null ? e.toString() : e.getMessage()))
 					.withStyle(ChatFormatting.RED));
 			return 0;

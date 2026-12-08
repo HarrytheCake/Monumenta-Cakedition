@@ -120,7 +120,7 @@ public final class ConfigHub {
 			for (String p : problems) {
 				CakeConfighub.LOGGER.warn("CakeConfighub pack defaults: {}", p);
 			}
-		} catch (Exception e) {
+		} catch (Exception | StackOverflowError | OutOfMemoryError e) {
 			CakeConfighub.LOGGER.error("CakeConfighub pack defaults: not applied: {}", e.toString());
 		}
 	}

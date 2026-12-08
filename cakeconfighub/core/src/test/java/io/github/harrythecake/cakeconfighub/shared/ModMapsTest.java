@@ -147,7 +147,27 @@ class ModMapsTest {
 					continue;
 				}
 				assertNotNull(v, c.folder + ": " + s.id() + " (" + s.mapId() + " / " + s.option().key + ") reads a value");
-				assertNotNull(Convert.toShared(s.option(), v), c.folder + ": " + s.id() + " converts");
+				Value shared = Convert.toShared(s.option(), v);
+				assertNotNull(shared, c.folder + ": " + s.id() + " converts");
+				// the sample's real value is taken back from a profile (enum lists, patterns and the plain-word default
+				// for free text, security fixes 2026-12-08, must not lock out a value the mod really writes)
+				assertEquals(null, Convert.fromShared(s.option(), shared).why(), c.folder + ": " + s.id() + " = " + shared + " is taken from a profile");
+			}
+		}
+	}
+
+	/** No bundled map lets a profile write free text (security fixes 2026-12-08): a string option has a pattern. */
+	@Test
+	void everyStringOptionInTheJarsHasAPattern() throws IOException {
+		for (String mc : versions()) {
+			for (String loader : loaders(mc)) {
+				for (Map.Entry<String, io.github.harrythecake.cakeconfighub.configmap.ConfigMap> m : maps(mc, loader).maps().entrySet()) {
+					for (io.github.harrythecake.cakeconfighub.configmap.ConfigMap.Option o : m.getValue().options()) {
+						if (o.kind == io.github.harrythecake.cakeconfighub.configmap.ConfigMap.Kind.STRING) {
+							assertNotNull(o.pattern, mc + " " + loader + " " + m.getKey() + ": " + o.key + " is free text without a pattern");
+						}
+					}
+				}
 			}
 		}
 	}

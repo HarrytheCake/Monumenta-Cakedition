@@ -247,5 +247,11 @@
 	"cakeconfighub.shared.favorite.made": "%s 現在是這台電腦上的首選設定檔案。",
 	"cakeconfighub.log.favorite": "這台電腦上的首選設定檔案：%s",
 	"cakeconfighub.log.offer.off": "已在本實例關閉加入提示",
-	"cakeconfighub.log.offer.on": "已在本實例開啟加入提示"
+	"cakeconfighub.log.offer.on": "已在本實例開啟加入提示",
+	"cakeconfighub.log.tooBig": "%s 大於 %s：未讀取，檔案保持原樣",
+	"cakeconfighub.log.tooManySettings": "%s 含有 %s 個設定，超過 %s：未使用，檔案保持原樣",
+	"cakeconfighub.log.error.tooDeep": "某個檔案巢狀過深，無法讀取；已略過，未做任何變更，檔案保持原樣",
+	"cakeconfighub.log.error.tooBig": "某個檔案過大，無法讀取；已略過，未做任何變更，檔案保持原樣",
+	"cakeconfighub.log.fit.tooLong": "它有 %s 個字元，超過共享值允許的 %s 個",
+	"cakeconfighub.log.fit.pattern": "%s 不是此設定可從設定檔案接受的值"
 }

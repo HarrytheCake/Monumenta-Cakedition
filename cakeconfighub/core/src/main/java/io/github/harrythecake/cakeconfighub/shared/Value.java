@@ -144,8 +144,8 @@ public record Value(Type type, Object data) {
 	public String display() {
 		return switch (type) {
 			case NUMBER -> J5.number(asNumber());
-			case TEXT -> "\"" + data + "\"";
-			default -> data.toString();
+			case TEXT -> "\"" + SafeText.clip((String) data, SafeText.SHOWN_CHARS) + "\"";
+			default -> SafeText.clip(data.toString(), SafeText.SHOWN_CHARS);
 		};
 	}
 

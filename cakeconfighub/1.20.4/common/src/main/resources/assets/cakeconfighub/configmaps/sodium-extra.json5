@@ -191,12 +191,14 @@
     },
     {
       "key": "extra_settings.overlay_corner",
-      "type": "string",
+      "type": "enum",
+      "values": ["TOP_LEFT", "TOP_RIGHT", "BOTTOM_LEFT", "BOTTOM_RIGHT"],
       "label": "overlay_corner"
     },
     {
       "key": "extra_settings.text_contrast",
-      "type": "string",
+      "type": "enum",
+      "values": ["NONE", "BACKGROUND", "SHADOW"],
       "label": "text_contrast"
     },
     {

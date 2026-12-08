@@ -20,7 +20,7 @@ final class SharedCommands {
 			return Component.translatable("cakeconfighub.shared.off").withStyle(ChatFormatting.GRAY);
 		}
 		SyncEngine.Result r = SharedSettingsClient.pullNow(Minecraft.getInstance());
-		MutableComponent c = Component.translatable("cakeconfighub.shared.pulled", r.profile == null ? "" : r.profile, r.summary());
+		MutableComponent c = Component.translatable("cakeconfighub.shared.pulled", io.github.harrythecake.cakeconfighub.shared.SafeText.display(r.profile), io.github.harrythecake.cakeconfighub.shared.SafeText.display(r.summary()));
 		if (r.restartNeeded) {
 			c.append(" ").append(Component.translatable("cakeconfighub.shared.restartNeeded"));
 		}
@@ -32,7 +32,7 @@ final class SharedCommands {
 		List<Component> out = new ArrayList<>();
 		out.add(Component.translatable("cakeconfighub.shared.status.title").withStyle(ChatFormatting.GOLD));
 		for (String l : SharedSettings.status()) {
-			out.add(Component.literal(l).withStyle(ChatFormatting.GRAY));
+			out.add(Component.literal(io.github.harrythecake.cakeconfighub.shared.SafeText.display(l)).withStyle(ChatFormatting.GRAY));
 		}
 		return out;
 	}

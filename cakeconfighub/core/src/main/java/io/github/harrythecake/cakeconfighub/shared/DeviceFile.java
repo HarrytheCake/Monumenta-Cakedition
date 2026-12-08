@@ -51,9 +51,11 @@ public final class DeviceFile {
 		}
 		JValue root;
 		try {
-			root = Json5.parse(Files.readString(file, StandardCharsets.UTF_8), NAME);
+			root = Json5.parse(Limits.read(file, Limits.DEVICE_BYTES), NAME);
 		} catch (IOException | RuntimeException e) {
 			throw new ProfileException("can't read " + file + ": " + e.getMessage(), e);
+		} catch (StackOverflowError | OutOfMemoryError e) {
+			throw new ProfileException("can't read " + file + ": " + Limits.errorText(e));
 		}
 		if (!(root instanceof JValue.JObject o)) {
 			throw new ProfileException(file + " isn't a device file; delete it and CakeConfighub makes a new one");

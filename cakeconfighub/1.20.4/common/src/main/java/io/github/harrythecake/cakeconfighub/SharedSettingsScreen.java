@@ -9,6 +9,7 @@ import io.github.harrythecake.cakeconfighub.shared.LocalSettings;
 import io.github.harrythecake.cakeconfighub.shared.Profile;
 import io.github.harrythecake.cakeconfighub.shared.ProfileException;
 import io.github.harrythecake.cakeconfighub.shared.SharedDirs;
+import io.github.harrythecake.cakeconfighub.shared.SafeText;
 import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
 import io.github.harrythecake.cakeconfighub.shared.SharedText;
 import io.github.harrythecake.cakeconfighub.shared.Storage;
@@ -632,9 +633,9 @@ public final class SharedSettingsScreen extends Screen {
 			} catch (IllegalArgumentException e) {
 				sb.append(k.key());
 			}
-			return sb.toString();
+			return SafeText.display(sb.toString());
 		}
-		return v.display();
+		return SafeText.display(v.display());
 	}
 
 	private Component statusLine() {
@@ -659,7 +660,7 @@ public final class SharedSettingsScreen extends Screen {
 		g.drawCenteredString(font, title, width / 2, 6, 0xFFFFFF);
 		Component line = message != null ? message : statusLine();
 		int color = message != null ? messageColor : 0xFFFFFF;
-		g.drawCenteredString(font, Component.literal(font.plainSubstrByWidth(line.getString(), width - 20)).withStyle(line.getStyle()), width / 2, 20, color);
+		g.drawCenteredString(font, Component.literal(font.plainSubstrByWidth(SafeText.display(line.getString()), width - 20)).withStyle(line.getStyle()), width / 2, 20, color);
 		switch (tab) {
 			case SETTINGS -> {
 				if (!SharedSettings.enabled()) {
@@ -695,7 +696,7 @@ public final class SharedSettingsScreen extends Screen {
 				for (int i = scroll; i < Math.min(backups.size(), scroll + visibleRows()); i++) {
 					Backups.Backup b = backups.get(i);
 					int y = listTop() + (i - scroll) * ROW;
-					String t = Component.translatable("cakeconfighub.shared.backup.row", WHEN.format(b.made()), b.reason(), b.files().size()).getString();
+					String t = SafeText.display(Component.translatable("cakeconfighub.shared.backup.row", WHEN.format(b.made()), b.reason(), b.files().size()).getString());
 					g.drawString(font, font.plainSubstrByWidth(t, 244), x, y + 6, 0xFFFFFF);
 					if (mouseX >= x && mouseX < x + 244 && mouseY >= y && mouseY < y + 20 && !b.files().isEmpty()) {
 						List<Component> tip = new ArrayList<>();
@@ -744,7 +745,7 @@ public final class SharedSettingsScreen extends Screen {
 					tip.add(Component.translatable("cakeconfighub.shared.row.noProfile").withStyle(ChatFormatting.GRAY));
 				} else {
 					tip.add(Component.translatable("cakeconfighub.shared.row.profile", show(r.entry().value()),
-							r.entry().by() == null ? "?" : r.entry().by(), r.entry().changed() == null ? "?" : SharedSettings.ago(r.entry().changed())));
+							r.entry().by() == null ? "?" : SafeText.display(SafeText.clip(r.entry().by(), SafeText.SHOWN_CHARS)), r.entry().changed() == null ? "?" : SharedSettings.ago(r.entry().changed())));
 				}
 				if (off) {
 					tip.add(Component.translatable("cakeconfighub.shared.row.groupOff").withStyle(ChatFormatting.GRAY));
