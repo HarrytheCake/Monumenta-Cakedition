@@ -6,6 +6,7 @@
 	"cakelua.command.help.help": "顯示此列表",
 	"cakelua.command.reloaded": "CakeLua：%s 個腳本包正在執行。",
 	"cakelua.command.restarted": "CakeLua：%s 已重新啟動。",
+	"cakelua.command.serverHasName": "CakeLua：這個伺服器有自己的 /%1$s，所以在這裡請用 /%2$s 開啟腳本包 %1$s。",
 	"cakelua.command.unknownPack": "CakeLua：沒有載入名為「%s」的腳本包。",
 	"cakelua.list.title": "腳本包",
 	"cakelua.list.empty": "還沒有腳本包。把腳本包資料夾或 .zip 放進 cakelua/packs/，然後按「重新載入」。",

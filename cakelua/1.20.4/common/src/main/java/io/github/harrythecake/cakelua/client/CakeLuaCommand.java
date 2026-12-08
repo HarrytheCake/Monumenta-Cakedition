@@ -130,6 +130,29 @@ public final class CakeLuaCommand {
 
 	public static void serverCommands(java.util.Set<String> names) {
 		serverRoots = java.util.Set.copyOf(names);
+		hinted.retainAll(serverRoots); // told once while the server keeps the name (new lists come on every shard change)
+	}
+
+	/** Packs already told about, while the server's lists keep having their name. */
+	private static final java.util.Set<String> hinted = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+	/**
+	 * Once per pack while the server keeps the name: when the server has a command with a running pack's name, a chat line
+	 * (and a log line) says the pack's command is {@code /cakelua run <pack>} here, since {@code /<pack>} goes to the
+	 * server. Called from the client tick. @return how many lines it showed.
+	 */
+	public static int hintServerNames(net.minecraft.client.Minecraft mc) {
+		PackManager m = CakeLuaClient.manager();
+		if (m == null || mc.player == null) return 0;
+		int shown = 0;
+		for (String id : m.commandPacks()) {
+			if (!serverRoots.contains(id) || !hinted.add(id)) continue;
+			org.slf4j.LoggerFactory.getLogger(io.github.harrythecake.cakelua.CakeLua.MOD_ID)
+					.info("CakeLua: the server has its own /{}, so the {} pack's command is /{} run {} here", id, id, CommandHelp.ROOT, id);
+			mc.gui.getChat().addMessage(Component.translatable("cakelua.command.serverHasName", id, CommandHelp.ROOT + " run " + id).withStyle(ChatFormatting.GRAY));
+			shown++;
+		}
+		return shown;
 	}
 
 	/** Whether {@code /<pack>} is ours right now: the pack runs, listens for {@code command}, and the server has no such command. */

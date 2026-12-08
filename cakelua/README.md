@@ -25,7 +25,7 @@ A script pack can't read, send or harm anything outside the game. At worst it is
 
 ## Lua version
 
-Lua 5.2 on [Cobalt](https://codeberg.org/cc-tweaked/Cobalt) 0.9.10, with `bit32`, `utf8` and `string.pack`. Removed: `setfenv`, `getfenv`, `loadstring`, the global `unpack` (use `table.unpack`), `string.dump`, `table.getn`, `table.maxn`, `table.foreach`, `table.foreachi`. `print` writes to the script pack's log.
+Lua 5.2 on [Cobalt](https://codeberg.org/cc-tweaked/Cobalt) 0.9.10 (the Lua that CC: Tweaked uses), with `bit32`, `utf8` and `string.pack`. It is **not Lua 5.3**: no `//` (use `math.floor(a / b)`), no bitwise operators `&` `|` `~` `<<` `>>` (use `bit32`), and every number is a double (no integer type, no `math.type`). Removed: `setfenv`, `getfenv`, `loadstring`, the global `unpack` (use `table.unpack`), `string.dump`, `table.getn`, `table.maxn`, `table.foreach`, `table.foreachi`. `print` writes to the script pack's log.
 
 ## License
 

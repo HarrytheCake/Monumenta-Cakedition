@@ -6,6 +6,7 @@
 	"cakelua.command.help.help": "shows this list",
 	"cakelua.command.reloaded": "CakeLua: %s script packs running.",
 	"cakelua.command.restarted": "CakeLua: %s started again.",
+	"cakelua.command.serverHasName": "CakeLua: this server has its own /%1$s, so here the %1$s script pack opens with /%2$s.",
 	"cakelua.command.unknownPack": "CakeLua: no script pack '%s' is loaded.",
 	"cakelua.list.title": "Script packs",
 	"cakelua.list.empty": "No script packs yet. Put a pack folder or .zip into cakelua/packs/, then press Reload.",

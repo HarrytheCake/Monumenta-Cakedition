@@ -63,6 +63,7 @@ public final class CakeLuaClient {
 		GameEvents.tick(mc);
 		PackKeys.tick(manager);
 		DevMode.tick(mc);
+		if (mc.level != null && mc.level.getGameTime() % 20 == 0) CakeLuaCommand.hintServerNames(mc);
 		if (manager != null) manager.tick();
 	}
 

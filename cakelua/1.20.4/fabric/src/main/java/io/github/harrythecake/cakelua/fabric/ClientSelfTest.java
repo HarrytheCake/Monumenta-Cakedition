@@ -183,7 +183,6 @@ final class ClientSelfTest {
 				m.setOn("demo", true);
 				m.setOn("st-client", true);
 				m.setOn("list", true);
-				m.setOn("terminal", true);
 				check(state(m, "demo") == PackManager.State.RUNNING && state(m, "st-client") == PackManager.State.RUNNING,
 						"demo and st-client run: " + state(m, "demo") + ", " + state(m, "st-client"));
 				// the scene: a floor high up, a wall at x = 5, four pigs
@@ -297,7 +296,10 @@ final class ClientSelfTest {
 			}
 			case 220 -> {
 				check("true".equals(lua(pack(m, "st-client"), "seen.respawn")), "the respawn event arrived");
-				check(m.press("terminal", GameEvent.COMMAND, List.of(), ""), "the terminal pack's command handler ran");
+				// turned on after joining, then typed the way the chat screen sends it (Fabric's hook on sendCommand)
+				m.setOn("terminal", true);
+				check(state(m, "terminal") == PackManager.State.RUNNING, "terminal runs: " + state(m, "terminal"));
+				if (mc.player != null) mc.player.connection.sendCommand("terminal");
 			}
 			case 226 -> {
 				// typed through the screen's own input methods, as the keyboard handler would
@@ -324,6 +326,15 @@ final class ClientSelfTest {
 			case 236 -> {
 				shot(mc, 3);
 				check(pack(m, "terminal").failures().isEmpty(), "the terminal pack had no script errors: " + pack(m, "terminal").failures());
+				// a server with its own /terminal (as if its command list had it): the server's wins, CakeLua says so once
+				io.github.harrythecake.cakelua.client.CakeLuaCommand.serverCommands(java.util.Set.of("terminal"));
+				check(!io.github.harrythecake.cakelua.client.CakeLuaCommand.packCommandAvailable("terminal"), "a server /terminal hides the pack's");
+				int first = io.github.harrythecake.cakelua.client.CakeLuaCommand.hintServerNames(mc);
+				int second = io.github.harrythecake.cakelua.client.CakeLuaCommand.hintServerNames(mc);
+				check(first == 1 && second == 0, "the chat says once to use /cakelua run terminal: " + first + ", " + second);
+				check(run(mc, CommandHelp.ROOT + " run terminal") == 1 && mc.screen instanceof LuaScreen ls && ls.model().pack.equals("terminal"),
+						"/cakelua run terminal still opens it: " + name(mc));
+				io.github.harrythecake.cakelua.client.CakeLuaCommand.serverCommands(java.util.Set.of());
 			}
 			case 246 -> {
 				if (mc.screen != null) mc.setScreen(null);
