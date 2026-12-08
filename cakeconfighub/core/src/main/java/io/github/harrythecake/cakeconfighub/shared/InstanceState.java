@@ -29,6 +29,7 @@ import java.util.TreeSet;
  *   joined: { as: "use", at: "…" },    // use = the profile's settings came here; put = this instance's went there
  *   pins: ["minecraft:key.jump"],
  *   lastSync: "…", lastSummary: "…",
+ *   joinOffer: false,                  // written only when off: the chat offer to use a profile ("Don't show again")
  *   synced: { "minecraft:fov": { type: "number", value: 80, seen: "…" },
  *             "minecraft:guiScale": { type: "number", value: 3, seen: "…", held: 2 } },   // held: the game's own here
  * }
@@ -61,13 +62,15 @@ public final class InstanceState {
 	public String storage = "folder";
 	public String label = "";
 	public String folder = "";
-	/** "use" or "put" (how the instance joined), or "". */
+	/** "use" or "put" (how the instance joined; kept after Turn off / Restore), or "" (never joined here). */
 	public String joinedAs = "";
 	public Instant joinedAt;
 	public final TreeSet<String> pins = new TreeSet<>();
 	public Instant lastSync;
 	public String lastSummary = "";
 	public final Map<String, Base> synced = new TreeMap<>();
+	/** The chat offer to use a profile (JoinOffer): false once the player pressed "Don't show again" here. */
+	public boolean joinOffer = true;
 
 	/** Reads the file; a missing or unreadable file is a fresh state (problems say why). */
 	public static InstanceState read(Path file, List<String> problems) {
@@ -104,6 +107,7 @@ public final class InstanceState {
 			}
 			s.lastSync = J5.time(o, "lastSync");
 			s.lastSummary = orEmpty(J5.str(o, "lastSummary"));
+			s.joinOffer = J5.bool(o, "joinOffer", true);
 			if (o.get("synced") instanceof JValue.JObject synced) {
 				synced.map.forEach((id, v) -> {
 					if (v instanceof JValue.JObject b) {
@@ -151,6 +155,9 @@ public final class InstanceState {
 			sb.append("  lastSync: ").append(J5.quote(lastSync.toString())).append(",\n");
 		}
 		sb.append("  lastSummary: ").append(J5.quote(lastSummary)).append(",\n");
+		if (!joinOffer) {
+			sb.append("  joinOffer: false,\n");
+		}
 		sb.append("  synced: {\n");
 		synced.forEach((id, b) -> {
 			sb.append("    ").append(J5.quote(id)).append(": { type: ").append(J5.quote(b.value().type().id()))

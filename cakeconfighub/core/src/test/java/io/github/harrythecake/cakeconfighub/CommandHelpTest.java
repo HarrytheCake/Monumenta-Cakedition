@@ -29,7 +29,14 @@ class CommandHelpTest {
 		assertTrue(CommandHelp.LINES.stream().anyMatch(l -> l.usage().equals(root + " help")));
 		assertEquals(root + " help", CommandHelp.withShared().get(CommandHelp.withShared().size() - 1).usage());
 		assertEquals(CommandHelp.LINES.size() + CommandHelp.SHARED_LINES.size(), CommandHelp.withShared().size());
-		for (CommandHelp.Line l : CommandHelp.withShared()) {
+		assertEquals(root + " help", CommandHelp.withOffer().get(CommandHelp.withOffer().size() - 1).usage());
+		assertEquals(CommandHelp.withShared().size() + CommandHelp.OFFER_LINES.size(), CommandHelp.withOffer().size());
+		assertTrue(CommandHelp.withOffer().containsAll(CommandHelp.withShared()));
+		for (String sub : new String[] {"use", "offer", "shared"}) {
+			assertTrue(CommandHelp.OFFER_LINES.stream().anyMatch(l -> l.usage().startsWith(root + " " + sub)), sub);
+			assertFalse(CommandHelp.withShared().stream().anyMatch(l -> l.usage().startsWith(root + " " + sub)), sub + " only where the offer is built");
+		}
+		for (CommandHelp.Line l : CommandHelp.withOffer()) {
 			assertTrue(l.usage().equals(root) || l.usage().startsWith(root + " "), l.usage());
 			for (String old : CommandHelp.OLD_ROOTS) {
 				assertFalse(l.usage().equals("/" + old) || l.usage().startsWith("/" + old + " "), l.usage());
@@ -41,7 +48,7 @@ class CommandHelpTest {
 	void everyTextTranslated() throws Exception {
 		List<String> keys = new ArrayList<>();
 		keys.add(CommandHelp.TITLE);
-		CommandHelp.withShared().forEach(l -> keys.add(l.key()));
+		CommandHelp.withOffer().forEach(l -> keys.add(l.key()));
 		JsonObject en = lang("en_us");
 		for (String code : new String[] {"en_us", "zh_cn", "zh_tw"}) {
 			JsonObject lang = lang(code);

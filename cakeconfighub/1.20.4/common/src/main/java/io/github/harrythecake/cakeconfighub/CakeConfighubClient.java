@@ -20,6 +20,7 @@ public final class CakeConfighubClient {
 	public static final KeyMapping OPEN_KEY = new KeyMapping("key.cakeconfighub.open", InputConstants.Type.KEYSYM,
 			GLFW.GLFW_KEY_UNKNOWN, "key.categories.cakeconfighub");
 	private static boolean openNextTick;
+	private static boolean openSharedNextTick;
 	private static int reloads;
 
 	private CakeConfighubClient() {
@@ -33,6 +34,14 @@ public final class CakeConfighubClient {
 	/** {@code /cakeconfighub}: the chat screen is still open while the command runs, so the hub opens on the next tick. */
 	public static void openNextTick() {
 		openNextTick = true;
+	}
+
+	/**
+	 * {@code /cakeconfighub shared} (the join offer's [Choose a profile…]): the Shared settings page on the next tick,
+	 * on its Settings tab, which joins a profile while shared settings are off here, with the favorite picked.
+	 */
+	public static void openSharedNextTick() {
+		openSharedNextTick = true;
 	}
 
 	/** {@code /cakeconfighub reload}: reads the config maps again (pack defaults stay a startup thing). */
@@ -52,12 +61,17 @@ public final class CakeConfighubClient {
 			openNextTick = false;
 			client.setScreen(hubScreen(client.screen));
 		}
+		if (openSharedNextTick) {
+			openSharedNextTick = false;
+			client.setScreen(SharedSettingsScreen.forJoining(client.screen instanceof net.minecraft.client.gui.screens.ChatScreen ? null : client.screen));
+		}
 		while (OPEN_KEY.consumeClick()) {
 			if (client.screen == null) {
 				client.setScreen(hubScreen(null));
 			}
 		}
 		SharedSettingsClient.tick(client);
+		JoinOfferClient.tick(client);
 		ConfigHubSelfTest.tick(client);
 		SharedSelfTest.tick(client);
 	}

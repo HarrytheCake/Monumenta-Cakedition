@@ -1,14 +1,10 @@
 package io.github.harrythecake.cakeconfighub.shared;
 
-import io.github.harrythecake.cakeconfighub.json.JValue;
-import io.github.harrythecake.cakeconfighub.json.Json5;
-
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
 import java.nio.channels.OverlappingFileLockException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -26,7 +22,7 @@ import java.util.stream.Stream;
  *
  * <pre>
  * &lt;Cake folder&gt;/                 %APPDATA%/.cake by default ({@link SharedDirs})
- * ├── device.json5              this PC's random device id
+ * ├── device.json5              this PC's random device id and the favorite profile ({@link DeviceFile})
  * └── confighub/profiles/
  *     ├── &lt;name&gt;.json5           one file per profile
  *     └── &lt;name&gt;.lock            locked (an OS file lock) while a game writes the profile
@@ -201,35 +197,12 @@ public final class FolderStorage implements Storage {
 
 	@Override
 	public String deviceId() throws ProfileException {
-		Path f = root.resolve("device.json5");
-		for (int attempt = 0; attempt < 3; attempt++) {
-			try {
-				if (Files.isRegularFile(f)) {
-					String id = J5.str(Json5.parse(Files.readString(f, StandardCharsets.UTF_8), "device.json5") instanceof JValue.JObject o ? o : null, "id");
-					if (id != null && !id.isBlank()) {
-						return id;
-					}
-					throw new ProfileException(f + " has no device id; delete it and CakeConfighub makes a new one");
-				}
-				Files.createDirectories(root);
-				Path tmp = root.resolve("device.json5." + UUID.randomUUID().toString().substring(0, 8) + ".tmp");
-				Files.writeString(tmp, "// This PC's device id for Cake mods' shared data (random, made once). Device-only shared settings are\n"
-						+ "// kept under it inside each profile.\n{ format: 1, id: " + J5.quote(UUID.randomUUID().toString()) + " }\n", StandardCharsets.UTF_8);
-				try {
-					Files.move(tmp, f);  // never over one another game made a moment ago
-				} catch (FileAlreadyExistsException e) {
-					Files.deleteIfExists(tmp);
-				}
-			} catch (ProfileException e) {
-				throw e;
-			} catch (IOException | RuntimeException e) {
-				if (attempt == 2) {
-					throw new ProfileException("can't read or make " + f + ": " + e.getMessage(), e);
-				}
-				J5.sleep(20);
-			}
-		}
-		throw new ProfileException("can't make " + f);
+		return device().id();
+	}
+
+	/** The Cake folder's device file (the device id, the favorite profile). */
+	public DeviceFile device() {
+		return new DeviceFile(root);
 	}
 
 	private void write(Path f, Profile p) throws ProfileException {

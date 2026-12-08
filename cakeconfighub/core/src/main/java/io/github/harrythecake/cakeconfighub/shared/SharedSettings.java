@@ -284,7 +284,12 @@ public final class SharedSettings {
 		s.joinedAt = J5.ms(Instant.now());
 		s.synced.clear();
 		log(SharedText.tr(use ? "cakeconfighub.log.joined.use" : "cakeconfighub.log.joined.put", profile));
-		return sync(use ? SyncEngine.Mode.JOIN_USE : SyncEngine.Mode.JOIN_PUT, sides, "join");
+		SyncEngine.Result r = sync(use ? SyncEngine.Mode.JOIN_USE : SyncEngine.Mode.JOIN_PUT, sides, "join");
+		if (state().enabled) {
+			// the profile joined last on this PC is the one the join offer suggests elsewhere
+			setFavoriteQuietly(profile);
+		}
+		return r;
 	}
 
 	/** Turns shared settings off here; the instance keeps its current values (Q6). */
@@ -324,6 +329,13 @@ public final class SharedSettings {
 			saveState();
 		}
 		log(SharedText.tr("cakeconfighub.log.profile.renamed", from, to));
+		try {
+			if (device().followRename(from, to)) {  // the favorite follows its profile's new name
+				log(SharedText.tr("cakeconfighub.log.favorite", to));
+			}
+		} catch (ProfileException | RuntimeException e) {
+			log(SharedText.tr("cakeconfighub.log.problem", e.getMessage()));
+		}
 	}
 
 	public static synchronized void duplicateProfile(String from, String to) throws ProfileException {
@@ -389,6 +401,62 @@ public final class SharedSettings {
 		st.create(p);
 		log(SharedText.tr("cakeconfighub.log.profile.imported", p.name, p.settings.size()));
 		return p.name;
+	}
+
+	// ---- favorite profile and the join offer ----
+
+	/** The Cake folder's device file (device id, favorite profile). */
+	public static DeviceFile device() {
+		return new DeviceFile(cakeFolder().root());
+	}
+
+	/** The favorite profile among {@code profiles}: stored, else the most recently changed (JoinOffer.pickFavorite). */
+	public static String favorite(List<String> profiles) {
+		Storage st;
+		try {
+			st = storage();
+		} catch (ProfileException e) {
+			return JoinOffer.pickFavorite(device().favorite(), profiles, n -> null);
+		}
+		return JoinOffer.pickFavorite(device().favorite(), profiles, n -> {
+			try {
+				Profile p = st.read(n);
+				return p == null ? null : p.lastChanged();
+			} catch (ProfileException e) {
+				return null;
+			}
+		});
+	}
+
+	/** Makes a profile the favorite on this PC (the Profiles tab's ★ button). */
+	public static synchronized void setFavorite(String name) throws ProfileException {
+		device().setFavorite(name);
+		log(SharedText.tr("cakeconfighub.log.favorite", name));
+	}
+
+	private static void setFavoriteQuietly(String name) {
+		try {
+			setFavorite(name);
+		} catch (ProfileException | RuntimeException e) {
+			log(SharedText.tr("cakeconfighub.log.problem", e.getMessage()));
+		}
+	}
+
+	/** The join offer as it would be now (JoinOffer.info; API {@code joinOffer()}). Never throws. */
+	public static synchronized JoinOffer.Info joinOffer() {
+		return JoinOffer.info(state(), SharedSettings::storage, device());
+	}
+
+	/** Turns the join offer on or off in this instance ("Don't show again", {@code /cakeconfighub offer on|off}). */
+	public static synchronized void setJoinOffer(boolean on) {
+		state().joinOffer = on;
+		saveState();
+		log(SharedText.tr(on ? "cakeconfighub.log.offer.on" : "cakeconfighub.log.offer.off"));
+	}
+
+	/** The storage's spelling of a typed profile name (case ignored), or null when there is none. */
+	public static String profileNamed(String typed) throws ProfileException {
+		return JoinOffer.findProfile(typed, storage().list());
 	}
 
 	// ---- status and log ----

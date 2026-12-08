@@ -2,7 +2,10 @@ package io.github.harrythecake.cakeconfighub.fabric;
 
 import io.github.harrythecake.cakeconfighub.CakeConfighubClient;
 import io.github.harrythecake.cakeconfighub.CakeConfighubCommand;
+import io.github.harrythecake.cakeconfighub.CommandHelp;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import io.github.harrythecake.cakeconfighub.SharedSettingsClient;
+import io.github.harrythecake.cakeconfighub.shared.JoinOffer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -26,10 +29,16 @@ final class FabricApiHooks {
 		KeyBindingHelper.registerKeyBinding(CakeConfighubClient.OPEN_KEY);
 	}
 
-	/** /cakeconfighub [reload | sync | status | help] ({@link CakeConfighubCommand}). Client-side, never sent to the server. */
+	/** /cakeconfighub [reload | sync | status | use | offer | shared | help] ({@link CakeConfighubCommand}). Client-side, never sent to the server. */
 	static void command() {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
 				CakeConfighubCommand.<FabricClientCommandSource>build(FabricClientCommandSource::sendFeedback)));
+		// the join offer's buttons run /cakeconfighub: only while it is a client command in Fabric's dispatcher (else a
+		// click would send the command line, profile name and all, to the server)
+		JoinOffer.setCommandCheck(() -> {
+			var d = ClientCommandManager.getActiveDispatcher();
+			return d != null && d.getRoot().getChild(CommandHelp.ROOT) != null;
+		});
 		CommandSelfTest.registerIfAsked();
 	}
 }

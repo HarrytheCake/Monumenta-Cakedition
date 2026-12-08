@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.harrythecake.cakeconfighub.shared.Backups;
 import io.github.harrythecake.cakeconfighub.shared.Group;
 import io.github.harrythecake.cakeconfighub.shared.InstanceState;
+import io.github.harrythecake.cakeconfighub.shared.JoinOffer;
 import io.github.harrythecake.cakeconfighub.shared.LocalSettings;
 import io.github.harrythecake.cakeconfighub.shared.Profile;
 import io.github.harrythecake.cakeconfighub.shared.ProfileException;
@@ -40,8 +41,9 @@ import java.util.function.Consumer;
  * The Shared settings page (ADR 0018, Q14), opened from the hub's first screen. Four tabs: <b>Settings</b> (off: pick
  * a profile and join it, "use" or "put"; on: Pull now, Turn off, the profile's three groups, and a searchable list of
  * every setting this instance shares with a pin and a device-only switch each), <b>Profiles</b> (storage, Cake folder,
- * this instance's label; new, rename, duplicate, delete, export, import), <b>Backups</b> (Restore) and <b>Sync
- * log</b>. Buttons other mods add through {@code CakeConfighubApi.addSharedSettingsAction} sit in a row above the tabs.
+ * this instance's label; new, rename, duplicate, delete, export, import; the favorite profile, marked ★, and "Make
+ * favorite"), <b>Backups</b> (Restore) and <b>Sync log</b>. {@link #forJoining} (the join offer's [Choose a profile…])
+ * opens it on the Settings tab with the favorite picked. Buttons other mods add through {@code CakeConfighubApi.addSharedSettingsAction} sit in a row above the tabs.
  * Nothing is written without a press.
  */
 public final class SharedSettingsScreen extends Screen {
@@ -66,10 +68,22 @@ public final class SharedSettingsScreen extends Screen {
 	private List<Backups.Backup> backups = List.of();
 	private List<String> logLines = List.of();
 	private boolean loaded;
+	/** The favorite profile (stored, else the most recently changed; null = none) and the one stored on this PC. */
+	private String favorite;
+	private String favoriteStored;
+	/** Opened by the join offer: pick the favorite once the profiles are read. */
+	private boolean pickFavorite;
 
 	public SharedSettingsScreen(Screen parent) {
 		super(Component.translatable("cakeconfighub.shared.title"));
 		this.parent = parent;
+	}
+
+	/** The page on its Settings tab, which joins a profile while shared settings are off here, with the favorite picked. */
+	public static SharedSettingsScreen forJoining(Screen parent) {
+		SharedSettingsScreen s = new SharedSettingsScreen(parent);
+		s.pickFavorite = true;
+		return s;
 	}
 
 	static Component text(String keyOrText) {
@@ -93,6 +107,12 @@ public final class SharedSettingsScreen extends Screen {
 			profiles = List.of();
 			storageProblem = e.getMessage();
 		}
+		favoriteStored = SharedSettings.device().favorite();
+		favorite = storageProblem == null ? SharedSettings.favorite(profiles) : null;
+		if (pickFavorite && favorite != null && !s.enabled) {
+			picked = favorite;
+		}
+		pickFavorite = false;
 		if (picked == null || (!picked.isEmpty() && profiles.stream().noneMatch(p -> p.equalsIgnoreCase(picked)))) {
 			picked = s.enabled && !s.profile.isBlank() ? s.profile : profiles.isEmpty() ? "" : profiles.get(0);
 		}
@@ -199,7 +219,7 @@ public final class SharedSettingsScreen extends Screen {
 	private void initOff(int x) {
 		List<String> choices = new ArrayList<>(profiles);
 		choices.add("");
-		addRenderableWidget(CycleButton.<String>builder(p -> p.isEmpty() ? Component.translatable("cakeconfighub.shared.profile.new") : Component.literal(p))
+		addRenderableWidget(CycleButton.<String>builder(p -> p.isEmpty() ? Component.translatable("cakeconfighub.shared.profile.new") : profileName(p))
 				.withValues(choices).withInitialValue(choices.contains(picked) ? picked : "")
 				.create(x, 48, 150, 20, Component.translatable("cakeconfighub.shared.profile.label"), (b, v) -> {
 					picked = v;
@@ -341,7 +361,7 @@ public final class SharedSettingsScreen extends Screen {
 		if (!choices.contains(picked)) {
 			picked = choices.get(0);
 		}
-		addRenderableWidget(CycleButton.<String>builder(p -> p.isEmpty() ? Component.translatable("cakeconfighub.shared.profile.none") : Component.literal(p))
+		addRenderableWidget(CycleButton.<String>builder(p -> p.isEmpty() ? Component.translatable("cakeconfighub.shared.profile.none") : profileName(p))
 				.withValues(choices).withInitialValue(picked)
 				.create(x, 98, 150, 20, Component.translatable("cakeconfighub.shared.profile.label"), (b, v) -> {
 					picked = v;
@@ -399,6 +419,34 @@ public final class SharedSettingsScreen extends Screen {
 				.bounds(x + 208, 146, 100, 20).build());
 		imp.active = ok && !picking;
 		imp.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.profiles.hint")));
+		Button fav = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.favorite.make"), b -> {
+			String which = picked;
+			try {
+				SharedSettings.setFavorite(which);
+				say(Component.translatable("cakeconfighub.shared.favorite.made", Component.literal(JoinOffer.display(which))), 0x80FF80);
+			} catch (ProfileException e) {
+				problem(e);
+			}
+			refresh();
+			rebuildWidgets();
+		}).bounds(x, 170, 100, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.favorite.tip"))).build());
+		fav.active = ok && has && (favoriteStored == null || !favoriteStored.equalsIgnoreCase(picked));
+	}
+
+	/** A profile's name for the pickers: ★ before the favorite. */
+	private Component profileName(String p) {
+		Component n = Component.literal(JoinOffer.display(p));  // untrusted: from profile files
+		return p.equals(favorite) ? Component.literal("★ ").withStyle(ChatFormatting.GOLD).append(n.copy().withStyle(ChatFormatting.WHITE)) : n;
+	}
+
+	/** The favorite line on the Profiles tab: stored, the fallback, or none. */
+	private Component favoriteLine() {
+		if (favorite == null) {
+			return Component.translatable("cakeconfighub.shared.favorite.none");
+		}
+		boolean stored = favoriteStored != null && favoriteStored.equalsIgnoreCase(favorite);
+		return Component.translatable(stored ? "cakeconfighub.shared.favorite" : "cakeconfighub.shared.favorite.auto",
+				Component.literal("★ " + JoinOffer.display(favorite)));
 	}
 
 	private interface Action {
@@ -638,6 +686,7 @@ public final class SharedSettingsScreen extends Screen {
 				String shown = font.width(folder) <= 310 ? folder : "…" + font.plainSubstrByWidth(folder, 300, true);
 				g.drawString(font, shown, x, 58, 0xA0A0A0);
 				g.drawString(font, font.plainSubstrByWidth(Component.translatable("cakeconfighub.shared.label").getString(), 152), x, 76, 0xFFFFFF);
+				g.drawString(font, font.plainSubstrByWidth(favoriteLine().getString(), 206), x + 104, 176, 0xFFD060);
 			}
 			case BACKUPS -> {
 				if (backups.isEmpty()) {

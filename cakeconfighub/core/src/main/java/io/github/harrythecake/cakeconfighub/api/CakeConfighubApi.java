@@ -1,6 +1,7 @@
 package io.github.harrythecake.cakeconfighub.api;
 
 import io.github.harrythecake.cakeconfighub.configmap.ConfigReloads;
+import io.github.harrythecake.cakeconfighub.shared.JoinOffer;
 import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
 import io.github.harrythecake.cakeconfighub.shared.Storage;
 import io.github.harrythecake.cakeconfighub.shared.Storages;
@@ -13,8 +14,9 @@ public final class CakeConfighubApi {
 	/**
 	 * 1: {@link #registerConfigReload}. 2 (CakeConfighub 0.2.0, shared settings): {@link #registerStorage},
 	 * {@link #addSharedSettingsAction}, {@link #requestPull}, {@link #cakeFolder}, {@link #folderStorage}, {@link #profileStorage}; {@code Profile.replaceWith}.
+	 * 3 (0.2.0, the join offer): {@link #joinOffer}, {@link #holdJoinOffer}.
 	 */
-	public static final int API_VERSION = 2;
+	public static final int API_VERSION = 3;
 
 	private CakeConfighubApi() {
 	}
@@ -76,5 +78,26 @@ public final class CakeConfighubApi {
 	 */
 	public static Storage profileStorage() throws io.github.harrythecake.cakeconfighub.shared.ProfileException {
 		return SharedSettings.storage();
+	}
+
+	/**
+	 * The join offer as it would be now (the chat line offering a shared-settings profile on the first join of a game
+	 * start; glossary "Join offer"): whether it would show, the favorite profile its Use button would join (null =
+	 * none), how many profiles this instance's storage lists, whether the player turned the offer off in this
+	 * instance, whether this instance joined a profile (now or before), whether it is held this start, and a storage
+	 * problem (null = none). Reads the files each call; never throws. For CakeUpdater's first-launch setup screen, so a
+	 * new install shows one offer, not two.
+	 */
+	public static JoinOffer.Info joinOffer() {
+		return SharedSettings.joinOffer();
+	}
+
+	/**
+	 * Holds the chat join offer for this game start (another mod offers shared settings its own way, e.g. a setup
+	 * screen). Nothing is saved: it shows again at the next start while its conditions hold. Has no effect once the
+	 * line was shown.
+	 */
+	public static void holdJoinOffer() {
+		JoinOffer.hold();
 	}
 }

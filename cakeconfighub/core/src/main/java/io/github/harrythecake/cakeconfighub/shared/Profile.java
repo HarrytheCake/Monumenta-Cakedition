@@ -111,6 +111,23 @@ public final class Profile {
 		return best;
 	}
 
+	/**
+	 * When anything in the profile last changed: the newest entry time in the shared part and every device's part; null
+	 * when no entry has a time (a new, empty profile). For the favorite profile's fallback (JoinOffer).
+	 */
+	public Instant lastChanged() {
+		Entry best = null;
+		for (Entry e : settings.values()) {
+			best = newer(best, e);
+		}
+		for (Map<String, Entry> d : device.values()) {
+			for (Entry e : d.values()) {
+				best = newer(best, e);
+			}
+		}
+		return best == null ? null : best.changed();
+	}
+
 	private static Entry newer(Entry a, Entry b) {
 		if (a == null || a.changed() == null) {
 			return b;
