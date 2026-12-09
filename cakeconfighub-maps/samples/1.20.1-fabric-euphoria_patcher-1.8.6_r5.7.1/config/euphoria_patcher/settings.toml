@@ -1,0 +1,12 @@
+[display]
+	doPopUpLogging = false
+	doDisplayShaderInGameMessage = true
+[updates]
+	doUpdateChecking = "none"
+[maintenance]
+	doRenameOldShaderFiles = false
+	doDeleteOldShaderFiles = false
+[debug]
+	doDebugLogging = false
+[advanced]
+	autoMergeBlockProperties = false

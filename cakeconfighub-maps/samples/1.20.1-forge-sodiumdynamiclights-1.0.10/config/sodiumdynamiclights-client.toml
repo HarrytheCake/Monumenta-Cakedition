@@ -1,0 +1,8 @@
+[sodiumdynamiclights]
+	mode = "REALTIME"
+	entities = true
+	self = true
+	block_entities = true
+	water_sensitive_check = true
+	tnt = "SIMPLE"
+	creeper = "OFF"

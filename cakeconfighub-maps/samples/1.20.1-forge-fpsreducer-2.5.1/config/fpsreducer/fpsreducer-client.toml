@@ -1,0 +1,55 @@
+[general]
+	enableFpsReducer = true
+	waitingTime = 0
+	idleFps = 10
+	guiScreenFps = 0
+	noActFps = 0
+	detectMoving = 1
+	ignoreHoldButton = false
+	reducingInGameMenu = true
+	reducingInBackground = true
+	suppressSound = true
+	suppressedVolume = 20
+	hudEnabled = false
+	hudReferencePos = 3
+	hudScale = 1.0
+	hudBehindChatBox = 2
+	hudInfo = 4
+	profile = 1
+[hud_offset]
+	topLeft_X = 2
+	topLeft_Y = 2
+	topCenter_X = 0
+	topCenter_Y = 2
+	topRight_X = -2
+	topRight_Y = 2
+	centerRight_X = -2
+	centerRight_Y = 0
+	bottomRight_X = -2
+	bottomRight_Y = -2
+	bottomCenter_X = 0
+	bottomCenter_Y = -2
+	bottomLeft_X = 2
+	bottomLeft_Y = -2
+	centerLeft_X = 2
+	centerLeft_Y = 0
+[hud_alignment]
+	topLeft = 0
+	topCenter = 2
+	topRight = 1
+	centerRight = 1
+	bottomRight = 1
+	bottomCenter = 2
+	bottomLeft = 0
+	centerLeft = 0
+[extra]
+	hudColor = "f0f0f0"
+	hudReductionColor = "00f000"
+	hudGuiModeColor = "b6ecff"
+	hudNoActModeColor = "ceffd4"
+	allowPlayerConfig = true
+	cpuUsageType = 0
+	cpuUsageThread = 0
+	allowOneFps = false
+[debug]
+	debugLog = false

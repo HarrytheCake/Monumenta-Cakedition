@@ -1,0 +1,8 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.20.1",
+  loader: "forge",
+  mod: "euphoria_patcher",
+  version: "1.6.5-r5.5.1",
+  source: "Written by the mod itself in the maintainer's Create 2 Mekanism: Sky Edition 2 (CurseForge modpack) install (1.20.1 forge); copied read-only, comments, lists and per-instance values stripped.",
+}
