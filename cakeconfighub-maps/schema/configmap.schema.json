@@ -128,6 +128,7 @@
           "description": "The setting id's name part when it differs from key (so this option meets another map's option)."
         },
         "share": { "type": "boolean", "description": "false = never shared (instance state, debug)." },
+        "invert": { "type": "boolean", "description": "bool options only: this file's switch means the opposite of the shared setting (disableX here, enableX elsewhere). Needs CakeConfighub 0.2.0+." },
         "device": { "type": "boolean", "description": "true = device-only: stays on each PC (video/performance/hardware)." },
         "scale": { "type": "number", "not": { "const": 0 }, "description": "shared = file value x scale + offset (numbers only)." },
         "offset": { "type": "number" },

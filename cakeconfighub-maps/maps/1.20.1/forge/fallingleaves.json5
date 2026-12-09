@@ -2,7 +2,7 @@
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // The Forge build keeps a TOML file (config/fallingleaves-client.toml), the Fabric build a JSON file
 // (config/fallingleaves2.json); the six options both have meet by name. disableWind (Forge) and windEnabled (Fabric)
-// are opposites, so they aren't mapped (a map can't invert a switch). Dimension and leaf lists aren't shared.
+// are opposites: disableWind shares as windEnabled with invert: true. Dimension and leaf lists aren't shared.
 // Samples: samples/1.20.1-forge-fallingleaves-2.1.2
 {
   format: 1,
@@ -19,5 +19,6 @@
     { key: "coniferLeafSpawnRate", type: "int" },
     { key: "dropFromPlayerPlacedBlocks", type: "bool" },
     { key: "minimumFreeSpaceBelow", type: "int" },
+    { key: "disableWind", type: "bool", shareId: "windEnabled", invert: true },
   ],
 }

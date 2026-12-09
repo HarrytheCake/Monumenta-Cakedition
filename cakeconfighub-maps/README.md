@@ -74,9 +74,9 @@ Coding agents: read [`AGENTS.md`](AGENTS.md) first.
 personal data) and counts the client-side mods in them. **CurseForge packs are not counted** (its API needs a key), so
 Forge mods that live mostly on CurseForge rank lower than they would there. Results: `data/popular-mods.md`.
 
-## Needed in CakeConfighub (not here yet)
+## Map fields that need CakeConfighub 0.2.0
 
-- A `pattern` field for text options (e.g. `[A-Za-z0-9_.-]{1,64}`), so a free-text setting could be shared safely.
-  Until then this repo refuses `type: "string"`: use `enum` with `values`.
-- A way to invert a switch (`invert: true`), for mods that flipped a setting's meaning between versions (Falling
-  Leaves' `disableWind` / `windEnabled`).
+- `invert: true` (bool options): the file's switch means the opposite of the shared one (Falling Leaves' Forge
+  `disableWind` meets the Fabric `windEnabled`).
+- CakeConfighub 0.2.0 also has a `pattern` field for text options, but this repo still refuses free text
+  (`type: "string"`): use `enum` with `values`.

@@ -44,7 +44,7 @@ public final class ValidateMaps {
 			"share", "shareAs", "group", "device", "keyAliases", "sections", "options");
 	private static final Set<String> SECTION_FIELDS = Set.of("title", "options");
 	private static final Set<String> OPTION_FIELDS = Set.of("key", "type", "label", "min", "max", "step", "values", "default",
-			"colourAs", "colorAs", "alpha", "shareId", "share", "device", "scale", "offset", "rename");
+			"colourAs", "colorAs", "alpha", "shareId", "share", "device", "scale", "offset", "rename", "invert");
 	private static final Set<String> CHOICE_FIELDS = Set.of("value", "label");
 	/** Where a map may point: a plain relative path under config/ with a config-file extension. */
 	private static final Pattern FILE = Pattern.compile("config/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(json|json5|toml|properties|cfg|ini|txt|conf)");

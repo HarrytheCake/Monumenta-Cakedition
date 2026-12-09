@@ -74,7 +74,8 @@ and either `options` or `sections: [{ title, options }]`. Unknown fields are err
 Option fields: `key` (required; a string, or a list of parts when a part contains a dot), `type` (required: `bool`,
 `int`, `float`, `enum`, `colour`), `min`, `max`, `step`, `values` (enum: plain words, numbers, booleans, or
 `{ value, label }`), `default`, `label`, `colourAs` (`string` = `"#RRGGBB"`, or `int`), `alpha`, and the sharing
-fields `shareId`, `share` (false = never shared), `device`, `scale`, `offset`, `rename`.
+fields `shareId`, `share` (false = never shared), `device`, `scale`, `offset`, `rename`, `invert` (bool only: this
+file's switch means the opposite of the shared one; CakeConfighub 0.2.0+).
 
 Keys per `type`:
 - `json`, `json5`: dotted path through objects (`overlay.alpha`). A name with a dot in it: `key: ["plugins", "a.b"]`.
@@ -98,7 +99,7 @@ layout changes (`<25.3` / `>=25.3`) so two layouts never apply at once.
 - When the first wave in CakeConfighub already names an id (Jade, JEI, Zoomify, Sodium...), use **its** ids.
 - Same meaning, same unit, same type, or don't pair them. Units differ → `scale`/`offset` (shared = file × scale +
   offset; Xaero World Map's old ms timer uses `scale: 0.001` to meet the new seconds). Meaning inverted (`disableX` vs
-  `enableX`) → don't pair (no invert field yet).
+  `enableX`) → pair them with `invert: true` on the opposite one (Falling Leaves' Forge `disableWind` → `windEnabled`).
 - Enum values renamed between versions → `rename: { "<value in this file>": "<shared value>" }` in the older map.
 - An id must appear in at least two samples of its namespace, else it's probably a typo. A setting only one mod
   version has goes into `singleIds` in `rules.json5` with a reason.
