@@ -64,7 +64,7 @@ _Avoid_: Upload/download (no network in the local storage)
 Applying the profile's newer values now, without waiting for the next start ("Pull now", `/cakeconfighub sync`).
 
 **Pin**:
-A setting marked "this instance only": neither applied from the profile nor put into it.
+A setting marked "this instance only": neither applied from the profile nor put into it. On the redesigned pages (2026-12-09) a pin is an **unticked box** ("Stays in this instance"); a ticked box "travels with your profile". A setting this instance lists for the first time starts like the rest of its folder (unticked when every setting already seen there is unticked).
 _Avoid_: Lock, exception
 
 **Device-only**:

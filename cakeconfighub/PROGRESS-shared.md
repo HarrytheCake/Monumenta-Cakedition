@@ -4,6 +4,68 @@ Branch `cakeconfighub-shared` (worktree `F:/cake-worktrees/cakeconfighub-shared`
 Design: the main folder's `docs/cakeconfighub-shared-settings-design.md`, ADR 0018 (amends 0011, 0014), `GLOSSARY.md`.
 Reference for everything built: `AGENTS.md` "Shared settings". This file is for whoever takes over; delete it when 0.2.0 is merged.
 
+## UI redesign (2026-12-09)
+
+Author approved the mockups 2026-12-09 ("looks good now"; spec `docs/cakeconfighub-ui-redesign.md` in the main folder,
+mockups Main/FirstTime/Hub/ModPage drawn at GUI scale 2). **Built for Fabric/NeoForge 1.20.4 only** (`1.20.4/common`);
+the other seven targets keep the old screens but build and pass the unit tests with the core changes. Commits:
+`6f3dd09` (core model + tests + lang), `03078f7` (screens, widgets, icons, `UiSelfTest`), the docs commit after it.
+Reference: AGENTS.md "Screens and entry points", "Shared settings" (Page, New settings follow their folder), "UI self-test".
+
+**What's built:** hub (sharing strip + Shared settings…, search over mods and setting labels, one row per mod with
+icon / letter tile, state line, "◆ n from the pack", Shared / This PC / Stays here, reasons for greyed mods, Done);
+mod page (the tree with sections as folders and each option's control, Reset only where the value differs, ◆ / ⚔ / *,
+legend, Reset this mod / Cancel / Save green; no box column and one quiet line while sharing is off); Shared settings
+page (tabs on top, Join tab while off, joined Settings tab with status + Pull now, search + Open all / Close all, the
+tree, legend, Turn off sharing… red + Done; Profiles / Backups / Sync log). Widgets: vanilla button sprites tinted at
+runtime (no copy of Mojang's art), five small icons drawn for the mod, vanilla tab buttons (Enter/Space too).
+
+**New settings follow their folder: storage.** One sorted id list `seen` in this instance's `shared.json5` (every
+setting id the instance has listed; written only when non-empty). Rule (`SettingTree.follow`, applied by
+`SharedSettings.followFolders` before every non-join sync and on each refresh of the page): an id not in `seen` is
+pinned when the nearest folder above it that has seen settings has all of them pinned; otherwise it travels. A side
+with no seen id at all (state files from before this change, a side met for the first time) is only recorded, so an
+upgrade pins nothing; a join marks everything listed as seen. Cost: one id per setting (~130 ids for vanilla + keys).
+Possible different rule (question 2 below): a new setting in a **dashed** folder could follow the majority instead of
+travelling.
+
+**This PC column signal** (`SettingTree.showThisPc`, `SharedSettings.marks().showThisPc`): shown when the profile has a
+device part from **another device id** (every PC that syncs writes one for the device-only video options, so a second
+PC shows up after its first sync; an unreadable part counts), or **any hand device-only mark** (so a mark made once
+never hides), or **cloud on** (`shared.json5` storage isn't the folder, or an `addSharedSettingsAction` from a mod id
+starting with `cakecloud`). CakeCloud's pairing state itself isn't visible to CakeConfighub (question 3).
+
+**Different from the mockups, and why:**
+- Key bindings are split by the game's categories (Movement, Inventory, …), one level more than the mockup (35+ keys
+  in one folder were hard to scan; the box works the same on each level). Key bindings come first under Minecraft.
+- Only the top folders (Minecraft, Mods) start open on the Shared settings page; the mod page opens every section.
+- The profile's three group switches moved to the Profiles tab (joined only); folders of a switched-off group are
+  greyed with "its group is off in the profile".
+- Backups and Sync log are greyed only while the instance **never** joined (after Turn off they stay usable, because
+  Restore is how a player undoes a join).
+- Turn off sharing… asks first (ConfirmScreen). Boxes and This PC marks on a **mod page** wait for Save (the page's
+  other changes do too); on the Shared settings page they apply at once (as Pin did).
+- API action buttons (CakeCloud's Sync now) sit in the footer between Turn off and Done (the old row above the tabs
+  is gone).
+- Join list rows say "changed 10 min ago, n setting(s)"; the mockup's "used by 4 instances" isn't known (instances
+  aren't recorded in a profile).
+- Hub state line for Minecraft is "23 setting(s), 2 changed by you" (the mockup listed its groups).
+- The list background: a dark panel on the Shared page and Join list (as in the mockups), vanilla 1.20.4's dark list
+  on the hub and mod page.
+- Profiles / Backups / Sync log tabs kept their old content and positions (moved under the tab bar).
+
+**Open points / questions for the author:**
+1. Key binding categories as subfolders (above): keep, or one flat Key bindings folder as drawn?
+2. New setting in a dashed folder: travels (built) or follow the majority?
+3. This PC column with CakeCloud: shown as soon as CakeCloud is installed (its page action), or only once paired?
+   CakeConfighub can't see pairing today; CakeCloud would have to tell it (API).
+4. "Don't offer this again" keeps the page open and turns into "Offer sharing again in this instance" (reversible),
+   rather than closing the page.
+
+**Tests:** core 143 (+ `SettingTreeTest` 11: tree/order, tri-state, folder click, This PC column rule incl. unreadable
+parts, follow rule, `followFolders` through `SharedSettings` with the state file round trip, old state files).
+UI_RESULTS_HERE
+
 ## device.json5 per PC (author's answer 2026-12-09)
 
 Open question (1) from the 2026-12-08 hand-over answered **yes**: `device.json5` (device id + favorite) now lives in
