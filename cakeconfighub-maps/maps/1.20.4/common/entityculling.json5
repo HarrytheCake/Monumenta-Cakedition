@@ -1,12 +1,12 @@
-// Entity Culling (config/entityculling.json, the same file on every loader). 1.11 (1.20.4).
+// Entity Culling (config/entityculling.json, the same file on every loader). 1.10-1.11 (1.20.4).
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Device-only (map-level): culling distances and switches follow the PC. renderNametagsThroughWalls and disableF3 are
 // preferences. The white lists (entity/block entity ids) and debugMode aren't shared.
-// Samples: samples/1.20.4-fabric-entityculling-1.11.3
+// Samples: samples/1.20.4-fabric-entityculling-1.10.5, samples/1.20.4-fabric-entityculling-1.11.3
 {
   format: 1,
   mod: "entityculling",
-  versions: ">=1.11 <1.12",
+  versions: ">=1.10 <1.12",
   file: "config/entityculling.json",
   type: "json",
   hub: false,

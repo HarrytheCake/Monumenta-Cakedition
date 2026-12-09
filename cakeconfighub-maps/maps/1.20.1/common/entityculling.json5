@@ -1,12 +1,14 @@
-// Entity Culling (config/entityculling.json, the same file on every loader). 1.10-1.11 (1.20.1).
+// Entity Culling (config/entityculling.json, the same file on every loader). 1.8-1.11 (1.20.1).
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Device-only (map-level): culling distances and switches follow the PC. renderNametagsThroughWalls and disableF3 are
 // preferences. The white lists (entity/block entity ids) and debugMode aren't shared.
-// Samples: samples/1.20.1-fabric-entityculling-1.10.1, samples/1.20.1-forge-entityculling-1.10.5
+// captureRate and blockEntityFrustumCulling are absent from the older files (1.8.2-1.10.1 samples: listed as missing).
+// Samples: samples/1.20.1-forge-entityculling-1.8.2, samples/1.20.1-forge-entityculling-1.9.3,
+// samples/1.20.1-fabric-entityculling-1.10.1, samples/1.20.1-forge-entityculling-1.10.5, samples/1.20.1-forge-entityculling-1.11.3
 {
   format: 1,
   mod: "entityculling",
-  versions: ">=1.10 <1.12",
+  versions: ">=1.8 <1.12",
   file: "config/entityculling.json",
   type: "json",
   hub: false,
@@ -18,8 +20,10 @@
     { key: "tracingDistance", type: "int" },
     { key: "sleepDelay", type: "int" },
     { key: "hitboxLimit", type: "int" },
+    { key: "captureRate", type: "int" },
     { key: "tickCulling", type: "bool" },
     { key: "skipEntityCulling", type: "bool" },
     { key: "skipBlockEntityCulling", type: "bool" },
+    { key: "blockEntityFrustumCulling", type: "bool" },
   ],
 }

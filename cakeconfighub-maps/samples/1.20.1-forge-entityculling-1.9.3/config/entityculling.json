@@ -1,0 +1,13 @@
+{
+  "configVersion": 7,
+  "renderNametagsThroughWalls": true,
+  "tracingDistance": 128,
+  "debugMode": false,
+  "sleepDelay": 10,
+  "hitboxLimit": 50,
+  "skipMarkerArmorStands": true,
+  "tickCulling": true,
+  "disableF3": false,
+  "skipEntityCulling": false,
+  "skipBlockEntityCulling": false
+}

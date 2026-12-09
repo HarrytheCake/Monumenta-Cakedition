@@ -1,0 +1,9 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.20.1",
+  loader: "forge",
+  mod: "entityculling",
+  version: "1.9.3",
+  source: "Shipped by the Star Technology (CurseForge modpack) and read by the mod in the maintainer's install (1.20.1 forge); the mod ran with it and kept it unchanged; copied read-only, comments, lists and per-instance values stripped.",
+  missing: ["entityculling:captureRate", "entityculling:blockEntityFrustumCulling"],
+}

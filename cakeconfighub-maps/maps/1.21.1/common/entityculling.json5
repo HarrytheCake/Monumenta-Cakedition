@@ -2,7 +2,7 @@
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Device-only (map-level): culling distances and switches follow the PC. renderNametagsThroughWalls and disableF3 are
 // preferences. The white lists (entity/block entity ids) and debugMode aren't shared.
-// Samples: samples/1.21.1-neoforge-entityculling-1.10.2
+// Samples: samples/1.21.1-neoforge-entityculling-1.10.2, samples/1.21.1-neoforge-entityculling-1.10.5
 {
   format: 1,
   mod: "entityculling",
