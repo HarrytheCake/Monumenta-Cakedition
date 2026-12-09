@@ -76,13 +76,24 @@ tasks.named('processResources', ProcessResources) {
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
+// NOTICE_<mod_id> in every jar = the mod folder's own NOTICE (if it has one), then the Cake series credits
+// (buildSrc/cake-series/NOTICE: one source in tools/multiloader/kit, copied into every mod by apply_kit.py)
+List<File> noticeParts = [new File(modDir, 'NOTICE'), rootProject.file('buildSrc/cake-series/NOTICE')].findAll { it.exists() }
+File noticeOut = new File(project.layout.buildDirectory.get().asFile, "cake-notice/NOTICE_${project.property('mod_id')}")
+def cakeNotice = tasks.register('cakeNotice') {
+	inputs.files(noticeParts)
+	outputs.file(noticeOut)
+	doLast {
+		noticeOut.parentFile.mkdirs()
+		noticeOut.setText(noticeParts.collect { it.getText('UTF-8').replace('\r\n', '\n').trim() }.join('\n\n\n') + '\n', 'UTF-8')
+	}
+}
+
 tasks.named('jar', Jar) {
-	// the mod folder's own LICENSE (and NOTICE) when it has one, else the build root's
+	// the mod folder's own LICENSE when it has one, else the build root's
 	File license = new File(modDir, 'LICENSE').exists() ? new File(modDir, 'LICENSE') : rootProject.file('LICENSE')
 	from(license) { rename { "LICENSE_${project.property('mod_id')}" } }
-	if (new File(modDir, 'NOTICE').exists()) {
-		from(new File(modDir, 'NOTICE')) { rename { "NOTICE_${project.property('mod_id')}" } }
-	}
+	from(cakeNotice)
 	manifest.attributes(['Built-On-Minecraft': project.property('minecraft_version')])
 }
 
