@@ -55,4 +55,4 @@ JDK 25; each version compiles with its own Java (17, 21, 25). One version only: 
 
 ## License
 
-MIT
+Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); versions up to and including 0.4.0 were released under MIT and stay under it.
