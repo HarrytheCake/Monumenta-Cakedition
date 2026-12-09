@@ -102,8 +102,11 @@ ports whose Fabric original may differ (Continuity, MaLiLib, Litematica, MTR).
      `betteradvancedtooltips`, `crockpot`, `anvilcraft`: plain TOML key paths. Mekanism 10.4 (1.20.1) and 10.7
      (1.21.1) are worth a sample next: Mekanism's client.toml moved keys between major versions, so older maps will
      need `shareId`s onto these ids.
-5. No `singleIds` needed: each new namespace has one sample, which the validator only warns about ("samples on one
-   Minecraft version only", 14 namespaces).
+5. No `singleIds` needed. After the 1.21.1 agent's commit `0ecb335` (same ids), `ae2`, `curios`, `jecharacters`,
+   `guideme`, `betteradvancedtooltips` and `mekanism` meet a 1.21.1 sample with no error; the other 8 new namespaces
+   have one sample each, which the validator only warns about ("samples on one Minecraft version only").
+   Final validator run: 107 maps, 140 samples, 4 errors, of which only `litematica:Visuals.ghostBlockAlpha` (item 1)
+   is 26.1.2's; the other three are 1.20.1 maps' `allowedKeys` cases.
 6. `CREDITS.md` "Sources": TeaCon 2026 (modpack) as a sample source, if sources are listed there by name.
 7. `top30.md` "Still open": the 26.1.2 line can say Continuity is now sampled on NeoForge; Fabric 26.1.2 still has no
    instance.
