@@ -1,0 +1,22 @@
+// Enchantment Descriptions (config/enchdesc.json, 17.1 on 1.20.1; the same file on Forge and Fabric). Flat keys
+// here; 21.1 (1.21.1) wraps each setting in an object with other names: the four switches meet those ids through
+// shareId. The indent size exists only in this layout (a 1.20.1-only id).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The text style (a text component) isn't mapped.
+// Samples: samples/1.20.1-forge-enchdesc-17.1.19, samples/1.20.1-fabric-enchdesc-17.1.21
+{
+  format: 1,
+  mod: "enchdesc",
+  versions: ">=17.1 <17.2",
+  file: "config/enchdesc.json",
+  type: "json",
+  hub: false,
+  title: "Enchantment Descriptions",
+  options: [
+    { key: "enableMod", type: "bool", shareId: "enabled.value" },
+    { key: "onlyDisplayOnBooks", type: "bool", shareId: "only_on_books.value" },
+    { key: "onlyDisplayInEnchantingTable", type: "bool", shareId: "only_in_enchanting_table.value" },
+    { key: "requireKeybindPress", type: "bool", shareId: "require_keybind.value" },
+    { key: "indentSize", type: "int" },
+  ],
+}

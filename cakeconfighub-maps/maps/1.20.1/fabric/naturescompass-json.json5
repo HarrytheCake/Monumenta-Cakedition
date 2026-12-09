@@ -1,0 +1,21 @@
+// Nature's Compass, Fabric build (config/naturescompass.json, 2.x on 1.20.1). Its client section holds the same settings as the Forge
+// build's TOML file ([Client] there); ids meet through shareId. The file's common section holds gameplay values
+// (teleporting, search limits, XP cost, durability) and is never mapped.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Samples: samples/1.20.1-fabric-naturescompass-2.6.0
+{
+  format: 1,
+  mod: "naturescompass",
+  versions: ">=2 <3",
+  file: "config/naturescompass.json",
+  type: "json",
+  hub: false,
+  title: "Nature's Compass",
+  shareAs: "naturescompass",
+  options: [
+    { key: "client.displayWithChatOpen", type: "bool", shareId: "Client.displayWithChatOpen" },
+    { key: "client.fixBiomeNames", type: "bool", shareId: "Client.fixBiomeNames" },
+    { key: "client.overlayLineOffset", type: "int", shareId: "Client.overlayLineOffset" },
+    { key: "client.overlaySide", type: "enum", values: ["LEFT", "RIGHT"], shareId: "Client.overlaySide" },
+  ],
+}

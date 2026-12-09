@@ -4,7 +4,8 @@
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Tooltips, menu buttons, goggle overlay place, sounds, fog and train view are preferences. Fan particle density and
 // the filter item render distance are device-only (cost). Render-error explanations and the F3 track graphs (debug),
-// the overlay colours (packed ARGB numbers) and the train map colour theme (only one value seen) aren't mapped.
+// the overlay colours (packed ARGB numbers) and the recipe-viewer search sync (left out as on 1.21.1: from 6.0.10 it
+// is another setting) aren't mapped. The train map colour theme's values come from the 1.21.1 samples.
 // create-common.toml / create-server.toml hold world rules and are never mapped.
 // Samples: samples/1.20.1-forge-create-6.0.6, samples/1.20.1-forge-create-6.0.8, samples/1.20.1-fabric-create-6.0.8.1
 {
@@ -33,8 +34,8 @@
     { key: "client.goggleOverlay.customColorsOverlay", type: "bool" },
     { key: "client.sound.enableAmbientSounds", type: "bool" },
     { key: "client.sound.ambientVolumeCap", type: "float" },
-    { key: "client.jeiIntegration.syncJeiSearch", type: "bool" },
     { key: "client.trains.mountedZoomMultiplier", type: "float" },
     { key: "client.trains.showTrainMapOverlay", type: "bool" },
+    { key: "client.trains.trainMapColorTheme", type: "enum", values: ["RED", "GREY", "WHITE"] },
   ],
 }

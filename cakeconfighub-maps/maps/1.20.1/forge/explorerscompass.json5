@@ -1,0 +1,20 @@
+// Explorer's Compass client settings, Forge build (config/explorerscompass-client.toml). 1.3-1.x on 1.20.1; the same
+// keys and ids as 3.x on 1.21.1. The Fabric build keeps them in config/explorerscompass.json (explorerscompass-json).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The search overlay: side, line offset, shown with chat open, name translation. All look preferences.
+// Samples: samples/1.20.1-forge-explorerscompass-1.3.3
+{
+  format: 1,
+  mod: "explorerscompass",
+  versions: ">=1.3 <2",
+  file: "config/explorerscompass-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Explorer's Compass",
+  options: [
+    { key: "Client.displayWithChatOpen", type: "bool" },
+    { key: "Client.translateStructureNames", type: "bool" },
+    { key: "Client.overlayLineOffset", type: "int" },
+    { key: "Client.overlaySide", type: "enum", values: ["LEFT", "RIGHT"] },
+  ],
+}

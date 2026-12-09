@@ -1,0 +1,41 @@
+// What Are They Up To (config/watut-client.toml). 1.2 on 1.20.1 (Forge and Fabric write the same file); the same keys
+// and ids as 1.2 on 1.21.1. 1.2.3 has no showGuisForYourOwnPlayerIn3rdPerson yet (missing in those samples).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// What this player sends to others (mouse, typing, open screen, idle) and what it shows of others: privacy and look
+// preferences. The GUI update rate is device-only. Not mapped: the typing texts (free text), dummySetting.
+// Samples: samples/1.20.1-forge-watut-1.2.3, samples/1.20.1-fabric-watut-1.2.3
+{
+  format: 1,
+  mod: "watut",
+  versions: ">=1.2 <1.3",
+  file: "config/watut-client.toml",
+  type: "toml",
+  hub: false,
+  title: "What Are They Up To",
+  options: [
+    { key: "general.sendMouseInfo", type: "bool" },
+    { key: "general.sendTypingSpeed", type: "bool" },
+    { key: "general.sendActiveGui", type: "bool" },
+    { key: "general.sendIdleState", type: "bool" },
+    { key: "general.showIdleStatesInPlayerList", type: "bool" },
+    { key: "general.showIdleStatesInPlayerAboveHead", type: "bool" },
+    { key: "general.showPlayerAnimations", type: "bool" },
+    { key: "general.showPlayerAnimation_Typing", type: "bool" },
+    { key: "general.showPlayerAnimation_Idle", type: "bool" },
+    { key: "general.showPlayerAnimation_Gui", type: "bool" },
+    { key: "general.showPlayerActiveNonChatGui", type: "bool" },
+    { key: "general.showPlayerActiveChatGui", type: "bool" },
+    { key: "general.showPlayerActiveGuiIfNotExactMatch", type: "bool" },
+    { key: "general.screenTypingVisible", type: "bool" },
+    { key: "general.screenTypingRelativePosition_X", type: "int" },
+    { key: "general.screenTypingRelativePosition_Y", type: "int" },
+    { key: "general.screenTypingCharacterLimit", type: "int" },
+    { key: "general.playScreenOpenSounds", type: "bool" },
+    { key: "general.playMouseClickSounds", type: "bool" },
+    { key: "general.particleSizeScale", type: "float" },
+    { key: "general.tickReceiveAndRenderRateOfGUIUpdates", type: "int", device: true },
+    { key: "general.dontSendDetailedGUIInfo", type: "bool" },
+    { key: "general.dontSendItemInfo", type: "bool" },
+    { key: "general.showGuisForYourOwnPlayerIn3rdPerson", type: "bool" },
+  ],
+}

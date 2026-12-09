@@ -1,0 +1,8 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.20.1",
+  loader: "fabric",
+  mod: "naturescompass",
+  version: "2.6.0",
+  source: "Written by the mod itself in the maintainer's own 1.20.1 Fabric instance A (1.20.1 fabric); copied read-only, only the client section kept (the common section holds gameplay values), comment entries stripped.",
+}

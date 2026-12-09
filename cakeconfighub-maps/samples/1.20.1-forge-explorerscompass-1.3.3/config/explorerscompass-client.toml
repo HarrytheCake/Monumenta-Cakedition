@@ -1,0 +1,5 @@
+[Client]
+	displayWithChatOpen = true
+	translateStructureNames = true
+	overlayLineOffset = 1
+	overlaySide = "LEFT"

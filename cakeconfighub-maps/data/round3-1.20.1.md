@@ -36,3 +36,11 @@ instance A/B/C"), plus "own 1.20.1 NeoForge instance" (NeoForge 1.20.1 runs Forg
 | - | Configured (`configured`) | `common/configured` `>=2 <3` | Star Technology CE (2.2.3 Forge), own 1.20.1 Fabric instance A (2.2.3 Fabric) |
 | - | Create (`create`) | `common/create` `>=6.0 <7` (keys both loaders have) | Create 2 Mekanism: Sky Edition 2 (6.0.6), Star Technology CE (6.0.8), own 1.20.1 Fabric instance A (Create Fabric 6.0.8.1) |
 | - | Extreme Sound Muffler (`extremesoundmuffler`) | `forge/extremesoundmuffler` `>=3.4 <4` (TOML); `fabric/extremesoundmuffler-json5` `>=3.5 <4` (JSON5, ids through `shareId`) | Star Technology (3.49.1), Star Technology CE (3.51), own 1.20.1 Fabric instance A (3.51 Fabric) |
+| - | Enchantment Descriptions (`enchdesc`) | `common/enchdesc` `>=17.1 <17.2` (flat keys; the four switches meet 1.21.1's ids through `shareId`) | Create 2 Mekanism: Sky Edition 2 (17.1.19 Forge), own 1.20.1 Fabric instance A (17.1.21 Fabric) |
+| - | What Are They Up To (`watut`) | `common/watut` `>=1.2 <1.3` (same keys and ids as 1.21.1) | Create 2 Mekanism: Sky Edition 2 (1.2.3 Forge), own 1.20.1 Fabric instance A (1.2.3 Fabric) |
+| - | Nature's Compass (`naturescompass`) | `forge/naturescompass` `>=1.11 <2` (same as 1.21.1); `fabric/naturescompass-json` `>=2 <3` (client section only, `shareId`) | own 1.20.1 Forge instance A (1.11.2), All the Mods 9 Expert (1.12.0), own 1.20.1 Fabric instance A (2.6.0 Fabric) |
+| - | Explorer's Compass (`explorerscompass`) | `forge/explorerscompass` `>=1.3 <2` (same as 1.21.1); `fabric/explorerscompass-json` `>=2 <3` (client section only, `shareId`) | own 1.20.1 Forge instance A (1.3.3), own 1.20.1 Fabric instance A (2.6.0 Fabric) |
+| - | InventoryHUD+ (`inventoryhud`) | `forge/inventoryhud` `>=3.4 <3.5` (same keys and ids as 1.21.1) | own 1.20.1 Forge instance A (3.4.26) |
+
+Create's map follows the 1.21.1 one: the recipe-viewer search sync is left out, the train map colour theme is in with
+the values seen there.
