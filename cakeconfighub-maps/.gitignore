@@ -4,3 +4,4 @@ tools/validator/build/
 .scratch/
 __pycache__/
 .idea/
+.cakeconfighub/

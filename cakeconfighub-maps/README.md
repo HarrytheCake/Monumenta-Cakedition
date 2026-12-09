@@ -17,8 +17,13 @@ Everything here (maps, samples, schema, tools, docs) is **CC0-1.0**: public doma
 [`CREDITS.md`](CREDITS.md) still lists who helped, because that's nice.
 
 The samples are config files the mods themselves wrote (values only, comments and lists stripped); the mods' own
-licences don't cover a player's settings file. Where a sample comes from a mod's published default config instead,
-`_sample.json5` says so and names the licence.
+licences don't cover a player's settings file. Where a sample comes from a mod's published default config instead
+(open-licence mods only), `_sample.json5` says so and names the licence. Maps only describe file formats: keys are
+found in config files and settings screens, never by decompiling or opening a mod's jar, and no text the mod's author
+wrote (labels, tooltips, comments) is copied ([`CONTRIBUTING.md`](CONTRIBUTING.md#respecting-the-mods-licences)).
+
+**Mod authors:** if you want your mod's maps and samples removed, open an issue (or write to the maintainer); we remove
+them, no questions asked.
 
 ## Layout
 
@@ -30,7 +35,9 @@ samples/<mc>-<loader>-<mod>-<version>/
         config/...              the mod's own file(s), at their path in the game folder
 schema/configmap.schema.json    JSON Schema for maps (this repo's stricter rules)
 tools/validator/                the validator (CakeConfighub's own parsers + this repo's rules) and rules.json5
+tools/validator/run.py          builds and runs the validator against a CakeConfighub checkout (CI pins one)
 tools/schema_check.py           quick schema-only check
+tools/draft_map.py              a draft map from a real config file, for a person to finish
 tools/popular_mods.py           ranks client mods by how many popular Modrinth modpacks use them
 data/popular-mods.{json,md}     its output; data/top30.md = which mods this repo maps and why
 ```

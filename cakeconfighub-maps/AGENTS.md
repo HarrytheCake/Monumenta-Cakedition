@@ -19,6 +19,14 @@ Licence: CC0-1.0 for everything. Don't copy text from a mod's source beyond key 
   `{ id: "<ns>:<id>", why: "<what it is>" }` to `allowedKeys`; never add a key that really holds such a value.
 - Nothing personal in maps or samples: paths, Windows/Unix user names, player names, UUIDs, server addresses, e-mails,
   URLs, `.zip` pack names, shader-pack names. Placeholders are no better: delete the line.
+- **Preferences only.** No `<mod>-common.*` / `<mod>-server.*` file, nothing in `serverconfig/` / `defaultconfigs/`
+  (unless `allowedFiles` lists it); a file on `gameplayFiles` (Mekanism's balance files...) needs map-level
+  `gameplay: true`; a gameplay value in a preference file gets `gameplay: true` or is left out.
+- **Namespace = the mod's id**: `shareAs: "<modid>"` unless the map id already is the mod id; one mod gives one
+  namespace in every version's and loader's map (the validator checks both).
+- **Licences:** find keys only in config files and the mod's settings screen; never decompile, open or search a mod's
+  jar. Copy no text the mod's author wrote (labels, tooltips, translation strings, comments). An all-rights-reserved or
+  custom-licence mod's sample comes from an instance, never from its published default config.
 - `hub: false` on every map you write. Say in the PR if you think a mod belongs on the hub page; a maintainer decides.
 - Don't reuse a map id CakeConfighub bundles for the same Minecraft version (validator: "already bundles"). Use
   `<modid>-shared` + `shareAs: "<modid>"`.
@@ -132,7 +140,8 @@ A sample is **the mod's own file**, written by the mod, so keys and value format
 
 1. Get the file, in this order: an instance where the mod already ran (read-only: copy, never edit in place); a
    throwaway instance with only the mod and its dependencies, started once, settings screen opened and saved; the mod's
-   published default config from its source repository (record the source URL's project and the licence in `source`).
+   published default config from its source repository, **open-licence mods only** (record the source URL's project
+   and the licence in `source`); never a file out of a mod's jar.
 2. Copy to `samples/<mc>-<loader>-<modid>-<version>/config/<path>`. `<version>` = the mod's version with `+build`
    removed and `-` → `_` (`1.20.1-v2.2.2` → `1.20.1_v2.2.2`).
 3. Strip: comments, lists/arrays (item ids, dimensions, history), per-server/per-world tables, anything personal or
@@ -156,8 +165,9 @@ One sample per **mod version range × file layout** a map covers; more samples (
 ## Running the checks
 
 ```sh
-python tools/schema_check.py                 # pip install jsonschema json5
-# full validator: see tools/validator/README.md (needs CakeConfighub's core sources until its CLI jar is released)
+python tools/schema_check.py                                   # pip install jsonschema json5
+python tools/validator/run.py --core <CakeConfighub checkout>  # the full validator (JDK 17+)
+python tools/draft_map.py <sample file> --mod <id> --mc <mc> --loader <loader> --versions "<range>"  # a draft to finish
 ```
 
 Read every `ERROR`. Typical fixes: "has no value in the sample" → wrong key/path, wrong `type` for the text, or the

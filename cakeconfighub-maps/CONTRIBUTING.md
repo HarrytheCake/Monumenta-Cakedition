@@ -37,6 +37,23 @@ review, and a PR that loosens a rule needs a reason in its description.
    shader-pack or resource-pack names. The validator searches for them, but you are the first check.
 5. **Human review** for every PR (above).
 
+## Respecting the mods' licences
+
+Maps and samples describe a mod's **config file format** so CakeConfighub can read and write it; they never copy a
+mod's code or its writing. Keep it that way:
+
+- **Find keys only in config files and the mod's settings screen.** Never decompile a mod, never open or search its
+  jar's classes or resources, never read its source for this unless its licence allows it. Some licences forbid even
+  studying the code; this rule keeps every map clear of that.
+- **Copy no text the mod's author wrote:** no labels, tooltips or translation strings in maps (a map's own `label` is
+  written by you, in your words, or left out), and no comments in samples (strip them).
+- **Samples from instances first.** For a mod that is all-rights-reserved or under a custom licence, use only a file the
+  mod wrote in an instance, never its published default config from its repository. For an open-licence mod the
+  published default is fine; name the licence in `_sample.json5`'s `source`.
+- **A mod author can ask us to remove** their mod's maps and samples (open an issue, or reach the maintainer
+  through their GitHub profile); we remove them, no questions asked. Mod authors can also ship their own map in their jar
+  ([README → For mod authors](README.md#for-mod-authors)).
+
 ## Writing a map
 
 1. **Get a real sample.** Install the mod, open its settings screen, change something and save, so the mod writes its
@@ -44,7 +61,10 @@ review, and a PR that loosens a rule needs a reason in its description.
    `<version>` without `+build`, `-` turned into `_`). Strip comments, lists (item ids, dimension lists, history) and
    anything personal; keep the values. Add `_sample.json5` (see [`AGENTS.md`](AGENTS.md#samples)).
 2. **Write the map** in `maps/<mc>/common/<modid>.json5` (or `maps/<mc>/<loader>/` when that loader's file differs).
-   Look at a similar map here first. Start with `hub: false`.
+   Start from a draft: `python tools/draft_map.py <sample file> --mod <modid> --mc <mc> --loader <loader> --versions
+   "<range>"` writes one with the repo's rules applied and a TODO on every line; then check each key in the mod's
+   settings screen, add ranges, and delete what shouldn't be shared. Look at a similar map here too. Keep `hub: false`.
+   The setting namespace is **the mod's own id** (`shareAs: "<modid>"`), the same in every version's and loader's map.
 3. **Decide what's shared:** look and behaviour preferences are shared; video, performance and hardware settings are
    `device: true`; gameplay values (energy, recipes, difficulty, drop rates) are `gameplay: true` or left out; instance
    state, debug switches and config versions aren't mapped at all.
@@ -62,7 +82,11 @@ review, and a PR that loosens a rule needs a reason in its description.
 - [ ] Video/performance/hardware options are device-only; debug, versions and instance state aren't mapped.
 - [ ] `hub: false` (ask in the PR if you think the mod belongs on the hub page).
 - [ ] Ids meet the same mod's other maps (`shareId` / `rename`), or new single ids are in `singleIds` with a reason.
-- [ ] `python tools/schema_check.py` and the validator (`tools/validator/README.md`) pass with no `ERROR`.
+- [ ] The namespace is the mod's id (`shareAs`), the same in all of the mod's maps.
+- [ ] Keys found only in config files and the settings screen; no text copied from the mod (labels, tooltips,
+      comments); an all-rights-reserved mod's sample comes from an instance.
+- [ ] `python tools/schema_check.py` and `python tools/validator/run.py --core <CakeConfighub checkout>` pass with no
+      `ERROR`.
 - [ ] Nothing personal in the diff; the PR says which mod versions you tested the keys with.
 
 ## Mod authors

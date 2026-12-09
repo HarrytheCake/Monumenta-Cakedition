@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Full commit id of HarrytheCake/CakeConfighub to validate against (its core + bundled maps). Empty = not yet.
+  CAKECONFIGHUB_REF: ""
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -29,17 +33,22 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      # TODO(CakeConfighub 0.2.0): download the CakeConfighub maps CLI jar from the CakeConfighub release
-      # (it bundles CakeConfighub's parsers, its own maps and tools/validator) and check its sha256, e.g.
-      #   curl -fsSL -o cli.jar https://github.com/HarrytheCake/CakeConfighub/releases/download/v0.2.0/cakeconfighub-maps-cli-0.2.0.jar
-      #   echo "<sha256>  cli.jar" | sha256sum -c -
-      # Until that release exists this step only warns, and the validator has to be run by hand (tools/validator/README.md).
-      - name: Download the validator (TODO)
-        id: cli
-        run: |
-          echo "::warning::The CakeConfighub maps CLI isn't released yet (CakeConfighub 0.2.0): run tools/validator by hand before merging."
-          echo "ready=false" >> "$GITHUB_OUTPUT"
+      # The validator runs CakeConfighub's own parsers and bundled maps: it builds them from a pinned commit of the public
+      # CakeConfighub repo. Set CAKECONFIGHUB_REF (env at the top) to a full commit id of HarrytheCake/CakeConfighub that
+      # has the shared-settings code (0.2.0+). While it is empty the check only warns: run tools/validator/run.py by hand.
+      - name: CakeConfighub source (pinned)
+        if: env.CAKECONFIGHUB_REF != ''
+        uses: actions/checkout@v4
+        with:
+          repository: HarrytheCake/CakeConfighub
+          ref: ${{ env.CAKECONFIGHUB_REF }}
+          path: .cakeconfighub
+          persist-credentials: false
 
       - name: Validate maps and samples
-        if: steps.cli.outputs.ready == 'true'
-        run: java -jar cli.jar --repo .
+        if: env.CAKECONFIGHUB_REF != ''
+        run: python tools/validator/run.py --repo . --core .cakeconfighub
+
+      - name: Validator not pinned yet
+        if: env.CAKECONFIGHUB_REF == ''
+        run: echo "::warning::CAKECONFIGHUB_REF is empty (CakeConfighub 0.2.0 not on the public repo yet): run tools/validator/run.py by hand before merging."

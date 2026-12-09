@@ -69,6 +69,8 @@ public final class ValidateMaps {
 	private int mapCount;
 	private int sampleCount;
 	private int optionReads;
+	/** Every mod id of a repo map → the setting namespaces its maps give (must be one, on every version and loader). */
+	private final Map<String, Map<String, Set<String>>> namespacesPerMod = new TreeMap<>();
 
 	private ValidateMaps(Path repo, Path core, Rules rules) {
 		this.repo = repo;
@@ -104,7 +106,8 @@ public final class ValidateMaps {
 
 	/** tools/validator/rules.json5: targets, device-only ids, never-shared ids, denied key words, allowed exceptions. */
 	record Rules(Map<String, Set<String>> targets, List<Pattern> deviceOnly, List<Pattern> notDevice, List<Pattern> neverShared,
-			Pattern deniedKeys, Set<String> allowedKeys, Set<String> singleIds, Set<String> allowedFiles, Pattern gameplayKeys) {
+			Pattern deniedKeys, Set<String> allowedKeys, Set<String> singleIds, Set<String> allowedFiles, Pattern gameplayKeys,
+			List<Pattern> gameplayFiles) {
 		static Rules read(Path file) throws IOException {
 			JValue.JObject o = (JValue.JObject) Json5.parse(Files.readString(file, StandardCharsets.UTF_8), file.toString());
 			Map<String, Set<String>> targets = new LinkedHashMap<>();
@@ -115,7 +118,8 @@ public final class ValidateMaps {
 					Pattern.compile(String.join("|", strings(o.get("deniedKeyWords"))), Pattern.CASE_INSENSITIVE),
 					new TreeSet<>(strings(o.get("allowedKeys"))), new TreeSet<>(strings(o.get("singleIds"))),
 					new TreeSet<>(strings(o.get("allowedFiles"), "file")),
-					Pattern.compile(String.join("|", strings(o.get("gameplayKeyWords"))), Pattern.CASE_INSENSITIVE));
+					Pattern.compile(String.join("|", strings(o.get("gameplayKeyWords"))), Pattern.CASE_INSENSITIVE),
+					globs(o.get("gameplayFiles"), "file"));
 		}
 
 		static List<String> strings(JValue v) {
@@ -138,8 +142,12 @@ public final class ValidateMaps {
 		}
 
 		static List<Pattern> globs(JValue v) {
+			return globs(v, "id");
+		}
+
+		static List<Pattern> globs(JValue v, String field) {
 			List<Pattern> out = new ArrayList<>();
-			for (String g : strings(v)) {
+			for (String g : strings(v, field)) {
 				out.add(Pattern.compile(Pattern.quote(g).replace("*", "\\E.*\\Q")));
 			}
 			return out;
@@ -261,6 +269,10 @@ public final class ValidateMaps {
 		if (o.get("gameplay") != null && !(o.get("gameplay") instanceof JValue.JBool)) {
 			errors.add(where + ": \"gameplay\" is true or false");
 		}
+		if (Rules.any(rules.gameplayFiles, file) && !mapGameplay) {
+			errors.add(where + ": \"" + file + "\" holds a modpack's balance (gameplayFiles in tools/validator/rules.json5): the map needs"
+					+ " \"gameplay: true\" (shown in the hub, never shared)");
+		}
 		List<JValue.JObject> options = new ArrayList<>();
 		if (o.get("sections") instanceof JValue.JArray secs) {
 			for (JValue sv : secs.list) {
@@ -276,6 +288,16 @@ public final class ValidateMaps {
 		}
 		ConfigMap map = read.map();
 		String ns = map == null ? m.id : (map.shareAs != null ? map.shareAs : m.id);
+		if (map != null) {
+			// setting ids end up in players' profiles: the namespace is the mod's own id, the same on every version and loader
+			if (!map.mods.contains(ns)) {
+				errors.add(where + ": the setting namespace \"" + ns + "\" (shareAs, else the map id) must be one of the map's mod ids "
+						+ map.mods + "; add \"shareAs: \\\"" + map.mod + "\\\"\"");
+			}
+			for (String mod : map.mods) {
+				namespacesPerMod.computeIfAbsent(mod, k -> new TreeMap<>()).computeIfAbsent(ns, k -> new TreeSet<>()).add(rel(m.path));
+			}
+		}
 		for (JValue.JObject opt : options) {
 			unknownFields(opt, OPTION_FIELDS, "option");
 			String key = opt.get("key") instanceof JValue.JString ks ? ks.value : String.valueOf(opt.get("key"));
@@ -512,6 +534,12 @@ public final class ValidateMaps {
 		for (MapFile m : repoMaps) {
 			if (!usedMaps.contains(m.path)) {
 				errors.add(rel(m.path) + ": no sample exercises this map (add samples/<mc>-<loader>-<mod>-<version>/ with a real config file)");
+			}
+		}
+		for (Map.Entry<String, Map<String, Set<String>>> e : namespacesPerMod.entrySet()) {
+			if (e.getValue().size() > 1) {
+				errors.add("mod " + e.getKey() + ": its maps give different setting namespaces " + e.getValue()
+						+ "; one mod = one namespace on every version and loader (use shareAs)");
 			}
 		}
 		Set<String> repoNamespaces = new TreeSet<>();
