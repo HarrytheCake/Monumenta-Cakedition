@@ -1,0 +1,30 @@
+// Extreme Sound Muffler, Forge build (config/extremesoundmuffler-client.toml, 3.4x-3.5x on 1.20.1). The Fabric build
+// writes config/extremesoundmuffler.json5 with other section and key names (extremesoundmuffler-json5); its keys meet
+// these ids through shareId. The anchor range is newer than 3.49 (missing in that sample).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Look and button places are preferences. The muffled sound and mod lists aren't mapped.
+// Samples: samples/1.20.1-forge-extremesoundmuffler-3.49.1, samples/1.20.1-forge-extremesoundmuffler-3.51
+{
+  format: 1,
+  mod: "extremesoundmuffler",
+  versions: ">=3.4 <4",
+  file: "config/extremesoundmuffler-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Extreme Sound Muffler",
+  options: [
+    { key: "general.lawfulAllList", type: "bool" },
+    { key: "general.defaultMuteVolume", type: "float", min: 0, max: 0.9 },
+    { key: "general.leftButtons", type: "bool" },
+    { key: "general.showTip", type: "bool" },
+    { key: "general.useDarkTheme", type: "bool" },
+    { key: "inventory_button.disableInventoryButton", type: "bool" },
+    { key: "inventory_button.invButtonX", type: "int" },
+    { key: "inventory_button.invButtonY", type: "int" },
+    { key: "inventory_button.disableCreativeInventoryButton", type: "bool" },
+    { key: "inventory_button.creativeInvButtonX", type: "int" },
+    { key: "inventory_button.creativeInvButtonY", type: "int" },
+    { key: "Anchors.disableAnchors", type: "bool" },
+    { key: "Anchors.anchorRange", type: "int" },
+  ],
+}

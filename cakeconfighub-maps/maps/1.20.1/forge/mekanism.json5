@@ -1,0 +1,47 @@
+// Mekanism client settings, 1.20.1 layout (config/Mekanism/client.toml, Mekanism 10.4 on 1.20.1 Forge). Mekanism
+// 10.7 (1.21.1) and 10.8 (26.1.2) keep the same file with new sections and key names: every key here meets those
+// maps' ids through shareId (terRange is the block-entity render range, berRange there).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Device-only as on the newer versions: the sound volume, the render range, radiation particle radius and count, the
+// QIO grid size. holidays exists only in this layout (a 1.20.1-only id). Window positions ([client.gui.window.*]) are
+// per-screen state and aren't mapped. The balance files in config/Mekanism/ are never mapped here.
+// Samples: samples/1.20.1-forge-mekanism-10.4.15.75, samples/1.20.1-forge-mekanism-10.4.16.80
+{
+  format: 1,
+  mod: "mekanism",
+  versions: ">=10.4 <10.5",
+  file: "config/Mekanism/client.toml",
+  type: "toml",
+  hub: false,
+  title: "Mekanism",
+  options: [
+    { key: "client.whiteRadialText", type: "bool", shareId: "accessibility.whiteRadialText" },
+    { key: "client.opaqueTransmitters", type: "bool", shareId: "accessibility.opaqueTransmitters" },
+    { key: "client.allowModeScroll", type: "bool", shareId: "accessibility.allowModeScroll" },
+    { key: "client.baseSoundVolume", type: "float", min: 0, max: 10, device: true, shareId: "sounds.baseVolume" },
+    { key: "client.enablePlayerSounds", type: "bool", shareId: "sounds.enablePlayer" },
+    { key: "client.enableMachineSounds", type: "bool", shareId: "sounds.enableMachine" },
+    { key: "client.holidays", type: "bool" },
+    { key: "client.energyColor", type: "colour", colourAs: "int", shareId: "rendering.energyColor" },
+    { key: "client.terRange", type: "int", min: 1, max: 1024, device: true, shareId: "rendering.berRange" },
+    { key: "client.particle.enableMultiblockFormationParticles", type: "bool", shareId: "rendering.particle.multiblockFormation" },
+    { key: "client.particle.machineEffects", type: "bool", shareId: "rendering.particle.machineEffects" },
+    { key: "client.particle.radiationParticleRadius", type: "int", min: 2, max: 64, device: true, shareId: "rendering.particle.radiationParticleRadius" },
+    { key: "client.particle.radiationParticleCount", type: "int", min: 0, max: 1000, device: true, shareId: "rendering.particle.radiationParticleCount" },
+    { key: "client.particle.magneticAttraction", type: "bool", shareId: "rendering.particle.magneticAttraction" },
+    { key: "client.particle.toolAOE", type: "bool", shareId: "rendering.particle.toolAOE" },
+    { key: "client.enableHUD", type: "bool", shareId: "hud.enabled" },
+    { key: "client.hudScale", type: "float", min: 0.25, max: 1, shareId: "hud.scale" },
+    { key: "client.reverseHUD", type: "bool", shareId: "hud.reverse" },
+    { key: "client.gui.hudOpacity", type: "float", min: 0, max: 1, shareId: "hud.opacity" },
+    { key: "client.gui.hudColor", type: "colour", colourAs: "int", shareId: "hud.color" },
+    { key: "client.gui.hudWarningColor", type: "colour", colourAs: "int", shareId: "hud.warningColor" },
+    { key: "client.gui.hudDangerColor", type: "colour", colourAs: "int", shareId: "hud.dangerColor" },
+    { key: "client.gui.hudJitter", type: "float", min: 1, max: 100, shareId: "hud.jitter" },
+    { key: "client.gui.mekaSuitHelmetCompass", type: "bool", shareId: "hud.mekaSuitHelmetCompass" },
+    { key: "client.qio.itemViewerSortType", type: "enum", values: ["NAME", "SIZE", "MOD"], shareId: "qio.sortType" },
+    { key: "client.qio.itemViewerSortDirection", type: "enum", values: ["ASCENDING", "DESCENDING"], shareId: "qio.sortDirection" },
+    { key: "client.qio.itemViewerSlotsX", type: "int", min: 8, max: 16, device: true, shareId: "qio.slotsWide" },
+    { key: "client.qio.itemViewerSlotsY", type: "int", min: 2, max: 48, device: true, shareId: "qio.slotsTall" },
+  ],
+}

@@ -1,0 +1,7 @@
+{
+	"disableAdvancementLocking": false,
+	"testingMode": false,
+	"useShiftForQuickLookup": false,
+	"textOverflowMode": "RESIZE",
+	"quickLookupTime": 10
+}

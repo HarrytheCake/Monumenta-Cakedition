@@ -1,0 +1,7 @@
+[client]
+	renderCurios = true
+	buttonXOffset = 0
+	buttonYOffset = 0
+	creativeButtonXOffset = 0
+	creativeButtonYOffset = 0
+	buttonCorner = "TOP_LEFT"

@@ -1,0 +1,22 @@
+// Patchouli, Forge build (config/patchouli-client.toml; versions "*": the mod's versions are "<mc>-<build>-<loader>"
+// and every 1.20.1 build seen, 81 to 85, has these keys). The Fabric build writes config/patchouli.json5 with the same
+// key names (patchouli-json5).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Only how the quick lookup and long text behave. Advancement locking (a modpack's choice), the book lists, the
+// inventory book id and testing mode aren't mapped.
+// Samples: samples/1.20.1-forge-patchouli-1.20.1_81_FORGE, samples/1.20.1-forge-patchouli-1.20.1_84.1_FORGE,
+// samples/1.20.1-forge-patchouli-1.20.1_85_FORGE
+{
+  format: 1,
+  mod: "patchouli",
+  versions: "*",
+  file: "config/patchouli-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Patchouli",
+  options: [
+    { key: "useShiftForQuickLookup", type: "bool" },
+    { key: "quickLookupTime", type: "int" },
+    { key: "textOverflowMode", type: "enum", values: ["OVERFLOW", "TRUNCATE", "RESIZE"] },
+  ],
+}

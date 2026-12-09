@@ -1,0 +1,46 @@
+// Applied Energistics 2 client settings, 1.20.1 layout (config/ae2/client.json, AE2 15.4-15.x on 1.20.1 Forge).
+// AE2 19 (1.21.1) and 26.1 (26.1.2) moved these to config/ae2-client.toml with new section and key names: every key
+// here meets those maps' ids through shareId (the JEI-only entries became the recipeViewers section; terminal
+// style values are lower case here, upper case there: rename).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// terminalMargin follows the screen's size (device-only, as on the newer versions). The power unit isn't mapped:
+// modpack files here hold a value ("rf") the newer versions don't have. The controller animation, pinned rows and
+// fancy pattern tooltips appear only in one forked build (15.5.4-uelm), and debug overlays aren't mapped.
+// The guide hotkey switch exists only in this layout (a 1.20.1-only id).
+// Samples: samples/1.20.1-forge-ae2-15.4.5, samples/1.20.1-forge-ae2-15.4.8, samples/1.20.1-forge-ae2-15.4.10,
+// samples/1.20.1-forge-ae2-15.4.12, samples/1.20.1-forge-ae2-15.5.4_uelm
+{
+  format: 1,
+  mod: "ae2",
+  versions: ">=15.4 <16",
+  file: "config/ae2/client.json",
+  type: "json",
+  hub: false,
+  title: "Applied Energistics 2",
+  options: [
+    { key: "client.disableColoredCableRecipesInJEI", type: "bool", shareId: "recipeViewers.disableColoredCableRecipesInRecipeViewer" },
+    { key: "client.enableFacadesInJEI", type: "bool", shareId: "recipeViewers.enableFacadesInRecipeViewer" },
+    { key: "client.enableFacadeRecipesInJEI", type: "bool", shareId: "recipeViewers.enableFacadeRecipesInRecipeViewer" },
+    { key: "client.exposeInventoryToEmi", type: "bool", shareId: "recipeViewers.provideNetworkInventoryToEmi" },
+    { key: "client.enableEffects", type: "bool" },
+    { key: "client.useTerminalUseLargeFont", type: "bool" },
+    { key: "client.useColoredCraftingStatus", type: "bool" },
+    { key: "client.showPlacementPreview", type: "bool" },
+    { key: "client.notifyForFinishedCraftingJobs", type: "bool" },
+    { key: "client.clearGridOnClose", type: "bool", shareId: "terminals.clearGridOnClose" },
+    { key: "client.terminalMargin", type: "int", device: true, shareId: "terminals.terminalMargin" },
+    { key: "terminals.terminalStyle", type: "enum", values: ["small", "medium", "tall", "full"],
+      rename: { small: "SMALL", medium: "MEDIUM", tall: "TALL", full: "FULL" } },
+    { key: "terminals.pinAutoCraftedItems", type: "bool" },
+    { key: "search.searchModNameInTooltips", type: "bool" },
+    { key: "search.useExternalSearch", type: "bool" },
+    { key: "search.clearExternalSearchOnOpen", type: "bool" },
+    { key: "search.syncWithExternalSearch", type: "bool" },
+    { key: "search.rememberLastSearch", type: "bool" },
+    { key: "search.autoFocusSearch", type: "bool" },
+    { key: "tooltips.showCellUpgrades", type: "bool" },
+    { key: "tooltips.showCellContent", type: "bool" },
+    { key: "tooltips.maxCellContentShown", type: "int", min: 1, max: 32 },
+    { key: "tooltips.enableGuideHotkey", type: "bool" },
+  ],
+}

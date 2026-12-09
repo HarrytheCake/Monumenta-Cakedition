@@ -1,0 +1,66 @@
+[client]
+	enablePlayerSounds = true
+	enableMachineSounds = true
+	whiteRadialText = false
+	holidays = true
+	baseSoundVolume = 1.0
+	opaqueTransmitters = false
+	allowModeScroll = true
+	reverseHUD = false
+	hudScale = 0.6
+	enableHUD = false
+	energyColor = 3997338
+	terRange = 256
+	[client.particle]
+		enableMultiblockFormationParticles = true
+		machineEffects = true
+		radiationParticleRadius = 30
+		radiationParticleCount = 100
+		magneticAttraction = true
+		toolAOE = true
+	[client.gui]
+		hudOpacity = 0.4000000059604645
+		hudColor = 4257264
+		hudWarningColor = 16768335
+		hudDangerColor = 16726076
+		hudJitter = 6.0
+		mekaSuitHelmetCompass = true
+		[client.gui.window]
+			[client.gui.window.color]
+				x = 44
+				y = 33
+			[client.gui.window.confirmation]
+				x = 18
+				y = 90
+			[client.gui.window.crafting0]
+				x = 2147483647
+				y = 2147483647
+			[client.gui.window.crafting1]
+				x = 2147483647
+				y = 2147483647
+			[client.gui.window.crafting2]
+				x = 2147483647
+				y = 2147483647
+			[client.gui.window.mekaSuitHelmet]
+				x = 2147483647
+				y = 2147483647
+			[client.gui.window.rename]
+				x = 2147483647
+				y = 2147483647
+			[client.gui.window.skinSelect]
+				x = 4
+				y = -12
+			[client.gui.window.sideConfig]
+				x = 254
+				y = 39
+			[client.gui.window.transporterConfig]
+				x = 249
+				y = 33
+			[client.gui.window.upgrade]
+				x = 10
+				y = 15
+	[client.qio]
+		itemViewerSortType = "NAME"
+		itemViewerSortDirection = "ASCENDING"
+		itemViewerSlotsX = 8
+		itemViewerSlotsY = 4

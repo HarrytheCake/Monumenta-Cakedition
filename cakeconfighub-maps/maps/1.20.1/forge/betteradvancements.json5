@@ -1,0 +1,34 @@
+// Better Advancements (config/betteradvancements-client.toml, 0.4-0.6 on 1.20.1 Forge). 0.6 adds two criteria
+// options (missing in the 0.4 samples).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Colours, line drawing, scaling and the screen's behaviour are look preferences. The criteria detail choice is left
+// out (only one value seen, so its value set can't be told); the debug coordinates aren't mapped.
+// Samples: samples/1.20.1-forge-betteradvancements-0.4.2.10, samples/1.20.1-forge-betteradvancements-0.4.2.25,
+// samples/1.20.1-forge-betteradvancements-0.6.0.73
+{
+  format: 1,
+  mod: "betteradvancements",
+  versions: ">=0.4 <1",
+  file: "config/betteradvancements-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Better Advancements",
+  options: [
+    { key: "defaultUncompletedIconColor", type: "colour", colourAs: "string" },
+    { key: "defaultUncompletedTitleColor", type: "colour", colourAs: "string" },
+    { key: "defaultCompletedIconColor", type: "colour", colourAs: "string" },
+    { key: "defaultCompletedTitleColor", type: "colour", colourAs: "string" },
+    { key: "defaultCompletedLineColor", type: "colour", colourAs: "string" },
+    { key: "defaultUncompletedLineColor", type: "colour", colourAs: "string" },
+    { key: "doAdvancementsBackgroundFade", type: "bool" },
+    { key: "orderTabsAlphabetically", type: "bool" },
+    { key: "uiScaling", type: "int" },
+    { key: "criteriaDetailRequiresShift", type: "bool" },
+    { key: "colorWholeCriteriaText", type: "bool" },
+    { key: "criteriaRotationSpeed", type: "int" },
+    { key: "addInventoryButton", type: "bool" },
+    { key: "defaultDrawDirectLines", type: "bool" },
+    { key: "defaultHideLines", type: "bool" },
+    { key: "onlyUseAboveAdvancementTabs", type: "bool" },
+  ],
+}

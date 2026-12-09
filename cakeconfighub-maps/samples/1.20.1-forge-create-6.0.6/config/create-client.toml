@@ -1,0 +1,33 @@
+[client]
+	enableTooltips = true
+	enableOverstressedTooltip = true
+	explainRenderErrors = false
+	fanParticleDensity = 0.5
+	filterItemRenderDistance = 10.0
+	mainMenuConfigButtonRow = 2
+	mainMenuConfigButtonOffsetX = -4
+	ingameMenuConfigButtonRow = 3
+	ingameMenuConfigButtonOffsetX = -4
+	ignoreFabulousWarning = false
+	rotateWhenSeated = true
+	[client.fluidFogSettings]
+		honey = 1.0
+		chocolate = 1.0
+	[client.goggleOverlay]
+		overlayOffsetX = 20
+		overlayOffsetY = 0
+		customColorsOverlay = false
+		customBackgroundOverlay = -267386864
+		customBorderTopOverlay = 1347420415
+		customBorderBotOverlay = 1344798847
+	[client.sound]
+		enableAmbientSounds = true
+		ambientVolumeCap = 0.10000000149011612
+	[client.trains]
+		mountedZoomMultiplier = 3.0
+		showTrackGraphOnF3 = false
+		showExtendedTrackGraphOnF3 = false
+		showTrainMapOverlay = true
+		trainMapColorTheme = "RED"
+	[client.jeiIntegration]
+		syncJeiSearch = true

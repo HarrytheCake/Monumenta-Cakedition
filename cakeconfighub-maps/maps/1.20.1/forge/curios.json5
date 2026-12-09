@@ -1,0 +1,25 @@
+// Curios API client settings (config/curios-client.toml). Curios 5.x on 1.20.1 Forge (the oldest sample is
+// 5.2.0-beta.3; a pre-release sorts below 5.2.0, hence ">=5.2.0-0"); the same keys and ids as Curios 9.5 (1.21.1)
+// and 15 (26.1.2). The inventory button switch is newer than 5.2 (missing in that sample).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: whether worn curios are drawn, the inventory button and where it sits. curios-common.toml (slot
+// rules) is never mapped.
+// Samples: samples/1.20.1-forge-curios-5.14.1, samples/1.20.1-forge-curios-5.2.0_beta.3
+{
+  format: 1,
+  mod: "curios",
+  versions: ">=5.2.0-0 <6",
+  file: "config/curios-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Curios API",
+  options: [
+    { key: "client.renderCurios", type: "bool" },
+    { key: "client.enableButton", type: "bool" },
+    { key: "client.buttonXOffset", type: "int", min: -100, max: 100 },
+    { key: "client.buttonYOffset", type: "int", min: -100, max: 100 },
+    { key: "client.creativeButtonXOffset", type: "int", min: -100, max: 100 },
+    { key: "client.creativeButtonYOffset", type: "int", min: -100, max: 100 },
+    { key: "client.buttonCorner", type: "enum", values: ["TOP_LEFT", "TOP_RIGHT", "BOTTOM_LEFT", "BOTTOM_RIGHT"] },
+  ],
+}

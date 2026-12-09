@@ -1,0 +1,20 @@
+// Sophisticated Core client settings (config/sophisticatedcore-client.toml; versions "*": the mod's versions are
+// "<mc>-<x>"; the Forge build and the Fabric port write the same file). The Mouse Tweaks scroll switch is newer than
+// 1.2.69 (missing in the older samples).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The sort-button position is left out (only one value seen, so its value set can't be told).
+// Samples: samples/1.20.1-forge-sophisticatedcore-1.20.1_1.2.69.1005, samples/1.20.1-forge-sophisticatedcore-1.20.1_1.5.26.2457,
+// samples/1.20.1-fabric-sophisticatedcore-1.20.1_1.2.7.14.163
+{
+  format: 1,
+  mod: "sophisticatedcore",
+  versions: "*",
+  file: "config/sophisticatedcore-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Sophisticated Core",
+  options: [
+    { key: "client.playButtonSound", type: "bool" },
+    { key: "client.mouseTweaksScrollEnabled", type: "bool" },
+  ],
+}

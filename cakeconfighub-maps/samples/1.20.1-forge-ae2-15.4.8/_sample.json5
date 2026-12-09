@@ -1,0 +1,9 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.20.1",
+  loader: "forge",
+  mod: "ae2",
+  version: "15.4.8",
+  source: "Written by the mod itself in the maintainer's own 1.20.1 Forge instance B (1.20.1 forge); copied read-only, comments, lists and per-instance values stripped.",
+  missing: ["ae2:recipeViewers.provideNetworkInventoryToEmi"],
+}

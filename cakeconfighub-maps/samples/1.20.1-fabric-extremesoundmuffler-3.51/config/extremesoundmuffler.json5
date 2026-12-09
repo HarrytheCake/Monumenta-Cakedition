@@ -1,0 +1,21 @@
+{
+	"General settings": {
+		"lawfulAllList": false,
+		"defaultMuteVolume": 0,
+		"leftButtons": false,
+		"showTip": true,
+		"useDarkTheme": false
+	},
+	"Inventory button settings": {
+		"disableInventoryButton": false,
+		"invButtonHorizontal": 75,
+		"invButtonVertical": 7,
+		"disableCreativeInventoryButton": false,
+		"creativeInvButtonHorizontal": 2,
+		"creativeInvButtonVertical": 2
+	},
+	"Anchor settings": {
+		"disableAnchors": false,
+		"maxAnchorRange": 32
+	}
+}

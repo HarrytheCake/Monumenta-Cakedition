@@ -1,0 +1,17 @@
+// Configured (config/configured-client.toml, 2.x on 1.20.1; the same file on Fabric and Forge).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The changed-value text style is left out (only one value seen, so its value set can't be told from the files).
+// Samples: samples/1.20.1-forge-configured-2.2.3, samples/1.20.1-fabric-configured-2.2.3
+{
+  format: 1,
+  mod: "configured",
+  versions: ">=2 <3",
+  file: "config/configured-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Configured",
+  options: [
+    { key: "forceConfiguredMenu", type: "bool" },
+    { key: "includeFoldersInSearch", type: "bool" },
+  ],
+}

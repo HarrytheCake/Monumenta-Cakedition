@@ -1,0 +1,40 @@
+// Create client settings (config/create-client.toml, Create 6.0 on 1.20.1; the Forge build and Create Fabric write
+// the same file; the Fabric file has three more keys about fluid units and the toolbox overlay, not mapped here so
+// the map stays the same for both).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Tooltips, menu buttons, goggle overlay place, sounds, fog and train view are preferences. Fan particle density and
+// the filter item render distance are device-only (cost). Render-error explanations and the F3 track graphs (debug),
+// the overlay colours (packed ARGB numbers) and the train map colour theme (only one value seen) aren't mapped.
+// create-common.toml / create-server.toml hold world rules and are never mapped.
+// Samples: samples/1.20.1-forge-create-6.0.6, samples/1.20.1-forge-create-6.0.8, samples/1.20.1-fabric-create-6.0.8.1
+{
+  format: 1,
+  mod: "create",
+  versions: ">=6.0 <7",
+  file: "config/create-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Create",
+  options: [
+    { key: "client.enableTooltips", type: "bool" },
+    { key: "client.enableOverstressedTooltip", type: "bool" },
+    { key: "client.fanParticleDensity", type: "float", device: true },
+    { key: "client.filterItemRenderDistance", type: "float", device: true },
+    { key: "client.mainMenuConfigButtonRow", type: "int" },
+    { key: "client.mainMenuConfigButtonOffsetX", type: "int" },
+    { key: "client.ingameMenuConfigButtonRow", type: "int" },
+    { key: "client.ingameMenuConfigButtonOffsetX", type: "int" },
+    { key: "client.ignoreFabulousWarning", type: "bool" },
+    { key: "client.rotateWhenSeated", type: "bool" },
+    { key: "client.fluidFogSettings.honey", type: "float" },
+    { key: "client.fluidFogSettings.chocolate", type: "float" },
+    { key: "client.goggleOverlay.overlayOffsetX", type: "int" },
+    { key: "client.goggleOverlay.overlayOffsetY", type: "int" },
+    { key: "client.goggleOverlay.customColorsOverlay", type: "bool" },
+    { key: "client.sound.enableAmbientSounds", type: "bool" },
+    { key: "client.sound.ambientVolumeCap", type: "float" },
+    { key: "client.jeiIntegration.syncJeiSearch", type: "bool" },
+    { key: "client.trains.mountedZoomMultiplier", type: "float" },
+    { key: "client.trains.showTrainMapOverlay", type: "bool" },
+  ],
+}
