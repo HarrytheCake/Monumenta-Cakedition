@@ -5,7 +5,7 @@
 	"name": "CakeConfighub",
 	"description": "One screen for the UI and HUD options of many mods, written straight into each mod's own config file (comments and other settings kept). Modpacks can ship their own default values, applied at startup only while the player hasn't changed them.",
 	"authors": ["HarrytheCake"],
-	"license": "MIT",
+	"license": "Apache-2.0",
 	"icon": "assets/cakeconfighub/icon.png",
 	"contact": {
 		"sources": "https://github.com/HarrytheCake/CakeConfighub"
@@ -24,5 +24,15 @@
 	"suggests": {
 		"fabric-api": "*",
 		"modmenu": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"parent": {
+				"id": "cake",
+				"name": "Cake series",
+				"description": "Client mods by HarrytheCake for the Monumenta Cakedition modpack, made with AI help. Licences and credits: each mod's LICENSE and NOTICE files.",
+				"icon": "cake-series.png"
+			}
+		}
 	}
 }

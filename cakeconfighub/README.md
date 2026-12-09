@@ -2,7 +2,7 @@
 
 One screen for the UI and HUD options of many mods. CakeConfighub writes each value straight into that mod's own config file, changing only that value (comments, order and every other setting stay as they are), and asks the mod to use it at once where the mod allows it. Modpacks can also ship their own default values, which are applied at startup only while the player hasn't changed them.
 
-Part of [Monumenta Cakedition](https://github.com/HarrytheCake/Monumenta-Cakedition). Client only, for Fabric and NeoForge on Minecraft 1.20.4, 1.21.1 and 26.1.2. Needs no other mod. MIT.
+Part of [Monumenta Cakedition](https://github.com/HarrytheCake/Monumenta-Cakedition). Client only, for Fabric and NeoForge on Minecraft 1.20.4, 1.21.1 and 26.1.2. Needs no other mod. Apache-2.0.
 
 ## For players
 
@@ -86,4 +86,4 @@ Builds Fabric and NeoForge jars for Minecraft 1.20.4, 1.21.1 and 26.1.2 into `bu
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Made for the [Monumenta Cakedition](https://github.com/HarrytheCake/Monumenta-Cakedition) modpack. Most code was written with Claude (AI).
+Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); versions up to and including 0.1.1 were released under MIT and stay under it. Made for the [Monumenta Cakedition](https://github.com/HarrytheCake/Monumenta-Cakedition) modpack. Most code was written with Claude (AI).
