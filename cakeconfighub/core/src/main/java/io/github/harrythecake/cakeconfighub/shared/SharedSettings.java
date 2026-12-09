@@ -158,14 +158,17 @@ public final class SharedSettings {
 		return id -> d.getOrDefault(id, false);
 	}
 
-	/** For pack defaults: options whose value came from the profile stay the player's (ADR 0018). */
+	/**
+	 * For pack defaults: options whose value came from the profile stay the player's (ADR 0018). Never a gameplay option
+	 * (not shared, so never synced): its pack default always wins.
+	 */
 	public static PackDefaults.Keep packDefaultsKeep() {
 		InstanceState s = state();
 		if (!s.enabled) {
 			return (id, map, option) -> false;
 		}
 		return (id, map, option) -> {
-			if (!map.share || !option.share.on()) {
+			if (!map.share || !option.share.on() || option.share.gameplay()) {
 				return false;
 			}
 			String sid = MapSettings.idOf(id, map, option);

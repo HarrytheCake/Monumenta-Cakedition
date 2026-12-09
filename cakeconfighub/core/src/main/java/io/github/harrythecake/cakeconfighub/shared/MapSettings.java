@@ -72,10 +72,19 @@ public final class MapSettings implements LocalSettings {
 
 	/**
 	 * Every shared option of the maps whose mod is loaded in a version the map fits; an id two maps give is kept from
-	 * the first (with a problem).
+	 * the first (with a problem). A file key that any map marks {@code gameplay} is shared by none (another map that
+	 * would share it gets a problem), so a profile can never carry or overwrite a gameplay value.
 	 */
 	public static List<Spec> specs(Map<String, ConfigMap> maps, Predicate<String> loaded, Function<String, String> versionOf,
 			List<String> problems) {
+		Map<String, String> gameplay = new LinkedHashMap<>();  // file + key -> the map that marks it
+		for (Map.Entry<String, ConfigMap> e : maps.entrySet()) {
+			for (ConfigMap.Option o : e.getValue().options()) {
+				if (o.share.gameplay()) {
+					gameplay.putIfAbsent(e.getValue().file + "\u0000" + o.key, e.getKey());
+				}
+			}
+		}
 		Map<String, Spec> out = new LinkedHashMap<>();
 		for (Map.Entry<String, ConfigMap> e : maps.entrySet()) {
 			ConfigMap map = e.getValue();
@@ -85,6 +94,11 @@ public final class MapSettings implements LocalSettings {
 			}
 			for (ConfigMap.Option o : map.options()) {
 				if (!o.share.on()) {
+					continue;
+				}
+				String marked = gameplay.get(map.file + "\u0000" + o.key);
+				if (marked != null) {
+					problems.add(e.getKey() + " / " + o.key + " isn't shared: " + marked + " marks it gameplay");
 					continue;
 				}
 				String id = idOf(e.getKey(), map, o);

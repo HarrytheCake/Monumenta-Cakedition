@@ -12,6 +12,7 @@
 	"cakeconfighub.hub.resetPack": "重設為模組包預設值：%s",
 	"cakeconfighub.hub.resetDefault": "重設為預設值：%s",
 	"cakeconfighub.hub.packDefault": "模組包預設值：%s",
+	"cakeconfighub.hub.gameplay": "遊戲玩法設定：使用此模組包的值。從不共享，也不會從設定檔取值。",
 	"cakeconfighub.hub.unsaved": "有未儲存的變更",
 	"cakeconfighub.hub.nothing": "沒有需要儲存的變更。",
 	"cakeconfighub.hub.failed": "未儲存：%s",

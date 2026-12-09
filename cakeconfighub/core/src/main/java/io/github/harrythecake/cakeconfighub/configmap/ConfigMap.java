@@ -37,6 +37,10 @@ import java.util.regex.PatternSyntaxException;
  * file's value as written in {@code values} → the shared name) and {@code invert} (bools: the file's switch means the
  * opposite of the shared one, e.g. {@code disableWind} sharing as {@code windEnabled}; author 2026-12-09). A map may give {@code keyAliases}
  * ({ "<binding name here>": "<binding name in the profile>" }) for key bindings renamed between versions.
+ * {@code gameplay: true} (on the map or on one option; author 2026-12-09) marks a setting that changes how the game or a
+ * modpack plays (energy output, recipes, difficulty, …), not a player's preference: it is never shared (never in a
+ * profile, never pulled), the pack's own value always stays, and no other map may share the same key of the same file.
+ * The hub still shows and edits it, with a marker.
  *
  * Option types: bool, int, float (min, max, step), enum (values: scalars or {value, label}), string (optional
  * {@code pattern}: a Java regex the whole value must match; a map whose pattern doesn't compile is refused), colour
@@ -205,15 +209,27 @@ public final class ConfigMap {
 		}
 		boolean hub = !(o.get("hub") instanceof JValue.JBool b) || b.value;
 		boolean mapDevice = o.get("device") instanceof JValue.JBool db && db.value;
+		boolean mapGameplay = false;
+		if (o.get("gameplay") instanceof JValue.JBool gb) {
+			mapGameplay = gb.value;
+		} else if (o.get("gameplay") != null) {
+			problems.add(o.get("gameplay").where() + ": \"gameplay\" is true or false");
+		}
 		String title = str(o, "title") != null ? str(o, "title") : mods.get(0);
 		List<Section> sections = new ArrayList<>();
 		try {
-			readSections(o, type, mapDevice, sections, problems);
+			readSections(o, type, mapDevice, mapGameplay, sections, problems);
 		} catch (BadMap e) {
 			problems.add(e.getMessage() + "; the map is not used");
 			return new Read(null, problems);
 		}
 		boolean share = !(o.get("share") instanceof JValue.JBool sb) || sb.value;
+		if (mapGameplay) {
+			if (o.get("share") instanceof JValue.JBool sb && sb.value || o.get("device") != null || o.get("shareAs") != null) {
+				problems.add(o.get("gameplay").where() + ": a gameplay map isn't shared; \"share\", \"device\" and \"shareAs\" are ignored");
+			}
+			share = false;
+		}
 		String shareAs = str(o, "shareAs");
 		if (shareAs != null && (shareAs.isBlank() || shareAs.contains(":"))) {
 			problems.add(o.get("shareAs").where() + ": \"shareAs\" is a namespace without \":\"");
@@ -240,23 +256,24 @@ public final class ConfigMap {
 				List.copyOf(sections), share, shareAs, group, Map.copyOf(aliases)), problems);
 	}
 
-	private static void readSections(JValue.JObject o, Format type, boolean mapDevice, List<Section> sections, List<String> problems) {
+	private static void readSections(JValue.JObject o, Format type, boolean mapDevice, boolean mapGameplay, List<Section> sections,
+			List<String> problems) {
 		if (o.get("sections") instanceof JValue.JArray arr) {
 			for (JValue sv : arr.list) {
 				if (!(sv instanceof JValue.JObject so)) {
 					problems.add(sv.where() + ": a section is an object { title, options }");
 					continue;
 				}
-				sections.add(new Section(str(so, "title") != null ? str(so, "title") : "", options(so.get("options"), type, mapDevice, problems)));
+				sections.add(new Section(str(so, "title") != null ? str(so, "title") : "", options(so.get("options"), type, mapDevice, mapGameplay, problems)));
 			}
 		} else if (o.get("options") != null) {
-			sections.add(new Section("", options(o.get("options"), type, mapDevice, problems)));  // a map with one section
+			sections.add(new Section("", options(o.get("options"), type, mapDevice, mapGameplay, problems)));  // a map with one section
 		} else {
 			problems.add(o.where() + ": no \"sections\" (or \"options\")");
 		}
 	}
 
-	private static List<Option> options(JValue v, Format type, boolean mapDevice, List<String> problems) {
+	private static List<Option> options(JValue v, Format type, boolean mapDevice, boolean mapGameplay, List<String> problems) {
 		List<Option> out = new ArrayList<>();
 		if (!(v instanceof JValue.JArray arr)) {
 			if (v != null) {
@@ -265,7 +282,7 @@ public final class ConfigMap {
 			return out;
 		}
 		for (JValue ov : arr.list) {
-			Option opt = Option.read(ov, type, mapDevice, problems);
+			Option opt = Option.read(ov, type, mapDevice, mapGameplay, problems);
 			if (opt != null) {
 				out.add(opt);
 			}
@@ -283,8 +300,10 @@ public final class ConfigMap {
 	 * written in the map → shared name), bools inverted ({@code invert}: shared = not file).
 	 */
 	public record Share(String id, boolean on, boolean device, double scale, double offset, Map<String, String> rename,
-			boolean invert) {
-		public static final Share DEFAULT = new Share(null, true, false, 1, 0, Map.of(), false);
+			boolean invert, boolean gameplay) {
+		public static final Share DEFAULT = new Share(null, true, false, 1, 0, Map.of(), false, false);
+		/** A gameplay option: never shared. */
+		public static final Share GAMEPLAY = new Share(null, false, false, 1, 0, Map.of(), false, true);
 	}
 
 	/** One mapped option of the file. */
@@ -324,7 +343,7 @@ public final class ConfigMap {
 			this.pattern = pattern;
 		}
 
-		static Option read(JValue v, Format format, boolean mapDevice, List<String> problems) {
+		static Option read(JValue v, Format format, boolean mapDevice, boolean mapGameplay, List<String> problems) {
 			if (!(v instanceof JValue.JObject o)) {
 				problems.add(v.where() + ": an option is an object { key, type, label }");
 				return null;
@@ -400,7 +419,7 @@ public final class ConfigMap {
 			}
 			String colourAs = str(o, "colourAs") != null ? str(o, "colourAs") : str(o, "colorAs");
 			boolean alpha = o.get("alpha") instanceof JValue.JBool b && b.value;
-			Share share = share(o, key, kind, choices, mapDevice, problems);
+			Share share = share(o, key, kind, choices, mapDevice, mapGameplay, problems);
 			Option opt = new Option(key, path, kind, format, str(o, "label") != null ? str(o, "label") : key, min, max, step,
 					List.copyOf(choices), null, "int".equals(colourAs), alpha, share, pattern);
 			Object fallback = o.get("default") == null ? null : opt.read(fileValue(scalar(o.get("default")), format));
@@ -411,10 +430,28 @@ public final class ConfigMap {
 					fallback, opt.colourAsInt, alpha, share, pattern);
 		}
 
-		private static Share share(JValue.JObject o, String key, Kind kind, List<Choice> choices, boolean mapDevice, List<String> problems) {
+		private static Share share(JValue.JObject o, String key, Kind kind, List<Choice> choices, boolean mapDevice, boolean mapGameplay,
+				List<String> problems) {
+			boolean gameplay = mapGameplay;
+			if (o.get("gameplay") instanceof JValue.JBool g) {
+				if (mapGameplay && !g.value) {
+					problems.add(g.where() + ": option " + key + ": the map is gameplay; an option can't opt out");
+				}
+				gameplay = gameplay || g.value;
+			} else if (o.get("gameplay") != null) {
+				problems.add(o.get("gameplay").where() + ": option " + key + ": \"gameplay\" is true or false");
+			}
+			if (gameplay) {
+				for (String f : List.of("shareId", "share", "device", "scale", "offset", "rename", "invert")) {
+					if (o.get(f) != null) {
+						problems.add(o.get(f).where() + ": option " + key + ": a gameplay option isn't shared; \"" + f + "\" is ignored");
+					}
+				}
+				return Share.GAMEPLAY;
+			}
 			if (o.get("shareId") == null && o.get("share") == null && o.get("device") == null && o.get("scale") == null
 					&& o.get("offset") == null && o.get("rename") == null && o.get("invert") == null) {
-				return mapDevice ? new Share(null, true, true, 1, 0, Map.of(), false) : Share.DEFAULT;
+				return mapDevice ? new Share(null, true, true, 1, 0, Map.of(), false, false) : Share.DEFAULT;
 			}
 			String id = str(o, "shareId");
 			if (o.get("shareId") != null && (id == null || id.isBlank())) {
@@ -467,7 +504,7 @@ public final class ConfigMap {
 			} else if (o.get("invert") != null) {
 				problems.add(o.get("invert").where() + ": option " + key + ": \"invert\" is true or false");
 			}
-			return new Share(id, on, device, scale, offset, Map.copyOf(rename), invert);
+			return new Share(id, on, device, scale, offset, Map.copyOf(rename), invert, false);
 		}
 
 		/** A choice's value as written in the map (the key {@code rename} uses). */

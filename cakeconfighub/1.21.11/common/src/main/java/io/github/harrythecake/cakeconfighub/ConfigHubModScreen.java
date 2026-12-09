@@ -223,6 +223,9 @@ public final class ConfigHubModScreen extends Screen {
 			if (pack != null) {
 				label = label.copy().append(Component.literal(" ◆").withStyle(ChatFormatting.GOLD));
 			}
+			if (o.share.gameplay()) {
+				label = label.copy().append(Component.literal(" ⚔").withStyle(ChatFormatting.AQUA));
+			}
 			if (mod.dirty() && model.value(mod, o) != null && !ConfigDoc.same(model.value(mod, o), mod.file.read(o))) {
 				label = Component.literal("* ").withStyle(ChatFormatting.YELLOW).append(label);
 			}
@@ -238,6 +241,9 @@ public final class ConfigHubModScreen extends Screen {
 				tip.add(ConfigHubScreen.text(o.label));
 				if (pack != null) {
 					tip.add(Component.translatable("cakeconfighub.hub.packDefault", display(o, pack)).withStyle(ChatFormatting.GOLD));
+				}
+				if (o.share.gameplay()) {
+					tip.add(Component.translatable("cakeconfighub.hub.gameplay").withStyle(ChatFormatting.AQUA));
 				}
 				context.setTooltipForNextFrame(tip.stream().map(Component::getVisualOrderText).toList(), mouseX, mouseY);
 			}

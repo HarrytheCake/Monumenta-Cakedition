@@ -259,4 +259,40 @@ class MapSettingsTest {
 		String all = String.join("\n", bad.problems());
 		assertTrue(all.contains("\"invert\" is for bool options") && all.contains("\"invert\" is true or false"), all);
 	}
+
+	@Test
+	void gameplaySettingsAreNeverShared() throws Exception {
+		// author 2026-12-09: e.g. a generator's energy output differs per modpack; a profile must never carry or overwrite it
+		ConfigMaps.Loaded l = ConfigMaps.load(List.of(
+				new ConfigMaps.Source("gen", "gen.json5", """
+						{ mod: "gen", file: "config/gen.json", type: "json",
+						  options: [ { key: "energyPerTick", type: "int", gameplay: true }, { key: "showParticles", type: "bool" } ] }
+						"""),
+				new ConfigMaps.Source("genall", "genall.json5", """
+						{ mod: "genall", file: "config/genall.json", type: "json", gameplay: true,
+						  options: [ { key: "fuelMultiplier", type: "float" } ] }
+						"""),
+				new ConfigMaps.Source("other", "other.json5", """
+						{ mod: "other", file: "config/gen.json", type: "json", shareAs: "gen2",
+						  options: [ { key: "energyPerTick", type: "int" } ] }
+						""")));
+		assertEquals(List.of(), l.problems());
+		assertTrue(l.maps().get("genall").options().get(0).share.gameplay());
+		assertFalse(l.maps().get("genall").share);
+		List<String> p = new ArrayList<>();
+		List<MapSettings.Spec> specs = MapSettings.specs(l.maps(), id -> true, id -> "1.0.0", p);
+		List<String> ids = specs.stream().map(MapSettings.Spec::id).toList();
+		assertEquals(List.of("gen:showParticles"), ids, "only the preference is shared");
+		assertTrue(String.join("|", p).contains("marks it gameplay"), "another map can't share a gameplay key: " + p);
+
+		ConfigMaps.Loaded bad = ConfigMaps.load(List.of(new ConfigMaps.Source("bad3", "bad3.json5", """
+				{ mod: "bad3", file: "config/bad3.json", type: "json", gameplay: true,
+				  options: [ { key: "a", type: "int", gameplay: false }, { key: "b", type: "bool", shareId: "x", device: true } ] }
+				""")));
+		String all = String.join("|", bad.problems());
+		assertTrue(all.contains("can't opt out") && all.contains("\"shareId\" is ignored") && all.contains("\"device\" is ignored"), all);
+		for (ConfigMap.Option o : bad.maps().get("bad3").options()) {
+			assertFalse(o.share.on(), o.key);
+		}
+	}
 }

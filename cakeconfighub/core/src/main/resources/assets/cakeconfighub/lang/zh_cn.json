@@ -12,6 +12,7 @@
 	"cakeconfighub.hub.resetPack": "重置为整合包默认值：%s",
 	"cakeconfighub.hub.resetDefault": "重置为默认值：%s",
 	"cakeconfighub.hub.packDefault": "整合包默认值：%s",
+	"cakeconfighub.hub.gameplay": "游戏玩法设置：使用此整合包的值。从不共享，也不会从配置档案取值。",
 	"cakeconfighub.hub.unsaved": "有未保存的更改",
 	"cakeconfighub.hub.nothing": "没有需要保存的更改。",
 	"cakeconfighub.hub.failed": "未保存：%s",

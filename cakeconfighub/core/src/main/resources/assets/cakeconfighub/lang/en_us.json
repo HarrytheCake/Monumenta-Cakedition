@@ -12,6 +12,7 @@
 	"cakeconfighub.hub.resetPack": "Reset to the pack default: %s",
 	"cakeconfighub.hub.resetDefault": "Reset to the default: %s",
 	"cakeconfighub.hub.packDefault": "Pack default: %s",
+	"cakeconfighub.hub.gameplay": "Gameplay setting: this pack's value. Never shared, never taken from a profile.",
 	"cakeconfighub.hub.unsaved": "Unsaved changes",
 	"cakeconfighub.hub.nothing": "Nothing to save.",
 	"cakeconfighub.hub.failed": "Not saved: %s",
