@@ -31,24 +31,24 @@ LambDynamicLights 2.3 so their ids are checked against the other versions.
 | Rank | Mod | Maps (Minecraft, loaders of the samples, mod versions) | Sample sources |
 |---|---|---|---|
 | 4 | Mod Menu (`modmenu`) | 1.20.1 fabric `>=7 <8`; 1.20.4 fabric `>=9 <10`; 1.21.1 fabric `>=11 <12`; 1.21.11 fabric `>=17 <18` | Monumenta Cakedition, Wynncraft Plus, own 1.20.1 Fabric instance A, own 1.21.1 Fabric instance B |
-| 5 | ImmediatelyFast (`immediatelyfast`) | 1.20.1 fabric/forge `>=1.5 <1.6`; 1.20.4 fabric `>=1.5 <1.6`; 1.21.1 neoforge `>=1.6 <1.7`; 1.21.11 fabric `>=1.14 <1.15` | Monumenta Cakedition, Wynncraft Plus, own 1.20.1 Fabric instance A, own 1.20.1 Forge instance B, own 1.21.1 NeoForge instance |
-| 7 | Entity Culling (`entityculling`) | 1.20.1 fabric/forge `>=1.10 <1.12`; 1.20.4 fabric `>=1.11 <1.12`; 1.21.1 neoforge `>=1.10 <1.12`; 1.21.11 fabric `>=1.11 <1.12` | Monumenta Cakedition, Star Technology CE, Wynncraft Plus, own 1.20.1 Fabric instance A, own 1.21.1 NeoForge instance |
+| 5 | ImmediatelyFast (`immediatelyfast`) | 1.20.1 fabric/forge `>=1.5 <1.6`; 1.20.4 fabric `>=1.5 <1.6`; 1.21.1 neoforge `>=1.6 <1.7`; 1.21.11 fabric `>=1.14 <1.15` | Monumenta Cakedition, Wynncraft Plus, FTB StoneBlock 4, own 1.20.1 Fabric instance A, own 1.20.1 Forge instance B, own 1.20.4 Fabric instance, own 1.21.1 NeoForge instance |
+| 7 | Entity Culling (`entityculling`) | 1.20.1 fabric/forge `>=1.8 <1.12`; 1.20.4 fabric `>=1.10 <1.12`; 1.21.1 neoforge `>=1.10 <1.12`; 1.21.11 fabric `>=1.11 <1.12` | Monumenta Cakedition, Star Technology (CE and two older releases), All the Mods 9 Expert, FTB StoneBlock 4, Wynncraft Plus, own 1.20.1 Fabric instance A, own 1.20.4 Fabric instance, own 1.21.1 NeoForge instance |
 | 10 | More Culling (`moreculling`) | 1.20.1 fabric `*`; 1.20.4 fabric `*`; 1.21.11 fabric `>=1.6 <2` | Monumenta Cakedition, Wynncraft Plus, own 1.20.1 Fabric instance A |
 | 11 | Continuity (`continuity`) | 1.20.1 fabric `>=3 <4`; 1.21.11 fabric `>=3 <4` | Wynncraft Plus, own 1.20.1 Fabric instance A |
-| 12 | Entity Texture Features (`entity_texture_features`) | 1.20.1 fabric `>=4.5 <5`; 1.20.4 fabric `>=7.0 <7.1`; 1.21.11 fabric `>=7.2 <8` | Monumenta Cakedition, Wynncraft Plus, a plain Fabric 1.20.1 instance |
-| 13 | Entity Model Features (`entity_model_features`) | 1.20.4 fabric `>=3.0 <3.1`; 1.21.11 fabric `>=3.3 <4` | Monumenta Cakedition, Wynncraft Plus |
-| 18 | No Chat Reports (`nochatreports`) | 1.20.1 fabric/forge `*`; 1.21.1 neoforge `*`; 1.21.11 fabric `*` | All the Mods 9 Expert, Wynncraft Plus, own 1.20.1 Fabric instance A, own 1.21.1 NeoForge instance |
+| 12 | Entity Texture Features (`entity_texture_features`) | 1.20.1 fabric `>=4.5 <5`; 1.20.4 fabric `>=6.2 <7` (`entity_texture_features-6`) and `>=7.0 <7.1`; 1.21.11 fabric `>=7.2 <8` | Monumenta Cakedition, Wynncraft Plus, a plain Fabric 1.20.1 instance, own 1.20.4 Fabric instances (unlettered and B) |
+| 13 | Entity Model Features (`entity_model_features`) | 1.20.4 fabric `>=3.0 <3.1`; 1.21.11 fabric `>=3.3 <4` | Monumenta Cakedition, Wynncraft Plus, own 1.20.4 Fabric instance |
+| 18 | No Chat Reports (`nochatreports`) | 1.20.1 fabric/forge `*`; 1.21.1 fabric/neoforge `*`; 1.21.11 fabric `*` | All the Mods 9 Expert, Wynncraft Plus, own 1.20.1 Fabric instance A, own 1.21.1 Fabric instance B, own 1.21.1 NeoForge instance |
 | 22 | LambDynamicLights (`lambdynlights`) | 1.20.1 fabric `>=4 <5`; 1.21.1 neoforge `>=4 <5` | own 1.20.1 Fabric instance A, own 1.21.1 NeoForge instance |
 | 24 | Enhanced Block Entities (`enhancedblockentities`) | 1.20.1 fabric `>=0.9 <0.10`; 1.20.4 fabric `>=0.10 <0.11` | Monumenta Cakedition, own 1.20.1 Fabric instance A |
 | 25 | Capes (`capes`) | 1.20.4 fabric `>=1.5 <1.6`; 1.21.11 fabric `>=1.5 <1.6` | Monumenta Cakedition, Wynncraft Plus |
 | 31 | Not Enough Animations (`notenoughanimations`) | 1.20.1 fabric/forge `>=1.10 <1.12`; 1.20.4 fabric `>=1.12 <1.13`; 1.21.11 fabric `>=1.12 <2` | Wynncraft Plus, own 1.20.1 Fabric instance A, own 1.20.1 Forge instance A, own 1.20.4 Fabric instance |
-| 38 | CIT Resewn (`citresewn`) | 1.20.4 fabric `>=1.1 <1.2`; 1.20.1 fabric `>=1.2 <1.3` | Monumenta Cakedition, own 1.20.1 Fabric instance A |
-| 43 | Xaero's Minimap (+ Fair-Play) (`xaerominimap`) | 1.20.1 fabric `>=25.3`; 1.21.1 neoforge `>=25.3`; 1.20.1 forge `<25.3` (xaerominimap.txt); 1.20.4 fabric `<25.3` (xaerominimap.txt); 1.21.1 fabric `<25.3` (xaerominimap.txt) | own 1.20.1 Fabric instance A, own 1.20.1 Forge instance A, own 1.20.4 Fabric instance, own 1.21.1 Fabric instance A, own 1.21.1 NeoForge instance |
-| 44 | Xaero's World Map (`xaeroworldmap`) | 1.20.1 fabric `>=1.40`; 1.21.1 neoforge `>=1.40`; 1.20.1 forge `<1.40` (xaeroworldmap.txt); 1.20.4 fabric `<1.40` (xaeroworldmap.txt) | Monumenta Cakedition, own 1.20.1 Fabric instance A, own 1.20.1 Forge instance A, own 1.21.1 NeoForge instance |
+| 38 | CIT Resewn (`citresewn`) | 1.20.4 fabric `>=1.1 <1.2`; 1.20.1 fabric `>=1.2 <1.3` | Monumenta Cakedition, own 1.20.1 Fabric instance A, own 1.20.4 Fabric instance |
+| 43 | Xaero's Minimap (+ Fair-Play) (`xaerominimap`) | 1.20.1 fabric `>=25.3`; 1.21.1 neoforge `>=25.3`; 1.20.1 forge `<25.3` (xaerominimap.txt); 1.20.4 fabric `<25.3` (xaerominimap.txt); 1.21.1 fabric `<25.3` (xaerominimap.txt) | own 1.20.1 Fabric instance A, own 1.20.1 Forge instance A, own 1.20.4 Fabric instance, own 1.21.1 Fabric instance A, own 1.21.1 NeoForge instances (unlettered and B) |
+| 44 | Xaero's World Map (`xaeroworldmap`) | 1.20.1 fabric `>=1.40`; 1.21.1 neoforge `>=1.40`; 1.20.1 forge `<1.40` (xaeroworldmap.txt); 1.20.4 fabric `<1.40` (xaeroworldmap.txt) | Monumenta Cakedition, own 1.20.1 Fabric instance A, own 1.20.1 Forge instance A, own 1.21.1 NeoForge instances (unlettered and B) |
 | 45 | Remove Reloading Screen (`rrls`) | 1.20.1 fabric `>=4 <5`; 1.20.4 fabric `>=4 <5` | Monumenta Cakedition, own 1.20.1 Fabric instance A |
 | 47 | Simple Voice Chat (`voicechat`) | 1.20.1 fabric/forge `*` | own 1.20.1 Fabric instance A, own 1.20.1 Forge instance A |
 | 49 | Chat Heads (`chat_heads`) | 1.20.1 fabric/forge `>=0.13 <1` | own 1.20.1 Fabric instance A, own 1.20.1 Forge instance A |
-| 52 | 3D Skin Layers (`skinlayers3d`) | 1.20.1 fabric/forge `>=1.9 <2`; 1.21.1 fabric `>=1.7 <2`; 1.21.11 fabric `>=1.11 <2` | Wynncraft Plus, own 1.20.1 Fabric instance A, own 1.20.1 Forge instance A, own 1.21.1 Fabric instance A |
+| 52 | 3D Skin Layers (`skinlayers3d`) | 1.20.1 fabric/forge `>=1.9 <2`; 1.21.1 fabric `>=1.7 <2`; 1.21.11 fabric `>=1.11 <2` | Wynncraft Plus, own 1.20.1 Fabric instance A, own 1.20.1 Forge instances A and C, own 1.21.1 Fabric instance A |
 | 54 | Sound Physics Remastered (`sound_physics_remastered`) | 1.20.1 fabric `*`; 1.21.1 neoforge `*` | All the Mods 10: To the Sky, own 1.20.1 Fabric instance A |
 | 81 | Distant Horizons (`distanthorizons`) | 1.21.1 fabric `>=2.2 <2.3`; 1.21.11 fabric `>=3.3 <3.4` | Wynncraft Plus, own 1.21.1 Fabric instance B |
 | 98 | Falling Leaves (`fallingleaves`) | 1.20.1 forge `>=2 <3` (fallingleaves-client.toml); 1.21.11 fabric `>=2 <3` (fallingleaves2.json) | Wynncraft Plus, own 1.20.1 Forge instance B |
@@ -90,3 +90,12 @@ Mods ranked 62-98 not named above weren't reviewed one by one: the 30 were full.
   mod versions there.
 - 26.1.2 has one map here (Jade): the maintainer's only 26.1.2 instance had just Continuity of the 22, and its
   version string was unresolved (`${version}`), so that sample was dropped. 26.1.2 samples need throwaway installs.
+- Round 2 (2026-12-09, more versions from the maintainer's other instances): every instance on a target version was
+  checked. Still no file anywhere for: 1.20.4 NeoForge and 26.1.2 Fabric (no instances); 1.21.1 Fabric for most of the
+  22 (one modpack has the jars but never wrote their files); 26.1.2 for all but Jade (the one modpack's jars have
+  hashed names, so their versions can't be told); Simple Voice Chat and Chat Heads beyond 1.20.1; Reese's Sodium
+  Options and Dynamic FPS (no written files). Skipped: Entity Model Features 1.0 (1.20.1; its six keys are debug or
+  compatibility switches that meet no other version), an ImmediatelyFast 1.2 file in a 1.20.1 instance (its jar is a
+  1.20.4 build), and files left behind by removed mods (no jar, so no version).
+- `singleIds` still lists the four CIT Resewn 1.1 ids; a second 1.1 sample (1.1.5) now gives them too, so those entries
+  can go at the next rules review.
