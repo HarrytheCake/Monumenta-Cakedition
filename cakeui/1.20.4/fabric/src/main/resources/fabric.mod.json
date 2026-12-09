@@ -5,7 +5,7 @@
 	"name": "CakeUI",
 	"description": "Redraw Minecraft's main menu, loading screens, HUD and game window from layout folders: elements, variables, 3D tilt, parallax and hot reload, no Java needed. A library for modpacks; it changes nothing until a layout is chosen.",
 	"authors": ["HarrytheCake"],
-	"license": "MIT",
+	"license": "Apache-2.0",
 	"icon": "assets/cakeui/icon.png",
 	"contact": {
 		"sources": "https://github.com/HarrytheCake/CakeUI"
@@ -22,5 +22,15 @@
 		"minecraft": "${fabric_mc_dep}",
 		"java": ">=${java_version}",
 		"fabric-api": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"parent": {
+				"id": "cake",
+				"name": "Cake series",
+				"description": "Client mods by HarrytheCake for the Monumenta Cakedition modpack, made with AI help. Licences and credits: each mod's LICENSE and NOTICE files.",
+				"icon": "cake-series.png"
+			}
+		}
 	}
 }

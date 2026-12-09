@@ -1,0 +1,12 @@
+CakeUI
+Copyright 2026 HarrytheCake
+
+CakeUI by HarrytheCake, made for Monumenta Cakedition.
+Licensed under the Apache License, Version 2.0 (see LICENSE). If you share or change CakeUI, keep this
+NOTICE and say what you changed (Apache-2.0, section 4).
+Versions up to and including 0.4.0 were released under the MIT License and stay under it.
+
+This product includes the TwelveMonkeys ImageIO WebP reader and the parts it needs (imageio-webp,
+imageio-core, imageio-metadata, common-image, common-io, common-lang), BSD 3-Clause License,
+Copyright (c) Harald Kuhr; bundled unchanged inside the jar. Its licence is in the jar at
+META-INF/licenses/TwelveMonkeys-LICENSE.txt.

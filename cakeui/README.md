@@ -479,4 +479,4 @@ One Gradle build makes all six jars (the Cake multiloader layout): `JAVA_HOME=<J
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Made for the [Monumenta Cakedition](https://github.com/HarrytheCake/Monumenta-Cakedition) modpack. Most code was written with Claude (AI).
+Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); versions up to and including 0.4.0 were released under MIT and stay under it. Made for the [Monumenta Cakedition](https://github.com/HarrytheCake/Monumenta-Cakedition) modpack. Most code was written with Claude (AI).
