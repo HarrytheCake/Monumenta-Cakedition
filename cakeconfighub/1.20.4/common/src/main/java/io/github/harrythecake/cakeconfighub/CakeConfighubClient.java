@@ -25,6 +25,11 @@ public final class CakeConfighubClient {
 	/** Work the shared-settings commands leave for the next tick ({@link #later}). */
 	private static final java.util.Queue<Runnable> LATER = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
+	static {
+		// the cloud's answers come back on the render thread (ADR 0025); loaded at client start, before any press
+		CloudGlue.install();
+	}
+
 	private CakeConfighubClient() {
 	}
 

@@ -7,6 +7,8 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import io.github.harrythecake.cakeconfighub.cloud.Cloud;
+import io.github.harrythecake.cakeconfighub.cloud.CloudChat;
 import io.github.harrythecake.cakeconfighub.shared.Backups;
 import io.github.harrythecake.cakeconfighub.shared.ChatReply;
 import io.github.harrythecake.cakeconfighub.shared.JoinOffer;
@@ -28,7 +30,8 @@ import net.minecraft.network.chat.Component;
 /**
  * The shared-settings subcommands of {@code /cakeconfighub} (core {@link SharedChat}; author, 2026-12-09: everything
  * the Shared settings page does to join or leave a profile, from chat): {@code sync}, {@code use}, {@code put},
- * {@code off}, {@code favorite}, {@code profile new|delete}, {@code restore}, {@code confirm}, {@code shared}. Every
+ * {@code off}, {@code favorite}, {@code profile new|delete}, {@code restore}, {@code confirm}, {@code shared}, and
+ * {@code cloud …} (core {@link CloudChat}, ADR 0025; only while the pack hasn't turned the cloud off). Every
  * literal with children also runs bare, and text after a subcommand that takes nothing is answered here. With
  * {@code catchUnknown} (Forge/NeoForge, whose client command handler sends an unknown subcommand to the server, profile
  * name and all) anything else typed after {@code /cakeconfighub} or {@code profile} is answered here too; Fabric API
@@ -109,7 +112,65 @@ public final class SharedChatCommands {
 							return 1;
 						})
 						.then(rest("shared", feedback)));
+		if (Cloud.enabled()) {
+			root.then(cloud(feedback, catchUnknown));
+		}
 		return root;
+	}
+
+	/**
+	 * {@code cloud [status|server|signin|pair|sync|slots|tick|untick|replace|web|signout|delete]} (ADR 0025): never
+	 * registered while the pack switch has the cloud off, so nothing of it exists then. Every press goes to the server
+	 * in the background; the answer comes as another chat line.
+	 */
+	static <S> LiteralArgumentBuilder<S> cloud(BiConsumer<S, Component> feedback, boolean catchUnknown) {
+		LiteralArgumentBuilder<S> cloud = LiteralArgumentBuilder.<S>literal(CloudChat.SUB)
+				.executes(ctx -> CloudChat.status(out(feedback, ctx)))
+				.then(LiteralArgumentBuilder.<S>literal("status")
+						.executes(ctx -> CloudChat.status(out(feedback, ctx)))
+						.then(rest("cloud status", feedback)))
+				.then(LiteralArgumentBuilder.<S>literal("server")
+						.executes(ctx -> CloudChat.server("", out(feedback, ctx)))
+						.then(RequiredArgumentBuilder.<S, String>argument("address", StringArgumentType.greedyString())
+								.executes(ctx -> CloudChat.server(StringArgumentType.getString(ctx, "address"), out(feedback, ctx)))))
+				.then(LiteralArgumentBuilder.<S>literal("signin")
+						.executes(ctx -> CloudChat.signIn(out(feedback, ctx)))
+						.then(rest("cloud signin", feedback)))
+				.then(LiteralArgumentBuilder.<S>literal("pair")
+						.executes(ctx -> CloudChat.pair("", out(feedback, ctx)))
+						.then(RequiredArgumentBuilder.<S, String>argument("code", StringArgumentType.greedyString())
+								.executes(ctx -> CloudChat.pair(StringArgumentType.getString(ctx, "code"), out(feedback, ctx)))))
+				.then(LiteralArgumentBuilder.<S>literal("sync")
+						.executes(ctx -> CloudChat.sync(out(feedback, ctx)))
+						.then(rest("cloud sync", feedback)))
+				.then(LiteralArgumentBuilder.<S>literal("slots")
+						.executes(ctx -> CloudChat.slots(out(feedback, ctx)))
+						.then(rest("cloud slots", feedback)))
+				.then(LiteralArgumentBuilder.<S>literal("tick")
+						.executes(ctx -> CloudChat.tick("", true, out(feedback, ctx)))
+						.then(SharedChatCommands.<S>profileArgument(ctx -> CloudChat.tick(name(ctx), true, out(feedback, ctx)))))
+				.then(LiteralArgumentBuilder.<S>literal("untick")
+						.executes(ctx -> CloudChat.tick("", false, out(feedback, ctx)))
+						.then(SharedChatCommands.<S>profileArgument(ctx -> CloudChat.tick(name(ctx), false, out(feedback, ctx)))))
+				.then(LiteralArgumentBuilder.<S>literal("replace")
+						.executes(ctx -> CloudChat.replace(0, "", out(feedback, ctx)))
+						.then(RequiredArgumentBuilder.<S, Integer>argument("slot", IntegerArgumentType.integer(0, 99))
+								.executes(ctx -> CloudChat.replace(IntegerArgumentType.getInteger(ctx, "slot"), "", out(feedback, ctx)))
+								.then(SharedChatCommands.<S>profileArgument(ctx -> CloudChat.replace(IntegerArgumentType.getInteger(ctx, "slot"), name(ctx),
+										out(feedback, ctx))))))
+				.then(LiteralArgumentBuilder.<S>literal("web")
+						.executes(ctx -> CloudChat.web(out(feedback, ctx)))
+						.then(rest("cloud web", feedback)))
+				.then(LiteralArgumentBuilder.<S>literal("signout")
+						.executes(ctx -> CloudChat.signOut(out(feedback, ctx)))
+						.then(rest("cloud signout", feedback)))
+				.then(LiteralArgumentBuilder.<S>literal("delete")
+						.executes(ctx -> CloudChat.delete(out(feedback, ctx)))
+						.then(rest("cloud delete", feedback)));
+		if (catchUnknown) {
+			cloud.then(rest("cloud", feedback));
+		}
+		return cloud;
 	}
 
 	/** After a subcommand that takes nothing more: what follows is answered as unknown. */

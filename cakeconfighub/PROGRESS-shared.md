@@ -23,10 +23,13 @@ in the main folder's CLAUDE.md bullet "CakeCloud client merged into CakeConfighu
    `../cakecloud/server`, else the `cakecloud-real` worktree; skipped without source or Go; Go must be on PATH:
    `export PATH="/c/Program Files/Go/bin:$PATH"`). Core: 202 tests, 0 skipped with Go.
 
+2. Per version (all five common folders): `CloudGlue` (`Cloud.Game`: render-thread execute, Mojang session via
+   authlib joinServer (1.20.1: GameProfile; 1.21.11/26.1.2: `services().sessionService()`, `net.minecraft.util.Util`),
+   link via ConfirmLinkScreen), installed from `CakeConfighubClient`'s static block; `cloud` subtree in
+   `SharedChatCommands` (same file everywhere, only when `Cloud.enabled()`); `HelpLines` with `withCloud` while on;
+   Fabric `"breaks": {"cakecloud": "*"}`, NeoForge `type = "incompatible"` (not Forge 1.20.1). All nine compile.
+
 **Next**
-2. Per version (1.20.1, 1.20.4, 1.21.1, 1.21.11, 26.1.2 common): `CloudGlue` (`Cloud.Game`: execute, Mojang session
-   via authlib joinServer, link via ConfirmLinkScreen), `cloud` subtree in `SharedChatCommands` (only when
-   `Cloud.enabled()`), `HelpLines` with `withCloud`, `breaks`/incompatible `cakecloud` in the metadata.
 3. 1.20.4 UI: Cloud tab (Fabric + NeoForge), Sync now in the Settings footer while signed in, legend wrap fix.
 4. Build all nine targets; Fabric 1.20.4 self-tests (old modes + new `cloud` mode against a local Go server with
    pairing; screenshots en + zh_cn).
