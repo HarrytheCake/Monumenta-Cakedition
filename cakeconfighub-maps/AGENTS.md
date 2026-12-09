@@ -143,7 +143,9 @@ A sample is **the mod's own file**, written by the mod, so keys and value format
    published default config from its source repository, **open-licence mods only** (record the source URL's project
    and the licence in `source`); never a file out of a mod's jar.
 2. Copy to `samples/<mc>-<loader>-<modid>-<version>/config/<path>`. `<version>` = the mod's version with `+build`
-   removed and `-` → `_` (`1.20.1-v2.2.2` → `1.20.1_v2.2.2`).
+   removed and `-` → `_` (`1.20.1-v2.2.2` → `1.20.1_v2.2.2`). Tell the version from the jar's **file name**, the
+   instance's `mods/.index/*.pw.toml` or launcher metadata, or the mod list the loader writes at the top of the
+   instance's `logs/latest.log` / `debug.log` (game output: take only the mod list, nothing else from the log).
 3. Strip: comments, lists/arrays (item ids, dimensions, history), per-server/per-world tables, anything personal or
    external (see hard rules). Keep every value the maps read. Max 256 KiB per file.
 4. Write `_sample.json5`:

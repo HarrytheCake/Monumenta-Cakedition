@@ -111,7 +111,14 @@ ports whose Fabric original may differ (Continuity, MaLiLib, Litematica, MTR).
 7. `top30.md` "Still open": the 26.1.2 line can say Continuity is now sampled on NeoForge; Fabric 26.1.2 still has no
    instance.
 
-## Open questions for the author
+## Author's answers (2026-12-10)
+
+- Litematica's easy place and the other world-acting settings: **stay left out**.
+- Forgematica / MaFgLib sharing Litematica's / MaLiLib's namespace through a mod list: **OK**.
+- TeaCon 2026 jam mods: **no maps**.
+- Mod versions from the loader's mod list in `logs/debug.log` / `latest.log`: **allowed** (now in AGENTS.md "Samples").
+
+## Open questions for the author (asked; answers above)
 
 - Are the TeaCon 2026 jam mods (x3d map, AleeveAtlas, ChatBox, ...) worth maps? Left out for now (one pack only).
 - Forgematica / MaFgLib share Litematica's / MaLiLib's namespace through a mod list (like Sodium/Embeddium). OK, or
