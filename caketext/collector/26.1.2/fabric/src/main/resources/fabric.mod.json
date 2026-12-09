@@ -20,7 +20,6 @@
 		"fabricloader": ">=0.15.0",
 		"minecraft": "${fabric_mc_dep}",
 		"java": ">=${java_version}",
-		"fabric-api": "*",
-		"caketext-core": "*"
+		"fabric-api": "*"
 	}
 }

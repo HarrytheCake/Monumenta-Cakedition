@@ -10,9 +10,6 @@
 		"sources": "https://github.com/HarrytheCake/CakeText"
 	},
 	"environment": "client",
-	"entrypoints": {
-		"caketext": ["io.github.harrythecake.caketext.core.module.UmmModule"]
-	},
 	"custom": {
 		"modmenu": {
 			"badges": ["library"],

@@ -1,6 +1,6 @@
 # Builds and tests on every push and pull request (Cake multiloader kit, three mods in one build: core, Collector,
 # Translator; Fabric + NeoForge for Minecraft 1.20.4 and 26.1.2). A push to main whose mod_version has no release yet
-# publishes release v<mod_version> with every jar of the two mods (core is bundled inside each):
+# publishes release v<mod_version> with every jar of the two mods (each carries its own relocated copy of core):
 #   caketext-<collector|translator>-<fabric|neoforge>-<mc>-<version>.jar   one per mod, loader and Minecraft version
 #   caketext-<collector|translator>-<version>.jar                          the Fabric 1.20.4 jars under their old names
 #                                                                         (the Cakedition modpack and
@@ -82,7 +82,7 @@ jobs:
           fi
           SUMS=$(sha256sum caketext-*"$VERSION".jar)
           NOTES=$(printf '%s\n\n%s\n\n%s\n\n**SHA-256**\n```\n%s\n```\n' \
-            "Fabric and NeoForge for Minecraft 1.20.4 and 26.1.2: pick \`caketext-<collector|translator>-<loader>-<minecraft>-$VERSION.jar\` (the shared core is inside each)." \
+            "Fabric and NeoForge for Minecraft 1.20.4 and 26.1.2: pick \`caketext-<collector|translator>-<loader>-<minecraft>-$VERSION.jar\` (each carries its own copy of the shared core)." \
             "\`caketext-collector-$VERSION.jar\` and \`caketext-translator-$VERSION.jar\` are the Fabric 1.20.4 jars under their old names (used by the Monumenta Cakedition modpack)." \
             "Tested in game: Fabric 1.20.4. The other jars are built and unit-tested only." \
             "$SUMS")

@@ -16,7 +16,6 @@ import io.github.harrythecake.caketext.core.module.CakeTextModule;
 import io.github.harrythecake.caketext.core.module.Modules;
 import io.github.harrythecake.caketext.core.template.PlayerNames;
 import io.github.harrythecake.caketext.core.template.TextTemplate;
-import io.github.harrythecake.caketext.core.template.Translated;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.LerpingBossEvent;
@@ -76,7 +75,7 @@ public final class CollectorMod {
 	 * Call on the client thread. Modules get this as their {@link io.github.harrythecake.caketext.core.module.TextSink}.
 	 */
 	public static void collect(String surface, @Nullable Component text, @Nullable Vec3 pos) {
-		if (store == null || text == null || !config.enabled || !config.source(surface) || Translated.is(text)) {
+		if (store == null || text == null || !config.enabled || !config.source(surface) || TranslatorLink.isTranslation(text)) {
 			return;
 		}
 		try {

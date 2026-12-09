@@ -1,8 +1,10 @@
 package io.github.harrythecake.caketext.translator.api;
 
 import io.github.harrythecake.caketext.core.CakeText;
+import io.github.harrythecake.caketext.core.template.Translated;
 import io.github.harrythecake.caketext.translator.TranslationService;
 import io.github.harrythecake.caketext.translator.TranslatorMod;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -14,10 +16,10 @@ import org.jetbrains.annotations.Nullable;
  * are and reach no engine; the rest is translated. A miss is queued for the engine and answered null; poll
  * {@link #changes()} and ask again when it moves.
  *
- * <p>Version {@value #VERSION}. Methods are only ever added.
+ * <p>Version {@value #VERSION}. Methods are only ever added (2, 0.4.0: {@link #isTranslation}).
  */
 public final class TranslatorApi {
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
 
 	private TranslatorApi() {
 	}
@@ -48,6 +50,15 @@ public final class TranslatorApi {
 	public static int pending() {
 		TranslationService s = TranslatorMod.service();
 		return s == null ? 0 : s.machine().pending();
+	}
+
+	/**
+	 * Did the Translator make this text object (a translated line, tooltip line, footer…)? The Collector asks, so it
+	 * never collects a translation as game text (since 0.4.0 each mod has its own core, so it can't look itself).
+	 * By identity, game thread or not; false for anything else, null included. Version 2.
+	 */
+	public static boolean isTranslation(@Nullable Object text) {
+		return text instanceof Component c && Translated.is(c);
 	}
 
 	/**

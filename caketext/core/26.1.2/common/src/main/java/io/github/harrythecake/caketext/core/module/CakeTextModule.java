@@ -5,8 +5,13 @@ package io.github.harrythecake.caketext.core.module;
  * <pre>
  * "entrypoints": { "caketext": ["com.example.MyCakeTextModule"] }
  * </pre>
- * On NeoForge, list it in {@code META-INF/services/io.github.harrythecake.caketext.core.module.CakeTextModule}
- * (Java's ServiceLoader; it needs a public no-argument constructor).
+ * On NeoForge, list it in {@code META-INF/services/<the interface's full name>} (Java's ServiceLoader; it needs a
+ * public no-argument constructor).
+ *
+ * <p>Since 0.4.0 each CakeText mod carries its own copy of this interface: implement
+ * {@code io.github.harrythecake.caketext.collector.core.module.CakeTextModule} for the Collector (sources, context) or
+ * {@code io.github.harrythecake.caketext.translator.core.module.CakeTextModule} for the Translator (context); a class
+ * listed under {@code caketext} that implements another copy (or a 0.3.x core's) is skipped by this one.
  * Implementations must not load the other mod's classes unless {@link #isAvailable()} is true:
  * reach them by reflection, or keep them in a class that's only touched after the check.
  */

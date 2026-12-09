@@ -7,7 +7,7 @@ Two client-side mods for **Fabric and NeoForge** on Minecraft **1.20.4** and **2
 | **CakeText Translator** | players | Replaces server text with translations from string files, and machine-translates whatever no file covers yet |
 | **CakeText Collector** | translators | Records the text a server shows, with where it was seen, and exports it as Crowdin/Gettext files ready to translate |
 
-Each mod works on its own, and you can install both. They share a small core library that is bundled inside each jar.
+Each mod works on its own, and you can install both. They share a small core library; since 0.4.0 each jar carries its own private copy of it, so any version of one mod works next to any version of the other.
 
 ## CakeText Translator
 
@@ -39,7 +39,7 @@ Each mod works on its own, and you can install both. They share a small core lib
 - Settings are in Mod Menu (NeoForge: Mods → Config) or `/cakecollector`.
   - Commands (client-side only): `/cakecollector status`, `save`, `export`, `exchange`, `on`, `off`, `reload` (reads `collector.json` again), `help` (lists them in chat). Before 0.4.0 the command was `/ctcollect` (removed, no alias).
 
-Other mods can add context keys or text sources through the `caketext` entrypoint on Fabric, or `META-INF/services/io.github.harrythecake.caketext.core.module.CakeTextModule` on NeoForge (see `CakeTextModule`).
+Other mods can add context keys or text sources through the `caketext` entrypoint on Fabric, or `META-INF/services/<interface>` on NeoForge. The interface is the copy inside the mod you extend: `io.github.harrythecake.caketext.collector.core.module.CakeTextModule` or `io.github.harrythecake.caketext.translator.core.module.CakeTextModule` (see `CakeTextModule`).
 
 ## Requirements
 
@@ -62,7 +62,7 @@ Get the jars from [Releases](https://github.com/HarrytheCake/CakeText/releases).
 ./gradlew build -Pcake.versions=1.20.4   # one Minecraft version only
 ```
 
-The build makes every jar in `build/libs/`: `caketext-<collector|translator>-<fabric|neoforge>-<minecraft>-<version>.jar`, plus `caketext-collector-<version>.jar` and `caketext-translator-<version>.jar` (the Fabric 1.20.4 jars under their old names). The shared core is bundled inside each. The build runs the tests. Tests that need the real model (they download it themselves) or a running LLM server are skipped unless given the `-Dcaketext.*` options described in [AGENTS.md](AGENTS.md), which also documents the layout (`core/`, `collector/`, `translator/`, each with `core/` and one folder per Minecraft version), formats, hooks and invariants.
+The build makes every jar in `build/libs/`: `caketext-<collector|translator>-<fabric|neoforge>-<minecraft>-<version>.jar`, plus `caketext-collector-<version>.jar` and `caketext-translator-<version>.jar` (the Fabric 1.20.4 jars under their old names). Each has its own copy of the shared core, relocated to `io.github.harrythecake.caketext.<collector|translator>.core` (the build checks every jar for it). The build runs the tests. Tests that need the real model (they download it themselves) or a running LLM server are skipped unless given the `-Dcaketext.*` options described in [AGENTS.md](AGENTS.md), which also documents the layout (`core/`, `collector/`, `translator/`, each with `core/` and one folder per Minecraft version), formats, hooks and invariants.
 
 GitHub Actions builds and tests every push. When `mod_version` in `gradle.properties` changes on `main`, it publishes release `v<version>` with all the jars and their SHA-256 in the release notes.
 

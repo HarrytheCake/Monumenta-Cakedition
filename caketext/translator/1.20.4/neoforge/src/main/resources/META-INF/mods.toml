@@ -29,13 +29,6 @@ versionRange = "${neoforge_mc_range}"
 ordering = "NONE"
 side = "CLIENT"
 
-[[dependencies.${neoforge_mod_id}]]
-modId = "caketext_core"
-type = "required"
-versionRange = "[${version},)"
-ordering = "AFTER"
-side = "CLIENT"
-
 # CakeConfighub calls this class's cakeconfighubReloadConfig() after writing our config (ADR 0013)
 [modproperties.caketext_translator]
 "cakeconfighub:reload" = "io.github.harrythecake.caketext.translator.ConfigReload"

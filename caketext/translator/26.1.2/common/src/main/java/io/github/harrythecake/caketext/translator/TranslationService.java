@@ -103,7 +103,6 @@ public final class TranslationService {
 		machine.use(dict, config);
 		pendingChat.clear();
 		changes.incrementAndGet();
-		CakeText.isTranslated = dict::hasHuman;
 		CakeText.LOG.info("CakeText dictionaries ({}): {} files, {} strings, {} machine", config.language, dict.files(),
 				dict.humanCount(), dict.machineCount());
 	}

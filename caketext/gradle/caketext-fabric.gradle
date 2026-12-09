@@ -2,13 +2,10 @@
 String mc = project.property('minecraft_version')
 boolean obf = project.property('cake_obf') as boolean
 
-// The Collector and the Translator bundle the core mod (jar-in-jar); Fabric loads one copy when both are installed.
+// The Collector and the Translator each carry their own private, relocated copy of the core (0.4.0;
+// gradle/caketext-private-core.gradle), so an old and a new jar can sit side by side.
 if (project.property('mod_dir').name != 'core') {
-	def core = ":core:${mc}:fabric"
-	dependencies {
-		implementation(obf ? project(path: core, configuration: 'namedElements') : project(core))
-		include project(core)
-	}
+	apply from: rootProject.file('gradle/caketext-private-core.gradle')
 }
 
 // Tests: core/src/test (plain Java) run in <mod>/core; common/src/test run here, inside Fabric's class loader

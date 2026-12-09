@@ -28,10 +28,3 @@ type = "required"
 versionRange = "${neoforge_mc_range}"
 ordering = "NONE"
 side = "CLIENT"
-
-[[dependencies.${neoforge_mod_id}]]
-modId = "caketext_core"
-type = "required"
-versionRange = "[${version},)"
-ordering = "AFTER"
-side = "CLIENT"

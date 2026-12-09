@@ -1,0 +1,203 @@
+// CakeText: every shipped mod (Collector, Translator) carries its OWN private copy of the core, under its own
+// package (Cakedition, author's decision 2026-12-08). Before 0.4.0 both mods bundled one nested caketext-core
+// mod and the loader kept only the newest copy, so an old Collector next to a new Translator crashed
+// (NoClassDefFoundError). Applied by caketext-fabric.gradle / caketext-neoforge.gradle for collector/ and
+// translator/ only (not for core/ itself). What it does:
+//   1. compiles core's sources (core/core, core/<mc>/common, core/<mc>/<loader>) into this mod, like its own
+//      (no include / jarJar of the core mod; core's @Mod class and its fabric.mod.json / mods.toml stay out);
+//   2. moves core's lang keys into this mod's own lang files (assets/<mod ns>/lang/; no assets/caketext_core);
+//   3. after the shipped jar is built (remapJar on Fabric 1.20.4, else jar), rewrites every class, service file
+//      and mod metadata file from io.github.harrythecake.caketext.core to
+//      io.github.harrythecake.caketext.<mod>.core (ASM, the way Shadow relocates);
+//   4. checkShippedJar (part of `check`, so of `build`) fails when that jar still holds an un-relocated core
+//      class or reference, a nested core mod, core's assets folder, or misses a licence file.
+// Dev runs and tests use the un-relocated classes (one mod at a time, so nothing to clash with).
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.Opcodes
+import org.objectweb.asm.commons.ClassRemapper
+import org.objectweb.asm.commons.Remapper
+
+String mc = project.property('minecraft_version')
+String loader = project.name
+File coreMod = rootProject.file('core')
+String modName = (project.property('mod_dir') as File).name
+String assetNs = project.property('neoforge_mod_id')
+String fromSlash = 'io/github/harrythecake/caketext/core/'
+String toSlash = "io/github/harrythecake/caketext/${modName}/core/"
+String fromDot = fromSlash.replace('/', '.')
+String toDot = toSlash.replace('/', '.')
+
+// 1. core's sources, compiled as part of this mod
+sourceSets.main.java.srcDir(new File(coreMod, 'core/src/main/java'))
+sourceSets.main.java.srcDir(new File(coreMod, "${mc}/common/src/main/java"))
+sourceSets.main.java.srcDir(new File(coreMod, "${mc}/${loader}/src/main/java"))
+// the core mod's own NeoForge entry (@Mod("caketext_core")): only for core's dev/test project
+sourceSets.main.java.exclude('io/github/harrythecake/caketext/core/neoforge/CakeTextCoreNeoForge.java')
+sourceSets.main.resources.srcDir(new File(coreMod, 'core/src/main/resources'))
+
+// 2. the loader's Platform service file, and core's lang keys merged into this mod's lang files
+class CakeTextLang {
+	/** Adds core's keys to the mod's own lang files (the mod's own text wins) and removes assets/caketext_core. */
+	static void merge(File out, String assetNs) {
+		File coreLang = new File(out, 'assets/caketext_core/lang')
+		if (coreLang.isDirectory()) {
+			def gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
+			coreLang.listFiles().findAll { it.name.endsWith('.json') }.each { File f ->
+				JsonObject core = JsonParser.parseString(f.getText('UTF-8')).asJsonObject
+				File own = new File(out, "assets/${assetNs}/lang/${f.name}")
+				JsonObject merged = own.exists() ? JsonParser.parseString(own.getText('UTF-8')).asJsonObject : new JsonObject()
+				core.entrySet().each { e ->
+					// the core is no mod of its own any more (no Mod Menu entry to describe)
+					if (e.key.startsWith('modmenu.descriptionTranslation.')) {
+						return
+					}
+					if (merged.has(e.key)) {
+						throw new GradleException("CakeText: lang key ${e.key} is in both core's and ${assetNs}'s ${f.name}")
+					}
+					merged.add(e.key, e.value)
+				}
+				own.parentFile.mkdirs()
+				own.setText(gson.toJson(merged) + '\n', 'UTF-8')
+			}
+		}
+		new File(out, 'assets/caketext_core').deleteDir()
+	}
+}
+tasks.named('processResources', ProcessResources) {
+	from(new File(coreMod, "${mc}/${loader}/src/main/resources/META-INF/services")) { into 'META-INF/services' }
+	doLast { CakeTextLang.merge(destinationDir, assetNs) }
+}
+
+// core's licence (MIT) goes into both jars: the Translator itself is Apache-2.0, its core copy MIT
+tasks.named('jar', Jar) {
+	from(rootProject.file('LICENSE')) { rename { 'LICENSE_caketext-core' } }
+}
+
+// 3. relocation of the shipped jar
+class CakeTextRelocator extends Remapper {
+	final String fromSlash, toSlash, fromDot, toDot
+
+	CakeTextRelocator(String fromSlash, String toSlash) {
+		super(Opcodes.ASM9)
+		this.fromSlash = fromSlash
+		this.toSlash = toSlash
+		this.fromDot = fromSlash.replace('/', '.')
+		this.toDot = toSlash.replace('/', '.')
+	}
+
+	@Override
+	String map(String internalName) {
+		internalName.startsWith(fromSlash) ? toSlash + internalName.substring(fromSlash.length()) : internalName
+	}
+
+	@Override
+	Object mapValue(Object value) {
+		// string constants that name core classes (reflection, ServiceLoader names, log text)
+		value instanceof String ? text((String) value) : super.mapValue(value)
+	}
+
+	String text(String s) {
+		s.replace(fromDot, toDot).replace(fromSlash, toSlash)
+	}
+
+	String entry(String name) {
+		if (name.startsWith(fromSlash)) {
+			return toSlash + name.substring(fromSlash.length())
+		}
+		if (name.startsWith('META-INF/services/')) {
+			return 'META-INF/services/' + text(name.substring('META-INF/services/'.length()))
+		}
+		name
+	}
+
+	static boolean isText(String name) {
+		name.startsWith('META-INF/services/') || name in ['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml'] || name.endsWith('.mixins.json')
+	}
+
+	/** Rewrites {@code jar} in place. */
+	void relocate(File jar) {
+		File tmp = new File(jar.parentFile, jar.name + '.relocating')
+		new ZipFile(jar).withCloseable { ZipFile zin ->
+			new ZipOutputStream(new FileOutputStream(tmp)).withCloseable { ZipOutputStream zout ->
+				Set<String> seen = new HashSet<>()
+				zin.entries().each { ZipEntry e ->
+					byte[] data = zin.getInputStream(e).bytes
+					String name = entry(e.name)
+					if (e.name.endsWith('.class')) {
+						ClassWriter cw = new ClassWriter(0)
+						new ClassReader(data).accept(new ClassRemapper(cw, this), 0)
+						data = cw.toByteArray()
+					} else if (isText(e.name)) {
+						data = text(new String(data, 'UTF-8')).getBytes('UTF-8')
+					}
+					if (seen.add(name)) {
+						ZipEntry out = new ZipEntry(name)
+						out.time = e.time
+						zout.putNextEntry(out)
+						zout.write(data)
+						zout.closeEntry()
+					}
+				}
+			}
+		}
+		Files.move(tmp.toPath(), jar.toPath(), StandardCopyOption.REPLACE_EXISTING)
+	}
+}
+
+def shippedJar = tasks.findByName('remapJar') ?: tasks.getByName('jar')
+shippedJar.doLast {
+	new CakeTextRelocator(fromSlash, toSlash).relocate(shippedJar.archiveFile.get().asFile)
+}
+
+// 4. the check
+def checkShippedJar = tasks.register('checkShippedJar') {
+	group = 'verification'
+	description = 'Checks that the shipped jar has its own relocated core and nothing of the shared one.'
+	dependsOn shippedJar
+	def jarFile = shippedJar.archiveFile
+	boolean apache = new File(project.property('mod_dir') as File, 'NOTICE').exists()
+	String modId = project.property('mod_id')
+	inputs.file(jarFile)
+	doLast {
+		File jar = jarFile.get().asFile
+		List<String> problems = []
+		new ZipFile(jar).withCloseable { ZipFile z ->
+			Set<String> names = z.entries().collect { it.name } as Set
+			names.each { n ->
+				if (n.startsWith(fromSlash)) problems << "un-relocated core entry ${n}"
+				if (n.startsWith('META-INF/jars/') || n.startsWith('META-INF/jarjar/')) problems << "nested jar ${n}"
+				if (n.startsWith('assets/caketext_core/')) problems << "core assets ${n}"
+				if (n.contains('CakeTextCoreNeoForge')) problems << "core mod entry class ${n}"
+				if (n.endsWith('.class') || CakeTextRelocator.isText(n) || n.endsWith('.json')) {
+					String s = new String(z.getInputStream(z.getEntry(n)).bytes, 'ISO-8859-1')
+					if (s.contains(fromSlash) || s.contains(fromDot)) problems << "reference to the shared core in ${n}"
+					if (CakeTextRelocator.isText(n) && (s.contains('caketext-core') || s.contains('caketext_core'))) problems << "${n} still names the core mod"
+				}
+			}
+			["${toSlash}CakeText.class", "${toSlash}platform/Platform.class", "${toSlash}template/TextTemplate.class",
+			 "META-INF/services/${toDot}platform.Platform", "assets/${assetNs}/lang/en_us.json", 'LICENSE_caketext-core',
+			 "LICENSE_${modId}"].collect { it.toString() }.each { if (!names.contains(it)) problems << "missing ${it}" }
+			if (apache && !names.contains("NOTICE_${modId}".toString())) problems << "missing NOTICE_${modId}"
+			String langFile = "assets/${assetNs}/lang/en_us.json"
+			if (names.contains(langFile)) {
+				String lang = new String(z.getInputStream(z.getEntry(langFile)).bytes, 'UTF-8')
+				if (!lang.contains('"caketext.surface.chat"')) problems << "core's lang keys missing from assets/${assetNs}/lang/en_us.json"
+			}
+		}
+		if (problems) {
+			throw new GradleException("CakeText: ${jar.name} is not a private-core jar:\n  " + problems.join('\n  '))
+		}
+		logger.lifecycle("CakeText: ${jar.name}: private core ${toDot}*, no shared core, licences in place")
+	}
+}
+tasks.named('check') { dependsOn checkShippedJar }
