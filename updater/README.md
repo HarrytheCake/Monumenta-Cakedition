@@ -105,4 +105,4 @@ This repository is a mirror of the [`updater/` folder](https://github.com/Harryt
 
 ## License
 
-[MIT](LICENSE)
+Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); versions up to and including 1.8.0 were released under MIT and stay under it.
