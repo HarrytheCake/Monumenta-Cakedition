@@ -175,7 +175,7 @@ Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dca
 3. Opus reviews the summary and looks into only what looks off. Reusable before each release.
 The author still checks the screens and the Chinese wording in game once.
 
-Jars are in `F:/cake-worktrees/cakeconfighub-shared/cakeconfighub/build/libs/` (built 2026-12-04 from `c232b78`). **Test in a Prism copy of each instance** (right click, Copy), so a real world's settings stay as they are. Close the game before swapping jars, and remove any older `cakeconfighub-*.jar` from the copy's `mods/`.
+Jars are in `F:/cake-worktrees/cakeconfighub-shared/cakeconfighub/build/libs/` (rebuilt 2026-12-09 from `ce33888`: join offer, security fixes, per-PC `device.json5`, `invert`). **Test in a Prism copy of each instance** (right click, Copy), so a real world's settings stay as they are. Close the game before swapping jars, and remove any older `cakeconfighub-*.jar` from the copy's `mods/`.
 
 | Instance (copy of) | Jar | Has (for S4) |
 |---|---|---|
