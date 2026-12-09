@@ -35,4 +35,4 @@ Gradle 9.8 runs on JDK 25; 1.20.4 compiles with Java 17 and 26.1.2 with Java 25 
 
 ## License
 
-MIT (see `LICENSE`). Background pictures belong to their artists and come from resource packs, not from this mod.
+Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); versions up to and including 0.2.0 were released under MIT and stay under it. Background pictures belong to their artists and come from resource packs, not from this mod.

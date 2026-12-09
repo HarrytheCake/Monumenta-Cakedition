@@ -2,7 +2,7 @@
 
 Client-only mod (`cakecosmetic`, package `io.github.harrythecake.cakecosmetic`) for **Fabric 1.20.4** (the Cakedition pack's) and **Fabric + NeoForge 26.1.2** (Cake multiloader layout, see `../tools/multiloader/README.md`; no 1.21.1 and no NeoForge 1.20.4: user's choice, 2026-11-11): a gallery of backgrounds for the main menu and loading screens, unlocked by Monumenta advancements. A **CakeUI plugin** (hard dependency; Fabric: `cakeui` entrypoint, NeoForge: `META-INF/services/io.github.harrythecake.cakeui.api.CakeUIPlugin`). Terms are in [`GLOSSARY.md`](GLOSSARY.md): background, gallery, unlock rule, advancement mode, all mode. Player-facing page: [`README.md`](README.md); keep both current.
 
-Standalone repo `HarrytheCake/CakeCosmetic` (remote `cakecosmetic`, MIT), public since 2026-11-09 (user); release v0.1.0 is one Fabric 1.20.4 jar from before the multiloader port. Source of truth: this folder in the Monumenta-Cakedition repo (never commit in the standalone repo).
+Standalone repo `HarrytheCake/CakeCosmetic` (remote `cakecosmetic`; Apache-2.0 since 2026-12-08, MIT up to 0.2.0), public since 2026-11-09 (user); release v0.1.0 is one Fabric 1.20.4 jar from before the multiloader port. Source of truth: this folder in the Monumenta-Cakedition repo (never commit in the standalone repo).
 
 ## Decisions (grilled with the user 2026-11-04, Q1–Q27)
 
