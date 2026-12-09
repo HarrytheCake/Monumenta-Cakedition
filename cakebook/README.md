@@ -63,4 +63,4 @@ One Gradle build makes all six jars (the Cake multiloader layout): `JAVA_HOME=<J
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); versions up to and including 0.1.2 were released under MIT and stay under it.

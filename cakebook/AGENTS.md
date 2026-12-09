@@ -8,7 +8,7 @@ Decisions made with the user (2026-10-28):
 - **Command** (the Cake command standard, Cakedition ADR 0015; `help` added 2026-11-26 in 0.2.0): `/cakebook` (the book), `open <page>`, `search <text>`, `note <title>`, `reload` (config + books), `folder`, `help` (core `CommandHelp` = usage + lang key per line, common `HelpLines`, `cakebook.command.help.*` in all three languages, `CommandHelpTest`). Free text always follows a subcommand, so it can't clash with one. Client-side only.
 - Pages are Markdown files per language, read from resource packs **and** from `<game folder>/cakebook/books/`. The jar is a reusable engine plus a short help book; the Cakedition pages ship with the pack, so text changes need only a pack update. The books folder exists because a resource pack in the pack would have to be turned on in each player's `options.txt`, which existing installs never get (yosbr only copies missing files).
 - Notes: write/edit, insert location (UMM area + shard + coordinates), links between notes and pages, search.
-- License MIT. **Ships in the Cakedition pack since 2.3.0 (2026-10-29), on by default** (`pack/mods/cakebook.pw.toml` → the v0.1.0 GitHub release).
+- License Apache-2.0 since 2026-12-08 (`LICENSE` + `NOTICE`; versions up to 0.1.2 stay MIT). **Ships in the Cakedition pack since 2.3.0 (2026-10-29), on by default** (`pack/mods/cakebook.pw.toml` → the v0.1.0 GitHub release).
 
 ## Files
 
@@ -77,7 +77,7 @@ The classes in `core` use no Minecraft classes (Gson in `Library`/`Config` is fi
 
 ## API for other mods (0.2.0, 2026-11-25; first user CakeMonu's quest book)
 
-`core/…/CakeBookApi` (public, `VERSION = 1`, JDK types only so callers can use reflection; MIT, holds no caller code):
+`core/…/CakeBookApi` (public, `VERSION = 1`, JDK types only so callers can use reflection; Apache-2.0, holds no caller code):
 - `registerBook(id, Supplier<Map<String,String>>)` / `unregisterBook(id)`: a **provided book**; the map holds the files of a books-folder book by book-relative name (`book.json`, `<lang>/…md`; other files ignored). `CakeBook.library()` now merges lazily: `loaded` (resource packs + folder, set by the reload) plus the provided books, made by running their suppliers on first use after `invalidate()` (reload, language change, `refresh`), on the game thread; a supplier that throws is logged and its book left out; a provided book wins over a loaded one with the same id (`Library.merge`).
 - `refresh(id)` → `CakeBook.invalidate()` → `CakeBook.version()` counts up; `BookScreen.tick()` (all three versions) re-shows the current page (scroll kept) when the version changed.
 - `registerAction(scheme, Consumer<String>)`: `Links.resolve` returns `Kind.ACTION` (book = scheme, path = the rest) for a registered scheme (reserved: http, https, book, note, file, mailto, ftp, data, javascript); `BookScreen.open` runs it (`CakeBookApi.run`: exceptions logged) and stays on the page. Unregistered schemes stay dead links. `/cakebook open` refuses action links.
