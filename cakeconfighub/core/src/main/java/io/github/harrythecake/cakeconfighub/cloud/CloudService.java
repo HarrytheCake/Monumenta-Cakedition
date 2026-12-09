@@ -115,6 +115,20 @@ public final class CloudService {
 		return SyncState.load(paths.cloudDir(), String.valueOf(Api.parseServer(c.server)), c.account);
 	}
 
+	/** When this PC last synced with its server (the Cloud tab's "Last sync"), or null: never, not signed in, unreadable. */
+	public java.time.Instant lastSync() {
+		CloudConfig c = config();
+		if (!c.paired()) {
+			return null;
+		}
+		String t = state(c).lastSync;
+		try {
+			return t == null ? null : java.time.Instant.parse(t);
+		} catch (java.time.format.DateTimeParseException e) {
+			return null;
+		}
+	}
+
 	/** Saves a new server address; another server than before signs this PC out (its token is for the old one). */
 	public synchronized Message setServer(String text) {
 		URI u = Api.parseServer(text);

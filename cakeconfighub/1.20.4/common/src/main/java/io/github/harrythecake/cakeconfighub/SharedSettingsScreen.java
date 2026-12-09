@@ -2,12 +2,17 @@ package io.github.harrythecake.cakeconfighub;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.harrythecake.cakeconfighub.CakeWidgets.Icon;
+import io.github.harrythecake.cakeconfighub.CakeWidgets.IconButton;
 import io.github.harrythecake.cakeconfighub.CakeWidgets.LinkButton;
 import io.github.harrythecake.cakeconfighub.CakeWidgets.PageTab;
 import io.github.harrythecake.cakeconfighub.CakeWidgets.PageTabButton;
 import io.github.harrythecake.cakeconfighub.CakeWidgets.PageTabs;
 import io.github.harrythecake.cakeconfighub.CakeWidgets.Tint;
 import io.github.harrythecake.cakeconfighub.CakeWidgets.TintButton;
+import io.github.harrythecake.cakeconfighub.cloud.Api;
+import io.github.harrythecake.cakeconfighub.cloud.Cloud;
+import io.github.harrythecake.cakeconfighub.cloud.CloudConfig;
+import io.github.harrythecake.cakeconfighub.cloud.CloudService;
 import io.github.harrythecake.cakeconfighub.shared.Backups;
 import io.github.harrythecake.cakeconfighub.shared.Group;
 import io.github.harrythecake.cakeconfighub.shared.InstanceState;
@@ -62,12 +67,15 @@ import java.util.function.Consumer;
  * shows once the profile is used on a second PC or CakeCloud is on), <b>Join</b> in its place while sharing is off here
  * (the PC's profiles with the favorite picked, "Use “X”'s settings here", "Put my settings into “X”", "New profile…"),
  * <b>Profiles</b> (storage, Cake folder, this instance's name, new/rename/duplicate/delete/export/import, the favorite,
- * the profile's three groups), <b>Backups</b> (Restore) and <b>Sync log</b>; the last two are greyed until the
- * instance first joined. Buttons other mods add through {@code CakeConfighubApi.addSharedSettingsAction} sit in the
- * footer. Nothing is written without a press.
+ * the profile's three groups), <b>Cloud</b> (ADR 0025; gone when the pack switched the cloud off: signed out = server
+ * address, Sign in with Minecraft, a pairing code for self-hosted servers; signed in = Sync now, the profiles with
+ * their ticks and Replace, Web page, Sign out, Delete account…), <b>Backups</b> (Restore) and <b>Sync log</b>; the
+ * last two are greyed until the instance first joined. While signed in, the Settings tab's footer has "Cloud: Sync
+ * now". Buttons other mods add through {@code CakeConfighubApi.addSharedSettingsAction} sit in the footer. Nothing is
+ * written and nothing goes to a server without a press.
  */
 public final class SharedSettingsScreen extends Screen implements SettingTreeList.Host {
-	enum Tab { SETTINGS, PROFILES, BACKUPS, LOG }
+	enum Tab { SETTINGS, PROFILES, CLOUD, BACKUPS, LOG }
 
 	private static final int ROW = 22;
 	private static final int TOP = 52;
@@ -112,6 +120,17 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 	private final Map<String, String> profileInfo = new HashMap<>();
 	private TintButton useButton;
 	private Button putButton;
+
+	// the Cloud tab (ADR 0025): what was typed survives a rebuild; presses run in the background (Cloud.run)
+	private String cloudServerText;
+	private String cloudCodeText = "";
+	private boolean cloudShowCode;
+	private CloudConfig cloudConfig;
+	private CloudService.Overview cloudOverview;
+	private TintButton cloudSyncButton;
+	private TintButton cloudPairButton;
+	private TintButton cloudSignInButton;
+	private boolean cloudWasBusy;
 
 	public SharedSettingsScreen(Screen parent) {
 		super(Component.translatable("cakeconfighub.shared.title"));
@@ -168,6 +187,10 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			backups = SharedSettings.backups().list();
 		} else if (tab == Tab.LOG) {
 			logLines = SharedSettings.logTail(300);
+		} else if (tab == Tab.CLOUD && Cloud.enabled()) {
+			// local files only (client.json, sync-state.json, the shared folder's names): no network
+			cloudConfig = Cloud.service().config();
+			cloudOverview = Cloud.service().overview();
 		}
 	}
 
@@ -481,6 +504,7 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 				}
 			}
 			case PROFILES -> initProfiles(x);
+			case CLOUD -> initCloud();
 			case BACKUPS -> initBackups(x);
 			case LOG -> {
 				int lines = (listBottom() - TOP) / 10;
@@ -488,6 +512,12 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			}
 		}
 		initFooter();
+		cloudWasBusy = Cloud.enabled() && Cloud.busy();
+	}
+
+	/** The page's tabs: Cloud only while the pack hasn't switched the cloud off. */
+	private static Tab[] tabs() {
+		return Cloud.enabled() ? Tab.values() : java.util.Arrays.stream(Tab.values()).filter(t -> t != Tab.CLOUD).toArray(Tab[]::new);
 	}
 
 	private void initTabs() {
@@ -499,13 +529,17 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			refresh();
 			rebuildWidgets();
 		});
-		Tab[] tabs = Tab.values();
+		Tab[] tabs = tabs();
+		if (tab == Tab.CLOUD && !Cloud.enabled()) {
+			tab = Tab.SETTINGS;
+		}
 		int tw = Math.min(100, (contentWidth() - 3 * 2) / tabs.length);
 		int tx = width / 2 - (tabs.length * tw + (tabs.length - 1) * 2) / 2;
 		manager.quiet = true;
 		for (int i = 0; i < tabs.length; i++) {
 			Tab t = tabs[i];
 			Component name = t == Tab.SETTINGS && !on ? Component.translatable("cakeconfighub.ui.tab.join")
+					: t == Tab.CLOUD ? Component.translatable("cakeconfighub.ui.tab.cloud")
 					: Component.translatable("cakeconfighub.shared.tab." + t.name().toLowerCase(Locale.ROOT));
 			PageTab pt = new PageTab(name, t);
 			PageTabButton b = new PageTabButton(manager, pt, tw, 24);
@@ -543,9 +577,19 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			leftEnd = x + 6 + link.getWidth();
 		}
 		int doneW = 200;
+		cloudSyncButton = tab == Tab.CLOUD ? cloudSyncButton : null;
 		addRenderableWidget(TintButton.of(on ? CommonComponents.GUI_DONE : Component.translatable("cakeconfighub.ui.join.notNow"), b -> onClose(), Tint.NONE)
 				.at(x + w - doneW, y, doneW, 20));
-		// other mods' buttons (CakeCloud's "Sync now", …) between the two
+		// "Cloud: Sync now" on the Settings tab while signed in (ADR 0025), then other mods' buttons, between the two
+		if (tab == Tab.SETTINGS && Cloud.signedIn()) {
+			int sw = Math.min(150, Math.max(60, x + w - doneW - 4 - leftEnd));
+			TintButton b = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.ui.footerSync"),
+					btn -> cloudPress(() -> Cloud.service().sync()), Tint.GREEN).at(x + w - doneW - 4 - sw, y, sw, 20)
+					.tip(Component.translatable("cakeconfighub.cloud.ui.footerSync.tip")));
+			b.active = !Cloud.busy();
+			cloudSyncButton = b;
+			doneW += sw + 4;
+		}
 		List<Storages.Action> actions = Storages.actions();
 		if (!actions.isEmpty()) {
 			int room = x + w - doneW - 4 - leftEnd;
@@ -976,6 +1020,199 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 		b.active = active;
 	}
 
+	// ---- Cloud (ADR 0025) ----
+
+	private int cloudWidth() {
+		return Math.min(404, contentWidth());
+	}
+
+	private List<FormattedCharSequence> cloudHintLines() {
+		int max = cloudOverview != null && cloudOverview.max() > 0 ? cloudOverview.max() : 3;
+		return font.split(Component.translatable("cakeconfighub.cloud.screen.hint", max), cloudWidth());
+	}
+
+	private List<FormattedCharSequence> cloudSigninNoteLines() {
+		return font.split(Component.translatable("cakeconfighub.cloud.ui.signinNote"), cloudWidth());
+	}
+
+	/** Where the signed-out column's parts sit (init and render agree). */
+	private int cloudServerY() {
+		return 56 + cloudHintLines().size() * 10 + 6 + 11;
+	}
+
+	private int cloudSignInY() {
+		return cloudServerY() + 24 + 14;
+	}
+
+	private int cloudCodeY() {
+		return cloudSignInY() + 24 + cloudSigninNoteLines().size() * 10 + 6;
+	}
+
+	/** The signed-in list: rows between here and the button row. */
+	private int cloudListTop() {
+		return 92;
+	}
+
+	private int cloudListBottom() {
+		return height - 56;
+	}
+
+	private int cloudVisibleRows() {
+		return Math.max(1, (cloudListBottom() - cloudListTop() - 4) / ROW);
+	}
+
+	private void initCloud() {
+		cloudSyncButton = null;
+		cloudPairButton = null;
+		cloudSignInButton = null;
+		if (cloudConfig == null || cloudOverview == null) {
+			refresh();
+		}
+		boolean free = !Cloud.busy();
+		if (!cloudConfig.paired()) {
+			int cw = cloudWidth(), cx = width / 2 - cw / 2;
+			int y = cloudServerY();
+			EditBox server = new EditBox(font, cx, y, cw - 78, 20, Component.translatable("cakeconfighub.cloud.screen.server"));
+			server.setMaxLength(200);
+			server.setValue(cloudServerText != null ? cloudServerText : cloudConfig.server == null ? "" : cloudConfig.server);
+			server.setHint(Component.translatable("cakeconfighub.cloud.screen.server.hint").withStyle(ChatFormatting.DARK_GRAY));
+			server.setResponder(v -> cloudServerText = v);
+			addRenderableWidget(server);
+			TintButton save = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.server.save"), b -> {
+				cloudAnswer(Cloud.service().setServer(server.getValue()));
+				cloudServerText = null;
+			}, Tint.NONE).at(cx + cw - 74, y, 74, 20));
+			save.active = free;
+			if (!Api.OFFICIAL_SERVER.isEmpty()) {
+				LinkButton official = new LinkButton(0, y + 24, Component.translatable("cakeconfighub.cloud.ui.official"), b -> {
+					cloudServerText = Api.OFFICIAL_SERVER;
+					rebuildWidgets();
+				}, font);
+				official.setX(cx + cw - official.getWidth());
+				addRenderableWidget(official);
+			}
+			boolean hasServer = Api.parseServer(cloudConfig.server) != null;
+			cloudSignInButton = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.signin"), b -> {
+				if (Cloud.signIn(this::cloudAnswer)) {
+					rebuildWidgets();
+				}
+			}, Tint.GREEN).at(cx, cloudSignInY(), cw, 20)
+					.tip(hasServer ? null : Component.translatable("cakeconfighub.cloud.error.no_server")));
+			cloudSignInButton.active = free && hasServer;
+			int cy = cloudCodeY();
+			if (cloudShowCode) {
+				EditBox code = new EditBox(font, cx, cy, cw - 78, 20, Component.translatable("cakeconfighub.cloud.screen.code"));
+				code.setMaxLength(16);
+				code.setValue(cloudCodeText);
+				code.setHint(Component.translatable("cakeconfighub.cloud.screen.code").withStyle(ChatFormatting.DARK_GRAY));
+				code.setResponder(v -> cloudCodeText = v);
+				addRenderableWidget(code);
+				cloudPairButton = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.pair"),
+						b -> cloudPress(() -> Cloud.service().pair(code.getValue())), Tint.NONE).at(cx + cw - 74, cy, 74, 20));
+				cloudPairButton.active = free && hasServer;
+			} else {
+				addRenderableWidget(new LinkButton(cx, cy + 5, Component.translatable("cakeconfighub.cloud.screen.use_code"), b -> {
+					cloudShowCode = true;
+					rebuildWidgets();
+				}, font));
+			}
+			return;
+		}
+		int x = contentLeft(), w = contentWidth();
+		cloudSyncButton = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.sync"),
+				b -> cloudPress(() -> Cloud.service().sync()), Tint.GREEN).at(x + w - 150, 52, 150, 20)
+				.tip(Component.translatable("cakeconfighub.cloud.ui.sync.tip")));
+		cloudSyncButton.active = free;
+		List<CloudService.ProfileView> list = cloudOverview.profiles();
+		int rows = cloudVisibleRows();
+		scroll = Math.max(0, Math.min(scroll, list.size() - rows));
+		for (int i = scroll; i < Math.min(list.size(), scroll + rows); i++) {
+			CloudService.ProfileView p = list.get(i);
+			int y = cloudListTop() + 2 + (i - scroll) * ROW;
+			IconButton tick = new IconButton(Component.literal(p.name()), b -> {
+				cloudAnswer(Cloud.service().setTick(p.name(), !p.ticked()));
+			});
+			tick.look(p.ticked(), p.ticked() ? Icon.TICK : null, p.ticked() ? Tint.GREEN : Tint.NONE, Component.literal(p.name()),
+					Component.translatable(p.ticked() ? "cakeconfighub.cloud.screen.tick.on.tip" : "cakeconfighub.cloud.screen.tick.off.tip"));
+			tick.setPosition(x + 4, y);
+			tick.active = free && p.local();
+			addRenderableWidget(tick);
+			if (cloudWaiting(p) && cloudOverview.max() > 0) {
+				Component label = p.replace() == 0 ? Component.translatable("cakeconfighub.cloud.screen.replace.none")
+						: Component.translatable("cakeconfighub.cloud.screen.replace.slot", p.replace(),
+						Component.literal(SafeText.display(SafeText.clip(cloudSlotName(p.replace()), 24))));
+				TintButton replace = addRenderableWidget(TintButton.of(label, b -> {
+					int next = p.replace() >= cloudOverview.max() ? 0 : p.replace() + 1;
+					cloudAnswer(Cloud.service().setReplace(p.name(), next));
+				}, Tint.NONE).at(x + w - 4 - 150, y, 150, 20).tip(Component.translatable("cakeconfighub.cloud.screen.replace.tip")));
+				replace.active = free;
+			}
+		}
+		int by = height - 50;
+		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.web"), b -> {
+			if (Cloud.openWebPage(this::cloudAnswer)) {
+				rebuildWidgets();
+			}
+		}, Tint.AQUA).at(x, by, 120, 20).tip(Component.translatable("cakeconfighub.cloud.ui.web.tip"))).active = free;
+		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.unpair"),
+				b -> cloudPress(() -> Cloud.service().unpair()), Tint.NONE).at(x + 124, by, 120, 20)
+				.tip(Component.translatable("cakeconfighub.cloud.ui.signout.tip"))).active = free;
+		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.delete"), b -> cloudConfirmDelete(), Tint.RED)
+				.at(x + w - 150, by, 150, 20).tip(Component.translatable("cakeconfighub.cloud.ui.delete.tip"))).active = free;
+	}
+
+	/** Ticked but no slot after the last press because every slot was taken. */
+	private boolean cloudWaiting(CloudService.ProfileView p) {
+		return p.ticked() && p.slot() == 0 && cloudOverview.noRoom().stream().anyMatch(n -> n.equalsIgnoreCase(p.name()));
+	}
+
+	/** The profile in that slot at the last press, or "?". */
+	private String cloudSlotName(int slot) {
+		return cloudOverview.profiles().stream().filter(v -> v.slot() == slot).map(CloudService.ProfileView::name).findFirst().orElse("?");
+	}
+
+	private void cloudConfirmDelete() {
+		minecraft.setScreen(new ConfirmScreen(yes -> {
+			minecraft.setScreen(this);
+			if (yes) {
+				cloudPress(() -> Cloud.service().deleteAccount());
+			}
+		}, Component.translatable("cakeconfighub.cloud.screen.delete.title"), Component.translatable("cakeconfighub.cloud.screen.delete.text")));
+	}
+
+	/** A press that calls the server: in the background, one at a time; the page greys its presses meanwhile. */
+	private void cloudPress(java.util.function.Supplier<CloudService.Message> action) {
+		if (Cloud.run(action, this::cloudAnswer)) {
+			message = null;
+			rebuildWidgets();
+		} else {
+			say(Component.translatable("cakeconfighub.cloud.working"), 0xFFFF80);
+		}
+	}
+
+	/** A press's answer: shown on the page, the page re-read (a sync may have brought newer profiles). */
+	private void cloudAnswer(CloudService.Message m) {
+		if (m.ok() && (m.key().endsWith(".signin.done"))) {
+			cloudShowCode = false;
+			cloudCodeText = "";
+		}
+		Component kept = CloudGlue.text(m);
+		refresh();
+		say(kept, m.ok() ? 0x80FF80 : 0xFF8080);
+		if (minecraft != null && minecraft.screen == this) {
+			rebuildWidgets();
+		}
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (Cloud.enabled() && Cloud.busy() != cloudWasBusy) {
+			cloudWasBusy = Cloud.busy();
+			rebuildWidgets();
+		}
+	}
+
 	// ---- Backups ----
 
 	private void initBackups(int x) {
@@ -1198,6 +1435,10 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 							x, t + 164, 0xFFFFFF);
 				}
 			}
+			case CLOUD -> {
+				renderCloud(g);
+				messageShown = cloudConfig != null && cloudConfig.paired();
+			}
 			case BACKUPS -> {
 				if (backups.isEmpty()) {
 					g.drawString(font, Component.translatable("cakeconfighub.shared.backups.none"), x, TOP + 6, 0xA0A0A0);
@@ -1269,6 +1510,104 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 		g.drawString(font, CakeWidgets.clip(font, SafeText.display(line2.getString()), room), x + 14, 65, color, false);
 	}
 
+	/** The Cloud tab's text: signed out = the hint and notes; signed in = the status lines and the profile rows. */
+	private void renderCloud(GuiGraphics g) {
+		if (cloudConfig == null || cloudOverview == null) {
+			return;
+		}
+		if (!cloudConfig.paired()) {
+			int cw = cloudWidth(), cx = width / 2 - cw / 2;
+			int y = 56;
+			for (FormattedCharSequence l : cloudHintLines()) {
+				g.drawCenteredString(font, l, width / 2, y, 0xC8C8C8);
+				y += 10;
+			}
+			g.drawString(font, Component.translatable("cakeconfighub.cloud.screen.server"), cx, cloudServerY() - 11, 0xFFFFFF, false);
+			int hintRoom = cw - (Api.OFFICIAL_SERVER.isEmpty() ? 0 : font.width(Component.translatable("cakeconfighub.cloud.ui.official")) + 8);
+			g.drawString(font, CakeWidgets.clip(font, Component.translatable("cakeconfighub.cloud.ui.serverHint").getString(), hintRoom),
+					cx, cloudServerY() + 25, 0x8A8A8A, false);
+			int ny = cloudSignInY() + 24;
+			for (FormattedCharSequence l : cloudSigninNoteLines()) {
+				g.drawCenteredString(font, l, width / 2, ny, 0xAAAAAA);
+				ny += 10;
+			}
+			if (Cloud.busy()) {
+				g.drawCenteredString(font, Component.translatable("cakeconfighub.cloud.working"), width / 2, height - 40, 0xFFFF55);
+			}
+			return;
+		}
+		int x = contentLeft(), w = contentWidth();
+		int room = w - 150 - 20;
+		String label = Api.cleanText(cloudConfig.label, Api.MAX_SHOWN);
+		String server = Api.cleanText(cloudConfig.server, Api.MAX_SHOWN);
+		g.fill(x + 2, 56, x + 8, 62, 0xFF55FFFF);
+		drawClipped(g, Component.translatable("cakeconfighub.cloud.ui.signedIn",
+				Component.literal(label.isEmpty() ? "?" : label).withStyle(ChatFormatting.YELLOW), server), x + 14, 53, room, 0xFFFFFF);
+		Component line2;
+		int color;
+		if (Cloud.busy()) {
+			line2 = Component.translatable("cakeconfighub.cloud.working");
+			color = 0xFFFF55;
+		} else if (message != null) {
+			line2 = message;
+			color = messageColor;
+		} else {
+			java.time.Instant last = Cloud.service().lastSync();
+			Component when = last == null ? Component.translatable("cakeconfighub.cloud.ui.never")
+					: Component.translatable("cakeconfighub.cloud.ui.lastSync", SharedSettings.ago(last));
+			CloudService.Overview o = cloudOverview;
+			Component slots = o.max() < 0 ? Component.translatable("cakeconfighub.cloud.ui.slotsUnknown")
+					: Component.translatable("cakeconfighub.cloud.ui.slots", Math.max(0, o.used()), o.max(),
+					o.keptUntil() == null || o.keptUntil().isBlank() ? "-" : Api.cleanText(o.keptUntil(), Api.MAX_SHOWN));
+			line2 = when.copy().append(" · ").append(slots);
+			color = 0xAAAAAA;
+		}
+		g.drawString(font, CakeWidgets.clip(font, SafeText.display(line2.getString()), room), x + 14, 65, color, false);
+		g.drawString(font, CakeWidgets.clip(font, Component.translatable("cakeconfighub.cloud.ui.profiles").getString(), w), x + 2, 80, 0xC8C8C8, false);
+		int top = cloudListTop(), bottom = cloudListBottom();
+		CakeWidgets.panel(g, x, top, w, bottom - top);
+		List<CloudService.ProfileView> list = cloudOverview.profiles();
+		if (list.isEmpty()) {
+			g.drawCenteredString(font, CakeWidgets.clip(font, Component.translatable("cakeconfighub.cloud.screen.no_profiles").getString(), w - 10),
+					width / 2, top + 10, 0xA0A0A0);
+		}
+		int rows = cloudVisibleRows();
+		for (int i = scroll; i < Math.min(list.size(), scroll + rows); i++) {
+			CloudService.ProfileView p = list.get(i);
+			int y = top + 2 + (i - scroll) * ROW;
+			int nx = x + 30;
+			String name = JoinOffer.display(p.name());
+			if (p.name().equalsIgnoreCase(String.valueOf(cloudOverview.favorite()))) {
+				name += " ★";
+			}
+			boolean replace = cloudWaiting(p) && cloudOverview.max() > 0;
+			int stateEnd = replace ? x + w - 4 - 150 - 8 : x + w - 10;
+			String shownName = CakeWidgets.clip(font, name, Math.max(40, (stateEnd - nx) / 2));
+			g.drawString(font, shownName, nx, y + 6, p.local() ? 0xFFFFFF : 0xA0A0A0, false);
+			Component state;
+			int sc;
+			if (!p.local()) {
+				state = Component.translatable("cakeconfighub.cloud.ui.row.serverOnly", p.slot());
+				sc = 0x55FFFF;
+			} else if (!p.ticked()) {
+				state = Component.translatable("cakeconfighub.cloud.ui.row.local");
+				sc = 0x8A8A8A;
+			} else if (p.slot() > 0) {
+				state = Component.translatable("cakeconfighub.cloud.ui.row.synced", p.slot());
+				sc = 0x80FF80;
+			} else if (cloudWaiting(p)) {
+				state = Component.translatable("cakeconfighub.cloud.ui.row.waiting");
+				sc = 0xFFFF55;
+			} else {
+				state = Component.translatable("cakeconfighub.cloud.ui.row.next");
+				sc = 0x80FF80;
+			}
+			int sx = nx + font.width(shownName) + 8;
+			g.drawString(font, CakeWidgets.clip(font, state.getString(), stateEnd - sx), sx, y + 6, sc, false);
+		}
+		CakeWidgets.scrollbar(g, x + w - 4, top + 2, rows * ROW - 2, scroll, rows, list.size());
+	}
+
 	/** Draws a component on one line, cut with "…" when it doesn't fit (keeps its colours when it fits). */
 	private void drawClipped(GuiGraphics g, Component c, int x, int y, int w, int color) {
 		if (font.width(c) <= w) {
@@ -1289,8 +1628,11 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			lx = ConfigHubModScreen.legendBox(g, lx, ly, Tint.AQUA, Icon.MONITOR, Component.translatable("cakeconfighub.ui.legend.thisPc"));
 		}
 		Component follow = Component.translatable("cakeconfighub.ui.legend.follow");
-		if (lx < x + w - 20) {
-			g.drawString(font, CakeWidgets.clip(font, follow.getString(), x + w - lx), lx, ly + 2, 0x8A8A8A, false);
+		if (font.width(follow) <= x + w - lx) {
+			g.drawString(font, follow, lx, ly + 2, 0x8A8A8A, false);
+		} else {
+			// doesn't fit after the boxes (English at GUI scale 2+, the This PC box shown): its own line under them
+			g.drawString(font, CakeWidgets.clip(font, follow.getString(), w - 4), x + 2, ly + 14, 0x8A8A8A, false);
 		}
 	}
 
@@ -1327,6 +1669,15 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			int lines = (listBottom() - TOP) / 10;
 			int max = Math.max(0, logLines.size() - lines);
 			scroll = Math.max(0, Math.min(max, scroll + (int) Math.signum(scrollY) * 3));
+			return true;
+		}
+		if (tab == Tab.CLOUD && cloudOverview != null && cloudConfig != null && cloudConfig.paired()) {
+			int max = Math.max(0, cloudOverview.profiles().size() - cloudVisibleRows());
+			int next = Math.max(0, Math.min(max, scroll - (int) Math.signum(scrollY)));
+			if (next != scroll) {
+				scroll = next;
+				rebuildWidgets();
+			}
 			return true;
 		}
 		if (tab == Tab.BACKUPS) {

@@ -29,8 +29,18 @@ in the main folder's CLAUDE.md bullet "CakeCloud client merged into CakeConfighu
    `SharedChatCommands` (same file everywhere, only when `Cloud.enabled()`); `HelpLines` with `withCloud` while on;
    Fabric `"breaks": {"cakecloud": "*"}`, NeoForge `type = "incompatible"` (not Forge 1.20.1). All nine compile.
 
+3. 1.20.4 UI (`SharedSettingsScreen`, Fabric + NeoForge): tab order Settings, Profiles, **Cloud**, Backups, Sync log
+   (Cloud left out while the pack switch is off; usable before the first join). Signed out: hint, Server field + Save,
+   "Official server" link only when `Api.OFFICIAL_SERVER` is set, green Sign in with Minecraft (greyed without a saved
+   server), the sign-in note, quiet "Use a pairing code…" link → code field + Pair. Signed in: cyan square + "Signed in
+   as X on Y", green Sync now top right (where Pull now sits on Settings), last sync · slots · kept until (or the last
+   answer / Working…), the profile rows in a panel (tick icon button, name ★, state, Replace cycle button when waiting),
+   bottom row Web page (aqua) / Sign out / Delete account… (red, ConfirmScreen). Settings tab footer: green "Cloud: Sync
+   now" while signed in. Presses greyed while one runs (tick() rebuilds when busy flips). Legend: "New settings follow
+   their folder" moves to its own line under the boxes when it doesn't fit (the unused `.short` key dropped).
+   `CloudService.lastSync()` added. Compiles on all nine.
+
 **Next**
-3. 1.20.4 UI: Cloud tab (Fabric + NeoForge), Sync now in the Settings footer while signed in, legend wrap fix.
 4. Build all nine targets; Fabric 1.20.4 self-tests (old modes + new `cloud` mode against a local Go server with
    pairing; screenshots en + zh_cn).
 5. Docs: ADR 0025 (main folder docs/adr), AGENTS.md, GLOSSARY.md, README, main-folder ROADMAP + ui-redesign status.

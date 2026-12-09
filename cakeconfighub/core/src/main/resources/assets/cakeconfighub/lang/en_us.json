@@ -496,6 +496,5 @@
 	"cakeconfighub.command.help.cloudSync": "Sync now: send this PC's profile changes to CakeCloud and get newer ones (never on its own)",
 	"cakeconfighub.command.help.cloudSlots": "which profiles are kept on the server; tick, untick, or pick a slot to replace",
 	"cakeconfighub.command.help.cloudWeb": "open your CakeCloud account's web page (after the game's link warning)",
-	"cakeconfighub.command.help.cloudSignout": "sign this PC out of CakeCloud, or delete your account on the server (asks first)",
-	"cakeconfighub.ui.legend.follow.short": "New ones follow their folder"
+	"cakeconfighub.command.help.cloudSignout": "sign this PC out of CakeCloud, or delete your account on the server (asks first)"
 }

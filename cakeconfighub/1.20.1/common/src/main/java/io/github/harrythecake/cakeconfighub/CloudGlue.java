@@ -7,6 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /**
  * The game's side of the cloud (ADR 0025; {@link Cloud.Game}): answers on the render thread, the player's Minecraft
@@ -53,5 +55,17 @@ final class CloudGlue implements Cloud.Game {
 			}
 			mc.setScreen(back);
 		}, url, true));
+	}
+
+	/**
+	 * A press's answer as text. Its arguments (the account label a server sent, the address, …) go in as literal text
+	 * only, cleaned once more ({@link io.github.harrythecake.cakeconfighub.cloud.Api#cleanText}: no {@code §} codes,
+	 * no control characters, capped), so a server can't style, break or flood the line.
+	 */
+	static MutableComponent text(CloudService.Message m) {
+		Object[] args = m.args().stream()
+				.map(a -> Component.literal(io.github.harrythecake.cakeconfighub.cloud.Api.cleanText(a, io.github.harrythecake.cakeconfighub.cloud.Api.MAX_SHOWN)))
+				.toArray();
+		return Component.translatable(m.key(), args);
 	}
 }

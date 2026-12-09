@@ -496,6 +496,5 @@
 	"cakeconfighub.command.help.cloudSync": "立即同步：把本机配置档案的改动发送到 CakeCloud 并取回更新的设置（绝不自动进行）",
 	"cakeconfighub.command.help.cloudSlots": "哪些配置档案保存在服务器上；勾选、取消勾选，或选择要替换的槽位",
 	"cakeconfighub.command.help.cloudWeb": "打开你 CakeCloud 账户的网页（在游戏的链接提示后）",
-	"cakeconfighub.command.help.cloudSignout": "让本机退出 CakeCloud，或删除你在服务器上的账户（会先询问）",
-	"cakeconfighub.ui.legend.follow.short": "新项跟随文件夹"
+	"cakeconfighub.command.help.cloudSignout": "让本机退出 CakeCloud，或删除你在服务器上的账户（会先询问）"
 }
