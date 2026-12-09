@@ -40,6 +40,13 @@ public final class CakeConfighubNeoForge {
 		// client-side commands (never sent to the server)
 		NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, e -> e.getDispatcher().register(
 				CakeConfighubCommand.<CommandSourceStack>build((source, line) -> source.sendSuccess(() -> line, false))));
+		// chat buttons run /cakeconfighub only while it is a client command (NeoForge runs clicked client commands on the
+		// client: ClientPacketListener.sendUnsignedCommand/sendUnattendedCommand); else a click would reach the server
+		io.github.harrythecake.cakeconfighub.shared.SharedChat.setButtons(() -> {
+			var d = net.neoforged.neoforge.client.ClientCommandHandler.getDispatcher();
+			return d != null && d.getRoot().getChild(io.github.harrythecake.cakeconfighub.CommandHelp.ROOT) != null
+					? io.github.harrythecake.cakeconfighub.shared.ChatReply.Buttons.RUN : io.github.harrythecake.cakeconfighub.shared.ChatReply.Buttons.NONE;
+		});
 		// shared settings (ADR 0018): put this instance's changes into the profile when the game closes
 		NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, e -> SharedSettingsClient.exit(Minecraft.getInstance()));
 	}

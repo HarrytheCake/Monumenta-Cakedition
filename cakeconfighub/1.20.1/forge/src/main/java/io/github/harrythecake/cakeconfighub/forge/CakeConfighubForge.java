@@ -45,6 +45,13 @@ public final class CakeConfighubForge {
 		// client-side commands (never sent to the server)
 		MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent e) -> e.getDispatcher().register(
 				CakeConfighubCommand.<CommandSourceStack>build((source, line) -> source.sendSuccess(() -> line, false))));
+		// chat buttons only fill the chat box here: Forge 1.20.1 sends a clicked command to the server
+		// (ClientPacketListener.sendUnsignedCommand isn't patched), typed ones run as client commands
+		io.github.harrythecake.cakeconfighub.shared.SharedChat.setButtons(() -> {
+			var d = net.minecraftforge.client.ClientCommandHandler.getDispatcher();
+			return d != null && d.getRoot().getChild(io.github.harrythecake.cakeconfighub.CommandHelp.ROOT) != null
+					? io.github.harrythecake.cakeconfighub.shared.ChatReply.Buttons.SUGGEST : io.github.harrythecake.cakeconfighub.shared.ChatReply.Buttons.NONE;
+		});
 		// shared settings (ADR 0018): put this instance's changes into the profile when the game closes
 		MinecraftForge.EVENT_BUS.addListener((GameShuttingDownEvent e) -> SharedSettingsClient.exit(Minecraft.getInstance()));
 	}

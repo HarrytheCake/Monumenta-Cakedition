@@ -1,11 +1,11 @@
 package io.github.harrythecake.cakeconfighub;
 
+import io.github.harrythecake.cakeconfighub.shared.ChatReply;
+import io.github.harrythecake.cakeconfighub.shared.SharedChat;
 import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
-import io.github.harrythecake.cakeconfighub.shared.SyncEngine;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,16 +15,12 @@ final class SharedCommands {
 	private SharedCommands() {
 	}
 
-	static Component sync() {
+	/** Pull now, or "off in this instance"; the answer has [Open page] and [Status] (core {@link SharedChat}). */
+	static ChatReply.Line sync() {
 		if (!SharedSettings.enabled()) {
-			return Component.translatable("cakeconfighub.shared.off").withStyle(ChatFormatting.GRAY);
+			return SharedChat.syncOff();
 		}
-		SyncEngine.Result r = SharedSettingsClient.pullNow(Minecraft.getInstance());
-		MutableComponent c = Component.translatable("cakeconfighub.shared.pulled", io.github.harrythecake.cakeconfighub.shared.SafeText.display(r.profile), io.github.harrythecake.cakeconfighub.shared.SafeText.display(r.summary()));
-		if (r.restartNeeded) {
-			c.append(" ").append(Component.translatable("cakeconfighub.shared.restartNeeded"));
-		}
-		return c.withStyle(r.problems.isEmpty() ? ChatFormatting.GREEN : ChatFormatting.RED);
+		return SharedChat.pulled(SharedSettingsClient.pullNow(Minecraft.getInstance()));
 	}
 
 	/** The title, then the status lines (the sync log's words, English like the log). */

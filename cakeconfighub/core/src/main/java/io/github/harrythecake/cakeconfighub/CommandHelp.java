@@ -4,8 +4,8 @@ import java.util.List;
 
 /**
  * The {@code /cakeconfighub} command's shape (0.2.0): bare = the hub, {@code reload} (the config maps again),
- * {@code sync} and {@code status} (shared settings), {@code use}, {@code offer}, {@code shared} (the join offer),
- * {@code help}.
+ * {@code sync}, {@code status}, {@code use}, {@code put}, {@code off}, {@code favorite}, {@code profile},
+ * {@code restore}, {@code shared} (shared settings), {@code offer} (the join offer, Fabric 1.20.4), {@code help}.
  * {@code /cakeconfighub help} prints {@link #TITLE} and one line per {@link #LINES} entry (usage + the lang key of its
  * short description). Plain Java so a unit test can check every key is translated. The Cake command standard
  * (Cakedition ADR 0015): bare {@code /<mod>} opens the mod's screen, {@code reload} where there is config to
@@ -27,22 +27,29 @@ public final class CommandHelp {
 			new Line("/cakeconfighub help", "cakeconfighub.command.help.help"));
 
 	/**
-	 * Shared settings' subcommands (0.2.0, ADR 0018): {@code sync} = Pull now, {@code status}. Only where shared
-	 * settings are built (Fabric 1.20.4 so far; the other versions get them in S3).
+	 * Shared settings' subcommands (0.2.0, ADR 0018), on every version with shared settings (not NeoForge 1.20.4, which
+	 * has no client commands): {@code sync} = Pull now, {@code status}, and the page's join/leave actions from chat
+	 * (author 2026-12-09: the page stays the main way in, chat is a complete second one): {@code use}, {@code put},
+	 * {@code off}, {@code favorite}, {@code profile new|delete}, {@code restore}, {@code shared} (the page). The
+	 * [Confirm] buttons' {@code confirm <id>} isn't listed (as CakeChat's).
 	 */
 	public static final List<Line> SHARED_LINES = List.of(
 			new Line("/cakeconfighub sync", "cakeconfighub.command.help.sync"),
-			new Line("/cakeconfighub status", "cakeconfighub.command.help.status"));
+			new Line("/cakeconfighub status", "cakeconfighub.command.help.status"),
+			new Line("/cakeconfighub use <profile>", "cakeconfighub.command.help.use"),
+			new Line("/cakeconfighub put <profile>", "cakeconfighub.command.help.put"),
+			new Line("/cakeconfighub off", "cakeconfighub.command.help.off"),
+			new Line("/cakeconfighub favorite [<profile>]", "cakeconfighub.command.help.favorite"),
+			new Line("/cakeconfighub profile new|delete <profile>", "cakeconfighub.command.help.profile"),
+			new Line("/cakeconfighub restore [<number>]", "cakeconfighub.command.help.restore"),
+			new Line("/cakeconfighub shared", "cakeconfighub.command.help.shared"));
 
 	/**
-	 * The join offer's subcommands (0.2.0, author 2026-12-08; the chat buttons run them): {@code use <profile>} (join
-	 * with "use the profile's settings here"), {@code offer off|on}, {@code shared} (the Shared settings page). Only
-	 * where the join offer is built (Fabric 1.20.4), like CakeChat's {@code EDIT_LINES} (ADR 0015).
+	 * The join offer's own subcommand (0.2.0, author 2026-12-08): {@code offer off|on|test}. Only where the join offer is
+	 * built (Fabric 1.20.4), like CakeChat's {@code EDIT_LINES} (ADR 0015).
 	 */
 	public static final List<Line> OFFER_LINES = List.of(
-			new Line("/cakeconfighub use <profile>", "cakeconfighub.command.help.use"),
-			new Line("/cakeconfighub offer off|on|test", "cakeconfighub.command.help.offer"),
-			new Line("/cakeconfighub shared", "cakeconfighub.command.help.shared"));
+			new Line("/cakeconfighub offer off|on|test", "cakeconfighub.command.help.offer"));
 
 	/** {@link #LINES} with {@link #SHARED_LINES} before {@code help}: the help of a version with shared settings. */
 	public static List<Line> withShared() {

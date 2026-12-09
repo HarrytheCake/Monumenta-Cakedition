@@ -178,6 +178,14 @@ public final class JoinOffer {
 	 * sign from click commands). Profile names come from files another PC or a cloud may have made: untrusted text.
 	 */
 	public static String useCommand(String profile) {
+		return command("use", profile);
+	}
+
+	/**
+	 * {@code /cakeconfighub <sub> "<profile>"} (e.g. {@code put}, {@code favorite}, {@code profile delete}) with the
+	 * name Brigadier-quoted, or null when a chat click couldn't carry the name unchanged (see {@link #useCommand}).
+	 */
+	public static String command(String sub, String profile) {
 		if (profile == null || profile.isBlank()) {
 			return null;
 		}
@@ -186,7 +194,7 @@ public final class JoinOffer {
 				return null;
 			}
 		}
-		return "/" + CommandHelp.ROOT + " use " + quote(profile);
+		return "/" + CommandHelp.ROOT + " " + sub + " " + quote(profile);
 	}
 
 	/** A profile name as a Brigadier quoted string: in double quotes, with {@code \} and {@code "} escaped. */

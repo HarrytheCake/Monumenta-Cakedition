@@ -13,6 +13,41 @@ the system's Cake folder (`%APPDATA%/.cake`), never in a picked (maybe cloud-syn
 `FolderStorage.of(resolved)` / `FolderStorage(root, deviceRoot)`. CakeCloud's fallback `CakePaths.deviceFile()` follows
 the same rule (main). Core tests 115 (4 new in `DeviceFileTest`).
 
+## Chat commands (2026-12-09)
+
+Author's request: everything the Shared settings page does to join or leave a profile, from chat too, with clickable
+buttons; the screens stay the main interface. Logic in core (`shared/SharedChat`, `shared/ChatReply`: lines as parts,
+so unit tests see keys, names and buttons), the same `SharedChatCommands` + per-version `ChatLines` renderer in every
+version's common code. Reference: AGENTS.md "Shared settings" → Commands.
+
+- **New:** `use <profile>` (all versions now, was 1.20.4 only), `put <profile>` (a new name asks first with [Confirm]),
+  `off`, `favorite [<profile>]`, `profile new|delete <profile>` (delete asks), `restore [<number>]` (list of the 5
+  newest backups, then [Restore] → asks), `confirm <id>` (hidden from help; 6-character id, one press, 60 s, max 16
+  open), `shared` (all versions). Answers carry [Open page] / [Status] / [Turn off…] / profile-list buttons.
+- **Buttons:** RUN_COMMAND only for confirm, page, status and lists; anything that changes settings is SUGGEST_COMMAND
+  (the player presses Enter). Mode per loader: RUN on Fabric (Fabric API's dispatcher has the root) and NeoForge
+  1.21.1/26.1.2; **SUGGEST only on Forge 1.20.1** (it doesn't patch `sendUnsignedCommand`, a clicked RUN would reach
+  the server); no buttons while the command isn't registered. Names: Brigadier-quoted, a name with `§`/control
+  characters gets no button and isn't suggested, shown names through `SafeText` (80 chars).
+- **Never to the server:** half-typed commands run bare; text after a subcommand that takes nothing is ours; on
+  Forge/NeoForge a catch-all argument answers unknown subcommands (their handler would send them). Fabric leaves those
+  to Fabric API ("Incorrect argument", local): a catch-all beside the literals logged 15 Brigadier "Ambiguity"
+  warnings per join.
+- **Joins** go through the page's own `SharedSettingsClient.join` on the next client tick (`CakeConfighubClient.later`),
+  so backups, live apply and the restart note are the page's. 1.20.4's `JoinOfferClient.use` now goes through
+  `SharedChat` too.
+- **Left out** (page only): rename, duplicate, pins, groups, device-only marks, Export…/Import…, storage/Cake folder
+  choice, label; the join offer stays Fabric 1.20.4 (porting = `JoinOfferClient` ~200 lines with the new click API on
+  1.21.11/26.1.2, the page's ★ Make favorite parts ~50 lines per version, the command check per loader, SUGGEST on
+  Forge 1.20.1).
+- **Tests:** core 133 (new `SharedChatTest` 16: every key used exists in en_us/zh_cn/zh_tw with the right argument
+  count; `CommandHelpTest` updated). Fabric 1.20.4 dev client: `commands` 52 checks PASS (server trap 0, control 1, no
+  Ambiguity line), shared A 17/17, B 29/29, C 10/10, mode 1 7/7. Other eight targets: build + unit tests only.
+  Screenshots checked (in that session's scratchpad).
+- **For the author:** `put` into an existing profile joins without asking (like the page) but a new name asks (the page
+  doesn't); delete and restore ask; Fabric shows its own "Incorrect argument" for an unknown subcommand; the other
+  versions' pages have no ★ Make favorite button (`favorite <profile>` works there); Chinese wording (配置档案 / 設定檔案).
+
 ## Security fixes 2026-12-08: HAND-OVER
 
 Author-approved fixes for untrusted profile content (another player's export, a synced folder, later a CakeCloud server). **Code for all four fixes is done and committed in `554e1fb`** (111 core tests PASS, was 101; full `./gradlew build`, nine targets, OK); self-tests PASS 2026-12-09 (below).
@@ -38,6 +73,7 @@ Author-approved fixes for untrusted profile content (another player's export, a 
 | **S4 first-wave maps** | **Done 2026-12-04** (`876c1f2` ini format, `db1c3f3` maps + `ModMapsTest`): Sodium/Embeddium, Sodium Extra, Iris/Oculus, Mouse Tweaks, AppleSkin, JEI, Jade, Zoomify for the author's versions (table in "S4 work log"); 1.20.4 bundled maps reviewed. 78 core tests, nine targets build |
 | **S5 (buildable part)** | **Done 2026-12-04** (`c232b78`): sync log, `/cakeconfighub status`, summaries and misfit reasons in en_us/zh_cn/zh_tw (93 keys). 84 core tests, nine targets build, Fabric 1.20.4 self-tests shared A/B (zh_tw, then zh_cn) + `commands` (zh_cn) PASS. **Left for the author:** the real-instance test ("Author test checklist" below), then release |
 | **Join offer** | **Done 2026-12-08** (author's request, details left to us; `ce6cd0d`): chat offer on the first join, favorite profile, `/cakeconfighub use|offer|shared`, API 3. Fabric 1.20.4 only (logic in core). 101 core tests, nine targets build, self-tests shared A 17/17, B 29/29, commands all PASS, mode 1 7/7. See "Join offer work log" |
+| **Chat commands** | **Done 2026-12-09** (author's request): `use`, `put`, `off`, `favorite`, `profile new|delete`, `restore`, `confirm`, `shared` on every target with client commands, buttons (SUGGEST only on Forge 1.20.1). 133 core tests, nine targets build, Fabric 1.20.4 commands 52 + shared A/B/C + mode 1 PASS. See "Chat commands (2026-12-09)" |
 
 ## Join offer work log (2026-12-08)
 

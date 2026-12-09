@@ -32,10 +32,13 @@ class CommandHelpTest {
 		assertEquals(root + " help", CommandHelp.withOffer().get(CommandHelp.withOffer().size() - 1).usage());
 		assertEquals(CommandHelp.withShared().size() + CommandHelp.OFFER_LINES.size(), CommandHelp.withOffer().size());
 		assertTrue(CommandHelp.withOffer().containsAll(CommandHelp.withShared()));
-		for (String sub : new String[] {"use", "offer", "shared"}) {
-			assertTrue(CommandHelp.OFFER_LINES.stream().anyMatch(l -> l.usage().startsWith(root + " " + sub)), sub);
-			assertFalse(CommandHelp.withShared().stream().anyMatch(l -> l.usage().startsWith(root + " " + sub)), sub + " only where the offer is built");
+		// shared settings from chat (2026-12-09): on every version with shared settings
+		for (String sub : new String[] {"sync", "status", "use", "put", "off", "favorite", "profile new|delete", "restore", "shared"}) {
+			assertTrue(CommandHelp.withShared().stream().anyMatch(l -> l.usage().startsWith(root + " " + sub)), sub);
 		}
+		assertTrue(CommandHelp.OFFER_LINES.stream().allMatch(l -> l.usage().startsWith(root + " offer")));
+		assertFalse(CommandHelp.withShared().stream().anyMatch(l -> l.usage().startsWith(root + " offer")), "offer only where the offer is built");
+		assertFalse(CommandHelp.withOffer().stream().anyMatch(l -> l.usage().contains(" confirm")), "the [Confirm] buttons' command isn't listed");
 		for (CommandHelp.Line l : CommandHelp.withOffer()) {
 			assertTrue(l.usage().equals(root) || l.usage().startsWith(root + " "), l.usage());
 			for (String old : CommandHelp.OLD_ROOTS) {

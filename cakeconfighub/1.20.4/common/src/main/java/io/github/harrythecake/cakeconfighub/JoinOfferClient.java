@@ -17,7 +17,8 @@ import java.util.function.Consumer;
  * The join offer in the running game (core {@link JoinOffer}; author, 2026-12-08): on the first world/server join of a
  * game start (about two seconds after the player is in, so it isn't buried under the join messages) a local chat line
  * offers a shared-settings profile, when core says it shows. Its buttons run client commands
- * ({@code /cakeconfighub use "<favorite>"}, {@code shared}, {@code offer off}); the line itself is only added to the
+ * ({@code /cakeconfighub use "<favorite>"}, {@code shared}, {@code offer off}; {@code use} and {@code shared} are core
+ * {@code SharedChat}'s, on every version); the line itself is only added to the
  * player's own chat, never sent, and nothing happens without a press (ADR 0012). Checked once per game start.
  */
 public final class JoinOfferClient {
@@ -26,7 +27,6 @@ public final class JoinOfferClient {
 	private static boolean checked;
 	private static int inWorld;
 	private static Component lastShown;
-	private static SyncEngine.Result lastUse;
 
 	private JoinOfferClient() {
 	}
@@ -96,50 +96,6 @@ public final class JoinOfferClient {
 
 	// ---- the commands behind the buttons ----
 
-	/**
-	 * {@code /cakeconfighub use <profile>}: joins the profile with "use the profile's settings here", the page's own
-	 * join (backup, live apply, sync log). Runs on the next frame (the chat screen that ran the command is still
-	 * handling it); the joined / not-joined summary then goes to {@code out}.
-	 */
-	static int use(String typed, Consumer<Component> out) {
-		String name = JoinOffer.profileArgument(typed);
-		if (name.isEmpty()) {
-			out.accept(Component.translatable("cakeconfighub.use.usage").withStyle(ChatFormatting.GRAY));
-			return 0;
-		}
-		if (SharedSettings.enabled()) {
-			out.accept(Component.translatable("cakeconfighub.use.already", name(SharedSettings.state().profile)).withStyle(ChatFormatting.GRAY));
-			return 0;
-		}
-		String profile;
-		List<String> all;
-		try {
-			all = SharedSettings.storage().list();
-			profile = JoinOffer.findProfile(name, all);
-		} catch (Exception | StackOverflowError | OutOfMemoryError e) {
-			out.accept(Component.translatable("cakeconfighub.shared.problem", name(e.getMessage() == null ? e.toString() : e.getMessage()))
-					.withStyle(ChatFormatting.RED));
-			return 0;
-		}
-		if (profile == null) {
-			out.accept(Component.translatable("cakeconfighub.use.noProfile", name(name), name(all.isEmpty() ? "-" : String.join(", ", all)))
-					.withStyle(ChatFormatting.RED));
-			return 0;
-		}
-		Minecraft mc = Minecraft.getInstance();
-		mc.tell(() -> {
-			SyncEngine.Result r = SharedSettingsClient.join(mc, profile, true);
-			lastUse = r;
-			MutableComponent c = Component.translatable(SharedSettings.enabled() ? "cakeconfighub.shared.joined" : "cakeconfighub.shared.notJoined",
-					name(r.profile == null ? profile : r.profile), name(r.summary()));
-			if (r.restartNeeded) {
-				c.append(" ").append(Component.translatable("cakeconfighub.shared.restartNeeded"));
-			}
-			out.accept(c.withStyle(r.problems.isEmpty() ? ChatFormatting.GREEN : ChatFormatting.RED));
-		});
-		return 1;
-	}
-
 	/** {@code /cakeconfighub offer off|on}. */
 	static int setOffer(boolean on, Consumer<Component> out) {
 		SharedSettings.setJoinOffer(on);
@@ -208,9 +164,9 @@ public final class JoinOfferClient {
 		return checked;
 	}
 
-	/** The last {@code use} command's result (null = none yet). */
+	/** The last {@code use} command's result (null = none yet; core {@link io.github.harrythecake.cakeconfighub.shared.SharedChat}). */
 	public static SyncEngine.Result lastUse() {
-		return lastUse;
+		return io.github.harrythecake.cakeconfighub.shared.SharedChat.lastJoin();
 	}
 
 	/** Every RUN_COMMAND of a line's buttons, in order. */

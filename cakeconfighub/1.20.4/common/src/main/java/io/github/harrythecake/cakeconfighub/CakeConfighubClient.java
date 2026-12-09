@@ -22,6 +22,8 @@ public final class CakeConfighubClient {
 	private static boolean openNextTick;
 	private static boolean openSharedNextTick;
 	private static int reloads;
+	/** Work the shared-settings commands leave for the next tick ({@link #later}). */
+	private static final java.util.Queue<Runnable> LATER = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
 	private CakeConfighubClient() {
 	}
@@ -44,6 +46,14 @@ public final class CakeConfighubClient {
 		openSharedNextTick = true;
 	}
 
+	/**
+	 * Runs {@code r} at the start of the next client tick: a command that joins or restores runs while the chat screen
+	 * is still handling it, so the live reloads wait (the page's own buttons run them from a screen event).
+	 */
+	public static void later(Runnable r) {
+		LATER.add(r);
+	}
+
 	/** {@code /cakeconfighub reload}: reads the config maps again (pack defaults stay a startup thing). */
 	public static Component reloadMaps() {
 		ConfigMaps.Loaded maps = ConfigHub.reloadMaps();
@@ -57,6 +67,13 @@ public final class CakeConfighubClient {
 	}
 
 	public static void endClientTick(Minecraft client) {
+		for (Runnable r; (r = LATER.poll()) != null; ) {
+			try {
+				r.run();
+			} catch (RuntimeException e) {
+				CakeConfighub.LOGGER.error("CakeConfighub: a chat command's work failed", e);
+			}
+		}
 		if (openNextTick) {
 			openNextTick = false;
 			client.setScreen(hubScreen(client.screen));
