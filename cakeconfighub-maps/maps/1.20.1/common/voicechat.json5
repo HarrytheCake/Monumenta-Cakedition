@@ -3,7 +3,8 @@
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Microphone/speaker device names, the recording folder, mute state and onboarding are never mapped; gain, noise and
 // buffer settings follow the audio hardware (device-only). Per-player volumes (player-volumes.properties) aren't mapped.
-// Samples: samples/1.20.1-fabric-voicechat-1.20.1_2.6.16, samples/1.20.1-forge-voicechat-1.20.1_2.6.4
+// Samples: samples/1.20.1-fabric-voicechat-1.20.1_2.6.16, samples/1.20.1-forge-voicechat-1.20.1_2.6.4,
+// samples/1.20.1-forge-voicechat-1.20.1_2.5.35 (2.5 lacks six of the newer switches: listed as missing there)
 {
   format: 1,
   mod: "voicechat",

@@ -1,0 +1,10 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.20.1",
+  loader: "forge",
+  mod: "voicechat",
+  version: "1.20.1-2.5.35",
+  source: "Written by the mod itself in the maintainer's own 1.20.1 NeoForge instance (Forge-compatible jars) (1.20.1 forge); copied read-only, comments, lists and per-instance values stripped.",
+  missing: ["voicechat:voice_activity_detection", "voicechat:microphone_gain", "voicechat:automatic_gain_control", "voicechat:ptt_deactivation_delay",
+    "voicechat:show_nametag_icons", "voicechat:show_hud_icons"],
+}

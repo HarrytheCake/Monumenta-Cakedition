@@ -3,7 +3,7 @@
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // How sound behaves is a preference; ray counts, update interval and processing distance are device-only (CPU cost).
 // Debug, logging and unsafe level access aren't shared.
-// Samples: samples/1.20.1-fabric-sound_physics_remastered-1.20.1_1.5.1
+// Samples: samples/1.20.1-fabric-sound_physics_remastered-1.20.1_1.5.1, samples/1.20.1-forge-sound_physics_remastered-1.20.1_1.4.13
 {
   format: 1,
   mod: "sound_physics_remastered",
