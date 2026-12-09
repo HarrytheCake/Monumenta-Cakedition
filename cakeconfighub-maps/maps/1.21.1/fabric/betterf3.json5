@@ -1,0 +1,30 @@
+// BetterF3 (config/betterf3.json; the player can switch it to TOML, then this map finds no file). 11.0 (1.21.1, Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The general section: the same ids as CakeConfighub's bundled 1.20.4 map (general.disable_mod ... always_show_ping),
+// plus animation speed, font scale and module spacing. The module lists (what each side of F3 shows) and the
+// background colour aren't mapped.
+// Samples: samples/1.21.1-fabric-betterf3-11.0.3
+{
+  format: 1,
+  mod: "betterf3",
+  versions: ">=11.0 <12",
+  file: "config/betterf3.json",
+  type: "json",
+  hub: false,
+  title: "BetterF3",
+  options: [
+    { key: "general.disable_mod", type: "bool" },
+    { key: "general.auto_start", type: "bool" },
+    { key: "general.shadow_text", type: "bool" },
+    { key: "general.animations", type: "bool" },
+    { key: "general.animationSpeed", type: "float" },
+    { key: "general.fontScale", type: "float" },
+    { key: "general.space_modules", type: "bool" },
+    { key: "general.hide_debug_crosshair", type: "bool" },
+    { key: "general.hide_sidebar", type: "bool" },
+    { key: "general.hide_bossbar", type: "bool" },
+    { key: "general.always_show_profiler", type: "bool" },
+    { key: "general.always_show_tps", type: "bool" },
+    { key: "general.always_show_ping", type: "bool" },
+  ],
+}

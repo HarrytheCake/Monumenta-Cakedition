@@ -1,0 +1,24 @@
+// Curios API client settings (config/curios-client.toml). Curios 9.5 (1.21.1); the same keys and ids as
+// Curios 15 on 26.1.2.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: whether worn curios are drawn, the inventory button and where it sits. curios-common.toml (slot
+// rules) is never mapped.
+// Samples: samples/1.21.1-neoforge-curios-9.5.1
+{
+  format: 1,
+  mod: "curios",
+  versions: ">=9.5 <10",
+  file: "config/curios-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Curios API",
+  options: [
+    { key: "client.renderCurios", type: "bool" },
+    { key: "client.enableButton", type: "bool" },
+    { key: "client.buttonXOffset", type: "int", min: -100, max: 100 },
+    { key: "client.buttonYOffset", type: "int", min: -100, max: 100 },
+    { key: "client.creativeButtonXOffset", type: "int", min: -100, max: 100 },
+    { key: "client.creativeButtonYOffset", type: "int", min: -100, max: 100 },
+    { key: "client.buttonCorner", type: "enum", values: ["TOP_LEFT", "TOP_RIGHT", "BOTTOM_LEFT", "BOTTOM_RIGHT"] },
+  ],
+}

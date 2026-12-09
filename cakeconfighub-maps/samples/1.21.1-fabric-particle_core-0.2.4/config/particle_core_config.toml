@@ -1,0 +1,4 @@
+turnOffPotionParticles = "NONE"
+reduceAllChance = 0.6960784
+reduceDecreasedChance = 0.4
+disableParticles = false

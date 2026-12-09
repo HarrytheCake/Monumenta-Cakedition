@@ -1,0 +1,21 @@
+// AmbientSounds (config/ambientsounds-client.json, the same file on Fabric and NeoForge). 6.x (1.21.1).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The general section only, the same ids as the 1.20.1 map: master volume and how sounds play. The scan step is
+// device-only (CPU). The per-dimension and per-region volume tables, the category volumes and the engine choice aren't
+// mapped.
+// Samples: samples/1.21.1-fabric-ambientsounds-6.1.4, samples/1.21.1-neoforge-ambientsounds-6.1.6
+{
+  format: 1,
+  mod: "ambientsounds",
+  versions: ">=6 <7",
+  file: "config/ambientsounds-client.json",
+  type: "json",
+  hub: false,
+  title: "AmbientSounds",
+  options: [
+    { key: "general.volume", type: "float" },
+    { key: "general.useSoundMasterSource", type: "bool" },
+    { key: "general.playSoundWithOffset", type: "bool" },
+    { key: "general.scanStepAmount", type: "int", device: true },
+  ],
+}

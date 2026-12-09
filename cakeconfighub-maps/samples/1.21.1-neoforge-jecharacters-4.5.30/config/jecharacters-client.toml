@@ -1,0 +1,11 @@
+[General]
+	enumKeyboard = "QUANPIN"
+	enableFZh2z = true
+	enableFSh2s = true
+	enableFCh2c = true
+	enableFAng2an = true
+	enableFIng2in = true
+	enableFEng2en = true
+	enableFU2v = true
+	enableChat = true
+	enableQuote = false

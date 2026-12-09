@@ -1,0 +1,11 @@
+{
+  "general": {
+    "engines": 0,
+    "volume": 0.7473683953285217,
+    "useSoundMasterSource": false,
+    "scanStepAmount": 100,
+    "playSoundWithOffset": true
+  },
+  "fade-volume": 0.005,
+  "fade-pitch": 0.005
+}

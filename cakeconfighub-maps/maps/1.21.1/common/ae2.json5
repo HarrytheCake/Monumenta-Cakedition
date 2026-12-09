@@ -1,0 +1,40 @@
+// Applied Energistics 2 client settings (config/ae2-client.toml). AE2 19.2 (1.21.1); the same keys and ids as AE2 26.1 on 26.1.2.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: terminal look and behaviour, search, tooltips, recipe-viewer entries, crafting notifications.
+// terminalMargin follows the screen's size, so it stays on each PC. showDebugGuiOverlays (debug) isn't mapped.
+// ae2-common.toml holds server/world values and is never mapped.
+// Samples: samples/1.21.1-neoforge-ae2-19.2.17, samples/1.21.1-neoforge-ae2-19.2.18
+{
+  format: 1,
+  mod: "ae2",
+  versions: ">=19.2 <19.3",
+  file: "config/ae2-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Applied Energistics 2",
+  options: [
+    { key: "recipeViewers.disableColoredCableRecipesInRecipeViewer", type: "bool" },
+    { key: "recipeViewers.enableFacadesInRecipeViewer", type: "bool" },
+    { key: "recipeViewers.enableFacadeRecipesInRecipeViewer", type: "bool" },
+    { key: "recipeViewers.provideNetworkInventoryToEmi", type: "bool" },
+    { key: "client.enableEffects", type: "bool" },
+    { key: "client.useTerminalUseLargeFont", type: "bool" },
+    { key: "client.useColoredCraftingStatus", type: "bool" },
+    { key: "client.powerUnit", type: "enum", values: ["AE", "FE"] },
+    { key: "client.showPlacementPreview", type: "bool" },
+    { key: "client.notifyForFinishedCraftingJobs", type: "bool" },
+    { key: "terminals.terminalStyle", type: "enum", values: ["SMALL", "MEDIUM", "TALL", "FULL"] },
+    { key: "terminals.pinAutoCraftedItems", type: "bool" },
+    { key: "terminals.clearGridOnClose", type: "bool" },
+    { key: "terminals.terminalMargin", type: "int", device: true },
+    { key: "search.searchModNameInTooltips", type: "bool" },
+    { key: "search.useExternalSearch", type: "bool" },
+    { key: "search.clearExternalSearchOnOpen", type: "bool" },
+    { key: "search.syncWithExternalSearch", type: "bool" },
+    { key: "search.rememberLastSearch", type: "bool" },
+    { key: "search.autoFocusSearch", type: "bool" },
+    { key: "tooltips.showCellUpgrades", type: "bool" },
+    { key: "tooltips.showCellContent", type: "bool" },
+    { key: "tooltips.maxCellContentShown", type: "int", min: 1, max: 32 },
+  ],
+}

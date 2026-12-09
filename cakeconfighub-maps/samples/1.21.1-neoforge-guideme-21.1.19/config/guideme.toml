@@ -1,0 +1,6 @@
+[guides]
+	ignoreTranslatedGuides = false
+	hideMissingRecipeErrors = false
+[gui]
+	adaptiveScaling = true
+	fullWidthLayout = true
