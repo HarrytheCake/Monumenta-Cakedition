@@ -83,4 +83,4 @@ One Gradle build makes all six jars (the Cake multiloader layout): `JAVA_HOME=<J
 
 ## License
 
-MIT, except `core/src/main/resources/assets/cakemap/cakemap/waypoints/monumenta.json`, which is built from the Monumenta Wiki and is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Bundles [JSVG](https://github.com/weisJ/jsvg) (MIT) to draw the icons. CakeMap downloads nothing.
+Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE); 0.1.0 was released under MIT and stays under it), except `core/src/main/resources/assets/cakemap/cakemap/waypoints/monumenta.json`, which is built from the Monumenta Wiki and is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Bundles [JSVG](https://github.com/weisJ/jsvg) (MIT) to draw the icons. CakeMap downloads nothing.

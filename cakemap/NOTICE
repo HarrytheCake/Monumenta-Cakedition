@@ -1,0 +1,14 @@
+CakeMap
+Copyright 2026 HarrytheCake
+
+CakeMap by HarrytheCake, made for Monumenta Cakedition.
+Licensed under the Apache License, Version 2.0 (see LICENSE). If you share or change CakeMap, keep this
+NOTICE and say what you changed (Apache-2.0, section 4).
+Versions up to and including 0.1.0 were released under the MIT License and stay under it.
+
+This product includes JSVG (https://github.com/weisJ/jsvg), MIT License, Copyright (c) Jannis Weis;
+bundled unchanged inside the jar (META-INF/jars on Fabric, jar-in-jar on NeoForge).
+
+The built-in waypoints (assets/cakemap/cakemap/waypoints/monumenta.json) are built from the Monumenta Wiki
+(https://monumenta.wiki.gg) and are licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/),
+not Apache-2.0.

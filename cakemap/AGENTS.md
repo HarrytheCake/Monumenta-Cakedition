@@ -2,7 +2,7 @@
 
 Client-only mod (`cakemap`, package `io.github.harrythecake.cakemap`) for **Fabric and NeoForge on Minecraft 1.20.4, 1.21.1 and 26.1.2** (Cake multiloader layout since 2026-11-07, see "Multiloader status"; the pack would ship the Fabric 1.20.4 jar): a minimap and world map with waypoints for Monumenta, replacing Xaero's Minimap (Fair-Play) and World Map. A **CakeUI plugin** (hard dependency, needs CakeUI 0.2.0's `addHudPiece`). Terms are in [`GLOSSARY.md`](GLOSSARY.md): static map, dynamic map, shard, region, reveal, match check, built-in waypoint, temporary waypoint, bookmark, cave mode. Player-facing page: [`README.md`](README.md); keep both current.
 
-Planned standalone repo `HarrytheCake/CakeMap` (remote `cakemap`, MIT). **Not public yet** (2026-11-04): the folder is not in the root `.gitignore` whitelist and not in `push_all` TARGETS until the user says so. Source of truth: this folder in the Monumenta-Cakedition repo. Design and decisions: the local `docs/cakemap-design.md` (started from the user's `CakeMap.txt`).
+Planned standalone repo `HarrytheCake/CakeMap` (remote `cakemap`; Apache-2.0 since 2026-12-08, MIT up to 0.1.0). **Not public yet** (2026-11-04): the folder is not in the root `.gitignore` whitelist and not in `push_all` TARGETS until the user says so. Source of truth: this folder in the Monumenta-Cakedition repo. Design and decisions: the local `docs/cakemap-design.md` (started from the user's `CakeMap.txt`).
 
 ## Decisions (user, 2026-11-04)
 
