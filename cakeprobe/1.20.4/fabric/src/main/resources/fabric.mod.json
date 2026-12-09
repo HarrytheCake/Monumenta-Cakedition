@@ -1,0 +1,39 @@
+{
+	"schemaVersion": 1,
+	"id": "cakeprobe",
+	"version": "${version}",
+	"name": "CakeProbe",
+	"description": "Dev tool: captures items the client sees (hovered slot, hand, inventory, containers; or a recording of every new item from containers, the ground, item frames, gear and chat links) into local JSON lines with the full NBT, a readable summary, Monumenta tags and the resolved model. Player names and UUIDs are redacted before anything is written. Local only: never uploads, never sends anything to the server. Not for the Cakedition pack.",
+	"authors": [
+		"HarrytheCake"
+	],
+	"license": "Apache-2.0",
+	"icon": "assets/cakeprobe/icon.png",
+	"contact": {
+		"sources": "https://github.com/HarrytheCake/CakeProbe"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.harrythecake.cakeprobe.fabric.CakeProbeFabric"
+		],
+		"modmenu": [
+			"io.github.harrythecake.cakeprobe.fabric.ModMenuEntry"
+		]
+	},
+	"mixins": [
+		"cakeprobe.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.15.0",
+		"fabric-api": "*",
+		"minecraft": "${fabric_mc_dep}",
+		"java": ">=${java_version}"
+	},
+	"suggests": {
+		"cakeconfighub": "*"
+	},
+	"custom": {
+		"cakeconfighub:reload": "io.github.harrythecake.cakeprobe.ConfigReload"
+	}
+}
