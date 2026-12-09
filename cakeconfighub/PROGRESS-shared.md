@@ -4,6 +4,15 @@ Branch `cakeconfighub-shared` (worktree `F:/cake-worktrees/cakeconfighub-shared`
 Design: the main folder's `docs/cakeconfighub-shared-settings-design.md`, ADR 0018 (amends 0011, 0014), `GLOSSARY.md`.
 Reference for everything built: `AGENTS.md` "Shared settings". This file is for whoever takes over; delete it when 0.2.0 is merged.
 
+## device.json5 per PC (author's answer 2026-12-09)
+
+Open question (1) from the 2026-12-08 hand-over answered **yes**: `device.json5` (device id + favorite) now lives in
+the system's Cake folder (`%APPDATA%/.cake`), never in a picked (maybe cloud-synced) Cake folder. `SharedDirs.deviceRoot`
+(`-Dcakeconfighub.deviceDir` → the `-Dcakeconfighub.sharedDir` folder → the system's default), `DeviceFile.forCake` +
+`claimFrom` (one-time atomic claim of an old file in the Cake folder; the second PC sharing it makes a new id),
+`FolderStorage.of(resolved)` / `FolderStorage(root, deviceRoot)`. CakeCloud's fallback `CakePaths.deviceFile()` follows
+the same rule (main). Core tests 115 (4 new in `DeviceFileTest`).
+
 ## Security fixes 2026-12-08: HAND-OVER
 
 Author-approved fixes for untrusted profile content (another player's export, a synced folder, later a CakeCloud server). **Code for all four fixes is done and committed in `554e1fb`** (111 core tests PASS, was 101; full `./gradlew build`, nine targets, OK); self-tests PASS 2026-12-09 (below).
@@ -210,7 +219,7 @@ All of the points below were **accepted as built** ("q1~q6 is all ok"): hand-mad
 ## Former open questions (all accepted 2026-12-03)
 
 - **Deviation:** device-only marks made by hand are stored in the **profile** (`deviceOnly`), not per instance. Two instances on one PC have to agree where the value lives, and another PC should know the setting is device-only.
-- `-Dcakeconfighub.sharedDir` and the picker point at the **Cake folder** (it holds `device.json5` and `confighub/`), not at `confighub/` itself. A Cake folder carried between PCs (USB) carries its device id along with it.
+- `-Dcakeconfighub.sharedDir` and the picker point at the **Cake folder** (it holds `confighub/`), not at `confighub/` itself. **Since 2026-12-09 (author) `device.json5` is per PC** (system Cake folder, `SharedDirs.deviceRoot`; `-Dcakeconfighub.sharedDir` still keeps it in that folder for tests), so a Cake folder carried or synced between PCs no longer carries a device id; an old one in a picked folder is claimed once (`DeviceFile.claimFrom`).
 - Renaming a profile in one instance leaves other instances joined to the old name with "the profile is missing" until they pick it again.
 - After Restore, shared settings are turned off in the instance, so the restored values aren't pushed straight back.
 - Existing bundled maps share by default (the design says hub:false maps share too). A pack default value written before a setting had a base is pushed as the instance's value.

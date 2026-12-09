@@ -8,12 +8,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * The Cake folder's {@code device.json5}: this PC's random device id (made once; device-only shared settings are kept
+ * This PC's {@code device.json5} (in {@link SharedDirs#deviceRoot}: the system's Cake folder, never a picked one that
+ * may be shared between PCs; before 2026-12-09 it was in the Cake folder, {@link #claimFrom} moves it once): this PC's random device id (made once; device-only shared settings are kept
  * under it inside each profile) and, from the join offer (0.2.0), the <b>favorite profile</b>: the profile's name the
  * chat offer suggests in an instance that hasn't joined one (glossary "Favorite profile").
  *
@@ -31,13 +33,62 @@ public final class DeviceFile {
 
 	private final Path file;
 
-	/** {@code root} = the Cake folder. */
+	/** {@code root} = the folder holding the file ({@link SharedDirs#deviceRoot}). */
 	public DeviceFile(Path root) {
 		this.file = root.toAbsolutePath().normalize().resolve(NAME);
 	}
 
 	public Path file() {
 		return file;
+	}
+
+	/** This PC's device file for a Cake folder, after moving an old one out of that folder ({@link #claimFrom}). */
+	public static DeviceFile forCake(SharedDirs.Resolved cake) {
+		DeviceFile d = new DeviceFile(SharedDirs.deviceRoot(cake));
+		d.claimFrom(cake.root());
+		return d;
+	}
+
+	/**
+	 * Before 2026-12-09 {@code device.json5} lived in the Cake folder, which the player may have moved into a folder
+	 * synced between PCs (so they shared one device id). When that old file exists and this PC has none here yet, it is
+	 * <b>claimed</b>: renamed away in place first (atomic, so of two PCs sharing the folder only one gets it; the other
+	 * then makes a new id), then copied here and the claimed copy deleted. Nothing when the two places are the same.
+	 *
+	 * @return true when this PC took the old file
+	 */
+	public boolean claimFrom(Path oldRoot) {
+		Path old = oldRoot.toAbsolutePath().normalize().resolve(NAME);
+		if (old.equals(file) || !Files.isRegularFile(old) || Files.exists(file)) {
+			return false;
+		}
+		Path claimed = old.resolveSibling(NAME + ".claimed-" + UUID.randomUUID().toString().substring(0, 8) + ".tmp");
+		try {
+			Files.move(old, claimed, StandardCopyOption.ATOMIC_MOVE);
+		} catch (IOException | RuntimeException e) {
+			return false;  // another PC (or game) took it first, or the folder is read-only
+		}
+		try {
+			Files.createDirectories(file.getParent());
+			Path tmp = file.resolveSibling(NAME + "." + UUID.randomUUID().toString().substring(0, 8) + ".tmp");
+			Files.copy(claimed, tmp);
+			try {
+				Files.move(tmp, file);  // never over one another game made a moment ago
+			} catch (FileAlreadyExistsException e) {
+				Files.deleteIfExists(tmp);
+				Files.move(claimed, old);  // this PC already had one: leave the old file where it was
+				return false;
+			}
+			Files.deleteIfExists(claimed);
+			return true;
+		} catch (IOException | RuntimeException e) {
+			try {
+				Files.move(claimed, old);
+			} catch (IOException | RuntimeException back) {
+				// left as the .claimed file: the id in it is no longer used by this PC
+			}
+			return false;
+		}
 	}
 
 	/** What the file holds: the id, the favorite (null = none) and fields this version doesn't know. */

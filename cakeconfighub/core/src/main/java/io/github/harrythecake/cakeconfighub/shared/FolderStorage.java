@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  *
  * <pre>
  * &lt;Cake folder&gt;/                 %APPDATA%/.cake by default ({@link SharedDirs})
- * ├── device.json5              this PC's random device id and the favorite profile ({@link DeviceFile})
+ * ├── (device.json5)            only before 2026-12-09: now in the system's Cake folder ({@link DeviceFile})
  * └── confighub/profiles/
  *     ├── &lt;name&gt;.json5           one file per profile
  *     └── &lt;name&gt;.lock            locked (an OS file lock) while a game writes the profile
@@ -37,11 +37,23 @@ public final class FolderStorage implements Storage {
 
 	private final Path root;
 	private final Path profiles;
+	private final Path deviceRoot;
 
-	/** {@code root} = the Cake folder (the one holding device.json5 and confighub/). */
+	/** {@code root} = the Cake folder (the one holding confighub/), which also holds device.json5 here (tests). */
 	public FolderStorage(Path root) {
+		this(root, root);
+	}
+
+	/** {@code deviceRoot} = where this PC's device.json5 is ({@link SharedDirs#deviceRoot}). */
+	public FolderStorage(Path root, Path deviceRoot) {
 		this.root = root.toAbsolutePath().normalize();
 		this.profiles = this.root.resolve("confighub").resolve("profiles");
+		this.deviceRoot = deviceRoot.toAbsolutePath().normalize();
+	}
+
+	/** The storage of a resolved Cake folder: profiles there, this PC's device file in its own place (moved once). */
+	public static FolderStorage of(SharedDirs.Resolved cake) {
+		return new FolderStorage(cake.root(), DeviceFile.forCake(cake).file().getParent());
 	}
 
 	public Path root() {
@@ -202,9 +214,9 @@ public final class FolderStorage implements Storage {
 		return device().id();
 	}
 
-	/** The Cake folder's device file (the device id, the favorite profile). */
+	/** This PC's device file (the device id, the favorite profile). */
 	public DeviceFile device() {
-		return new DeviceFile(root);
+		return new DeviceFile(deviceRoot);
 	}
 
 	private void write(Path f, Profile p) throws ProfileException {

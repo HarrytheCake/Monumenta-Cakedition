@@ -417,7 +417,7 @@ public final class SharedSettings {
 
 	/** The Cake folder's device file (device id, favorite profile). */
 	public static DeviceFile device() {
-		return new DeviceFile(cakeFolder().root());
+		return DeviceFile.forCake(cakeFolder());
 	}
 
 	/** The favorite profile among {@code profiles}: stored, else the most recently changed (JoinOffer.pickFavorite). */

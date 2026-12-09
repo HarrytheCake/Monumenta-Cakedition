@@ -55,7 +55,8 @@ public final class CakeConfighubApi {
 	}
 
 	/**
-	 * This instance's Cake folder (the one holding {@code device.json5} and {@code confighub/profiles/}):
+	 * This instance's Cake folder (the one holding {@code confighub/profiles/}; this PC's {@code device.json5} is in
+	 * {@code SharedDirs.deviceRoot}, never in a picked folder, since 2026-12-09):
 	 * {@code -Dcakeconfighub.sharedDir}, else the folder the player picked on the Shared settings page, else the default
 	 * ({@code %APPDATA%/.cake} on Windows).
 	 */

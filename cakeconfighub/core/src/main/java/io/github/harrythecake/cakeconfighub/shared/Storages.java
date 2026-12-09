@@ -31,7 +31,7 @@ public final class Storages {
 	private static final List<Action> ACTIONS = new ArrayList<>();
 
 	static {
-		KINDS.put(FOLDER, new Kind(FOLDER, "cakeconfighub.shared.storage.folder", picked -> new FolderStorage(SharedDirs.resolve(picked).root())));
+		KINDS.put(FOLDER, new Kind(FOLDER, "cakeconfighub.shared.storage.folder", picked -> FolderStorage.of(SharedDirs.resolve(picked))));
 	}
 
 	private Storages() {

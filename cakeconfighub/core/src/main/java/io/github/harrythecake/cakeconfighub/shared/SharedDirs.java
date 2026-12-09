@@ -5,12 +5,18 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Where the Cake folder is (ADR 0018, amends ADR 0014): the folder that holds {@code device.json5} and
- * {@code confighub/} (the shared folder). In this order: {@code -Dcakeconfighub.sharedDir=…}, the folder the player
- * picked on the Shared settings page (kept per instance), else the system's place for app data.
+ * Where the Cake folder is (ADR 0018, amends ADR 0014): the folder that holds {@code confighub/} (the shared folder).
+ * In this order: {@code -Dcakeconfighub.sharedDir=…}, the folder the player picked on the Shared settings page (kept
+ * per instance), else the system's place for app data.
+ * <p>
+ * This PC's {@code device.json5} (device id + favorite profile) is per PC, so it is <b>not</b> in a picked Cake folder
+ * (that one may be cloud-synced between PCs, which would give them one device id): {@link #deviceRoot} (author,
+ * 2026-12-09).
  */
 public final class SharedDirs {
 	public static final String PROPERTY = "cakeconfighub.sharedDir";
+	/** Moves this PC's {@code device.json5} (tests, dev runs). */
+	public static final String DEVICE_PROPERTY = "cakeconfighub.deviceDir";
 
 	private SharedDirs() {
 	}
@@ -38,6 +44,27 @@ public final class SharedDirs {
 			return new Resolved(Path.of(picked.strip()).toAbsolutePath().normalize(), Source.PICKED);
 		}
 		return new Resolved(defaultRoot(osName, env, home), Source.DEFAULT);
+	}
+
+	/**
+	 * The folder of this PC's {@code device.json5}: {@code -Dcakeconfighub.deviceDir=…}; else the Cake folder itself
+	 * when {@code -Dcakeconfighub.sharedDir} chose it (dev runs and self-tests keep everything in one scratch folder);
+	 * else the system's default Cake folder, never a picked one (it may be shared between PCs).
+	 */
+	public static Path deviceRoot(Resolved cake) {
+		return deviceRoot(cake, System.getProperty(DEVICE_PROPERTY), System.getProperty("os.name", ""), System.getenv(),
+				System.getProperty("user.home", "."));
+	}
+
+	/** As {@link #deviceRoot(Resolved)}, from given values (for tests). */
+	public static Path deviceRoot(Resolved cake, String deviceProperty, String osName, Map<String, String> env, String home) {
+		if (deviceProperty != null && !deviceProperty.isBlank()) {
+			return Path.of(deviceProperty.strip()).toAbsolutePath().normalize();
+		}
+		if (cake.source() == Source.PROPERTY) {
+			return cake.root();
+		}
+		return defaultRoot(osName, env, home);
 	}
 
 	/**

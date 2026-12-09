@@ -53,7 +53,7 @@ The local chat line on the first world/server join of a game start that offers s
 _Avoid_: Popup, notification (it is one chat line), prompt
 
 **Favorite profile** (首选配置档案 / 首選設定檔案):
-The profile the join offer suggests on this PC, stored by name in the Cake folder's `device.json5`: the last profile joined in any instance, or one marked "★ Make favorite"; when that name is gone, the most recently changed profile.
+The profile the join offer suggests on this PC, stored by name in this PC's `device.json5` (the system's Cake folder, never a picked one): the last profile joined in any instance, or one marked "★ Make favorite"; when that name is gone, the most recently changed profile.
 _Avoid_: Default profile (sounds like something the pack ships), main profile ("Main" is a usual profile name)
 
 **Sync**:
