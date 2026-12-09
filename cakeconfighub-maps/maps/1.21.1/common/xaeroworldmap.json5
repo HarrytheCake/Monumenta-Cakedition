@@ -4,7 +4,7 @@
 // xaeroworldmap.txt gives them through shareId. The cave mode toggle timer moved from milliseconds to seconds
 // (scale 0.001 on the old key). map_writing_distance is device-only (cost). Never mapped: teleport command formats,
 // internet/update/server-address switches, export settings.
-// Samples: samples/1.21.1-neoforge-xaeroworldmap-1.47.0
+// Samples: samples/1.21.1-neoforge-xaeroworldmap-1.40.11, samples/1.21.1-neoforge-xaeroworldmap-1.47.0
 {
   format: 1,
   mod: ["xaeroworldmap"],

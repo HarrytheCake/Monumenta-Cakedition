@@ -1,7 +1,8 @@
 // 3D Skin Layers (config/skinlayers.json, the same file on Fabric and Forge). 1.9+ (1.20.1).
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // The level-of-detail distance and fast rendering are device-only; the layer switches and sizes are preferences.
-// Samples: samples/1.20.1-fabric-skinlayers3d-1.11.1, samples/1.20.1-forge-skinlayers3d-1.9.0
+// Samples: samples/1.20.1-fabric-skinlayers3d-1.11.1, samples/1.20.1-forge-skinlayers3d-1.9.0,
+// samples/1.20.1-forge-skinlayers3d-1.11.1
 {
   format: 1,
   mod: "skinlayers3d",

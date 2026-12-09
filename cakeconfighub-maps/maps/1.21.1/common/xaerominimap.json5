@@ -4,7 +4,7 @@
 // xaerominimap.txt layout gives them through shareId, so a player's minimap look carries across the move.
 // Never mapped: teleport command formats, the info display and module layout lines, internet/update/server-address
 // switches, waypoint data. Only pairs whose meaning is the same in both layouts are mapped.
-// Samples: samples/1.21.1-neoforge-xaerominimap-26.6.0
+// Samples: samples/1.21.1-neoforge-xaerominimap-25.3.10, samples/1.21.1-neoforge-xaerominimap-26.6.0
 {
   format: 1,
   mod: ["xaerominimap", "xaerominimapfair"],

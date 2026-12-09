@@ -2,7 +2,7 @@
 // so versions: "*" in each Minecraft folder: NCR's versions are "<mc>-v<x>").
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // The per-server signing choices (NCR-ServerPreferences.json, keyed by server address) are never mapped.
-// Samples: samples/1.21.1-neoforge-nochatreports-1.21.1_v2.9.1
+// Samples: samples/1.21.1-neoforge-nochatreports-1.21.1_v2.9.1, samples/1.21.1-fabric-nochatreports-1.21.1_v2.9.1
 {
   format: 1,
   mod: "nochatreports",
