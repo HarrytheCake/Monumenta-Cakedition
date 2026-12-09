@@ -1,6 +1,6 @@
 # CakeDisplay: agent reference
 
-Client-only mod (`cakedisplay`, package `io.github.harrythecake.cakedisplay`, MIT) for **Fabric 1.20.4** only (new
+Client-only mod (`cakedisplay`, package `io.github.harrythecake.cakedisplay`, Apache-2.0 since 2026-12-08: `LICENSE` + `NOTICE`, never released under MIT) for **Fabric 1.20.4** only (new
 work is Fabric 1.20.4 only, ADR 0009 as amended 2026-11-24; the Cake multiloader kit layout is kept for later ports).
 Started 2026-11-24 at the user's request ("make the replacement of asteorbar … call it CakeDisplay").
 

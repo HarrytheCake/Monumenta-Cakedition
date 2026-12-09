@@ -44,4 +44,4 @@ sky platform (NoAI mobs, a sign in front of each) and `/function cdtest:hurt`, `
 
 ## License
 
-MIT. Written from scratch; no other health bar mod's code is used.
+Apache-2.0 (see `LICENSE` and `NOTICE`). Written from scratch; no other health bar mod's code is used.
