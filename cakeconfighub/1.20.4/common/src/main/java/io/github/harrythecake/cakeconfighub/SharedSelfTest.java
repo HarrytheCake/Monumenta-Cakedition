@@ -106,6 +106,8 @@ final class SharedSelfTest {
 		try {
 			if (phase().equals("B")) {
 				tickB(mc);
+			} else if (phase().equals("C")) {
+				tickC(mc);
 			} else {
 				tickA(mc);
 			}
@@ -290,6 +292,46 @@ final class SharedSelfTest {
 			JoinOffer.Info held = CakeConfighubApi.joinOffer();
 			JoinOffer.setCommandCheck(realCheck());
 			check("another mod can hold the offer this start", held.held() && !held.wouldShow(), held);
+			mc.setScreen(new TitleScreen());
+			finish();
+		}
+	}
+
+	// ---- run C (security fixes 2026-12-08): hostile profiles in the scratch folder ----
+
+	private static void tickC(Minecraft mc) throws Exception {
+		if (ticks == 1) {
+			// getting here at all = the game started with a joined, deeply nested profile and a too-big one in the folder
+			check("game reached the title screen after the start run", EarlyStart.ranAt() != null, EarlyStart.ranAt());
+			String log = String.join("\n", SharedSettings.logTail(400));
+			check("sync log names the nested profile", log.contains("nested") || log.contains("Hostile"), SharedSettings.logTail(3));
+			SyncEngine.Result r = SharedSettingsClient.pullNow(mc);
+			check("Pull now reports it, no crash", !r.problems.isEmpty(), r.problems);
+			List<String> status = SharedSettings.status();
+			check("status names the problem", String.join(" ", status).contains("nested"), status);
+			io.github.harrythecake.cakeconfighub.shared.ProfileException huge = null;
+			try {
+				SharedSettings.storage().read(io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.HUGE);
+			} catch (io.github.harrythecake.cakeconfighub.shared.ProfileException e) {
+				huge = e;
+			}
+			check("the too-big profile is refused unread", huge instanceof io.github.harrythecake.cakeconfighub.shared.Limits.TooBig, huge);
+			SharedSettings.leave();
+			SyncEngine.Result use = SharedSettingsClient.join(mc, io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.HUGE, true);
+			check("joining the too-big profile fails with a reason", !use.problems.isEmpty() && !SharedSettings.enabled(), use.problems);
+			JoinOffer.setCommandCheck(() -> true);
+			check("join offer reads the folder without a crash", CakeConfighubApi.joinOffer().problem() == null, CakeConfighubApi.joinOffer());
+			JoinOffer.setCommandCheck(realCheck());
+		} else if (ticks == 5) {
+			mc.setScreen(new SharedSettingsScreen(new TitleScreen()));
+		} else if (ticks == 25) {
+			shot(mc, "settings");
+			String nested = io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.nestedText();
+			String huge = io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.hugeText();
+			check("nested profile file untouched", nested.equals(java.nio.file.Files.readString(
+					io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.file(io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.NESTED))), "");
+			check("too-big profile file untouched", huge.equals(java.nio.file.Files.readString(
+					io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.file(io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.HUGE))), "");
 			mc.setScreen(new TitleScreen());
 			finish();
 		}

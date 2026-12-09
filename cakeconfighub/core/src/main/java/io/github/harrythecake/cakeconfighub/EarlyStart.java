@@ -35,6 +35,14 @@ public final class EarlyStart {
 				CakeConfighub.LOGGER.warn("CakeConfighub self-test: hub files not written: {}", e.toString());
 			}
 		}
+		if (io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.wanted()) {
+			try {
+				// the shared self-test's phase C: a nested and a too-big profile in the scratch Cake folder
+				io.github.harrythecake.cakeconfighub.shared.HostileSelfTestFiles.write();
+			} catch (Exception e) {
+				CakeConfighub.LOGGER.warn("CakeConfighub shared self-test: phase C files not written: {}", e.toString());
+			}
+		}
 		try {
 			ConfigHub.applyPackDefaults();
 			// shared settings (ADR 0018): after the pack defaults, before the game and mods read their files
