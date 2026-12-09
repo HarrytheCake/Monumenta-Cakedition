@@ -1,0 +1,19 @@
+// Continuity on NeoForge 26.1.2 (config/continuity.json): the NeoContinuity port, which keeps Continuity's mod id
+// and file. 3.x (it reports 3.0.1-0.0.8, inside >=3 <4).
+// A loader part: the port's file has no custom_block_layers switch, which Fabric Continuity 3.0.1 (1.21.11) has; a
+// Fabric 26.1.2 map, once a Fabric install wrote the file, goes into maps/26.1.2/fabric/.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Samples: samples/26.1.2-neoforge-continuity-3.0.1_0.0.8
+{
+  format: 1,
+  mod: "continuity",
+  versions: ">=3 <4",
+  file: "config/continuity.json",
+  type: "json",
+  hub: false,
+  title: "Continuity",
+  options: [
+    { key: "connected_textures", type: "bool" },
+    { key: "emissive_textures", type: "bool" },
+  ],
+}
