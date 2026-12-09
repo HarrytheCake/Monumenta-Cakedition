@@ -81,6 +81,11 @@ TARGETS = [
     # CakeDisplay: enable once the user has created HarrytheCake/CakeDisplay and `git remote add cakedisplay` exists
     # ("CakeDisplay source", "cakedisplay", "main", [
     #     ("cakedisplay", "https://github.com/HarrytheCake/CakeDisplay.git")]),
+    # CakeProbe (dev-only, never in the pack, CI without releases): enable once the author has created
+    # HarrytheCake/CakeProbe (+ the GitLab copy) and the remotes `cakeprobe` / `gitlab-cakeprobe` exist
+    # ("CakeProbe source", "cakeprobe", "main", [
+    #     ("cakeprobe", "https://github.com/HarrytheCake/CakeProbe.git"),
+    #     ("gitlab-cakeprobe", f"{GITLAB}/CakeProbe.git")]),
 ]
 NOREPLY = re.compile(r"@(users\.noreply\.github\.com|anthropic\.com)$")
 
