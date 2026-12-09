@@ -54,6 +54,7 @@
     "damage_?(multiplier|modifier|scale)", "health_?(multiplier|scale)", "drop_?(rate|chance)", "loot",
     "(mob|entity|monster|animal)_?spawn", "spawn_?weight", "ore_?gen", "world_?gen", "generation_?rate",
     "cooldown", "durability", "xp_?(multiplier|cost)", "(?<![a-z])cost(?![a-z])",
+    "burn_?ticks", "(?<!atlas_)generation(?![a-z])", "_?per_?(coil|tick|operation|fuel)", "(?<![a-z])usage(?![a-z])",
   ],
 
   // Setting ids that must be device-only (they follow the PC's hardware), as globs.

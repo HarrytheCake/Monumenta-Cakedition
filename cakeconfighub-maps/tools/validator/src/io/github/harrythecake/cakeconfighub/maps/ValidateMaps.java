@@ -447,7 +447,37 @@ public final class ValidateMaps {
 				continue;
 			}
 			problems.forEach(p -> errors.add(s.folder + ": " + p));
-			if (specs.isEmpty()) {
+			// gameplay options are never shared (no spec), but the hub still reads them: check them against the sample too
+			int gameplayReads = 0;
+			for (Map.Entry<String, ConfigMap> e : maps.entrySet()) {
+				ConfigMap map = e.getValue();
+				if (!"repo".equals(originOf.get(e.getKey())) || map.loadedId(id -> id.equals(s.mod)) == null || !map.versions.contains(s.version)) {
+					continue;
+				}
+				for (ConfigMap.Option o : map.options()) {
+					if (!o.share.gameplay()) {
+						continue;
+					}
+					gameplayReads++;
+					for (MapFile m : repoMaps) {
+						if (m.id.equals(e.getKey()) && m.mc.equals(s.mc) && (m.part.equals("common") || m.part.equals(s.loader))) {
+							usedMaps.add(m.path);
+						}
+					}
+					ConfigFile f = ConfigFile.open(map, s.dir);
+					if (!f.usable()) {
+						errors.add(s.folder + ": " + map.file + ": " + f.problem);
+						break;
+					}
+					optionReads++;
+					String gid = e.getKey() + ":" + o.key;
+					if (!s.missing.contains(gid) && f.read(o) == null) {
+						errors.add(s.folder + ": gameplay option " + gid + " has no value in the sample (wrong key, a value outside"
+								+ " \"values\", or the mod version lacks it: then add it to \"missing\" in _sample.json5)");
+					}
+				}
+			}
+			if (specs.isEmpty() && gameplayReads == 0) {
 				errors.add(s.folder + ": no map covers " + s.mod + " " + s.version + " on " + s.mc + " " + s.loader);
 				continue;
 			}
