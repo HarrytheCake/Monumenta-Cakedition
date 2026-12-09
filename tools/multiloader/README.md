@@ -64,7 +64,10 @@ there; folder per version here).
 - Every Fabric jar also carries `cake-series.png` (from `kit/buildSrc/cake-series/icon.png`), the icon of the
   "Cake series" parent entry in Mod Menu. Each Cake mod's `fabric.mod.json` has, next to its other `custom` keys:
   `"modmenu": { "parent": { "id": "cake", "name": "Cake series", "description": "…", "icon": "cake-series.png" } }`
-  (Mod Menu makes a stand-in parent when no mod has that id; no library mod is needed).
+  (Mod Menu makes a stand-in parent when no mod has that id; no library mod is needed). The description is
+  "Client mods by HarrytheCake for the Monumenta Cakedition modpack. Licences and credits: each mod's LICENSE and NOTICE
+  files." and stays the same in every mod (Mod Menu shows the first one it meets). **No AI wording in the description**
+  (author, 2026-12-09): the made-with-AI note lives in the NOTICE only.
 
 ## Build, test, run
 
