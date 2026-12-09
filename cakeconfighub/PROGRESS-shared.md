@@ -185,6 +185,13 @@ Jars are in `F:/cake-worktrees/cakeconfighub-shared/cakeconfighub/build/libs/` (
 | ATPfixed (NeoForge 1.21.1) | `cakeconfighub-neoforge-1.21.1-0.2.0.jar` | Sodium 0.8, Mouse Tweaks, AppleSkin (toml), Jade 15, JEI 19.70 |
 | Wynncraft Plus (Fabric 1.21.11) | `cakeconfighub-fabric-1.21.11-0.2.0.jar` | Sodium 0.8, Sodium Extra 0.9, Iris, Mouse Tweaks, Zoomify |
 
+**Small-scope run first (suggested 2026-12-09, waiting for the author):** three copies, three loaders: Star Technology CE
+(Forge 1.20.1) new profile "Test" + put, change a Jade/JEI option, close → Cakedition test copy (Fabric 1.20.4), never
+joined, so the join offer line shows ~2 s after joining a world → [Use favorite profile Test], change Mouse Tweaks /
+Zoomify + one key, close → ATPfixed copy (NeoForge 1.21.1) join with use: the Jade/JEI and Mouse Tweaks changes arrive,
+video settings stay. Open choices: community maps into `config/cakeconfighub/configmaps/` or first-wave only; who copies
+(Prism recommended); test profile in the real Cake folder, deleted afterwards.
+
 What to try, in order:
 1. **Cakedition test (1.20.4):** Config hub, Shared settings, Profiles: new profile "Test", Join with "put this instance's settings into the profile". *Expect:* the summary "N put into Test"; the Settings tab lists Minecraft options and keys, and now also Sodium Extra / Iris / Mouse Tweaks / AppleSkin / Zoomify rows; Sodium and Iris rows show **This PC only**.
 2. In that game change a few: Mouse Tweaks wheel tweak off, Zoomify zoom speed, AppleSkin saturation overlay off, Sodium Extra "show FPS" on, one key binding. Close the game (exit sync).
