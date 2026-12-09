@@ -55,7 +55,7 @@ starting with `cakecloud`). CakeCloud's pairing state itself isn't visible to Ca
 - Profiles / Backups / Sync log tabs kept their old content and positions (moved under the tab bar).
 
 **Open points / questions for the author:**
-1. Key binding categories as subfolders (above): keep, or one flat Key bindings folder as drawn?
+1. Key binding categories as subfolders: **keep** (author 2026-12-09).
 2. New setting in a dashed folder: travels (built) or follow the majority?
 3. This PC column with CakeCloud: shown as soon as CakeCloud is installed (its page action), or only once paired?
    CakeConfighub can't see pairing today; CakeCloud would have to tell it (API).
