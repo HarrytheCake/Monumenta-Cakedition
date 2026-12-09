@@ -2,7 +2,7 @@
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Device-only (map-level device: true): these are speed settings that follow the PC's GPU. The cosmetic
 // dont_add_info_into_debug_hud is a preference. Debug options aren't shared.
-// Samples: samples/1.21.1-neoforge-immediatelyfast-1.6.11
+// Samples: samples/1.21.1-neoforge-immediatelyfast-1.6.11, samples/1.21.1-neoforge-immediatelyfast-1.6.12
 {
   format: 1,
   mod: "immediatelyfast",

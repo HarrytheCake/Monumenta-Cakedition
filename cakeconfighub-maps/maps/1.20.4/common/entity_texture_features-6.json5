@@ -1,0 +1,45 @@
+// Entity Texture Features (config/entity_texture_features.json, the same file on every loader). 6.2 (1.20.4): the same
+// keys as 7.0, so the ids are the same (shareAs). CakeConfighub's bundled 1.20.4 map covers 7.0 only; this one is the
+// whole set for 6.2.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The texture update rate, emissive block entities and the cache size are device-only (cost); the rest are look
+// preferences. The override tables, the config button place and debug options aren't shared.
+// Samples: samples/1.20.4-fabric-entity_texture_features-6.2.9
+{
+  format: 1,
+  mod: "entity_texture_features",
+  versions: ">=6.2 <7",
+  file: "config/entity_texture_features.json",
+  type: "json",
+  hub: false,
+  title: "Entity Texture Features",
+  shareAs: "entity_texture_features",
+  options: [
+    { key: "enableCustomTextures", type: "bool" },
+    { key: "enableCustomBlockEntities", type: "bool" },
+    { key: "textureUpdateFrequency_V2", type: "enum", values: ["Never", "Slow", "Average", "Fast", "Instant"], device: true },
+    { key: "enableEmissiveTextures", type: "bool" },
+    { key: "enableEmissiveBlockEntities", type: "bool", device: true },
+    { key: "emissiveRenderMode", type: "enum", values: ["DULL", "BRIGHT"] },
+    { key: "alwaysCheckVanillaEmissiveSuffix", type: "bool" },
+    { key: "skinFeaturesEnabled", type: "bool" },
+    { key: "skinFeaturesEnableTransparency", type: "bool" },
+    { key: "skinFeaturesEnableFullTransparency", type: "bool" },
+    { key: "tryETFTransparencyForAllSkins", type: "bool" },
+    { key: "enableEnemyTeamPlayersSkinFeatures", type: "bool" },
+    { key: "enableBlinking", type: "bool" },
+    { key: "blinkFrequency", type: "int" },
+    { key: "blinkLength", type: "int" },
+    { key: "advanced_IncreaseCacheSizeModifier", type: "float", device: true },
+    { key: "hideConfigButton", type: "bool" },
+    { key: "disableVanillaDirectoryVariantTextures", type: "bool" },
+    { key: "use3DSkinLayerPatch", type: "bool" },
+    { key: "enableFullBodyWardenTextures", type: "bool" },
+    { key: "enableEnchantedTextures", type: "bool" },
+    { key: "enableArmorAndTrims", type: "bool" },
+    { key: "skinTransparencyInExtraPixels", type: "bool" },
+    { key: "optifine_limitRandomVariantGapsBy10", type: "bool" },
+    { key: "optifine_allowWeirdSkipsInTrueRandom", type: "bool" },
+    { key: "optifine_preventBaseTextureInOptifineDirectory", type: "bool" },
+  ],
+}
