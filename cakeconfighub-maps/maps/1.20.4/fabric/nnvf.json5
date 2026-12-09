@@ -1,0 +1,18 @@
+// No Night Vision Flickering (config/nnvf.json). 0.1 (1.20.4, Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// How night vision fades out near its end: preferences.
+// Samples: samples/1.20.4-fabric-nnvf-0.1.5
+{
+  format: 1,
+  mod: "nnvf",
+  versions: ">=0.1 <0.2",
+  file: "config/nnvf.json",
+  type: "json",
+  hub: false,
+  title: "No Night Vision Flickering",
+  options: [
+    { key: "FADE_OUT_START_TICK", type: "int", min: 0 },
+    { key: "USE_VANILLA_EFFECT", type: "bool" },
+    { key: "PULSE_FREQUENCY", type: "float", min: 0 },
+  ],
+}

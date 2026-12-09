@@ -1,0 +1,29 @@
+// Gamma Utils (config/gamma_utils.json5). 1.7 (1.20.4, Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Brightness levels, the toggle's behaviour and its messages are preferences; nothing here follows the PC's hardware.
+// Samples: samples/1.20.4-fabric-gammautils-1.7.19
+{
+  format: 1,
+  mod: "gammautils",
+  versions: ">=1.7 <1.8",
+  file: "config/gamma_utils.json5",
+  type: "json5",
+  hub: false,
+  title: "Gamma Utils",
+  options: [
+    { key: "nightVisionEnabled", type: "bool" },
+    { key: "defaultGamma", type: "int" },
+    { key: "toggledGamma", type: "int" },
+    { key: "updateToggle", type: "bool" },
+    { key: "smoothTransition", type: "bool" },
+    { key: "showStatusEffect", type: "bool" },
+    { key: "advancedOptions.transitionSpeed", type: "int" },
+    { key: "advancedOptions.limitCheck", type: "bool" },
+    { key: "advancedOptions.minGamma", type: "int" },
+    { key: "advancedOptions.maxGamma", type: "int" },
+    { key: "advancedOptions.gammaStep", type: "int" },
+    { key: "advancedOptions.showMessage", type: "bool" },
+    { key: "advancedOptions.showNightVisionIcon", type: "bool" },
+    { key: "advancedOptions.resetOnClose", type: "bool" },
+  ],
+}

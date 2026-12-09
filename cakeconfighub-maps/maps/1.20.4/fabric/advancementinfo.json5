@@ -1,0 +1,23 @@
+// AdvancementInfo (config/advancementinfo.json5). 1.4 on 1.20.4 (Fabric; versions "*": its versions are
+// "<mc>-fabric<api>-<x>").
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The info panel's colours (plain RGB numbers), margins and width: preferences.
+// Samples: samples/1.20.4-fabric-advancementinfo-1.20.4_fabric0.91.2_1.4
+{
+  format: 1,
+  mod: "advancementinfo",
+  versions: "*",
+  file: "config/advancementinfo.json5",
+  type: "json5",
+  hub: false,
+  title: "AdvancementInfo",
+  options: [
+    { key: "colorHave", type: "colour", colourAs: "int" },
+    { key: "colorHaveNot", type: "colour", colourAs: "int" },
+    { key: "marginX", type: "int", min: 0 },
+    { key: "marginY", type: "int", min: 0 },
+    { key: "infoWidth.min", type: "int", min: 0 },
+    { key: "infoWidth.max", type: "int", min: 0 },
+    { key: "infoWidth.percent", type: "int", min: 0, max: 100 },
+  ],
+}

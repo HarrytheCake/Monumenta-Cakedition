@@ -1,0 +1,20 @@
+// FastQuit (config/fastquit.toml), 3.x on 1.20.4 (Fabric; the 1.20.1 map is the same file and keys).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The saving thread's priority is device-only (CPU). showSavingTime is left out, as on 1.20.1 (one modpack's file
+// holds a translation key there instead of a choice, so its value set can't be told from the files seen).
+// Samples: samples/1.20.4-fabric-fastquit-3.0.0
+{
+  format: 1,
+  mod: "fastquit",
+  versions: ">=3 <4",
+  file: "config/fastquit.toml",
+  type: "toml",
+  hub: false,
+  title: "FastQuit",
+  options: [
+    { key: "renderSavingScreen", type: "bool" },
+    { key: "showToasts", type: "bool" },
+    { key: "backgroundPriority", type: "int", device: true },
+    { key: "allowMultipleServers", type: "bool" },
+  ],
+}

@@ -1,0 +1,31 @@
+// FeyTweaks (config/feytweaks.json). 1.2 on 1.20.4 (Fabric; versions "*": its versions are "<mc>-<x>").
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Map-level device-only: hiding sign text, glow and beacon beams past a distance, and its culling switches, are
+// speed choices that follow the PC.
+// Samples: samples/1.20.4-fabric-feytweaks-1.20.4_1.2.8
+{
+  format: 1,
+  mod: "feytweaks",
+  versions: "*",
+  file: "config/feytweaks.json",
+  type: "json",
+  hub: false,
+  title: "FeyTweaks",
+  device: true,
+  options: [
+    { key: "toggleMod", type: "bool" },
+    { key: "hideTexts", type: "bool" },
+    { key: "textDistance", type: "float", min: 0 },
+    { key: "hideGlow", type: "bool" },
+    { key: "hideGlowDistance", type: "float", min: 0 },
+    { key: "signCulling", type: "bool" },
+    { key: "simpleGlow", type: "bool" },
+    { key: "glowToShadow", type: "bool" },
+    { key: "fastGlowToShadow", type: "bool" },
+    { key: "optimizeGlow", type: "bool" },
+    { key: "hideBeam", type: "bool" },
+    { key: "beamDistance", type: "float", min: 0 },
+    { key: "beaconCulling", type: "bool" },
+    { key: "optimizeBeam", type: "bool" },
+  ],
+}

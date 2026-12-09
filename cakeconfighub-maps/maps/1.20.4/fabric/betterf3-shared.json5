@@ -1,0 +1,21 @@
+// BetterF3 (config/betterf3.json; the player can switch it to TOML, then this map finds no file). 9.0 (1.20.4, Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// CakeConfighub bundles its own 1.20.4 map "betterf3" (general.disable_mod ... always_show_ping); this one adds the
+// three general options that map leaves out, with the ids of the 1.21.1 map (animation speed, font scale, module
+// spacing). The module lists and the background colour aren't mapped.
+// Samples: samples/1.20.4-fabric-betterf3-9.0.2
+{
+  format: 1,
+  mod: "betterf3",
+  versions: ">=9.0 <9.1",
+  file: "config/betterf3.json",
+  type: "json",
+  hub: false,
+  title: "BetterF3",
+  shareAs: "betterf3",
+  options: [
+    { key: "general.animationSpeed", type: "float" },
+    { key: "general.fontScale", type: "float" },
+    { key: "general.space_modules", type: "bool" },
+  ],
+}

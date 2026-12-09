@@ -1,0 +1,8 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.20.4",
+  loader: "fabric",
+  mod: "particle_core",
+  version: "0.2.5+1.20.4",
+  source: "Written by the mod itself in the maintainer's Monumenta Cakedition (the author's pack, dev instance) install (1.20.4 fabric); copied read-only, comments, lists and per-instance values stripped.",
+}

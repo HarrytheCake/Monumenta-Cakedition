@@ -1,0 +1,21 @@
+// Particle Core (config/particle_core_config.toml). 0.2 (1.20.4, Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Map-level device-only: how many particles are dropped is a speed choice that follows the PC. Not mapped: the
+// per-particle reduction table (particle ids), turnOffPotionParticles (only "NONE" seen in any file), the file's
+// version. Same ids as the 1.21.1 map.
+// Samples: samples/1.20.4-fabric-particle_core-0.2.5
+{
+  format: 1,
+  mod: "particle_core",
+  versions: ">=0.2 <0.3",
+  file: "config/particle_core_config.toml",
+  type: "toml",
+  hub: false,
+  title: "Particle Core",
+  device: true,
+  options: [
+    { key: "reduceAllChance", type: "float", min: 0, max: 1 },
+    { key: "reduceDecreasedChance", type: "float", min: 0, max: 1 },
+    { key: "disableParticles", type: "bool" },
+  ],
+}
