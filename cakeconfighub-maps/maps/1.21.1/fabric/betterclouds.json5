@@ -1,0 +1,42 @@
+// Better Clouds (config/betterclouds-v1.json). 1.7 (1.21.1, Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Cloud shape, placement, movement and colour. Device-only: cloud distance, chunk size, sampling scale and the GPU
+// buffer/culling/Iris framebuffer switches (cost). Not mapped: the preset list and the selected preset's index (the
+// list differs per install), the telemetry version, the GPU warning switch, the dimension list.
+// Samples: samples/1.21.1-fabric-betterclouds-1.7.5
+{
+  format: 1,
+  mod: "betterclouds",
+  versions: ">=1.7 <1.8",
+  file: "config/betterclouds-v1.json",
+  type: "json",
+  hub: false,
+  title: "Better Clouds",
+  options: [
+    { key: "enabled", type: "bool" },
+    { key: "distance", type: "float", device: true },
+    { key: "randomPlacement", type: "float" },
+    { key: "fuzziness", type: "float" },
+    { key: "shuffle", type: "bool" },
+    { key: "yRange", type: "float" },
+    { key: "yOffset", type: "float" },
+    { key: "sparsity", type: "float" },
+    { key: "spacing", type: "float" },
+    { key: "sizeXZ", type: "float" },
+    { key: "sizeY", type: "float" },
+    { key: "travelSpeed", type: "float" },
+    { key: "windEffectFactor", type: "float" },
+    { key: "windSpeedFactor", type: "float" },
+    { key: "colorVariationFactor", type: "float" },
+    { key: "celestialBodyHalo", type: "bool" },
+    { key: "chunkSize", type: "int", device: true },
+    { key: "samplingScale", type: "float", device: true },
+    { key: "scaleFalloffMin", type: "float" },
+    { key: "fogRangeFactor", type: "float" },
+    { key: "usePersistentBuffers", type: "bool", device: true },
+    { key: "useFrustumCulling", type: "bool", device: true },
+    { key: "irisSupport", type: "bool" },
+    { key: "cloudOverride", type: "bool" },
+    { key: "useIrisFBO", type: "bool", device: true },
+  ],
+}

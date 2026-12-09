@@ -1,0 +1,31 @@
+// Extreme Sound Muffler (config/extremesoundmuffler-client.toml). 3.x (1.21.1; jars "3.51_NeoForge-1.21" and
+// "3.56_NeoForge-1.21"). Anchors.anchorRange is new between 3.51 and 3.56.
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The muffle screen's look and buttons, default mute volume, anchors. Not mapped: the muffled sound and mod lists
+// (ids; a player's own muffles stay per instance).
+// Samples: samples/1.21.1-neoforge-extremesoundmuffler-3.51, samples/1.21.1-neoforge-extremesoundmuffler-3.56
+{
+  format: 1,
+  mod: "extremesoundmuffler",
+  versions: ">=3.5 <4",
+  file: "config/extremesoundmuffler-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Extreme Sound Muffler",
+  options: [
+    { key: "general.lawfulAllList", type: "bool" },
+    { key: "general.defaultMuteVolume", type: "float" },
+    { key: "general.leftButtons", type: "bool" },
+    { key: "general.showTip", type: "bool" },
+    { key: "general.useDarkTheme", type: "bool" },
+    { key: "inventory_button.disableInventoryButton", type: "bool" },
+    { key: "inventory_button.invButtonX", type: "int" },
+    { key: "inventory_button.invButtonY", type: "int" },
+    { key: "inventory_button.disableCreativeInventoryButton", type: "bool" },
+    { key: "inventory_button.creativeInvButtonX", type: "int" },
+    { key: "inventory_button.creativeInvButtonY", type: "int" },
+    { key: "Anchors.disableAnchors", type: "bool" },
+    { key: "Anchors.anchorRange", type: "int" },
+  ],
+}

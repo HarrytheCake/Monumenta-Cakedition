@@ -58,6 +58,14 @@ Maps marked `neoforge` sit in `maps/1.21.1/neoforge/` because only NeoForge buil
 | - | Armor Points++ (`armorpointspp`) | neoforge `>=3.1.0-0 <3.2` | neoforge 3.1.7-beta1 (own NeoForge instance) |
 | 483 | InventoryHUD+ (`inventoryhud`) | neoforge `>=3.4 <3.5` | neoforge 3.4.28 (own NeoForge instance) |
 | 391 | Camera Utils (`camerautils`) | fabric `>=1.0 <1.1` | fabric 1.0.16 (instance A live file) |
+| - | More Overlays Updated (`moreoverlays`) | neoforge `>=1.24 <1.25`: light overlay, chunk bounds, search highlight (colours as packed RGB) | neoforge 1.24.2 (FTB StoneBlock 4; All the Mods 10 has the same version) |
+| 563 | Extreme Sound Muffler (`extremesoundmuffler`) | neoforge `>=3.5 <4` (anchorRange missing in 3.51) | neoforge 3.51 (All the Mods 10: To the Sky), 3.56 (FTB StoneBlock 4) |
+| - | L_Ender's Cataclysm (`cataclysm`) | neoforge `*` (jars `<mc>-<x>`): screen shake, boss camera/bar/music; `(on/off)` keys as key lists | neoforge 1.21.1-3.31 (own NeoForge instance), 1.21.1-3.33 (FTB StoneBlock 4) |
+| - | Mowzie's Mobs (`mowziesmobs`) | neoforge `*`: client file (camera shake, boss music, glow...) | neoforge 1.21.1-1.7.5 (own NeoForge instance B), 1.21.1-1.8.2 (own NeoForge instance) |
+| - | Sophisticated Core (`sophisticatedcore`) | neoforge `*`: sort buttons, button sound, Mouse Tweaks scrolling | neoforge 1.21.1-1.3.87.1229 (All the Mods 10: To the Sky), 1.21.1-1.4.44.1923 (own NeoForge instance), 1.21.1-1.4.90.2299 (FTB StoneBlock 4) |
+| - | Emojiful (`emojiful`) | neoforge `*` | neoforge 1.21-5.2.4 (FTB StoneBlock 4) |
+| - | Chat Patches (`chatpatches`) | fabric `>=210 <211`: switches, numbers, colours; never the format texts | fabric 210.6.6 (instance A yosbr) |
+| - | Better Clouds (`betterclouds`) | fabric `>=1.7 <1.8`: shape/movement/colour; GPU and distance settings device-only | fabric 1.7.5 (instance A live file) |
 
 ## Left out (with reasons)
 
@@ -74,11 +82,20 @@ Maps marked `neoforge` sit in `maps/1.21.1/neoforge/` because only NeoForge buil
 | Particle Effects | One on/off switch |
 | Create's recipe-viewer search sync | A bool up to 6.0.9, an enum from 6.0.10: not one setting |
 | Better Advancements `criteriaDetail`, Advancement Plaques colours, Armor Points++ text colours, Create overlay colours | Value lists unknown or a colour text format (`#AARRGGBB`, `0xRRGGBB`, packed ARGB) the maps don't read |
+| Farmer's Delight client | Two layouts on 1.21.1 (`[client]` + short keys in 1.2.9, top-level `enable*` keys in 1.3.x), but the jars are named `1.21.1-<x>`, so a version range can't split them safely. Needs the mod's real version string (Mod Menu / mods list) |
+| Ponder (Create's guide scenes) | Its jar is nested in Create's, so no version from a file name |
+| FeyTweaks | Sign/glow/beam culling: performance switches, not ranked |
 | BetterF3 on NeoForge, Legendary Tooltips | FTB StoneBlock 4 has their files but not their jars (left over), so no version; the own NeoForge instance has BetterF3's jar but never wrote its file |
 
 ## Needs a throwaway run
 
-(none yet)
+Mods whose jar is in a 1.21.1 instance but never wrote a file (no game launch this round):
+- Fabric instance A: Capes 1.5.4, LambDynamicLights 3.1.4 (Fabric), Sound Physics Remastered 1.4.8 (Fabric), Xaero's
+  World Map 1.39.2, Sounds 2.3.0, Chat Animation 1.0.6, Reese's Sodium Options 1.8.0, MidnightControls, Resourcify,
+  Searchables.
+- Own NeoForge instance: BetterF3 11.0.3 (NeoForge build).
+- No 1.21.1 instance has: Puzzle, More Chat History, FastQuit, Visuality, Simple Voice Chat, Chat Heads, Zoomify,
+  JEI 19.0-19.24.
 
 ## For the main session
 
@@ -94,8 +111,22 @@ Maps marked `neoforge` sit in `maps/1.21.1/neoforge/` because only NeoForge buil
   the maps).
 - New ids other versions should reuse: `dynamic_fps:idle_time`, `dynamic_fps:states.<hovered|unfocused|abandoned|invisible>.<frame_rate_target|graphics_state|show_toasts|run_garbage_collector|volume_multipliers.master>`;
   `betterf3:general.*` (bundled 1.20.4 ids + `animationSpeed`, `fontScale`, `space_modules`); `bobby:<key>` (file keys
-  as is); `particle_core:reduceAllChance`, `reduceDecreasedChance`, `disableParticles`.
+  as is); `particle_core:reduceAllChance`, `reduceDecreasedChance`, `disableParticles`. For the NeoForge mods new
+  this round the ids are the file keys as written (TOML `section.key`); Cataclysm's keys keep `(on/off)` in the id
+  (`cataclysm:client.ScreenShake(on/off)`).
+- `notDeviceOnly` candidates: `dynamic_fps:*`, `toastcontrol:*`, `chatpatches:*` (preferences only).
+- No `allowedKeys` / `singleIds` entries are needed for 1.21.1: the validator shows 0 errors for 1.21.1 (2 expected
+  gameplay-word warnings, plus "samples on one Minecraft version only" for the new mods).
+- `schema_check.py` not run (Python `json5` module missing).
 
 ## Open questions
 
-- Instance A's yosbr files as samples (see the top): fine, or only live files?
+- Instance A's yosbr files as samples (see the top): fine, or only live files? 15 samples depend on it.
+- Mod ids were taken from config file names and known mod ids, not checked in jars (licence rule). Worth a look in
+  Mod Menu / the mods list for: `toastcontrol`, `extremesoundmuffler`, `advancementplaques`, `betteradvancements`,
+  `armorpointspp`, `inventoryhud`, `smoothswapping`, `colorfulhearts`, `emojiful`, `cataclysm`, `mowziesmobs`,
+  `sophisticatedcore`, `moreoverlays`, `camerautils`, `chatpatches`, `betterclouds`, `bobby`, `particle_core`,
+  `dynamic_fps`.
+- `*` ranges (Patchouli, Cataclysm, Mowzie's Mobs, Sophisticated Core, Emojiful): chosen because the jars carry the
+  Minecraft version in front; a real version string would allow a proper range.
+- Hub candidates (all `hub: false` here): Dynamic FPS, Toast Control, Create client, AE2 client.

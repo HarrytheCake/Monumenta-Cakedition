@@ -1,0 +1,42 @@
+// Chat Patches (config/chatpatches.json). 210.6 (1.21.1, Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Timestamps, hover times, duplicate counter, session boundary, chat log, chat size and history, drafting, search:
+// switches, numbers and colours (packed RGB). Not mapped: every format/date text (free text, some are chat
+// command templates).
+// Samples: samples/1.21.1-fabric-chatpatches-210.6.6
+{
+  format: 1,
+  mod: "chatpatches",
+  versions: ">=210 <211",
+  file: "config/chatpatches.json",
+  type: "json",
+  hub: false,
+  title: "Chat Patches",
+  options: [
+    { key: "time", type: "bool" },
+    { key: "timeColor", type: "colour", colourAs: "int" },
+    { key: "hover", type: "bool" },
+    { key: "hoverColor", type: "colour", colourAs: "int" },
+    { key: "counter", type: "bool" },
+    { key: "counterColor", type: "colour", colourAs: "int" },
+    { key: "counterCheckStyle", type: "bool" },
+    { key: "counterCompact", type: "bool" },
+    { key: "counterCompactDistance", type: "int" },
+    { key: "boundary", type: "bool" },
+    { key: "boundaryColor", type: "colour", colourAs: "int" },
+    { key: "chatlog", type: "bool" },
+    { key: "chatlogSaveInterval", type: "int" },
+    { key: "chatHidePacket", type: "bool" },
+    { key: "chatWidth", type: "int" },
+    { key: "chatHeight", type: "int" },
+    { key: "chatMaxMessages", type: "int" },
+    { key: "chatNameColor", type: "colour", colourAs: "int" },
+    { key: "shiftChat", type: "int" },
+    { key: "messageDrafting", type: "bool" },
+    { key: "onlyInvasiveDrafting", type: "bool" },
+    { key: "searchDrafting", type: "bool" },
+    { key: "hideSearchButton", type: "bool" },
+    { key: "vanillaClearing", type: "bool" },
+    { key: "copyColor", type: "colour", colourAs: "int" },
+  ],
+}

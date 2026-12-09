@@ -1,0 +1,15 @@
+[general]
+	lawfulAllList = false
+	defaultMuteVolume = 0.0
+	leftButtons = false
+	showTip = true
+	useDarkTheme = false
+[inventory_button]
+	disableInventoryButton = false
+	invButtonX = 75
+	invButtonY = 7
+	disableCreativeInventoryButton = false
+	creativeInvButtonX = 2
+	creativeInvButtonY = 2
+[Anchors]
+	disableAnchors = false

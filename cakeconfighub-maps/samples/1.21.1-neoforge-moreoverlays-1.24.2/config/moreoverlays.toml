@@ -1,0 +1,30 @@
+[lightoverlay]
+	spawn_numbers = false
+	uprange = 4
+	downrange = 16
+	hrange = 16
+	ignoreLayer = false
+	ignoreSpawnList = false
+	simpleCheck = false
+	update_interval_frames = 1
+[chunkbounds]
+	radius = 1
+	middle = true
+[rendersettings]
+	chunk_edge_color = 16711680
+	chunk_grid_color = 65280
+	chunk_mid_color = 16776960
+	chunk_line_thick = false
+	spawn_always_color = 16711680
+	spawn_night_color = 16776960
+	spawn_safe_color = 65280
+	spawn_line_width = 2.0
+	spawn_number_scale = 0.07
+[searchoverlay]
+	search_enabled = true
+	custom_search = true
+	search_tooltip = true
+	search_max_results = 16384
+	search_box_color = 16776960
+	search_slot_color = 0
+	search_slot_alpha = 0.5

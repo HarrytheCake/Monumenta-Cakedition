@@ -1,0 +1,9 @@
+[client]
+	glow_effect = true
+	umvuthana_footprints = true
+	do_camera_shake = true
+	play_boss_music = true
+	custom_boss_bar = true
+	custom_player_anims = true
+	hide_player_anims_in_first_person = false
+	crane_heal_sounds = true

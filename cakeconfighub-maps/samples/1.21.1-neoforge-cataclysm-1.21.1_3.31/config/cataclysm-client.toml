@@ -1,0 +1,8 @@
+[client]
+	shadersCompat = false
+	"ScreenShake(on/off)" = true
+	"setThirdPerson(on/off)" = true
+	"setFirstPerson(on/off)" = true
+	"custombossbar(on/off)" = true
+	"BossMusic(on/off)" = true
+	BossMusicVolume = 1

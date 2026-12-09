@@ -1,0 +1,44 @@
+// More Overlays Updated (config/moreoverlays.toml). 1.24 (1.21.1).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Light-level overlay, chunk bounds and inventory search highlight: look and behaviour; colours are packed RGB
+// numbers. The overlay's scan ranges, update interval and the search result cap are device-only (cost). Not mapped:
+// finishedMigration (state), saveLevel (meaning unclear from the file).
+// Samples: samples/1.21.1-neoforge-moreoverlays-1.24.2
+{
+  format: 1,
+  mod: "moreoverlays",
+  versions: ">=1.24 <1.25",
+  file: "config/moreoverlays.toml",
+  type: "toml",
+  hub: false,
+  title: "More Overlays",
+  options: [
+    { key: "lightoverlay.spawn_numbers", type: "bool" },
+    { key: "lightoverlay.uprange", type: "int", device: true },
+    { key: "lightoverlay.downrange", type: "int", device: true },
+    { key: "lightoverlay.hrange", type: "int", device: true },
+    { key: "lightoverlay.ignoreLayer", type: "bool" },
+    { key: "lightoverlay.ignoreSpawnList", type: "bool" },
+    { key: "lightoverlay.simpleCheck", type: "bool" },
+    { key: "lightoverlay.update_interval_frames", type: "int", device: true },
+    { key: "chunkbounds.radius", type: "int" },
+    { key: "chunkbounds.middle", type: "bool" },
+    { key: "rendersettings.chunk_line_thick", type: "bool" },
+    { key: "rendersettings.spawn_line_width", type: "float" },
+    { key: "rendersettings.spawn_number_scale", type: "float" },
+    { key: "searchoverlay.search_enabled", type: "bool" },
+    { key: "searchoverlay.custom_search", type: "bool" },
+    { key: "searchoverlay.search_tooltip", type: "bool" },
+    { key: "searchoverlay.search_max_results", type: "int", device: true },
+    { key: "searchoverlay.search_slot_alpha", type: "float" },
+    { key: "rendersettings.chunk_edge_color", type: "colour", colourAs: "int" },
+    { key: "rendersettings.chunk_grid_color", type: "colour", colourAs: "int" },
+    { key: "rendersettings.chunk_mid_color", type: "colour", colourAs: "int" },
+    { key: "rendersettings.spawn_always_color", type: "colour", colourAs: "int" },
+    { key: "rendersettings.spawn_night_color", type: "colour", colourAs: "int" },
+    { key: "rendersettings.spawn_safe_color", type: "colour", colourAs: "int" },
+    { key: "searchoverlay.search_box_color", type: "colour", colourAs: "int" },
+    { key: "searchoverlay.search_slot_color", type: "colour", colourAs: "int" },
+  ],
+}

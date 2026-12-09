@@ -1,0 +1,12 @@
+[Emojiful]
+	enabled = true
+	emoji_selector = true
+	emoji_autocomplete = true
+	gifs = true
+	short_emoji_replacement = true
+	[Emojiful.EmojiTypes]
+		twemoji = false
+		custom = true
+		datapack = true
+[ProfanityFilter]
+	enabled = false

@@ -1,0 +1,24 @@
+// Mowzie's Mobs client settings (config/mowziesmobs-client.toml). 1.7-1.8 (1.21.1; versions "*": the jars are named "<mc>-<x>", so the mod's own version string may be too).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Glow, footprints, camera shake, boss music and bar, player animations, sounds: all look/sound preferences.
+// Samples: samples/1.21.1-neoforge-mowziesmobs-1.21.1_1.7.5, samples/1.21.1-neoforge-mowziesmobs-1.21.1_1.8.2
+{
+  format: 1,
+  mod: "mowziesmobs",
+  versions: "*",
+  file: "config/mowziesmobs-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Mowzie's Mobs",
+  options: [
+    { key: "client.glow_effect", type: "bool" },
+    { key: "client.umvuthana_footprints", type: "bool" },
+    { key: "client.do_camera_shake", type: "bool" },
+    { key: "client.play_boss_music", type: "bool" },
+    { key: "client.custom_boss_bar", type: "bool" },
+    { key: "client.custom_player_anims", type: "bool" },
+    { key: "client.hide_player_anims_in_first_person", type: "bool" },
+    { key: "client.crane_heal_sounds", type: "bool" },
+  ],
+}
