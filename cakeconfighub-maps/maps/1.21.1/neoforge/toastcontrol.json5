@@ -1,0 +1,33 @@
+// Toast Control (config/toastcontrol-client.toml). 9.0 (1.21.1).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Which toasts are blocked and how the rest look (time, translucency, count, place, slide). Not mapped: the blocked
+// class list (class names) and the debug switch.
+// Samples: samples/1.21.1-neoforge-toastcontrol-9.0.1
+{
+  format: 1,
+  mod: "toastcontrol",
+  versions: ">=9.0 <10",
+  file: "config/toastcontrol-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Toast Control",
+  options: [
+    { key: "client.blocked_toasts.advancements", type: "bool" },
+    { key: "client.blocked_toasts.recipes", type: "bool" },
+    { key: "client.blocked_toasts.system", type: "bool" },
+    { key: "client.blocked_toasts.tutorial", type: "bool" },
+    { key: "client.blocked_toasts.global_vanilla", type: "bool" },
+    { key: "client.blocked_toasts.global_modded", type: "bool" },
+    { key: "client.blocked_toasts.global", type: "bool" },
+    { key: "client.visual_options.force_time", type: "int" },
+    { key: "client.visual_options.translucent", type: "bool" },
+    { key: "client.visual_options.transparent", type: "bool" },
+    { key: "client.visual_options.toast_count", type: "int" },
+    { key: "client.visual_options.x_offset", type: "int" },
+    { key: "client.visual_options.y_offset", type: "int" },
+    { key: "client.visual_options.no_slide", type: "bool" },
+    { key: "client.visual_options.start_left", type: "bool" },
+    { key: "client.visual_options.top_down", type: "bool" },
+  ],
+}

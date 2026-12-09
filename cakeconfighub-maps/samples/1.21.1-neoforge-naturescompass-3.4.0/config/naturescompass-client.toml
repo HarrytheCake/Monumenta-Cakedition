@@ -1,0 +1,5 @@
+[Client]
+	displayWithChatOpen = true
+	fixBiomeNames = true
+	overlayLineOffset = 1
+	overlaySide = "LEFT"

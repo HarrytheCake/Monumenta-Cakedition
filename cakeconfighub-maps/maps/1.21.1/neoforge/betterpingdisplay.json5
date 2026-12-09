@@ -1,0 +1,20 @@
+// Better Ping Display, NeoForge build (config/betterpingdisplay-client.toml, 1.1 on 1.21.1). The Fabric build writes
+// config/betterpingdisplay.json with other key names; these keys meet CakeConfighub's ids through shareId, as in the
+// 1.20.1 Forge map.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The text format (free text) is never mapped.
+// Samples: samples/1.21.1-neoforge-betterpingdisplay-1.1
+{
+  format: 1,
+  mod: "betterpingdisplay",
+  versions: ">=1.1 <1.2",
+  file: "config/betterpingdisplay-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Better Ping Display",
+  options: [
+    { key: "autoColorText", type: "bool", shareId: "autoColorPingText" },
+    { key: "renderPingBars", type: "bool" },
+    { key: "textColor", type: "colour", colourAs: "string", shareId: "pingTextColor" },
+  ],
+}

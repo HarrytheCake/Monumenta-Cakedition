@@ -1,0 +1,29 @@
+[toughness]
+	armor_toughness_bar = true
+	allow_count = true
+	colorize_first_row = false
+	left_side = false
+	allow_layers = true
+	manual_row_shift = 0
+	skip_empty_armor_points = true
+	inverse_coloring = false
+[health]
+	colorize_first_row = false
+	allow_layers = true
+	manual_row_shift = 0
+	allow_count = true
+	inverse_coloring = false
+[armor]
+	allow_count = true
+	move_chat_above_armor = true
+	colorize_first_row = false
+	allow_layers = true
+	manual_row_shift = 0
+	skip_empty_armor_points = true
+	inverse_coloring = false
+[row_count]
+	row_count_color = "WHITE"
+	count_full_rows_only = false
+	force_font_renderer = false
+	always_render_row_count = false
+	row_count_x = true

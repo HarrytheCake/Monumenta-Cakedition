@@ -1,0 +1,40 @@
+// Create client settings (config/create-client.toml). 6.0 (1.21.1).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Tooltips, menu config buttons, fluid fog, goggle overlay place, ambient sounds, train camera and map. Fan particle
+// density and the filter render distance are device-only (cost). Not mapped: the goggle overlay's custom colours
+// (packed ARGB numbers), render-error/track-graph debug switches, and the recipe-viewer search sync (a bool
+// client.jeiIntegration.syncJeiSearch up to 6.0.9, an enum client.recipeViewerIntegration.syncRecipeViewerSearch from
+// 6.0.10: not the same setting). create-common.toml / create-server.toml are never mapped.
+// Samples: samples/1.21.1-neoforge-create-6.0.6, samples/1.21.1-neoforge-create-6.0.9, samples/1.21.1-neoforge-create-6.0.10
+{
+  format: 1,
+  mod: "create",
+  versions: ">=6.0 <6.1",
+  file: "config/create-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Create",
+  options: [
+    { key: "client.enableTooltips", type: "bool" },
+    { key: "client.enableOverstressedTooltip", type: "bool" },
+    { key: "client.fanParticleDensity", type: "float", device: true },
+    { key: "client.filterItemRenderDistance", type: "float", device: true },
+    { key: "client.mainMenuConfigButtonRow", type: "int" },
+    { key: "client.mainMenuConfigButtonOffsetX", type: "int" },
+    { key: "client.ingameMenuConfigButtonRow", type: "int" },
+    { key: "client.ingameMenuConfigButtonOffsetX", type: "int" },
+    { key: "client.ignoreFabulousWarning", type: "bool" },
+    { key: "client.rotateWhenSeated", type: "bool" },
+    { key: "client.fluidFogSettings.honey", type: "float" },
+    { key: "client.fluidFogSettings.chocolate", type: "float" },
+    { key: "client.goggleOverlay.overlayOffsetX", type: "int" },
+    { key: "client.goggleOverlay.overlayOffsetY", type: "int" },
+    { key: "client.goggleOverlay.customColorsOverlay", type: "bool" },
+    { key: "client.sound.enableAmbientSounds", type: "bool" },
+    { key: "client.sound.ambientVolumeCap", type: "float" },
+    { key: "client.trains.mountedZoomMultiplier", type: "float" },
+    { key: "client.trains.showTrainMapOverlay", type: "bool" },
+    { key: "client.trains.trainMapColorTheme", type: "enum", values: ["RED", "GREY", "WHITE"] },
+  ],
+}

@@ -1,0 +1,21 @@
+// Enchantment Descriptions (config/enchdesc.json; each setting is an object whose "value" holds it). 21.1 (1.21.1).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// On/off, books only, enchanting table only, Shift to show. Not mapped: the activation text, prefix, suffix and style
+// (free text and text components).
+// Samples: samples/1.21.1-neoforge-enchdesc-21.1.9, samples/1.21.1-neoforge-enchdesc-21.1.11
+{
+  format: 1,
+  mod: "enchdesc",
+  versions: ">=21.1 <21.2",
+  file: "config/enchdesc.json",
+  type: "json",
+  hub: false,
+  title: "Enchantment Descriptions",
+  options: [
+    { key: "enabled.value", type: "bool" },
+    { key: "only_on_books.value", type: "bool" },
+    { key: "only_in_enchanting_table.value", type: "bool" },
+    { key: "require_keybind.value", type: "bool" },
+  ],
+}

@@ -1,0 +1,19 @@
+[client]
+	[client.blocked_toasts]
+		advancements = true
+		recipes = true
+		system = false
+		tutorial = true
+		global_vanilla = false
+		global_modded = false
+		global = false
+	[client.visual_options]
+		force_time = 0
+		translucent = true
+		transparent = false
+		toast_count = 3
+		x_offset = 0
+		y_offset = 0
+		no_slide = false
+		start_left = false
+		top_down = false

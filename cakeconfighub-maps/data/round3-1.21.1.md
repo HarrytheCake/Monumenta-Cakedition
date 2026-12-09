@@ -14,6 +14,9 @@ extra keys. Checked: ETF's file matches the 1.20.4 6.2.9 sample except one key, 
 
 ## Added or extended (1.21.1)
 
+Rank = place in `data/popular-mods.json` (Modrinth packs only; "-" = not ranked, mostly CurseForge-only NeoForge mods).
+Maps marked `neoforge` sit in `maps/1.21.1/neoforge/` because only NeoForge builds/files were seen.
+
 | Rank | Mod | Maps (part, mod versions) | Samples (loader, version, source) |
 |---|---|---|---|
 | 5 | ImmediatelyFast (`immediatelyfast`) | common, widened `>=1.6 <1.7` → `>=1.3 <1.7` (1.3.3 has the same keys) | fabric 1.3.3 (instance A yosbr) |
@@ -25,18 +28,36 @@ extra keys. Checked: ETF's file matches the 1.20.4 6.2.9 sample except one key, 
 | 13 | Entity Model Features (`entity_model_features`) | common `>=2.4 <3` (new, the 1.20.4 3.0 ids less showReloadErrorToast) | fabric 2.4.0 (instance A yosbr) |
 | 24 | Enhanced Block Entities (`enhancedblockentities`) | common `>=0.10 <0.11` (new, = the 1.20.4 map) | fabric 0.10.2 (instance A yosbr) |
 | 31 | Not Enough Animations (`notenoughanimations`) | common `>=1.8 <1.9` (new, the keys 1.8.2 has) | fabric 1.8.2 (instance A yosbr) |
-| 98 | Falling Leaves (`fallingleaves`) | common `>=1.16 <2` (new): 1.x's `config/fallingleaves.json`, same seven ids as 2.x | fabric 1.16.4 (instance A yosbr) |
+| 98 | Falling Leaves (`fallingleaves`) | fabric `>=1.16 <2` (new; Fabric part: the Forge build used a TOML file on 1.20.1, no NeoForge file seen here): 1.x's `config/fallingleaves.json`, same seven ids as 2.x | fabric 1.16.4 (instance A yosbr) |
 | 16 | Dynamic FPS (`dynamic_fps`) | fabric `>=3.7 <3.8` (new mod): idle time + per state frame cap, graphics reduction, toasts, GC, master volume | fabric 3.7.7 (instance A live file) |
 | 66 | BetterF3 (`betterf3`) | fabric `>=11.0 <12` (new here): the bundled 1.20.4 map's ten ids + animationSpeed, fontScale, space_modules | fabric 11.0.3 (instance A yosbr) |
 | 75 | Bobby (`bobby`) | fabric `>=5 <6` (new mod, `bobby.conf` read as properties) | fabric 5.2.4 (instance A yosbr) |
 | 83 | Particle Core (`particle_core`) | fabric `>=0.2 <0.3` (new mod, map-level device-only) | fabric 0.2.4 (instance A live file) |
 | 121 | AmbientSounds (`ambientsounds`) | common `>=6 <7`: the 1.20.1 map's four ids | fabric 6.1.4 (instance A yosbr), neoforge 6.1.6 (own NeoForge instance) |
-| 854 | Applied Energistics 2 (`ae2`) | common `>=19.2 <19.3`: the 26.1.2 map's ids (same keys) | neoforge 19.2.17 (FTB StoneBlock 4), 19.2.18 (own NeoForge instance C) |
-| - | Curios API (`curios`) | common `>=9.5 <10`: the 26.1.2 map's ids | neoforge 9.5.1 (own NeoForge instance) |
-| - | Better Advanced Tooltips (`betteradvancedtooltips`) | common `>=2101 <2102`: the 26.1.2 map's ids | neoforge 2101.1.0-build.5 (FTB StoneBlock 4) |
-| - | Just Enough Characters (`jecharacters`) | common `>=4.5 <4.6`: the 26.1.2 map's ids | neoforge 4.5.30 (own NeoForge instance) |
-| - | GuideME (`guideme`) | common `>=21.1 <21.2`: the 26.1.2 map's ids | neoforge 21.1.14 (All the Mods 10: To the Sky), 21.1.19 (own NeoForge instance) |
-| - | Mekanism (`mekanism`) | common `>=10.7 <10.8`: the 26.1.2 map's ids (`client.toml` only; never the balance files) | neoforge 10.7.16.82 (All the Mods 10: To the Sky), 10.7.19.85 (own NeoForge instance) |
+| 854 | Applied Energistics 2 (`ae2`) | neoforge `>=19.2 <19.3`: the 26.1.2 map's ids (same keys) | neoforge 19.2.17 (FTB StoneBlock 4), 19.2.18 (own NeoForge instance C) |
+| - | Curios API (`curios`) | neoforge `>=9.5 <10`: the 26.1.2 map's ids | neoforge 9.5.1 (own NeoForge instance) |
+| - | Better Advanced Tooltips (`betteradvancedtooltips`) | neoforge `>=2101 <2102`: the 26.1.2 map's ids | neoforge 2101.1.0-build.5 (FTB StoneBlock 4) |
+| - | Just Enough Characters (`jecharacters`) | neoforge `>=4.5 <4.6`: the 26.1.2 map's ids | neoforge 4.5.30 (own NeoForge instance) |
+| - | GuideME (`guideme`) | neoforge `>=21.1 <21.2`: the 26.1.2 map's ids | neoforge 21.1.14 (All the Mods 10: To the Sky), 21.1.19 (own NeoForge instance) |
+| - | Mekanism (`mekanism`) | neoforge `>=10.7 <10.8`: the 26.1.2 map's ids (`client.toml` only; never the balance files) | neoforge 10.7.16.82 (All the Mods 10: To the Sky), 10.7.19.85 (own NeoForge instance) |
+| 197 | Patchouli (`patchouli`) | neoforge `*` (versions are `<mc>-<build>`): text overflow mode, quick lookup | neoforge 1.21.1-92 (All the Mods 10: To the Sky), 1.21.1-93 (own NeoForge instance) |
+| 1430 | Toast Control (`toastcontrol`) | neoforge `>=9.0 <10`: blocked toast kinds + look | neoforge 9.0.1 (All the Mods 10: To the Sky) |
+| 162 | Enchantment Descriptions (`enchdesc`) | neoforge `>=21.1 <21.2`: four switches (`<name>.value`) | neoforge 21.1.9 (All the Mods 10: To the Sky), 21.1.11 (FTB StoneBlock 4) |
+| 278 | Overflowing Bars (`overflowingbars`) | common `>=21.1 <21.2` (Fuzs mod, same TOML on every loader) | neoforge 21.1.1 (FTB StoneBlock 4) |
+| - | Pick Up Notifier (`pickupnotifier`) | common `>=21.1 <21.2` (Fuzs mod; the client file only) | neoforge 21.1.1 (FTB StoneBlock 4) |
+| 454 | Advancement Plaques (`advancementplaques`) | neoforge `>=1.6 <1.7` | neoforge 1.6.8 (FTB StoneBlock 4) |
+| 165 | Better Advancements (`betteradvancements`) | neoforge `>=0.4 <0.5` (colours as `#RRGGBB`) | neoforge 0.4.3.21 (FTB StoneBlock 4) |
+| 268 | What Are They Up To (`watut`) | neoforge `>=1.2 <1.3` | neoforge 1.2.7 (FTB StoneBlock 4; All the Mods 10 has the same version) |
+| 201 | Nature's Compass (`naturescompass`) | neoforge `>=3.0 <4` | neoforge 3.0.3 (All the Mods 10: To the Sky), 3.4.0 (own NeoForge instance) |
+| 473 | Explorer's Compass (`explorerscompass`) | neoforge `>=3.0 <4` | neoforge 3.0.3 (All the Mods 10: To the Sky), 3.4.0 (own NeoForge instance) |
+| - | Zume (`zume`) | common `>=1.2 <1.3` (one JSON5 file on every loader) | neoforge 1.2.0 (All the Mods 10: To the Sky), 1.2.1 (its updated copy) |
+| 751 | Create (`create`) | neoforge `>=6.0 <6.1`: client file only | neoforge 6.0.6 + 6.0.9 (the two All the Mods 10: To the Sky installs), 6.0.10 (FTB StoneBlock 4) |
+| 187 | Smooth Swapping (`smoothswapping`) | neoforge `>=0.9 <1` | neoforge 0.9.3.2 (own NeoForge instance) |
+| 180 | Better Ping Display (`betterpingdisplay`) | neoforge `>=1.1 <1.2`: the 1.20.1 Forge map's ids | neoforge 1.1 (own NeoForge instance) |
+| 917 | Colorful Hearts (`colorfulhearts`) | neoforge `>=10.5 <10.6`: the two vanilla-hearts switches | neoforge 10.5.9 (own NeoForge instance) |
+| - | Armor Points++ (`armorpointspp`) | neoforge `>=3.1.0-0 <3.2` | neoforge 3.1.7-beta1 (own NeoForge instance) |
+| 483 | InventoryHUD+ (`inventoryhud`) | neoforge `>=3.4 <3.5` | neoforge 3.4.28 (own NeoForge instance) |
+| 391 | Camera Utils (`camerautils`) | fabric `>=1.0 <1.1` | fabric 1.0.16 (instance A live file) |
 
 ## Left out (with reasons)
 
@@ -47,6 +68,12 @@ extra keys. Checked: ETF's file matches the 1.20.4 6.2.9 sample except one key, 
 | Particle Core `turnOffPotionParticles` | Only `NONE` seen in any file; its other values need the settings screen |
 | BetterF3 module lists, background colour | Lists; the colour is a packed ARGB int not seen elsewhere |
 | Dynamic FPS per-category volumes (other than master) | Kept small; easy to add (`states.<state>.volume_multipliers.<category>`) |
+| Just Zoom | `config/justzoom/config.txt` is `B:key = 'value';` lines, a format CakeConfighub can't read |
+| Dark Mode Everywhere | Its file is a class black list plus button positions |
+| AsyncParticles | Threading and batching internals (performance, like Ixeris) |
+| Particle Effects | One on/off switch |
+| Create's recipe-viewer search sync | A bool up to 6.0.9, an enum from 6.0.10: not one setting |
+| Better Advancements `criteriaDetail`, Advancement Plaques colours, Armor Points++ text colours, Create overlay colours | Value lists unknown or a colour text format (`#AARRGGBB`, `0xRRGGBB`, packed ARGB) the maps don't read |
 | BetterF3 on NeoForge, Legendary Tooltips | FTB StoneBlock 4 has their files but not their jars (left over), so no version; the own NeoForge instance has BetterF3's jar but never wrote its file |
 
 ## Needs a throwaway run

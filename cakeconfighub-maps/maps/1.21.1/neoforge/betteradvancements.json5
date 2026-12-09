@@ -1,0 +1,31 @@
+// Better Advancements (config/betteradvancements-client.toml). 0.4 (1.21.1).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The advancement screen's colours, lines, scaling, tab order, inventory button. Not mapped: criteriaDetail (its
+// other values weren't seen in a file), showDebugCoordinates (debug).
+// Samples: samples/1.21.1-neoforge-betteradvancements-0.4.3.21
+{
+  format: 1,
+  mod: "betteradvancements",
+  versions: ">=0.4 <0.5",
+  file: "config/betteradvancements-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Better Advancements",
+  options: [
+    { key: "defaultUncompletedIconColor", type: "colour", colourAs: "string" },
+    { key: "defaultUncompletedTitleColor", type: "colour", colourAs: "string" },
+    { key: "defaultCompletedIconColor", type: "colour", colourAs: "string" },
+    { key: "defaultCompletedTitleColor", type: "colour", colourAs: "string" },
+    { key: "defaultCompletedLineColor", type: "colour", colourAs: "string" },
+    { key: "defaultUncompletedLineColor", type: "colour", colourAs: "string" },
+    { key: "doAdvancementsBackgroundFade", type: "bool" },
+    { key: "orderTabsAlphabetically", type: "bool" },
+    { key: "uiScaling", type: "int" },
+    { key: "criteriaDetailRequiresShift", type: "bool" },
+    { key: "addInventoryButton", type: "bool" },
+    { key: "defaultDrawDirectLines", type: "bool" },
+    { key: "defaultHideLines", type: "bool" },
+    { key: "onlyUseAboveAdvancementTabs", type: "bool" },
+  ],
+}

@@ -1,5 +1,6 @@
 // Just Enough Characters client settings (config/jecharacters-client.toml): pinyin search in JEI and other lists.
 // 4.5 (1.21.1), the same keys as 4.6 on 26.1.2.
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Preferences: the keyboard layout used for pinyin input, the fuzzy-match switches, chat search, quote mode.
 // Utilities.enableVerbose (debug logging) isn't mapped.

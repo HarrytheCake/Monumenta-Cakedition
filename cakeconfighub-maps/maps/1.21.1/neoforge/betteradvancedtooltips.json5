@@ -1,4 +1,5 @@
 // Better Advanced Tooltips client settings (config/better-advanced-tooltips-client.toml). 2101.x (1.21.1), the same keys as 2601.x on 26.1.2.
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Five tooltip switches. fuel_tooltip only shows an item's burn time in its tooltip (a display switch; the
 // validator's gameplay-word warning on "fuel" is expected).

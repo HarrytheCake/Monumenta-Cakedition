@@ -1,5 +1,6 @@
 // Curios API client settings (config/curios-client.toml). Curios 9.5 (1.21.1); the same keys and ids as
 // Curios 15 on 26.1.2.
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Preferences: whether worn curios are drawn, the inventory button and where it sits. curios-common.toml (slot
 // rules) is never mapped.

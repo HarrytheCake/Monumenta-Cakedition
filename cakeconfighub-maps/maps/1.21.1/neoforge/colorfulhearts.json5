@@ -1,0 +1,19 @@
+// Colorful Hearts (config/colorfulhearts.toml). 10.5 (1.21.1).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Whether the first row keeps vanilla's red hearts, for health and absorption. The colour lists (per row, poisoned,
+// withered, frozen) are lists, which the maps don't carry.
+// Samples: samples/1.21.1-neoforge-colorfulhearts-10.5.9
+{
+  format: 1,
+  mod: "colorfulhearts",
+  versions: ">=10.5 <10.6",
+  file: "config/colorfulhearts.toml",
+  type: "toml",
+  hub: false,
+  title: "Colorful Hearts",
+  options: [
+    { key: "health.vanillaHearts", type: "bool" },
+    { key: "absorption.vanillaHearts", type: "bool" },
+  ],
+}

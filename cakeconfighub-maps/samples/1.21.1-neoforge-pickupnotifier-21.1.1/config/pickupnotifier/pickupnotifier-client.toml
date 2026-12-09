@@ -1,0 +1,27 @@
+[display]
+	display_single_count = true
+	inventory_count = false
+	entry_background = "NONE"
+	display_item_name = true
+	display_amount = "TEXT"
+	draw_sprites = true
+	default_color = "WHITE"
+	ignore_rarity = false
+	screen_corner = "BOTTOM_RIGHT"
+	offset_x = 8
+	offset_y = 4
+	max_height = 0.5
+	scale = 4
+[general]
+	disable_in_creative = false
+	experience_value = true
+	force_client_only = false
+	include_items = true
+	include_experience = true
+	include_arrows = true
+[behavior]
+	combine_entries = "EXCLUDE_NAMED"
+	display_time = 80
+	move_out_of_screen = true
+	move_time = 20
+	fade_away = true

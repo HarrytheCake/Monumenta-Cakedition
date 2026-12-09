@@ -1,0 +1,40 @@
+// Overflowing Bars (config/overflowingbars-client.toml). 21.1 (1.21.1; jar "v21.1.1").
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// How health, armour and toughness rows stack, are coloured and counted. All look preferences.
+// Samples: samples/1.21.1-neoforge-overflowingbars-21.1.1
+{
+  format: 1,
+  mod: "overflowingbars",
+  versions: ">=21.1 <21.2",
+  file: "config/overflowingbars-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Overflowing Bars",
+  options: [
+    { key: "toughness.armor_toughness_bar", type: "bool" },
+    { key: "toughness.allow_count", type: "bool" },
+    { key: "toughness.colorize_first_row", type: "bool" },
+    { key: "toughness.left_side", type: "bool" },
+    { key: "toughness.allow_layers", type: "bool" },
+    { key: "toughness.manual_row_shift", type: "int" },
+    { key: "toughness.skip_empty_armor_points", type: "bool" },
+    { key: "toughness.inverse_coloring", type: "bool" },
+    { key: "health.colorize_first_row", type: "bool" },
+    { key: "health.allow_layers", type: "bool" },
+    { key: "health.manual_row_shift", type: "int" },
+    { key: "health.allow_count", type: "bool" },
+    { key: "health.inverse_coloring", type: "bool" },
+    { key: "armor.allow_count", type: "bool" },
+    { key: "armor.move_chat_above_armor", type: "bool" },
+    { key: "armor.colorize_first_row", type: "bool" },
+    { key: "armor.allow_layers", type: "bool" },
+    { key: "armor.manual_row_shift", type: "int" },
+    { key: "armor.skip_empty_armor_points", type: "bool" },
+    { key: "armor.inverse_coloring", type: "bool" },
+    { key: "row_count.row_count_color", type: "enum", values: ["BLACK", "DARK_BLUE", "DARK_GREEN", "DARK_AQUA", "DARK_RED", "DARK_PURPLE", "GOLD", "GRAY", "DARK_GRAY", "BLUE", "GREEN", "AQUA", "RED", "LIGHT_PURPLE", "YELLOW", "WHITE"] },
+    { key: "row_count.count_full_rows_only", type: "bool" },
+    { key: "row_count.force_font_renderer", type: "bool" },
+    { key: "row_count.always_render_row_count", type: "bool" },
+    { key: "row_count.row_count_x", type: "bool" },
+  ],
+}

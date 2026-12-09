@@ -1,0 +1,18 @@
+// Smooth Swapping (config/smoothswapping.json). 0.9 (1.21.1).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// On/off and animation speed. The curve point list isn't mapped.
+// Samples: samples/1.21.1-neoforge-smoothswapping-0.9.3.2
+{
+  format: 1,
+  mod: "smoothswapping",
+  versions: ">=0.9 <1",
+  file: "config/smoothswapping.json",
+  type: "json",
+  hub: false,
+  title: "Smooth Swapping",
+  options: [
+    { key: "toggle_mod", type: "bool" },
+    { key: "animation_speed", type: "int" },
+  ],
+}

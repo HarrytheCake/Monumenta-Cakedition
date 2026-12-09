@@ -1,4 +1,5 @@
 // Applied Energistics 2 client settings (config/ae2-client.toml). AE2 19.2 (1.21.1); the same keys and ids as AE2 26.1 on 26.1.2.
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Preferences: terminal look and behaviour, search, tooltips, recipe-viewer entries, crafting notifications.
 // terminalMargin follows the screen's size, so it stays on each PC. showDebugGuiOverlays (debug) isn't mapped.

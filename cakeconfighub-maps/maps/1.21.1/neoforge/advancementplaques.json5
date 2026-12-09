@@ -1,0 +1,36 @@
+// Advancement Plaques (config/advancementplaques.toml). 1.6 (1.21.1).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Where plaques show, which kinds, how long, how loud. Not mapped: the title/name colours (#AARRGGBB text, not a
+// format the maps read yet), the advancement white/black lists (ids).
+// Samples: samples/1.21.1-neoforge-advancementplaques-1.6.8
+{
+  format: 1,
+  mod: "advancementplaques",
+  versions: ">=1.6 <1.7",
+  file: "config/advancementplaques.toml",
+  type: "toml",
+  hub: false,
+  title: "Advancement Plaques",
+  options: [
+    { key: "client.visual_options.on_top", type: "bool" },
+    { key: "client.visual_options.distance", type: "int" },
+    { key: "client.visual_options.horizontal_offset", type: "int" },
+    { key: "client.visual_options.hide_waila", type: "bool" },
+    { key: "client.visual_options.tasks", type: "bool" },
+    { key: "client.visual_options.goals", type: "bool" },
+    { key: "client.visual_options.challenges", type: "bool" },
+    { key: "client.duration_options.task_effect_fadein", type: "float" },
+    { key: "client.duration_options.task_effect_fadeout", type: "float" },
+    { key: "client.duration_options.task_duration", type: "float" },
+    { key: "client.duration_options.goal_effect_fadein", type: "float" },
+    { key: "client.duration_options.goal_effect_fadeout", type: "float" },
+    { key: "client.duration_options.goal_duration", type: "float" },
+    { key: "client.duration_options.challenge_effect_fadein", type: "float" },
+    { key: "client.duration_options.challenge_effect_fadeout", type: "float" },
+    { key: "client.duration_options.challenge_duration", type: "float" },
+    { key: "client.functionality_options.task_volume", type: "float" },
+    { key: "client.functionality_options.goal_volume", type: "float" },
+    { key: "client.functionality_options.challenge_volume", type: "float" },
+  ],
+}

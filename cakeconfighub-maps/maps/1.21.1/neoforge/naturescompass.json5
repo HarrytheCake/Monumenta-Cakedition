@@ -1,0 +1,20 @@
+// Nature's Compass client settings (config/naturescompass-client.toml). 3.x (1.21.1).
+// NeoForge part: only NeoForge builds and files were seen on 1.21.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The search overlay: side, line offset, shown with chat open, name translation. All look preferences.
+// Samples: samples/1.21.1-neoforge-naturescompass-3.0.3, samples/1.21.1-neoforge-naturescompass-3.4.0
+{
+  format: 1,
+  mod: "naturescompass",
+  versions: ">=3.0 <4",
+  file: "config/naturescompass-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Nature's Compass",
+  options: [
+    { key: "Client.displayWithChatOpen", type: "bool" },
+    { key: "Client.fixBiomeNames", type: "bool" },
+    { key: "Client.overlayLineOffset", type: "int" },
+    { key: "Client.overlaySide", type: "enum", values: ["LEFT", "RIGHT"] },
+  ],
+}

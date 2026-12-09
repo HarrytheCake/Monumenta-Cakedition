@@ -1,0 +1,14 @@
+{
+  "enabled": {
+    "value": true
+  },
+  "only_on_books": {
+    "value": false
+  },
+  "only_in_enchanting_table": {
+    "value": false
+  },
+  "require_keybind": {
+    "value": false
+  }
+}

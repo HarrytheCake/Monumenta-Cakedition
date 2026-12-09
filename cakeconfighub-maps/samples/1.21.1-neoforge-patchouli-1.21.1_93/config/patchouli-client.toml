@@ -1,0 +1,4 @@
+disableAdvancementLocking = false
+useShiftForQuickLookup = false
+textOverflowMode = "RESIZE"
+quickLookupTime = 10

@@ -1,0 +1,16 @@
+{
+  "enableCinematicZoom": true,
+  "mouseSensitivityFloor": 0.4,
+  "zoomSpeed": 20,
+  "enableZoomScrolling": true,
+  "zoomSmoothnessMs": 150,
+  "animationEasingExponent": 4.0,
+  "zoomEasingExponent": 2.0,
+  "defaultZoom": 0.5,
+  "toggleMode": false,
+  "thirdPersonToggleMode": true,
+  "minFOV": 1.0,
+  "maxThirdPersonZoomDistance": 15.0,
+  "minThirdPersonZoomDistance": 0.5,
+  "disable": false
+}

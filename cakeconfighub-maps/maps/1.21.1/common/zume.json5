@@ -1,0 +1,30 @@
+// Zume (config/zume.json5). 1.2 (1.21.1; the NeoForge build here).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Zoom feel: cinematic camera, sensitivity floor, speed, scrolling, smoothing, default zoom, toggle modes, FOV and
+// third-person distances, the off switch. configVersion isn't mapped.
+// Samples: samples/1.21.1-neoforge-zume-1.2.0, samples/1.21.1-neoforge-zume-1.2.1
+{
+  format: 1,
+  mod: "zume",
+  versions: ">=1.2 <1.3",
+  file: "config/zume.json5",
+  type: "json5",
+  hub: false,
+  title: "Zume",
+  options: [
+    { key: "enableCinematicZoom", type: "bool" },
+    { key: "mouseSensitivityFloor", type: "float" },
+    { key: "zoomSpeed", type: "int" },
+    { key: "enableZoomScrolling", type: "bool" },
+    { key: "zoomSmoothnessMs", type: "int" },
+    { key: "animationEasingExponent", type: "float" },
+    { key: "zoomEasingExponent", type: "float" },
+    { key: "defaultZoom", type: "float" },
+    { key: "toggleMode", type: "bool" },
+    { key: "thirdPersonToggleMode", type: "bool" },
+    { key: "minFOV", type: "float" },
+    { key: "maxThirdPersonZoomDistance", type: "float" },
+    { key: "minThirdPersonZoomDistance", type: "float" },
+    { key: "disable", type: "bool" },
+  ],
+}
