@@ -133,6 +133,33 @@ public final class HubModel {
 		}
 	}
 
+	/** How many of the mod's options differ from what Reset would set (the pack default, else the default): "changed by you". */
+	public int changedCount(Mod m) {
+		if (!m.editable()) {
+			return 0;
+		}
+		int n = 0;
+		for (ConfigMap.Option o : m.map.options()) {
+			Object reset = resetValue(m, o);
+			Object v = value(m, o);
+			if (reset != null && v != null && !ConfigDoc.same(reset, v)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** How many of the mod's options the pack sets (◆). */
+	public int packCount(Mod m) {
+		int n = 0;
+		for (ConfigMap.Option o : m.map.options()) {
+			if (packDefault(m, o) != null) {
+				n++;
+			}
+		}
+		return n;
+	}
+
 	public boolean dirty() {
 		return mods.stream().anyMatch(Mod::dirty);
 	}

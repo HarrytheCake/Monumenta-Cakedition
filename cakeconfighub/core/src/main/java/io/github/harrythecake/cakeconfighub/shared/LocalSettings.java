@@ -23,6 +23,14 @@ public interface LocalSettings {
 	/** Every setting this side has. */
 	List<Local> list();
 
+	/**
+	 * Where a setting of this side sits in the settings tree ({@link SettingTree}): its folders from the top, e.g.
+	 * {@code ["minecraft", "keys", "key.categories.movement"]}. Empty = not known (the setting sits at the top).
+	 */
+	default List<String> folders(String id) {
+		return List.of();
+	}
+
 	/** Applies a value (staged until {@link #finish}); null when done, else why it doesn't fit here (Q16). */
 	String apply(String id, Value value);
 

@@ -98,7 +98,7 @@ public final class SharedKeyAccess implements KeySettings.KeyAccess {
 			if (mods == null) {
 				continue;
 			}
-			out.add(new Binding(k.getName(), k.saveString(), mods));
+			out.add(new Binding(k.getName(), k.saveString(), mods, k.getCategory()));
 		}
 		return out;
 	}

@@ -17,8 +17,14 @@ public final class KeySettings implements LocalSettings {
 
 	/** The game's key bindings, from the loader-specific part. */
 	public interface KeyAccess {
-		/** One binding: its name ("key.jump"), Minecraft's key name and its modifiers. */
-		record Binding(String name, String key, List<String> modifiers) {
+		/**
+		 * One binding: its name ("key.jump"), Minecraft's key name, its modifiers and its category
+		 * ("key.categories.movement"; null = not known, for the settings tree only).
+		 */
+		record Binding(String name, String key, List<String> modifiers, String category) {
+			public Binding(String name, String key, List<String> modifiers) {
+				this(name, key, modifiers, null);
+			}
 		}
 
 		List<Binding> bindings();
@@ -38,6 +44,8 @@ public final class KeySettings implements LocalSettings {
 	private final Map<String, String> aliases;
 	private final Instant changedAt;
 	private final Map<String, String> names = new LinkedHashMap<>();
+	/** id → the binding's category (for the settings tree). */
+	private final Map<String, String> categories = new LinkedHashMap<>();
 	private boolean dirty;
 
 	/** {@code changedAt}: when the bindings last changed here at the latest (options.txt's time before this start). */
@@ -55,12 +63,16 @@ public final class KeySettings implements LocalSettings {
 	public List<Local> list() {
 		List<Local> out = new ArrayList<>();
 		names.clear();
+		categories.clear();
 		for (KeyAccess.Binding b : access.bindings()) {
 			String id = idOf(b.name());
 			if (names.containsKey(id)) {
 				continue;  // two bindings on one id (an alias onto a name that exists too): the first is used
 			}
 			names.put(id, b.name());
+			if (b.category() != null) {
+				categories.put(id, b.category());
+			}
 			Value v;
 			try {
 				v = Value.key(b.key(), b.modifiers() == null ? List.of() : b.modifiers());
@@ -70,6 +82,15 @@ public final class KeySettings implements LocalSettings {
 			out.add(new Local(id, Group.KEYS, v, changedAt, false, b.name()));
 		}
 		return out;
+	}
+
+	/** Minecraft → Key bindings → the binding's category (when the loader part gave one). */
+	@Override
+	public List<String> folders(String id) {
+		if (names.isEmpty()) {
+			list();
+		}
+		return SettingTree.keyFolders(categories.get(id));
 	}
 
 	@Override

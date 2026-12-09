@@ -23,6 +23,8 @@ public final class ConfigFile {
 	private boolean bom;
 	/** Why the file can't be used (missing, unreadable, not valid in its format), or null. */
 	public String problem;
+	/** The file doesn't exist yet (the mod writes it on its first start, or when its own settings are saved). */
+	public boolean missing;
 
 	private ConfigFile(ConfigMap map, Path path) {
 		this.map = map;
@@ -38,6 +40,7 @@ public final class ConfigFile {
 		}
 		if (!Files.isRegularFile(f.path)) {
 			f.problem = map.file + " doesn't exist yet (" + map.mod + " writes it on its first start)";
+			f.missing = true;
 			return f;
 		}
 		try {

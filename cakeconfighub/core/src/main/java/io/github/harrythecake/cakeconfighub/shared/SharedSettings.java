@@ -243,6 +243,9 @@ public final class SharedSettings {
 				r.problems.add(SharedText.tr("cakeconfighub.log.offHere"));
 				return r;
 			}
+			if (mode != SyncEngine.Mode.JOIN_PUT && mode != SyncEngine.Mode.JOIN_USE) {
+				followFolders(sides);
+			}
 			r = SyncEngine.run(mode, storage(), state(), sides, Instant.now(), by());
 			if (!r.appliedIds.isEmpty() && sides.stream().anyMatch(s -> s instanceof MapSettings m && m.live())) {
 				// applied live: the game has them now (options.txt saved after its reload); what did it make of them?
@@ -290,6 +293,15 @@ public final class SharedSettings {
 		s.synced.clear();
 		log(SharedText.tr(use ? "cakeconfighub.log.joined.use" : "cakeconfighub.log.joined.put", profile));
 		SyncEngine.Result r = sync(use ? SyncEngine.Mode.JOIN_USE : SyncEngine.Mode.JOIN_PUT, sides, "join");
+		// everything listed now is seen: at a join nothing is "new", pins made earlier stay as they are
+		try {
+			for (LocalSettings side : sides) {
+				side.list().forEach(l -> s.seen.add(l.id()));
+			}
+			saveState();
+		} catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			// the sync above already logged the problem; the next sync notes the settings instead
+		}
 		if (state().enabled) {
 			// the profile joined last on this PC is the one the join offer suggests elsewhere
 			setFavoriteQuietly(profile);
@@ -380,12 +392,108 @@ public final class SharedSettings {
 	}
 
 	public static synchronized void setPinned(String id, boolean pinned) {
-		if (pinned) {
-			state().pins.add(id);
-		} else {
-			state().pins.remove(id);
+		setPinned(List.of(id), pinned);
+	}
+
+	/**
+	 * Pins (unticks: stays in this instance) or unpins (ticks: travels with the profile) settings, saved once (a
+	 * folder's box on the page).
+	 */
+	public static synchronized void setPinned(java.util.Collection<String> ids, boolean pinned) {
+		boolean changed = false;
+		for (String id : ids) {
+			changed |= pinned ? state().pins.add(id) : state().pins.remove(id);
 		}
-		saveState();
+		if (changed) {
+			saveState();
+		}
+	}
+
+	/**
+	 * Device-only marks for several settings in one profile update (a folder's This PC button): id → true (device-only),
+	 * false (shared) or null (back to the setting's default).
+	 */
+	public static synchronized void setDeviceOnly(Map<String, Boolean> marks) throws ProfileException {
+		if (marks.isEmpty()) {
+			return;
+		}
+		storage().update(state().profile, p -> marks.forEach((id, mark) -> {
+			if (mark == null) {
+				p.deviceOnly.remove(id);
+			} else {
+				p.deviceOnly.put(id, mark);
+			}
+		}));
+	}
+
+	/**
+	 * New settings follow their folder (UI redesign 2026-12-09, {@link SettingTree#follow}): every setting of these sides
+	 * that this instance hasn't listed before starts unticked (pinned) when every setting already seen in its folder is
+	 * unticked, else ticked. A side none of whose settings were seen yet (a state file from before the rule, the key
+	 * bindings at their first sync) is only noted. Returns the settings it pinned (logged; the state is saved by the
+	 * sync after it).
+	 */
+	public static synchronized List<String> followFolders(List<? extends LocalSettings> sides) {
+		InstanceState s = state();
+		List<String> pinned = new ArrayList<>();
+		for (LocalSettings side : sides) {
+			List<SettingTree.Item> items = new ArrayList<>();
+			for (LocalSettings.Local l : side.list()) {
+				items.add(new SettingTree.Item(l.id(), side.folders(l.id())));
+			}
+			boolean known = items.stream().anyMatch(i -> s.seen.contains(i.id()));
+			if (known) {
+				for (String id : SettingTree.follow(items, s.seen, s.pins)) {
+					if (s.pins.add(id)) {
+						pinned.add(id);
+						log(SharedText.tr("cakeconfighub.log.followFolder", id));
+					}
+				}
+			}
+			items.forEach(i -> s.seen.add(i.id()));
+		}
+		return pinned;
+	}
+
+	/** Whether a cloud storage is on in this instance (a storage other than the folder, or CakeCloud's page action). */
+	public static synchronized boolean cloudOn() {
+		return !Storages.FOLDER.equals(state().storage) || Storages.actions().stream().anyMatch(a -> a.modId().startsWith("cakecloud"));
+	}
+
+	/**
+	 * What the pages need to draw the check boxes and the This PC buttons: whether shared settings are on here, the
+	 * profile (null = off, missing or unreadable), this PC's device id, the pins, and whether the This PC column shows
+	 * ({@link SettingTree#showThisPc}). Read once per page; never throws.
+	 */
+	public record Marks(boolean on, Profile profile, String deviceId, java.util.Set<String> pins, boolean showThisPc) {
+		public static final Marks OFF = new Marks(false, null, "", java.util.Set.of(), false);
+
+		/** Ticked = travels with the profile (not pinned). */
+		public boolean ticked(String id) {
+			return !pins.contains(id);
+		}
+
+		/** Device-only here: the profile's hand mark, else the setting's default. */
+		public boolean deviceOnly(String id, boolean byDefault) {
+			return profile != null ? profile.isDeviceOnly(id, byDefault) : byDefault;
+		}
+	}
+
+	public static synchronized Marks marks() {
+		InstanceState s = state();
+		if (!s.enabled) {
+			return Marks.OFF;
+		}
+		Profile p = null;
+		String dev = "";
+		try {
+			Storage st = storage();
+			dev = st.deviceId();
+			p = st.read(s.profile);
+		} catch (ProfileException | RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			// no profile: boxes still show this instance's pins
+		}
+		return new Marks(true, p, dev, java.util.Set.copyOf(s.pins), SettingTree.showThisPc(p, dev, cloudOn()));
 	}
 
 	/** Writes the profile as an export (no device-only settings, marks, labels) to the file the player picked. */
@@ -580,8 +688,8 @@ public final class SharedSettings {
 		}
 	}
 
-	/** For the page's list: each setting here with its profile entry. */
-	public record Row(LocalSettings.Local local, Profile.Entry entry, boolean deviceOnly, boolean pinned) {
+	/** For the page's list: each setting here with its profile entry and its folders in the settings tree. */
+	public record Row(LocalSettings.Local local, Profile.Entry entry, boolean deviceOnly, boolean pinned, List<String> folders) {
 	}
 
 	public static synchronized List<Row> rows(List<? extends LocalSettings> sides) {
@@ -598,7 +706,8 @@ public final class SharedSettings {
 		for (LocalSettings side : sides) {
 			for (LocalSettings.Local l : side.list()) {
 				boolean device = p != null ? p.isDeviceOnly(l.id(), l.device()) : l.device();
-				out.putIfAbsent(l.id(), new Row(l, p == null ? null : p.entry(l.id(), dev, device), device, state().pins.contains(l.id())));
+				out.putIfAbsent(l.id(), new Row(l, p == null ? null : p.entry(l.id(), dev, device), device, state().pins.contains(l.id()),
+						side.folders(l.id())));
 			}
 		}
 		return new ArrayList<>(out.values());

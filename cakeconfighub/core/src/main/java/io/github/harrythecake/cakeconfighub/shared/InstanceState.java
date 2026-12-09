@@ -28,6 +28,7 @@ import java.util.TreeSet;
  *   folder: "",                        // a picked Cake folder ("" = the default)
  *   joined: { as: "use", at: "…" },    // use = the profile's settings came here; put = this instance's went there
  *   pins: ["minecraft:key.jump"],
+ *   seen: ["minecraft:fov", "minecraft:key.jump", …],   // every setting id this instance has listed (new ones follow their folder)
  *   lastSync: "…", lastSummary: "…",
  *   joinOffer: false,                  // written only when off: the chat offer to use a profile ("Don't show again")
  *   synced: { "minecraft:fov": { type: "number", value: 80, seen: "…" },
@@ -66,6 +67,12 @@ public final class InstanceState {
 	public String joinedAs = "";
 	public Instant joinedAt;
 	public final TreeSet<String> pins = new TreeSet<>();
+	/**
+	 * Every setting id this instance has listed while joined (UI redesign 2026-12-09): a setting not in it is new and
+	 * starts ticked or unticked like its folder ({@link SettingTree#follow}). Empty in files from before it existed: each
+	 * side is then taken as seen once, without the rule.
+	 */
+	public final TreeSet<String> seen = new TreeSet<>();
 	public Instant lastSync;
 	public String lastSummary = "";
 	public final Map<String, Base> synced = new TreeMap<>();
@@ -102,6 +109,13 @@ public final class InstanceState {
 				for (JValue p : pins.list) {
 					if (p instanceof JValue.JString ps) {
 						s.pins.add(ps.value);
+					}
+				}
+			}
+			if (o.get("seen") instanceof JValue.JArray seen) {
+				for (JValue p : seen.list) {
+					if (p instanceof JValue.JString ps) {
+						s.seen.add(ps.value);
 					}
 				}
 			}
@@ -154,6 +168,15 @@ public final class InstanceState {
 			sb.append(i++ == 0 ? "" : ", ").append(J5.quote(p));
 		}
 		sb.append("],\n");
+		if (!seen.isEmpty()) {
+			sb.append("  seen: [");
+			i = 0;
+			for (String id : seen) {
+				sb.append(i == 0 ? "" : i % 4 == 0 ? ",\n    " : ", ").append(J5.quote(id));
+				i++;
+			}
+			sb.append("],\n");
+		}
 		if (lastSync != null) {
 			sb.append("  lastSync: ").append(J5.quote(lastSync.toString())).append(",\n");
 		}

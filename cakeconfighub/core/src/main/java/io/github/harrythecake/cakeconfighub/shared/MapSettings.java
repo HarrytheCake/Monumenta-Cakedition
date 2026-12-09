@@ -135,6 +135,13 @@ public final class MapSettings implements LocalSettings {
 		return specs;
 	}
 
+	/** Minecraft → its vanilla folder, or Mods → the mod → the option's section ({@link SettingTree#folders}). */
+	@Override
+	public List<String> folders(String id) {
+		Spec s = specs.get(id);
+		return s == null ? List.of() : SettingTree.folders(s.group(), s.modId(), s.map(), s.option());
+	}
+
 	/** The file of a spec (opened once per path; a second map on the same file must have the same type). */
 	private ConfigFile file(Spec s) {
 		Path p = gameDir.resolve(s.map.file).normalize();
