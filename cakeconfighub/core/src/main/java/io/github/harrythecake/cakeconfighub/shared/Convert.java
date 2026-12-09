@@ -4,7 +4,8 @@ import io.github.harrythecake.cakeconfighub.configmap.ConfigMap;
 
 /**
  * A mapped option's value (as {@link ConfigMap.Option#read} gives it) ↔ its shared value (Q11/Q12): numbers through
- * the option's scale and offset, enum values through its renames, colours with or without alpha.
+ * the option's scale and offset, enum values through its renames, bools through {@code invert}, colours with or without
+ * alpha.
  */
 public final class Convert {
 	private Convert() {
@@ -17,7 +18,7 @@ public final class Convert {
 		}
 		ConfigMap.Share sh = o.share;
 		return switch (o.kind) {
-			case BOOL -> typed instanceof Boolean b ? Value.bool(b) : null;
+			case BOOL -> typed instanceof Boolean b ? Value.bool(b != sh.invert()) : null;
 			case INT, FLOAT -> typed instanceof Number n ? Value.number(n.doubleValue() * sh.scale() + sh.offset()) : null;
 			case STRING -> typed instanceof String s ? Value.text(s) : null;
 			case COLOUR -> typed instanceof Number n ? Value.colour(n.longValue(), o.alpha) : null;
@@ -52,7 +53,7 @@ public final class Convert {
 				if (v.type() != Value.Type.BOOL) {
 					return Fit.no(SharedText.tr("cakeconfighub.log.fit.bool", v.type().id()));
 				}
-				typed = v.asBool();
+				typed = v.asBool() != sh.invert();
 			}
 			case INT, FLOAT -> {
 				if (v.type() != Value.Type.NUMBER) {

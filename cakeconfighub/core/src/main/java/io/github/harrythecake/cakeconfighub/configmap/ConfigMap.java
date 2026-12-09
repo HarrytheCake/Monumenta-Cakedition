@@ -33,8 +33,9 @@ import java.util.regex.PatternSyntaxException;
  *
  * Shared settings per option: {@code shareId} (the id's part after the namespace, for a key the mod renamed; a full id
  * with ":" replaces the whole id), {@code share: false}, {@code device: true} (device-only by default),
- * {@code scale}/{@code offset} (numbers: shared value = file value × scale + offset) and {@code rename} (enums: the
- * file's value as written in {@code values} → the shared name). A map may give {@code keyAliases}
+ * {@code scale}/{@code offset} (numbers: shared value = file value × scale + offset), {@code rename} (enums: the
+ * file's value as written in {@code values} → the shared name) and {@code invert} (bools: the file's switch means the
+ * opposite of the shared one, e.g. {@code disableWind} sharing as {@code windEnabled}; author 2026-12-09). A map may give {@code keyAliases}
  * ({ "<binding name here>": "<binding name in the profile>" }) for key bindings renamed between versions.
  *
  * Option types: bool, int, float (min, max, step), enum (values: scalars or {value, label}), string (optional
@@ -279,10 +280,11 @@ public final class ConfigMap {
 	/**
 	 * How an option is shared (ADR 0018): {@code id} = shareId (null = the key), {@code on} = shared at all,
 	 * {@code device} = device-only by default, numbers as file × scale + offset, enum values renamed (file value as
-	 * written in the map → shared name).
+	 * written in the map → shared name), bools inverted ({@code invert}: shared = not file).
 	 */
-	public record Share(String id, boolean on, boolean device, double scale, double offset, Map<String, String> rename) {
-		public static final Share DEFAULT = new Share(null, true, false, 1, 0, Map.of());
+	public record Share(String id, boolean on, boolean device, double scale, double offset, Map<String, String> rename,
+			boolean invert) {
+		public static final Share DEFAULT = new Share(null, true, false, 1, 0, Map.of(), false);
 	}
 
 	/** One mapped option of the file. */
@@ -411,8 +413,8 @@ public final class ConfigMap {
 
 		private static Share share(JValue.JObject o, String key, Kind kind, List<Choice> choices, boolean mapDevice, List<String> problems) {
 			if (o.get("shareId") == null && o.get("share") == null && o.get("device") == null && o.get("scale") == null
-					&& o.get("offset") == null && o.get("rename") == null) {
-				return mapDevice ? new Share(null, true, true, 1, 0, Map.of()) : Share.DEFAULT;
+					&& o.get("offset") == null && o.get("rename") == null && o.get("invert") == null) {
+				return mapDevice ? new Share(null, true, true, 1, 0, Map.of(), false) : Share.DEFAULT;
 			}
 			String id = str(o, "shareId");
 			if (o.get("shareId") != null && (id == null || id.isBlank())) {
@@ -455,7 +457,17 @@ public final class ConfigMap {
 			} else if (o.get("rename") != null) {
 				problems.add(o.get("rename").where() + ": option " + key + ": \"rename\" is { \"<value>\": \"<shared name>\" }");
 			}
-			return new Share(id, on, device, scale, offset, Map.copyOf(rename));
+			boolean invert = false;
+			if (o.get("invert") instanceof JValue.JBool inv) {
+				if (kind != Kind.BOOL) {
+					problems.add(inv.where() + ": option " + key + ": \"invert\" is for bool options");
+				} else {
+					invert = inv.value;
+				}
+			} else if (o.get("invert") != null) {
+				problems.add(o.get("invert").where() + ": option " + key + ": \"invert\" is true or false");
+			}
+			return new Share(id, on, device, scale, offset, Map.copyOf(rename), invert);
 		}
 
 		/** A choice's value as written in the map (the key {@code rename} uses). */

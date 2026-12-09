@@ -235,4 +235,28 @@ class MapSettingsTest {
 		assertEquals("key.oldName", set.get(0)[0]);
 		assertEquals("saved", set.get(1)[0]);
 	}
+
+	@Test
+	void invertSharesASwitchThatMeansTheOpposite() throws Exception {
+		// author 2026-12-09: e.g. Falling Leaves' old disableWind meets the new windEnabled
+		ConfigMaps.Loaded l = ConfigMaps.load(List.of(new ConfigMaps.Source("leaves", "leaves.json5", """
+				{ mod: "leaves", file: "config/leaves.json", type: "json", shareAs: "leaves",
+				  options: [ { key: "disableWind", type: "bool", shareId: "windEnabled", invert: true } ] }
+				""")));
+		assertEquals(List.of(), l.problems());
+		write("config/leaves.json", "{\n  \"disableWind\": true\n}\n");
+		MapSettings m = MapSettings.open(MapSettings.specs(l.maps(), id -> true, id -> "1.0.0", problems), game, null);
+		Map<String, Value> v = m.list().stream().collect(Collectors.toMap(LocalSettings.Local::id, LocalSettings.Local::value));
+		assertTrue(Value.bool(false).same(v.get("leaves:windEnabled")), "disableWind true = wind not enabled");
+		assertNull(m.apply("leaves:windEnabled", Value.bool(true)));
+		assertEquals(Map.of(), m.finish().failed());
+		assertTrue(read("config/leaves.json").contains("\"disableWind\": false"), read("config/leaves.json"));
+
+		ConfigMaps.Loaded bad = ConfigMaps.load(List.of(new ConfigMaps.Source("bad2", "bad2.json5", """
+				{ mod: "bad2", file: "config/bad2.json", type: "json",
+				  options: [ { key: "a", type: "int", invert: true }, { key: "b", type: "bool", invert: "yes" } ] }
+				""")));
+		String all = String.join("\n", bad.problems());
+		assertTrue(all.contains("\"invert\" is for bool options") && all.contains("\"invert\" is true or false"), all);
+	}
 }
