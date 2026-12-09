@@ -1,0 +1,5714 @@
+{
+ "date": "2026-12-09",
+ "active_days": 180,
+ "trending": 300,
+ "modrinth": {
+  "rows": [
+   {
+    "mc": "26.4",
+    "loader": "fabric",
+    "packs": 21,
+    "active": 21,
+    "top100_downloads": 3584629,
+    "trending": 7,
+    "trending_share": 0.5366541650616103
+   },
+   {
+    "mc": "26.4",
+    "loader": "neoforge",
+    "packs": 1,
+    "active": 1,
+    "top100_downloads": 24642,
+    "trending": 2,
+    "trending_share": 0.048793859649122806
+   },
+   {
+    "mc": "26.3",
+    "loader": "fabric",
+    "packs": 1154,
+    "active": 1154,
+    "top100_downloads": 49011992,
+    "trending": 94,
+    "trending_share": 7.829556482945644
+   },
+   {
+    "mc": "26.3",
+    "loader": "forge",
+    "packs": 8,
+    "active": 8,
+    "top100_downloads": 33516,
+    "trending": 14,
+    "trending_share": 0.27990649061145884
+   },
+   {
+    "mc": "26.3",
+    "loader": "neoforge",
+    "packs": 34,
+    "active": 34,
+    "top100_downloads": 2040379,
+    "trending": 20,
+    "trending_share": 0.7502738790709527
+   },
+   {
+    "mc": "26.3",
+    "loader": "quilt",
+    "packs": 11,
+    "active": 11,
+    "top100_downloads": 374948,
+    "trending": 20,
+    "trending_share": 0.4908178629839098
+   },
+   {
+    "mc": "26.2",
+    "loader": "fabric",
+    "packs": 1710,
+    "active": 1710,
+    "top100_downloads": 54602498,
+    "trending": 125,
+    "trending_share": 11.911716452605607
+   },
+   {
+    "mc": "26.2",
+    "loader": "forge",
+    "packs": 5,
+    "active": 5,
+    "top100_downloads": 31404,
+    "trending": 22,
+    "trending_share": 0.7465186910471887
+   },
+   {
+    "mc": "26.2",
+    "loader": "neoforge",
+    "packs": 65,
+    "active": 65,
+    "top100_downloads": 2404490,
+    "trending": 23,
+    "trending_share": 0.7115483888748744
+   },
+   {
+    "mc": "26.2",
+    "loader": "quilt",
+    "packs": 16,
+    "active": 16,
+    "top100_downloads": 381718,
+    "trending": 25,
+    "trending_share": 0.5812639909300377
+   },
+   {
+    "mc": "26.1.2",
+    "loader": "fabric",
+    "packs": 1396,
+    "active": 1188,
+    "top100_downloads": 53670369,
+    "trending": 109,
+    "trending_share": 9.278434048734967
+   },
+   {
+    "mc": "26.1.2",
+    "loader": "forge",
+    "packs": 8,
+    "active": 7,
+    "top100_downloads": 38737,
+    "trending": 19,
+    "trending_share": 0.42568535771385535
+   },
+   {
+    "mc": "26.1.2",
+    "loader": "neoforge",
+    "packs": 76,
+    "active": 63,
+    "top100_downloads": 2769164,
+    "trending": 24,
+    "trending_share": 1.3579769603034457
+   },
+   {
+    "mc": "26.1.2",
+    "loader": "quilt",
+    "packs": 14,
+    "active": 14,
+    "top100_downloads": 384004,
+    "trending": 25,
+    "trending_share": 0.6017185363845831
+   },
+   {
+    "mc": "26.1.1",
+    "loader": "fabric",
+    "packs": 361,
+    "active": 311,
+    "top100_downloads": 36428206,
+    "trending": 54,
+    "trending_share": 2.878496487228137
+   },
+   {
+    "mc": "26.1.1",
+    "loader": "forge",
+    "packs": 3,
+    "active": 3,
+    "top100_downloads": 29327,
+    "trending": 14,
+    "trending_share": 0.2428840427434228
+   },
+   {
+    "mc": "26.1.1",
+    "loader": "neoforge",
+    "packs": 19,
+    "active": 17,
+    "top100_downloads": 1584328,
+    "trending": 11,
+    "trending_share": 0.20939232734381258
+   },
+   {
+    "mc": "26.1.1",
+    "loader": "quilt",
+    "packs": 6,
+    "active": 6,
+    "top100_downloads": 187171,
+    "trending": 11,
+    "trending_share": 0.19313619401934623
+   },
+   {
+    "mc": "26.1",
+    "loader": "fabric",
+    "packs": 484,
+    "active": 406,
+    "top100_downloads": 37640239,
+    "trending": 63,
+    "trending_share": 3.4389907723547757
+   },
+   {
+    "mc": "26.1",
+    "loader": "forge",
+    "packs": 2,
+    "active": 2,
+    "top100_downloads": 27961,
+    "trending": 13,
+    "trending_share": 0.20862059377409145
+   },
+   {
+    "mc": "26.1",
+    "loader": "neoforge",
+    "packs": 17,
+    "active": 14,
+    "top100_downloads": 1427634,
+    "trending": 10,
+    "trending_share": 0.15960600255748783
+   },
+   {
+    "mc": "26.1",
+    "loader": "quilt",
+    "packs": 6,
+    "active": 6,
+    "top100_downloads": 332326,
+    "trending": 11,
+    "trending_share": 0.14270398733713952
+   },
+   {
+    "mc": "1.21.11",
+    "loader": "fabric",
+    "packs": 2984,
+    "active": 1824,
+    "top100_downloads": 59536679,
+    "trending": 137,
+    "trending_share": 15.470561773950925
+   },
+   {
+    "mc": "1.21.11",
+    "loader": "forge",
+    "packs": 19,
+    "active": 9,
+    "top100_downloads": 54476,
+    "trending": 20,
+    "trending_share": 0.4925504370789347
+   },
+   {
+    "mc": "1.21.11",
+    "loader": "neoforge",
+    "packs": 86,
+    "active": 55,
+    "top100_downloads": 3311032,
+    "trending": 21,
+    "trending_share": 0.6234531507796361
+   },
+   {
+    "mc": "1.21.11",
+    "loader": "quilt",
+    "packs": 37,
+    "active": 26,
+    "top100_downloads": 618135,
+    "trending": 24,
+    "trending_share": 0.5463613935274402
+   },
+   {
+    "mc": "1.21.10",
+    "loader": "fabric",
+    "packs": 1592,
+    "active": 826,
+    "top100_downloads": 56144904,
+    "trending": 115,
+    "trending_share": 9.918480521869675
+   },
+   {
+    "mc": "1.21.10",
+    "loader": "forge",
+    "packs": 10,
+    "active": 4,
+    "top100_downloads": 119504,
+    "trending": 19,
+    "trending_share": 0.42985202438052195
+   },
+   {
+    "mc": "1.21.10",
+    "loader": "neoforge",
+    "packs": 48,
+    "active": 29,
+    "top100_downloads": 3025684,
+    "trending": 20,
+    "trending_share": 0.5698817222082074
+   },
+   {
+    "mc": "1.21.10",
+    "loader": "quilt",
+    "packs": 20,
+    "active": 13,
+    "top100_downloads": 1067948,
+    "trending": 24,
+    "trending_share": 0.5392185363845831
+   },
+   {
+    "mc": "1.21.9",
+    "loader": "fabric",
+    "packs": 500,
+    "active": 303,
+    "top100_downloads": 36645207,
+    "trending": 61,
+    "trending_share": 3.070707535061486
+   },
+   {
+    "mc": "1.21.9",
+    "loader": "forge",
+    "packs": 3,
+    "active": 2,
+    "top100_downloads": 29882,
+    "trending": 14,
+    "trending_share": 0.22713911229260994
+   },
+   {
+    "mc": "1.21.9",
+    "loader": "neoforge",
+    "packs": 11,
+    "active": 6,
+    "top100_downloads": 832607,
+    "trending": 11,
+    "trending_share": 0.17812452107600632
+   },
+   {
+    "mc": "1.21.9",
+    "loader": "quilt",
+    "packs": 11,
+    "active": 9,
+    "top100_downloads": 383853,
+    "trending": 12,
+    "trending_share": 0.21057117650867652
+   },
+   {
+    "mc": "1.21.8",
+    "loader": "fabric",
+    "packs": 1523,
+    "active": 740,
+    "top100_downloads": 56125278,
+    "trending": 103,
+    "trending_share": 7.165702744091901
+   },
+   {
+    "mc": "1.21.8",
+    "loader": "forge",
+    "packs": 8,
+    "active": 4,
+    "top100_downloads": 86728,
+    "trending": 21,
+    "trending_share": 0.4687409132694108
+   },
+   {
+    "mc": "1.21.8",
+    "loader": "neoforge",
+    "packs": 68,
+    "active": 42,
+    "top100_downloads": 3538646,
+    "trending": 21,
+    "trending_share": 0.5532150555415407
+   },
+   {
+    "mc": "1.21.8",
+    "loader": "quilt",
+    "packs": 28,
+    "active": 21,
+    "top100_downloads": 1353888,
+    "trending": 24,
+    "trending_share": 0.5392185363845831
+   },
+   {
+    "mc": "1.21.7",
+    "loader": "fabric",
+    "packs": 694,
+    "active": 377,
+    "top100_downloads": 41384819,
+    "trending": 69,
+    "trending_share": 3.089060188376205
+   },
+   {
+    "mc": "1.21.7",
+    "loader": "forge",
+    "packs": 4,
+    "active": 2,
+    "top100_downloads": 31692,
+    "trending": 15,
+    "trending_share": 0.28808682471091057
+   },
+   {
+    "mc": "1.21.7",
+    "loader": "neoforge",
+    "packs": 36,
+    "active": 21,
+    "top100_downloads": 3014720,
+    "trending": 14,
+    "trending_share": 0.327106421528495
+   },
+   {
+    "mc": "1.21.7",
+    "loader": "quilt",
+    "packs": 20,
+    "active": 12,
+    "top100_downloads": 357804,
+    "trending": 18,
+    "trending_share": 0.3698389576300045
+   },
+   {
+    "mc": "1.21.6",
+    "loader": "fabric",
+    "packs": 638,
+    "active": 354,
+    "top100_downloads": 43022268,
+    "trending": 69,
+    "trending_share": 3.511126659629983
+   },
+   {
+    "mc": "1.21.6",
+    "loader": "forge",
+    "packs": 5,
+    "active": 2,
+    "top100_downloads": 31825,
+    "trending": 16,
+    "trending_share": 0.30769466784816546
+   },
+   {
+    "mc": "1.21.6",
+    "loader": "neoforge",
+    "packs": 35,
+    "active": 22,
+    "top100_downloads": 2184337,
+    "trending": 14,
+    "trending_share": 0.2735790665305518
+   },
+   {
+    "mc": "1.21.6",
+    "loader": "quilt",
+    "packs": 16,
+    "active": 11,
+    "top100_downloads": 538424,
+    "trending": 15,
+    "trending_share": 0.29580237043552265
+   },
+   {
+    "mc": "1.21.5",
+    "loader": "fabric",
+    "packs": 1366,
+    "active": 567,
+    "top100_downloads": 54549391,
+    "trending": 98,
+    "trending_share": 5.85955195044111
+   },
+   {
+    "mc": "1.21.5",
+    "loader": "forge",
+    "packs": 9,
+    "active": 5,
+    "top100_downloads": 42378,
+    "trending": 19,
+    "trending_share": 0.3604075799360775
+   },
+   {
+    "mc": "1.21.5",
+    "loader": "neoforge",
+    "packs": 63,
+    "active": 31,
+    "top100_downloads": 3836518,
+    "trending": 19,
+    "trending_share": 0.44488172220820743
+   },
+   {
+    "mc": "1.21.5",
+    "loader": "quilt",
+    "packs": 29,
+    "active": 21,
+    "top100_downloads": 1551227,
+    "trending": 24,
+    "trending_share": 0.5253296474956943
+   },
+   {
+    "mc": "1.21.4",
+    "loader": "fabric",
+    "packs": 1835,
+    "active": 647,
+    "top100_downloads": 50126247,
+    "trending": 99,
+    "trending_share": 6.481523524618567
+   },
+   {
+    "mc": "1.21.4",
+    "loader": "forge",
+    "packs": 13,
+    "active": 3,
+    "top100_downloads": 60371,
+    "trending": 18,
+    "trending_share": 0.30044025967463966
+   },
+   {
+    "mc": "1.21.4",
+    "loader": "neoforge",
+    "packs": 79,
+    "active": 35,
+    "top100_downloads": 3494339,
+    "trending": 21,
+    "trending_share": 0.5413102936367788
+   },
+   {
+    "mc": "1.21.4",
+    "loader": "quilt",
+    "packs": 46,
+    "active": 23,
+    "top100_downloads": 1553621,
+    "trending": 24,
+    "trending_share": 0.5618681090341557
+   },
+   {
+    "mc": "1.21.3",
+    "loader": "fabric",
+    "packs": 496,
+    "active": 255,
+    "top100_downloads": 34969031,
+    "trending": 52,
+    "trending_share": 2.0162728296078085
+   },
+   {
+    "mc": "1.21.3",
+    "loader": "forge",
+    "packs": 9,
+    "active": 2,
+    "top100_downloads": 62874,
+    "trending": 13,
+    "trending_share": 0.20293161363658188
+   },
+   {
+    "mc": "1.21.3",
+    "loader": "neoforge",
+    "packs": 34,
+    "active": 19,
+    "top100_downloads": 1633812,
+    "trending": 13,
+    "trending_share": 0.28525186404893754
+   },
+   {
+    "mc": "1.21.3",
+    "loader": "quilt",
+    "packs": 19,
+    "active": 9,
+    "top100_downloads": 1155269,
+    "trending": 17,
+    "trending_share": 0.2990416080497602
+   },
+   {
+    "mc": "1.21.2",
+    "loader": "fabric",
+    "packs": 195,
+    "active": 103,
+    "top100_downloads": 28178211,
+    "trending": 20,
+    "trending_share": 0.637164576312153
+   },
+   {
+    "mc": "1.21.2",
+    "loader": "forge",
+    "packs": 3,
+    "active": 1,
+    "top100_downloads": 7102,
+    "trending": 5,
+    "trending_share": 0.054498659844054574
+   },
+   {
+    "mc": "1.21.2",
+    "loader": "neoforge",
+    "packs": 13,
+    "active": 6,
+    "top100_downloads": 187824,
+    "trending": 3,
+    "trending_share": 0.08751335470085471
+   },
+   {
+    "mc": "1.21.2",
+    "loader": "quilt",
+    "packs": 11,
+    "active": 7,
+    "top100_downloads": 503396,
+    "trending": 8,
+    "trending_share": 0.11170559764309765
+   },
+   {
+    "mc": "1.21.1",
+    "loader": "fabric",
+    "packs": 3151,
+    "active": 1113,
+    "top100_downloads": 79955884,
+    "trending": 152,
+    "trending_share": 38.290023330912504
+   },
+   {
+    "mc": "1.21.1",
+    "loader": "forge",
+    "packs": 26,
+    "active": 10,
+    "top100_downloads": 459498,
+    "trending": 37,
+    "trending_share": 3.8946668391953363
+   },
+   {
+    "mc": "1.21.1",
+    "loader": "neoforge",
+    "packs": 2365,
+    "active": 1265,
+    "top100_downloads": 16229403,
+    "trending": 51,
+    "trending_share": 15.317236219562705
+   },
+   {
+    "mc": "1.21.1",
+    "loader": "quilt",
+    "packs": 57,
+    "active": 31,
+    "top100_downloads": 1811774,
+    "trending": 26,
+    "trending_share": 0.7840417687078154
+   },
+   {
+    "mc": "1.21",
+    "loader": "fabric",
+    "packs": 1680,
+    "active": 450,
+    "top100_downloads": 53025104,
+    "trending": 87,
+    "trending_share": 6.359158512180022
+   },
+   {
+    "mc": "1.21",
+    "loader": "forge",
+    "packs": 16,
+    "active": 5,
+    "top100_downloads": 322940,
+    "trending": 18,
+    "trending_share": 0.4076800786791645
+   },
+   {
+    "mc": "1.21",
+    "loader": "neoforge",
+    "packs": 44,
+    "active": 15,
+    "top100_downloads": 2421973,
+    "trending": 17,
+    "trending_share": 0.5452115802586537
+   },
+   {
+    "mc": "1.21",
+    "loader": "quilt",
+    "packs": 63,
+    "active": 30,
+    "top100_downloads": 1256011,
+    "trending": 22,
+    "trending_share": 0.5402383499043967
+   },
+   {
+    "mc": "1.20.6",
+    "loader": "fabric",
+    "packs": 479,
+    "active": 193,
+    "top100_downloads": 38332498,
+    "trending": 51,
+    "trending_share": 2.199174181781606
+   },
+   {
+    "mc": "1.20.6",
+    "loader": "forge",
+    "packs": 8,
+    "active": 4,
+    "top100_downloads": 38908,
+    "trending": 10,
+    "trending_share": 0.14927664287634795
+   },
+   {
+    "mc": "1.20.6",
+    "loader": "neoforge",
+    "packs": 20,
+    "active": 10,
+    "top100_downloads": 2057350,
+    "trending": 12,
+    "trending_share": 0.6123127052545156
+   },
+   {
+    "mc": "1.20.6",
+    "loader": "quilt",
+    "packs": 23,
+    "active": 15,
+    "top100_downloads": 994298,
+    "trending": 16,
+    "trending_share": 0.27426612768217457
+   },
+   {
+    "mc": "1.20.5",
+    "loader": "fabric",
+    "packs": 144,
+    "active": 77,
+    "top100_downloads": 27224928,
+    "trending": 18,
+    "trending_share": 0.49759519252997453
+   },
+   {
+    "mc": "1.20.5",
+    "loader": "forge",
+    "packs": 3,
+    "active": 1,
+    "top100_downloads": 4802,
+    "trending": 5,
+    "trending_share": 0.06170093276774311
+   },
+   {
+    "mc": "1.20.5",
+    "loader": "neoforge",
+    "packs": 9,
+    "active": 4,
+    "top100_downloads": 892192,
+    "trending": 4,
+    "trending_share": 0.05105278461959496
+   },
+   {
+    "mc": "1.20.5",
+    "loader": "quilt",
+    "packs": 14,
+    "active": 8,
+    "top100_downloads": 424583,
+    "trending": 6,
+    "trending_share": 0.0560111531986532
+   },
+   {
+    "mc": "1.20.4",
+    "loader": "fabric",
+    "packs": 1197,
+    "active": 305,
+    "top100_downloads": 41171062,
+    "trending": 62,
+    "trending_share": 3.0549406561626316
+   },
+   {
+    "mc": "1.20.4",
+    "loader": "forge",
+    "packs": 13,
+    "active": 4,
+    "top100_downloads": 47156,
+    "trending": 13,
+    "trending_share": 0.2220349274767378
+   },
+   {
+    "mc": "1.20.4",
+    "loader": "neoforge",
+    "packs": 43,
+    "active": 14,
+    "top100_downloads": 2480089,
+    "trending": 15,
+    "trending_share": 0.6689264618682723
+   },
+   {
+    "mc": "1.20.4",
+    "loader": "quilt",
+    "packs": 77,
+    "active": 29,
+    "top100_downloads": 2825610,
+    "trending": 21,
+    "trending_share": 0.5177490336650805
+   },
+   {
+    "mc": "1.20.3",
+    "loader": "fabric",
+    "packs": 110,
+    "active": 56,
+    "top100_downloads": 24651232,
+    "trending": 14,
+    "trending_share": 0.31230872366965173
+   },
+   {
+    "mc": "1.20.3",
+    "loader": "forge",
+    "packs": 4,
+    "active": 1,
+    "top100_downloads": 15724,
+    "trending": 4,
+    "trending_share": 0.03689934546615581
+   },
+   {
+    "mc": "1.20.3",
+    "loader": "neoforge",
+    "packs": 6,
+    "active": 3,
+    "top100_downloads": 115969,
+    "trending": 3,
+    "trending_share": 0.033195641762452106
+   },
+   {
+    "mc": "1.20.3",
+    "loader": "quilt",
+    "packs": 8,
+    "active": 6,
+    "top100_downloads": 208223,
+    "trending": 8,
+    "trending_share": 0.11156670875420877
+   },
+   {
+    "mc": "1.20.2",
+    "loader": "fabric",
+    "packs": 547,
+    "active": 174,
+    "top100_downloads": 36837390,
+    "trending": 46,
+    "trending_share": 1.860082285308745
+   },
+   {
+    "mc": "1.20.2",
+    "loader": "forge",
+    "packs": 29,
+    "active": 12,
+    "top100_downloads": 4030612,
+    "trending": 11,
+    "trending_share": 0.30892207999856525
+   },
+   {
+    "mc": "1.20.2",
+    "loader": "neoforge",
+    "packs": 11,
+    "active": 5,
+    "top100_downloads": 150771,
+    "trending": 9,
+    "trending_share": 0.25382948740597266
+   },
+   {
+    "mc": "1.20.2",
+    "loader": "quilt",
+    "packs": 47,
+    "active": 17,
+    "top100_downloads": 1276200,
+    "trending": 16,
+    "trending_share": 0.3183442717603187
+   },
+   {
+    "mc": "1.20.1",
+    "loader": "fabric",
+    "packs": 4324,
+    "active": 842,
+    "top100_downloads": 78782738,
+    "trending": 128,
+    "trending_share": 26.617887242599945
+   },
+   {
+    "mc": "1.20.1",
+    "loader": "forge",
+    "packs": 3087,
+    "active": 827,
+    "top100_downloads": 42176975,
+    "trending": 76,
+    "trending_share": 38.95485202438052
+   },
+   {
+    "mc": "1.20.1",
+    "loader": "neoforge",
+    "packs": 266,
+    "active": 46,
+    "top100_downloads": 5653262,
+    "trending": 34,
+    "trending_share": 3.3942483278248132
+   },
+   {
+    "mc": "1.20.1",
+    "loader": "quilt",
+    "packs": 344,
+    "active": 56,
+    "top100_downloads": 7333777,
+    "trending": 25,
+    "trending_share": 0.7675048334208802
+   },
+   {
+    "mc": "1.19.4",
+    "loader": "fabric",
+    "packs": 430,
+    "active": 147,
+    "top100_downloads": 38794728,
+    "trending": 44,
+    "trending_share": 1.7313634980266503
+   },
+   {
+    "mc": "1.19.4",
+    "loader": "forge",
+    "packs": 60,
+    "active": 13,
+    "top100_downloads": 2236553,
+    "trending": 11,
+    "trending_share": 0.17803399376992177
+   },
+   {
+    "mc": "1.19.4",
+    "loader": "quilt",
+    "packs": 95,
+    "active": 24,
+    "top100_downloads": 2630075,
+    "trending": 16,
+    "trending_share": 0.26834427176031866
+   },
+   {
+    "mc": "1.19.3",
+    "loader": "fabric",
+    "packs": 199,
+    "active": 59,
+    "top100_downloads": 30101100,
+    "trending": 20,
+    "trending_share": 0.48192053090506437
+   },
+   {
+    "mc": "1.19.3",
+    "loader": "forge",
+    "packs": 15,
+    "active": 3,
+    "top100_downloads": 246308,
+    "trending": 5,
+    "trending_share": 0.07123842592592594
+   },
+   {
+    "mc": "1.19.3",
+    "loader": "quilt",
+    "packs": 71,
+    "active": 19,
+    "top100_downloads": 2436497,
+    "trending": 12,
+    "trending_share": 0.19610311014415704
+   },
+   {
+    "mc": "1.19.2",
+    "loader": "fabric",
+    "packs": 630,
+    "active": 144,
+    "top100_downloads": 43826325,
+    "trending": 49,
+    "trending_share": 5.378878368194722
+   },
+   {
+    "mc": "1.19.2",
+    "loader": "forge",
+    "packs": 365,
+    "active": 70,
+    "top100_downloads": 26034633,
+    "trending": 21,
+    "trending_share": 5.135349179945402
+   },
+   {
+    "mc": "1.19.2",
+    "loader": "neoforge",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 3226,
+    "trending": 13,
+    "trending_share": 0.8024788095750317
+   },
+   {
+    "mc": "1.19.2",
+    "loader": "quilt",
+    "packs": 162,
+    "active": 25,
+    "top100_downloads": 5940537,
+    "trending": 16,
+    "trending_share": 0.38466371620476303
+   },
+   {
+    "mc": "1.19.1",
+    "loader": "fabric",
+    "packs": 75,
+    "active": 35,
+    "top100_downloads": 24059170,
+    "trending": 9,
+    "trending_share": 0.15375865624027388
+   },
+   {
+    "mc": "1.19.1",
+    "loader": "forge",
+    "packs": 4,
+    "active": 1,
+    "top100_downloads": 38462,
+    "trending": 3,
+    "trending_share": 0.02540509259259259
+   },
+   {
+    "mc": "1.19.1",
+    "loader": "quilt",
+    "packs": 13,
+    "active": 6,
+    "top100_downloads": 1059116,
+    "trending": 6,
+    "trending_share": 0.06547243265993266
+   },
+   {
+    "mc": "1.19",
+    "loader": "fabric",
+    "packs": 112,
+    "active": 34,
+    "top100_downloads": 29821234,
+    "trending": 11,
+    "trending_share": 0.24261486539060068
+   },
+   {
+    "mc": "1.19",
+    "loader": "forge",
+    "packs": 7,
+    "active": 1,
+    "top100_downloads": 295394,
+    "trending": 3,
+    "trending_share": 0.040927968409586055
+   },
+   {
+    "mc": "1.19",
+    "loader": "quilt",
+    "packs": 31,
+    "active": 8,
+    "top100_downloads": 1159108,
+    "trending": 6,
+    "trending_share": 0.0849168771043771
+   },
+   {
+    "mc": "1.18.2",
+    "loader": "fabric",
+    "packs": 273,
+    "active": 99,
+    "top100_downloads": 35385668,
+    "trending": 32,
+    "trending_share": 1.1559104997510148
+   },
+   {
+    "mc": "1.18.2",
+    "loader": "forge",
+    "packs": 169,
+    "active": 36,
+    "top100_downloads": 4272554,
+    "trending": 17,
+    "trending_share": 3.552265134361356
+   },
+   {
+    "mc": "1.18.2",
+    "loader": "quilt",
+    "packs": 60,
+    "active": 15,
+    "top100_downloads": 2313928,
+    "trending": 14,
+    "trending_share": 0.28215535500074973
+   },
+   {
+    "mc": "1.18.1",
+    "loader": "fabric",
+    "packs": 56,
+    "active": 31,
+    "top100_downloads": 23566220,
+    "trending": 6,
+    "trending_share": 0.15891475364091998
+   },
+   {
+    "mc": "1.18.1",
+    "loader": "forge",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 13934,
+    "trending": 1,
+    "trending_share": 0.003703703703703704
+   },
+   {
+    "mc": "1.18.1",
+    "loader": "quilt",
+    "packs": 1,
+    "active": 1,
+    "top100_downloads": 28983,
+    "trending": 2,
+    "trending_share": 0.006734006734006735
+   },
+   {
+    "mc": "1.18",
+    "loader": "fabric",
+    "packs": 44,
+    "active": 21,
+    "top100_downloads": 2089796,
+    "trending": 3,
+    "trending_share": 0.035305435305435305
+   },
+   {
+    "mc": "1.18",
+    "loader": "forge",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 7679,
+    "trending": 1,
+    "trending_share": 0.003703703703703704
+   },
+   {
+    "mc": "1.18",
+    "loader": "quilt",
+    "packs": 1,
+    "active": 1,
+    "top100_downloads": 28983,
+    "trending": 2,
+    "trending_share": 0.006734006734006735
+   },
+   {
+    "mc": "1.17.1",
+    "loader": "fabric",
+    "packs": 117,
+    "active": 61,
+    "top100_downloads": 28071879,
+    "trending": 22,
+    "trending_share": 0.6392396619888455
+   },
+   {
+    "mc": "1.17.1",
+    "loader": "forge",
+    "packs": 6,
+    "active": 1,
+    "top100_downloads": 161316,
+    "trending": 5,
+    "trending_share": 0.06652897509578545
+   },
+   {
+    "mc": "1.17.1",
+    "loader": "quilt",
+    "packs": 9,
+    "active": 4,
+    "top100_downloads": 229628,
+    "trending": 9,
+    "trending_share": 0.145825968013468
+   },
+   {
+    "mc": "1.17",
+    "loader": "fabric",
+    "packs": 33,
+    "active": 16,
+    "top100_downloads": 2189609,
+    "trending": 3,
+    "trending_share": 0.06608449022242126
+   },
+   {
+    "mc": "1.16.5",
+    "loader": "fabric",
+    "packs": 183,
+    "active": 85,
+    "top100_downloads": 29911293,
+    "trending": 30,
+    "trending_share": 1.0909042340868542
+   },
+   {
+    "mc": "1.16.5",
+    "loader": "forge",
+    "packs": 139,
+    "active": 44,
+    "top100_downloads": 8728567,
+    "trending": 16,
+    "trending_share": 2.505042912139134
+   },
+   {
+    "mc": "1.16.5",
+    "loader": "quilt",
+    "packs": 8,
+    "active": 3,
+    "top100_downloads": 220771,
+    "trending": 11,
+    "trending_share": 0.19056178774928775
+   },
+   {
+    "mc": "1.16.4",
+    "loader": "fabric",
+    "packs": 23,
+    "active": 10,
+    "top100_downloads": 169455,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.16.4",
+    "loader": "forge",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 7679,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.16.3",
+    "loader": "fabric",
+    "packs": 22,
+    "active": 11,
+    "top100_downloads": 226531,
+    "trending": 2,
+    "trending_share": 0.030808080808080805
+   },
+   {
+    "mc": "1.16.3",
+    "loader": "forge",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 7679,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.16.2",
+    "loader": "fabric",
+    "packs": 20,
+    "active": 10,
+    "top100_downloads": 222445,
+    "trending": 2,
+    "trending_share": 0.030808080808080805
+   },
+   {
+    "mc": "1.16.2",
+    "loader": "forge",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 7679,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.16.1",
+    "loader": "fabric",
+    "packs": 23,
+    "active": 9,
+    "top100_downloads": 429355,
+    "trending": 2,
+    "trending_share": 0.037513061650992684
+   },
+   {
+    "mc": "1.16.1",
+    "loader": "forge",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 15997,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.16",
+    "loader": "fabric",
+    "packs": 15,
+    "active": 5,
+    "top100_downloads": 146148,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.15.2",
+    "loader": "fabric",
+    "packs": 24,
+    "active": 9,
+    "top100_downloads": 441436,
+    "trending": 2,
+    "trending_share": 0.037513061650992684
+   },
+   {
+    "mc": "1.15.2",
+    "loader": "forge",
+    "packs": 3,
+    "active": 2,
+    "top100_downloads": 18466,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.15.2",
+    "loader": "quilt",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 11631,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.15.1",
+    "loader": "fabric",
+    "packs": 13,
+    "active": 5,
+    "top100_downloads": 139787,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.15",
+    "loader": "fabric",
+    "packs": 12,
+    "active": 5,
+    "top100_downloads": 135880,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.14.4",
+    "loader": "fabric",
+    "packs": 22,
+    "active": 8,
+    "top100_downloads": 440854,
+    "trending": 2,
+    "trending_share": 0.037513061650992684
+   },
+   {
+    "mc": "1.14.4",
+    "loader": "forge",
+    "packs": 4,
+    "active": 0,
+    "top100_downloads": 16393,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.14.4",
+    "loader": "quilt",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 11631,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.14.3",
+    "loader": "fabric",
+    "packs": 11,
+    "active": 5,
+    "top100_downloads": 132838,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.14.2",
+    "loader": "fabric",
+    "packs": 13,
+    "active": 6,
+    "top100_downloads": 136284,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.14.1",
+    "loader": "fabric",
+    "packs": 9,
+    "active": 5,
+    "top100_downloads": 117691,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.14",
+    "loader": "fabric",
+    "packs": 13,
+    "active": 7,
+    "top100_downloads": 128494,
+    "trending": 1,
+    "trending_share": 0.0030303030303030303
+   },
+   {
+    "mc": "1.13.2",
+    "loader": "fabric",
+    "packs": 4,
+    "active": 2,
+    "top100_downloads": 40100,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.13.2",
+    "loader": "forge",
+    "packs": 4,
+    "active": 1,
+    "top100_downloads": 31397,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.13.1",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.13",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.12.2",
+    "loader": "fabric",
+    "packs": 3,
+    "active": 0,
+    "top100_downloads": 77804,
+    "trending": 3,
+    "trending_share": 0.044502910882221226
+   },
+   {
+    "mc": "1.12.2",
+    "loader": "forge",
+    "packs": 193,
+    "active": 56,
+    "top100_downloads": 6200942,
+    "trending": 11,
+    "trending_share": 4.495693387072697
+   },
+   {
+    "mc": "1.12.1",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.12",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.12",
+    "loader": "forge",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 3118,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.11.2",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.11.2",
+    "loader": "forge",
+    "packs": 4,
+    "active": 1,
+    "top100_downloads": 68491,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.11.1",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.11",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.10.2",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.10.2",
+    "loader": "forge",
+    "packs": 7,
+    "active": 3,
+    "top100_downloads": 78933,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.10.1",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.10",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.9.4",
+    "loader": "fabric",
+    "packs": 2,
+    "active": 0,
+    "top100_downloads": 33780,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.9.4",
+    "loader": "forge",
+    "packs": 4,
+    "active": 1,
+    "top100_downloads": 68491,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.9.3",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.9.2",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.9.1",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.9",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8.9",
+    "loader": "fabric",
+    "packs": 6,
+    "active": 3,
+    "top100_downloads": 125841,
+    "trending": 3,
+    "trending_share": 0.07234105763517529
+   },
+   {
+    "mc": "1.8.9",
+    "loader": "forge",
+    "packs": 117,
+    "active": 37,
+    "top100_downloads": 2793923,
+    "trending": 5,
+    "trending_share": 2.06242042271454
+   },
+   {
+    "mc": "1.8.9",
+    "loader": "neoforge",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 425,
+    "trending": 2,
+    "trending_share": 0.03300865800865801
+   },
+   {
+    "mc": "1.8.8",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8.8",
+    "loader": "forge",
+    "packs": 1,
+    "active": 1,
+    "top100_downloads": 756,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8.7",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8.6",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8.5",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8.4",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8.3",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8.2",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8.1",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.8",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 0,
+    "trending_share": 0.0
+   },
+   {
+    "mc": "1.7.10",
+    "loader": "fabric",
+    "packs": 1,
+    "active": 0,
+    "top100_downloads": 14185,
+    "trending": 1,
+    "trending_share": 0.015151515151515152
+   },
+   {
+    "mc": "1.7.10",
+    "loader": "forge",
+    "packs": 65,
+    "active": 20,
+    "top100_downloads": 2807721,
+    "trending": 5,
+    "trending_share": 3.033008658008658
+   }
+  ],
+  "trending": [
+   [
+    "1.12.2",
+    "fabric",
+    3,
+    0.04
+   ],
+   [
+    "1.12.2",
+    "forge",
+    11,
+    4.5
+   ],
+   [
+    "1.12.2",
+    "neoforge",
+    5,
+    0.16
+   ],
+   [
+    "1.12.2",
+    "quilt",
+    1,
+    0.02
+   ],
+   [
+    "1.14",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.14",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.14.1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.14.1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.14.2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.14.2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.14.3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.14.3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.14.4",
+    "fabric",
+    2,
+    0.04
+   ],
+   [
+    "1.14.4",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.15",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.15",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.15.1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.15.1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.15.2",
+    "fabric",
+    2,
+    0.04
+   ],
+   [
+    "1.15.2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.16",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.16",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.16.1",
+    "fabric",
+    2,
+    0.04
+   ],
+   [
+    "1.16.1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.16.2",
+    "fabric",
+    2,
+    0.03
+   ],
+   [
+    "1.16.2",
+    "quilt",
+    2,
+    0.03
+   ],
+   [
+    "1.16.3",
+    "fabric",
+    2,
+    0.03
+   ],
+   [
+    "1.16.3",
+    "quilt",
+    2,
+    0.03
+   ],
+   [
+    "1.16.4",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.16.4",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.16.5",
+    "fabric",
+    30,
+    1.09
+   ],
+   [
+    "1.16.5",
+    "forge",
+    16,
+    2.51
+   ],
+   [
+    "1.16.5",
+    "neoforge",
+    11,
+    0.83
+   ],
+   [
+    "1.16.5",
+    "quilt",
+    11,
+    0.19
+   ],
+   [
+    "1.17",
+    "fabric",
+    3,
+    0.07
+   ],
+   [
+    "1.17",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.17.1",
+    "fabric",
+    22,
+    0.64
+   ],
+   [
+    "1.17.1",
+    "forge",
+    5,
+    0.07
+   ],
+   [
+    "1.17.1",
+    "neoforge",
+    5,
+    0.09
+   ],
+   [
+    "1.17.1",
+    "quilt",
+    9,
+    0.15
+   ],
+   [
+    "1.18",
+    "fabric",
+    3,
+    0.04
+   ],
+   [
+    "1.18",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.18",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.18.1",
+    "fabric",
+    6,
+    0.16
+   ],
+   [
+    "1.18.1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.18.1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.18.2",
+    "fabric",
+    32,
+    1.16
+   ],
+   [
+    "1.18.2",
+    "forge",
+    17,
+    3.55
+   ],
+   [
+    "1.18.2",
+    "neoforge",
+    11,
+    0.23
+   ],
+   [
+    "1.18.2",
+    "quilt",
+    14,
+    0.28
+   ],
+   [
+    "1.19",
+    "fabric",
+    11,
+    0.24
+   ],
+   [
+    "1.19",
+    "forge",
+    3,
+    0.04
+   ],
+   [
+    "1.19",
+    "neoforge",
+    1,
+    0.01
+   ],
+   [
+    "1.19",
+    "quilt",
+    6,
+    0.08
+   ],
+   [
+    "1.19.1",
+    "fabric",
+    9,
+    0.15
+   ],
+   [
+    "1.19.1",
+    "forge",
+    3,
+    0.03
+   ],
+   [
+    "1.19.1",
+    "neoforge",
+    1,
+    0.01
+   ],
+   [
+    "1.19.1",
+    "quilt",
+    6,
+    0.07
+   ],
+   [
+    "1.19.2",
+    "fabric",
+    49,
+    5.38
+   ],
+   [
+    "1.19.2",
+    "forge",
+    21,
+    5.14
+   ],
+   [
+    "1.19.2",
+    "neoforge",
+    13,
+    0.8
+   ],
+   [
+    "1.19.2",
+    "quilt",
+    16,
+    0.38
+   ],
+   [
+    "1.19.3",
+    "fabric",
+    20,
+    0.48
+   ],
+   [
+    "1.19.3",
+    "forge",
+    5,
+    0.07
+   ],
+   [
+    "1.19.3",
+    "neoforge",
+    3,
+    0.05
+   ],
+   [
+    "1.19.3",
+    "quilt",
+    12,
+    0.2
+   ],
+   [
+    "1.19.4",
+    "fabric",
+    44,
+    1.73
+   ],
+   [
+    "1.19.4",
+    "forge",
+    11,
+    0.18
+   ],
+   [
+    "1.19.4",
+    "neoforge",
+    10,
+    0.16
+   ],
+   [
+    "1.19.4",
+    "quilt",
+    16,
+    0.27
+   ],
+   [
+    "1.20",
+    "fabric",
+    26,
+    0.98
+   ],
+   [
+    "1.20",
+    "forge",
+    6,
+    0.08
+   ],
+   [
+    "1.20",
+    "neoforge",
+    3,
+    0.02
+   ],
+   [
+    "1.20",
+    "quilt",
+    11,
+    0.14
+   ],
+   [
+    "1.20.1",
+    "fabric",
+    128,
+    26.62
+   ],
+   [
+    "1.20.1",
+    "forge",
+    76,
+    38.95
+   ],
+   [
+    "1.20.1",
+    "neoforge",
+    34,
+    3.39
+   ],
+   [
+    "1.20.1",
+    "quilt",
+    25,
+    0.77
+   ],
+   [
+    "1.20.1-rc1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.1-rc1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.2",
+    "fabric",
+    46,
+    1.86
+   ],
+   [
+    "1.20.2",
+    "forge",
+    11,
+    0.31
+   ],
+   [
+    "1.20.2",
+    "neoforge",
+    9,
+    0.25
+   ],
+   [
+    "1.20.2",
+    "quilt",
+    16,
+    0.32
+   ],
+   [
+    "1.20.2-pre1",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.20.2-pre1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.20.2-pre2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.2-pre2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.2-pre3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.2-pre3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.2-pre4",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.20.2-pre4",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.20.2-rc1",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.20.2-rc1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.20.2-rc2",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.20.2-rc2",
+    "forge",
+    1,
+    0.01
+   ],
+   [
+    "1.20.2-rc2",
+    "neoforge",
+    1,
+    0.01
+   ],
+   [
+    "1.20.2-rc2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.3",
+    "fabric",
+    14,
+    0.31
+   ],
+   [
+    "1.20.3",
+    "forge",
+    4,
+    0.04
+   ],
+   [
+    "1.20.3",
+    "neoforge",
+    3,
+    0.03
+   ],
+   [
+    "1.20.3",
+    "quilt",
+    8,
+    0.11
+   ],
+   [
+    "1.20.3-pre1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.3-pre1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.3-pre2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.3-pre2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.3-pre3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.3-pre3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.3-pre4",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.3-pre4",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.3-rc1",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.20.3-rc1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.20.4",
+    "fabric",
+    62,
+    3.05
+   ],
+   [
+    "1.20.4",
+    "forge",
+    13,
+    0.22
+   ],
+   [
+    "1.20.4",
+    "neoforge",
+    15,
+    0.67
+   ],
+   [
+    "1.20.4",
+    "quilt",
+    21,
+    0.52
+   ],
+   [
+    "1.20.4-rc1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.4-rc1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.5",
+    "fabric",
+    18,
+    0.5
+   ],
+   [
+    "1.20.5",
+    "forge",
+    5,
+    0.06
+   ],
+   [
+    "1.20.5",
+    "neoforge",
+    4,
+    0.05
+   ],
+   [
+    "1.20.5",
+    "quilt",
+    6,
+    0.06
+   ],
+   [
+    "1.20.5-pre1",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.20.5-pre1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.20.5-pre2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.5-pre2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.5-pre3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.5-pre3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.5-pre4",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.5-pre4",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.5-rc1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.5-rc1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.20.5-rc2",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.20.5-rc2",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.20.5-rc3",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.20.5-rc3",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.20.6",
+    "fabric",
+    51,
+    2.2
+   ],
+   [
+    "1.20.6",
+    "forge",
+    10,
+    0.15
+   ],
+   [
+    "1.20.6",
+    "neoforge",
+    12,
+    0.61
+   ],
+   [
+    "1.20.6",
+    "quilt",
+    16,
+    0.27
+   ],
+   [
+    "1.20.6-rc1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.20.6-rc1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21",
+    "fabric",
+    87,
+    6.36
+   ],
+   [
+    "1.21",
+    "forge",
+    18,
+    0.41
+   ],
+   [
+    "1.21",
+    "neoforge",
+    17,
+    0.55
+   ],
+   [
+    "1.21",
+    "quilt",
+    22,
+    0.54
+   ],
+   [
+    "1.21-pre1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21-pre1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21-pre2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21-pre2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21-pre3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21-pre3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21-pre4",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21-pre4",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21-rc1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21-rc1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21.1",
+    "fabric",
+    152,
+    38.29
+   ],
+   [
+    "1.21.1",
+    "forge",
+    37,
+    3.89
+   ],
+   [
+    "1.21.1",
+    "neoforge",
+    51,
+    15.32
+   ],
+   [
+    "1.21.1",
+    "quilt",
+    26,
+    0.78
+   ],
+   [
+    "1.21.1-rc1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21.1-rc1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21.10",
+    "fabric",
+    115,
+    9.92
+   ],
+   [
+    "1.21.10",
+    "forge",
+    19,
+    0.43
+   ],
+   [
+    "1.21.10",
+    "neoforge",
+    20,
+    0.57
+   ],
+   [
+    "1.21.10",
+    "quilt",
+    24,
+    0.54
+   ],
+   [
+    "1.21.10-rc1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21.10-rc1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.10-rc1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.10-rc1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11",
+    "fabric",
+    137,
+    15.47
+   ],
+   [
+    "1.21.11",
+    "forge",
+    20,
+    0.49
+   ],
+   [
+    "1.21.11",
+    "neoforge",
+    21,
+    0.62
+   ],
+   [
+    "1.21.11",
+    "quilt",
+    24,
+    0.55
+   ],
+   [
+    "1.21.11-pre1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-pre1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-pre1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-pre1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-pre2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-pre2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-pre2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-pre2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc3",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc3",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.11-rc3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21.2",
+    "fabric",
+    20,
+    0.64
+   ],
+   [
+    "1.21.2",
+    "forge",
+    5,
+    0.05
+   ],
+   [
+    "1.21.2",
+    "neoforge",
+    3,
+    0.09
+   ],
+   [
+    "1.21.2",
+    "quilt",
+    8,
+    0.11
+   ],
+   [
+    "1.21.2-pre1",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.2-pre1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.2-pre1",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.2-pre2",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.2-pre2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.2-pre2",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.2-pre3",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.2-pre3",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.2-pre3",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.2-pre4",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.2-pre4",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.2-pre4",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.2-pre5",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.2-pre5",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.2-pre5",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.2-rc1",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.2-rc1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.2-rc1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.2-rc2",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.2-rc2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.2-rc2",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.3",
+    "fabric",
+    52,
+    2.02
+   ],
+   [
+    "1.21.3",
+    "forge",
+    13,
+    0.2
+   ],
+   [
+    "1.21.3",
+    "neoforge",
+    13,
+    0.29
+   ],
+   [
+    "1.21.3",
+    "quilt",
+    17,
+    0.3
+   ],
+   [
+    "1.21.4",
+    "fabric",
+    99,
+    6.48
+   ],
+   [
+    "1.21.4",
+    "forge",
+    18,
+    0.3
+   ],
+   [
+    "1.21.4",
+    "neoforge",
+    21,
+    0.54
+   ],
+   [
+    "1.21.4",
+    "quilt",
+    24,
+    0.56
+   ],
+   [
+    "1.21.4-pre1",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-pre1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.4-pre1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-pre2",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-pre2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.4-pre2",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-pre3",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-pre3",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.4-pre3",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-rc1",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-rc1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.4-rc1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-rc2",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-rc2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.4-rc2",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-rc3",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.4-rc3",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.4-rc3",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.5",
+    "fabric",
+    98,
+    5.86
+   ],
+   [
+    "1.21.5",
+    "forge",
+    19,
+    0.36
+   ],
+   [
+    "1.21.5",
+    "neoforge",
+    19,
+    0.44
+   ],
+   [
+    "1.21.5",
+    "quilt",
+    24,
+    0.53
+   ],
+   [
+    "1.21.5-pre1",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.5-pre1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.5-pre1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.5-pre2",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.5-pre2",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.5-pre2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.5-pre2",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.5-pre3",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.5-pre3",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.5-pre3",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.5-pre3",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.5-rc1",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.5-rc1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.5-rc1",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.5-rc2",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "1.21.5-rc2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.5-rc2",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "1.21.6",
+    "fabric",
+    69,
+    3.51
+   ],
+   [
+    "1.21.6",
+    "forge",
+    16,
+    0.31
+   ],
+   [
+    "1.21.6",
+    "neoforge",
+    14,
+    0.27
+   ],
+   [
+    "1.21.6",
+    "quilt",
+    15,
+    0.3
+   ],
+   [
+    "1.21.6-pre1",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.6-pre1",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.6-pre1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.6-pre1",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.6-pre2",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.6-pre2",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.6-pre2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.6-pre2",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.6-pre3",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.6-pre3",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.6-pre3",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.6-pre3",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.6-pre4",
+    "fabric",
+    4,
+    0.02
+   ],
+   [
+    "1.21.6-pre4",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.6-pre4",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.6-pre4",
+    "quilt",
+    4,
+    0.02
+   ],
+   [
+    "1.21.6-rc1",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.6-rc1",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.6-rc1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.6-rc1",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.7",
+    "fabric",
+    69,
+    3.09
+   ],
+   [
+    "1.21.7",
+    "forge",
+    15,
+    0.29
+   ],
+   [
+    "1.21.7",
+    "neoforge",
+    14,
+    0.33
+   ],
+   [
+    "1.21.7",
+    "quilt",
+    18,
+    0.37
+   ],
+   [
+    "1.21.7-rc1",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.7-rc1",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.7-rc1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.7-rc1",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.7-rc2",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.7-rc2",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.7-rc2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.7-rc2",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.8",
+    "fabric",
+    103,
+    7.17
+   ],
+   [
+    "1.21.8",
+    "forge",
+    21,
+    0.47
+   ],
+   [
+    "1.21.8",
+    "neoforge",
+    21,
+    0.55
+   ],
+   [
+    "1.21.8",
+    "quilt",
+    24,
+    0.54
+   ],
+   [
+    "1.21.8-rc1",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "1.21.8-rc1",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "1.21.8-rc1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.8-rc1",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "1.21.9",
+    "fabric",
+    61,
+    3.07
+   ],
+   [
+    "1.21.9",
+    "forge",
+    14,
+    0.23
+   ],
+   [
+    "1.21.9",
+    "neoforge",
+    11,
+    0.18
+   ],
+   [
+    "1.21.9",
+    "quilt",
+    12,
+    0.21
+   ],
+   [
+    "1.21.9-pre2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21.9-pre2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.9-pre2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.9-pre2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.21.9-rc1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "1.21.9-rc1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.9-rc1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "1.21.9-rc1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "1.7.10",
+    "fabric",
+    1,
+    0.02
+   ],
+   [
+    "1.7.10",
+    "forge",
+    5,
+    3.03
+   ],
+   [
+    "1.7.10",
+    "neoforge",
+    2,
+    0.03
+   ],
+   [
+    "1.8.9",
+    "fabric",
+    3,
+    0.07
+   ],
+   [
+    "1.8.9",
+    "forge",
+    5,
+    2.06
+   ],
+   [
+    "1.8.9",
+    "neoforge",
+    2,
+    0.03
+   ],
+   [
+    "1.8.9",
+    "quilt",
+    1,
+    0.03
+   ],
+   [
+    "23w31a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "23w31a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "23w32a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "23w32a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "23w33a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "23w33a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "23w35a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "23w35a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "23w40a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "23w40a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "23w41a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "23w41a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "23w42a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "23w42a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "23w43a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "23w43a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "23w43b",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "23w43b",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "23w44a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "23w44a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "23w45a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "23w45a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "23w46a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "23w46a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "23w51a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "23w51a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "23w51b",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "23w51b",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "24w03a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "24w03a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "24w03b",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w03b",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w04a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w04a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w05a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "24w05a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "24w05b",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "24w05b",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "24w06a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "24w06a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "24w07a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w07a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w09a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w09a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w10a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w10a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w11a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w11a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w12a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w12a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w13a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w13a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w14a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "24w14a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "24w14potato",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w14potato",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w18a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w18a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w19a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w19a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w19b",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w19b",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w20a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w20a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w21a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "24w21a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "24w21b",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "24w21b",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "24w33a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "24w33a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "24w34a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w34a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w34a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w35a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w35a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w35a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w36a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "24w36a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w36a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "24w37a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w37a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w37a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w38a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "24w38a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w38a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "24w39a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w39a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w39a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w40a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "24w40a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w40a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "24w44a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w44a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w44a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w45a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w45a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w45a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "24w46a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "24w46a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "24w46a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "25w02a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "25w02a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w02a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "25w03a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "25w03a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w03a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "25w04a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w04a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w04a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w05a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "25w05a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w05a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "25w06a",
+    "fabric",
+    2,
+    0.01
+   ],
+   [
+    "25w06a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w06a",
+    "quilt",
+    2,
+    0.01
+   ],
+   [
+    "25w07a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w07a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w07a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w08a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w08a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w08a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w08a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w09a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w09a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w09a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w09a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w09b",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w09b",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w09b",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w09b",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w10a",
+    "fabric",
+    4,
+    0.02
+   ],
+   [
+    "25w10a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w10a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w10a",
+    "quilt",
+    4,
+    0.02
+   ],
+   [
+    "25w14craftmine",
+    "fabric",
+    2,
+    0.04
+   ],
+   [
+    "25w14craftmine",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w14craftmine",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w15a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w15a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w15a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w15a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w16a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w16a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w16a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w16a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w17a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w17a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w17a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w17a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w18a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w18a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w18a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w18a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w19a",
+    "fabric",
+    4,
+    0.02
+   ],
+   [
+    "25w19a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w19a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w19a",
+    "quilt",
+    4,
+    0.02
+   ],
+   [
+    "25w20a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w20a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w20a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w20a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w21a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w21a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w21a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w21a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w31a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w31a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w31a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w31a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w32a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w32a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w32a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w32a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w33a",
+    "fabric",
+    3,
+    0.01
+   ],
+   [
+    "25w33a",
+    "forge",
+    2,
+    0.01
+   ],
+   [
+    "25w33a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w33a",
+    "quilt",
+    3,
+    0.01
+   ],
+   [
+    "25w34b",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w34b",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w34b",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w34b",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w35a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w35a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w35a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w35a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w36b",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w36b",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w36b",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w36b",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w37a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w37a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w37a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w37a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w41a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w41a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w41a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w41a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w42a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w42a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w42a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w42a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w43a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w43a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w43a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w43a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w44a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w44a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w44a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w44a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w45a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w45a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w45a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w45a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "25w46a",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "25w46a",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "25w46a",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "25w46a",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.1",
+    "fabric",
+    63,
+    3.44
+   ],
+   [
+    "26.1",
+    "forge",
+    13,
+    0.21
+   ],
+   [
+    "26.1",
+    "neoforge",
+    10,
+    0.16
+   ],
+   [
+    "26.1",
+    "quilt",
+    11,
+    0.14
+   ],
+   [
+    "26.1-snapshot-1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-1",
+    "forge",
+    2,
+    0.04
+   ],
+   [
+    "26.1-snapshot-1",
+    "neoforge",
+    2,
+    0.04
+   ],
+   [
+    "26.1-snapshot-1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-3",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-3",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-4",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-4",
+    "forge",
+    2,
+    0.04
+   ],
+   [
+    "26.1-snapshot-4",
+    "neoforge",
+    2,
+    0.04
+   ],
+   [
+    "26.1-snapshot-4",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-5",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-5",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-5",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.1-snapshot-5",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.1.1",
+    "fabric",
+    54,
+    2.88
+   ],
+   [
+    "26.1.1",
+    "forge",
+    14,
+    0.24
+   ],
+   [
+    "26.1.1",
+    "neoforge",
+    11,
+    0.21
+   ],
+   [
+    "26.1.1",
+    "quilt",
+    11,
+    0.19
+   ],
+   [
+    "26.1.2",
+    "fabric",
+    109,
+    9.28
+   ],
+   [
+    "26.1.2",
+    "forge",
+    19,
+    0.43
+   ],
+   [
+    "26.1.2",
+    "neoforge",
+    24,
+    1.36
+   ],
+   [
+    "26.1.2",
+    "quilt",
+    25,
+    0.6
+   ],
+   [
+    "26.2",
+    "fabric",
+    125,
+    11.91
+   ],
+   [
+    "26.2",
+    "forge",
+    22,
+    0.75
+   ],
+   [
+    "26.2",
+    "neoforge",
+    23,
+    0.71
+   ],
+   [
+    "26.2",
+    "quilt",
+    25,
+    0.58
+   ],
+   [
+    "26.2-pre-1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-3",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-3",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-4",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-4",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-4",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-pre-4",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.2-rc-2",
+    "fabric",
+    1,
+    0.03
+   ],
+   [
+    "26.2-snapshot-5",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-5",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-5",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-5",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-6",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-6",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-6",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-6",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-8",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-8",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-8",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.2-snapshot-8",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3",
+    "fabric",
+    94,
+    7.83
+   ],
+   [
+    "26.3",
+    "forge",
+    14,
+    0.28
+   ],
+   [
+    "26.3",
+    "neoforge",
+    20,
+    0.75
+   ],
+   [
+    "26.3",
+    "quilt",
+    20,
+    0.49
+   ],
+   [
+    "26.3-pre-1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-3",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-3",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-pre-3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-rc-1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-rc-1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-rc-1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-rc-1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-1",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-1",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-1",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-1",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-2",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-2",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-2",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-2",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-3",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-3",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-3",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-3",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-4",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-4",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-4",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-4",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-5",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-5",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-5",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-5",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-6",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-6",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-6",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-6",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-7",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-7",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-7",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-7",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-8",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-8",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-8",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-8",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-9",
+    "fabric",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-9",
+    "forge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-9",
+    "neoforge",
+    1,
+    0.0
+   ],
+   [
+    "26.3-snapshot-9",
+    "quilt",
+    1,
+    0.0
+   ],
+   [
+    "26.4",
+    "fabric",
+    7,
+    0.54
+   ],
+   [
+    "26.4",
+    "forge",
+    1,
+    0.02
+   ],
+   [
+    "26.4",
+    "neoforge",
+    2,
+    0.05
+   ],
+   [
+    "26w14a",
+    "fabric",
+    1,
+    0.03
+   ],
+   [
+    "b1.7.3",
+    "fabric",
+    1,
+    0.12
+   ],
+   [
+    "b1.7.3",
+    "neoforge",
+    1,
+    0.12
+   ]
+  ]
+ }
+}

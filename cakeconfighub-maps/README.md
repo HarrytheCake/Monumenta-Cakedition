@@ -38,6 +38,7 @@ tools/validator/                the validator (CakeConfighub's own parsers + thi
 tools/validator/run.py          builds and runs the validator against a CakeConfighub checkout (CI pins one)
 tools/schema_check.py           quick schema-only check
 tools/draft_map.py              a draft map from a real config file, for a person to finish
+tools/version_survey.py         modpacks per Minecraft version + loader (Modrinth; CurseForge with a key) → data/version-survey.*
 tools/popular_mods.py           ranks client mods by how many popular Modrinth modpacks use them
 data/popular-mods.{json,md}     its output; data/top30.md = which mods this repo maps and why
 ```
