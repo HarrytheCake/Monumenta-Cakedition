@@ -15,6 +15,13 @@ review, and a PR that loosens a rule needs a reason in its description.
 
 ## Security rules (enforced by the validator and the schema)
 
+0. **Preferences only.** Maps share a player's own preferences (look, controls, HUD, sounds) between their
+   instances. Never map a file that holds gameplay or world settings: `<mod>-common.*` and `<mod>-server.*` (also with
+   `_`), anything in `serverconfig/` or `defaultconfigs/`. Each modpack balances those itself (a generator's energy
+   output, recipes, difficulty), and a profile must never carry one pack's balance into another. The validator refuses
+   such files unless `allowedFiles` in `tools/validator/rules.json5` lists the file **with a reason** (it really holds
+   preferences). A gameplay value inside a preference file gets `gameplay: true` (never shared, the pack's value
+   stays) or is left out; the validator warns on keys that look like one (`gameplayKeyWords`).
 1. **Files only under `config/`.** A map's `file` is a plain relative path under `config/` ending in `.json`, `.json5`,
    `.toml`, `.properties`, `.cfg`, `.ini`, `.txt` or `.conf`. Never `options.txt`, `servers.dat`, anything in `saves/`,
    `resourcepacks/`, `shaderpacks/`, `mods/`, never a `.jar`, `.dat` or `.nbt`, never `..`.
@@ -39,7 +46,8 @@ review, and a PR that loosens a rule needs a reason in its description.
 2. **Write the map** in `maps/<mc>/common/<modid>.json5` (or `maps/<mc>/<loader>/` when that loader's file differs).
    Look at a similar map here first. Start with `hub: false`.
 3. **Decide what's shared:** look and behaviour preferences are shared; video, performance and hardware settings are
-   `device: true`; instance state, debug switches and config versions aren't mapped at all.
+   `device: true`; gameplay values (energy, recipes, difficulty, drop rates) are `gameplay: true` or left out; instance
+   state, debug switches and config versions aren't mapped at all.
 4. **Make ids meet:** when the same setting has another key on another version, give it a `shareId` so both maps give
    the same id. Enum values that were renamed get `rename`.
 5. **Run the checks** (below) until there are no errors.
@@ -48,7 +56,9 @@ review, and a PR that loosens a rule needs a reason in its description.
 
 - [ ] One mod per PR (a mod's maps for several versions together is fine).
 - [ ] Every new or changed map has a real sample for each version range / file layout it covers, with `_sample.json5`.
-- [ ] `file` is under `config/`; no `type: "string"`; no denied keys (or an `allowedKeys` entry with a reason).
+- [ ] `file` is under `config/` and holds preferences (no `-common`/`-server` file, or an `allowedFiles` entry with a
+      reason); no `type: "string"`; no denied keys (or an `allowedKeys` entry with a reason).
+- [ ] Gameplay values are `gameplay: true` or not mapped; every `gameplayKeyWords` warning is answered in the PR.
 - [ ] Video/performance/hardware options are device-only; debug, versions and instance state aren't mapped.
 - [ ] `hub: false` (ask in the PR if you think the mod belongs on the hub page).
 - [ ] Ids meet the same mod's other maps (`shareId` / `rename`), or new single ids are in `singleIds` with a reason.

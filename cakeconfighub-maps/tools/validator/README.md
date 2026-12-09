@@ -17,6 +17,9 @@ Per map (`maps/<mc>/<part>/<id>.json5`):
   `hub` (`hub: true` gives a warning: the maintainer decides), `versions` present.
 - **`file`** is a plain relative path under `config/` ending in `.json/.json5/.toml/.properties/.cfg/.ini/.txt/.conf`
   (so never `options.txt`, `servers.dat`, `saves/`, `resourcepacks/`, `mods/`, `.jar/.dat/.nbt`), no `..`.
+- **Preferences only**: a `<mod>-common.*` / `<mod>-server.*` file (also `_`) or one in `serverconfig/` /
+  `defaultconfigs/` is refused unless `allowedFiles` lists it with a reason; `gameplay` is true or false; an option
+  key matching `gameplayKeyWords` without `gameplay: true` (on it or the map) is a warning.
 - **No free text**: `type: "string"`/`"text"` is refused; text values must be an `enum` with a `values` list, each value
   a short plain word (`[A-Za-z0-9_.+-]{1,64}`).
 - **Denied keys**: a key or `shareId` matching `deniedKeyWords` (URL, command, path, server, player, UUID, token,

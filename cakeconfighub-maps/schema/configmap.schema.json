@@ -46,6 +46,7 @@
     },
     "group": { "enum": ["vanilla", "mods"] },
     "device": { "type": "boolean", "description": "true = every option is device-only by default (video/performance/hardware). An option can say device: false." },
+    "gameplay": { "type": "boolean", "description": "true = every option changes how the game or a modpack plays (energy, recipes, difficulty): never shared, never pulled, the pack's value always stays; the hub still shows it. Needs CakeConfighub 0.2.0+." },
     "keyAliases": {
       "type": "object",
       "additionalProperties": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$" }
@@ -130,6 +131,7 @@
         "share": { "type": "boolean", "description": "false = never shared (instance state, debug)." },
         "invert": { "type": "boolean", "description": "bool options only: this file's switch means the opposite of the shared setting (disableX here, enableX elsewhere). Needs CakeConfighub 0.2.0+." },
         "device": { "type": "boolean", "description": "true = device-only: stays on each PC (video/performance/hardware)." },
+        "gameplay": { "type": "boolean", "description": "true = this option changes how the game or a modpack plays: never shared, never pulled; no other map may share the same key. Needs CakeConfighub 0.2.0+." },
         "scale": { "type": "number", "not": { "const": 0 }, "description": "shared = file value x scale + offset (numbers only)." },
         "offset": { "type": "number" },
         "rename": {

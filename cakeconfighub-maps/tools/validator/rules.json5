@@ -41,6 +41,21 @@
     { id: "entity_texture_features:optifine_preventBaseTextureInOptifineDirectory", why: "a bool about how OptiFine-format packs are read; holds no path" },
   ],
 
+  // Files that look like gameplay/world settings (<mod>-common.*, <mod>-server.*, serverconfig/, defaultconfigs/) but
+  // really hold player preferences (file, why). Everything else of that shape is refused: maps are preferences only.
+  allowedFiles: [
+  ],
+
+  // Words in an option key that suggest a gameplay setting (energy, recipes, difficulty, drops...). A match without
+  // "gameplay: true" is a warning: the reviewer checks it. Regex fragments, case-insensitive.
+  gameplayKeyWords: [
+    "energy", "(?<![a-z])fe(?![a-z])", "(?<![a-z])rf(?![a-z])", "power_?(gen|output|usage|cost)", "fuel", "burn_?time",
+    "recipe_?(cost|time|output|multiplier)", "disable_?recipes?", "craft(ing)?_?(cost|time)", "difficulty",
+    "damage_?(multiplier|modifier|scale)", "health_?(multiplier|scale)", "drop_?(rate|chance)", "loot",
+    "(mob|entity|monster|animal)_?spawn", "spawn_?weight", "ore_?gen", "world_?gen", "generation_?rate",
+    "cooldown", "durability", "xp_?(multiplier|cost)", "(?<![a-z])cost(?![a-z])",
+  ],
+
   // Setting ids that must be device-only (they follow the PC's hardware), as globs.
   deviceOnly: [
     "sodium:*", "iris:maxShadowRenderDistance",

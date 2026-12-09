@@ -75,7 +75,15 @@ Option fields: `key` (required; a string, or a list of parts when a part contain
 `int`, `float`, `enum`, `colour`), `min`, `max`, `step`, `values` (enum: plain words, numbers, booleans, or
 `{ value, label }`), `default`, `label`, `colourAs` (`string` = `"#RRGGBB"`, or `int`), `alpha`, and the sharing
 fields `shareId`, `share` (false = never shared), `device`, `scale`, `offset`, `rename`, `invert` (bool only: this
-file's switch means the opposite of the shared one; CakeConfighub 0.2.0+).
+file's switch means the opposite of the shared one; CakeConfighub 0.2.0+), `gameplay` (true = changes how the game
+or a modpack plays, never shared; also map-level; CakeConfighub 0.2.0+).
+
+**Preferences only.** A map is for a player's own preferences (look, controls, HUD, sounds). Never map a file that
+holds gameplay or world settings: Forge/NeoForge's `<mod>-common.*` / `<mod>-server.*` (also with `_`), anything in
+`serverconfig/` or `defaultconfigs/` (the validator refuses them unless `allowedFiles` in `rules.json5` lists the file
+with a reason). A preference file that also has a gameplay value (an energy output, a recipe switch, a difficulty, a
+drop rate) maps that option with `gameplay: true`, or leaves it out: one modpack's balance must never reach another
+through a profile. The validator warns on keys that look like gameplay (`gameplayKeyWords`).
 
 Keys per `type`:
 - `json`, `json5`: dotted path through objects (`overlay.alpha`). A name with a dot in it: `key: ["plugins", "a.b"]`.

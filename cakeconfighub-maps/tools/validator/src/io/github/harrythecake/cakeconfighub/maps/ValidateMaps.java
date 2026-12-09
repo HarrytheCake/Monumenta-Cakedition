@@ -41,11 +41,18 @@ import java.util.stream.Stream;
 public final class ValidateMaps {
 	private static final Set<String> PARTS = Set.of("common", "fabric", "forge", "neoforge");
 	private static final Set<String> TOP_FIELDS = Set.of("format", "mod", "versions", "file", "type", "reload", "hub", "title",
-			"share", "shareAs", "group", "device", "keyAliases", "sections", "options");
+			"share", "shareAs", "group", "device", "gameplay", "keyAliases", "sections", "options");
 	private static final Set<String> SECTION_FIELDS = Set.of("title", "options");
 	private static final Set<String> OPTION_FIELDS = Set.of("key", "type", "label", "min", "max", "step", "values", "default",
-			"colourAs", "colorAs", "alpha", "shareId", "share", "device", "scale", "offset", "rename", "invert");
+			"colourAs", "colorAs", "alpha", "shareId", "share", "device", "scale", "offset", "rename", "invert", "gameplay");
 	private static final Set<String> CHOICE_FIELDS = Set.of("value", "label");
+	/**
+	 * Files that hold gameplay or world settings, not a player's preferences (author 2026-12-09): Forge/NeoForge's
+	 * {@code <mod>-common.*} and {@code <mod>-server.*} (also with "_"), and anything in a {@code serverconfig} or
+	 * {@code defaultconfigs} folder. Refused unless the file is in {@code allowedFiles} with a reason.
+	 */
+	private static final Pattern GAMEPLAY_FILE = Pattern.compile(
+			"(?:.*/)?(?:serverconfig|defaultconfigs)/.*|.*[-_](?:common|server)\\.[A-Za-z0-9]+");
 	/** Where a map may point: a plain relative path under config/ with a config-file extension. */
 	private static final Pattern FILE = Pattern.compile("config/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(json|json5|toml|properties|cfg|ini|txt|conf)");
 	/** An enum value: a short plain word or a number/bool (never a URL, command, path or name). */
@@ -97,7 +104,7 @@ public final class ValidateMaps {
 
 	/** tools/validator/rules.json5: targets, device-only ids, never-shared ids, denied key words, allowed exceptions. */
 	record Rules(Map<String, Set<String>> targets, List<Pattern> deviceOnly, List<Pattern> notDevice, List<Pattern> neverShared,
-			Pattern deniedKeys, Set<String> allowedKeys, Set<String> singleIds) {
+			Pattern deniedKeys, Set<String> allowedKeys, Set<String> singleIds, Set<String> allowedFiles, Pattern gameplayKeys) {
 		static Rules read(Path file) throws IOException {
 			JValue.JObject o = (JValue.JObject) Json5.parse(Files.readString(file, StandardCharsets.UTF_8), file.toString());
 			Map<String, Set<String>> targets = new LinkedHashMap<>();
@@ -106,16 +113,23 @@ public final class ValidateMaps {
 			}
 			return new Rules(targets, globs(o.get("deviceOnly")), globs(o.get("notDeviceOnly")), globs(o.get("neverShared")),
 					Pattern.compile(String.join("|", strings(o.get("deniedKeyWords"))), Pattern.CASE_INSENSITIVE),
-					new TreeSet<>(strings(o.get("allowedKeys"))), new TreeSet<>(strings(o.get("singleIds"))));
+					new TreeSet<>(strings(o.get("allowedKeys"))), new TreeSet<>(strings(o.get("singleIds"))),
+					new TreeSet<>(strings(o.get("allowedFiles"), "file")),
+					Pattern.compile(String.join("|", strings(o.get("gameplayKeyWords"))), Pattern.CASE_INSENSITIVE));
 		}
 
 		static List<String> strings(JValue v) {
+			return strings(v, "id");
+		}
+
+		/** Strings, or objects' {@code field} ({ id, why } / { file, why }). */
+		static List<String> strings(JValue v, String field) {
 			List<String> out = new ArrayList<>();
 			if (v instanceof JValue.JArray a) {
 				for (JValue x : a.list) {
 					if (x instanceof JValue.JString s) {
 						out.add(s.value);
-					} else if (x instanceof JValue.JObject xo && xo.get("id") instanceof JValue.JString s) {
+					} else if (x instanceof JValue.JObject xo && xo.get(field) instanceof JValue.JString s) {
 						out.add(s.value);  // { id, why }
 					}
 				}
@@ -238,6 +252,14 @@ public final class ValidateMaps {
 		if (!FILE.matcher(file).matches() || file.contains("..")) {
 			errors.add(where + ": \"file\" must be a plain relative path under config/ ending in .json/.json5/.toml/.properties/.cfg/.ini/.txt/.conf (got \""
 					+ file + "\")");
+		} else if (GAMEPLAY_FILE.matcher(file).matches() && !rules.allowedFiles.contains(file)) {
+			errors.add(where + ": \"" + file + "\" holds gameplay or world settings (a -common/-server file or a serverconfig/defaultconfigs"
+					+ " folder); community maps are for player preferences only (if this file really holds preferences, add it to"
+					+ " allowedFiles in tools/validator/rules.json5 with a reason)");
+		}
+		boolean mapGameplay = o.get("gameplay") instanceof JValue.JBool gb && gb.value;
+		if (o.get("gameplay") != null && !(o.get("gameplay") instanceof JValue.JBool)) {
+			errors.add(where + ": \"gameplay\" is true or false");
 		}
 		List<JValue.JObject> options = new ArrayList<>();
 		if (o.get("sections") instanceof JValue.JArray secs) {
@@ -260,6 +282,11 @@ public final class ValidateMaps {
 			String type = opt.get("type") instanceof JValue.JString ts ? ts.value.toLowerCase(Locale.ROOT) : "";
 			String shareId = opt.get("shareId") instanceof JValue.JString si ? si.value : null;
 			String id = shareId != null && shareId.contains(":") ? shareId : ns + ":" + (shareId != null ? shareId : key);
+			boolean gameplay = mapGameplay || opt.get("gameplay") instanceof JValue.JBool og && og.value;
+			if (!gameplay && rules.gameplayKeys.pattern().length() > 0 && rules.gameplayKeys.matcher(key).find()) {
+				warnings.add(opt.where() + ": " + key + " may change how the game plays (not a preference): mark it \"gameplay: true\""
+						+ " or say in the PR why it is a player's preference");
+			}
 			if (type.equals("string") || type.equals("text")) {
 				errors.add(opt.where() + ": " + key + ": free text options aren't allowed in community maps; use type \"enum\" with a \"values\" list");
 			}

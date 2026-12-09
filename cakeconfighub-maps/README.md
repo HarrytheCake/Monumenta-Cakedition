@@ -78,5 +78,7 @@ Forge mods that live mostly on CurseForge rank lower than they would there. Resu
 
 - `invert: true` (bool options): the file's switch means the opposite of the shared one (Falling Leaves' Forge
   `disableWind` meets the Fabric `windEnabled`).
+- `gameplay: true` (map or option): the setting changes how the game or a modpack plays (energy output, recipes,
+  difficulty). It is never shared or pulled, the pack's own value always stays, and the hub marks it.
 - CakeConfighub 0.2.0 also has a `pattern` field for text options, but this repo still refuses free text
   (`type: "string"`): use `enum` with `values`.
