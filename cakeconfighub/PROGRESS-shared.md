@@ -64,7 +64,12 @@ starting with `cakecloud`). CakeCloud's pairing state itself isn't visible to Ca
 
 **Tests:** core 143 (+ `SettingTreeTest` 11: tree/order, tri-state, folder click, This PC column rule incl. unreadable
 parts, follow rule, `followFolders` through `SharedSettings` with the state file round trip, old state files).
-UI_RESULTS_HERE
+Fabric 1.20.4 dev client (fresh `-Dcakeconfighub.sharedDir` scratch folders, `pauseOnLostFocus:false` in the run's
+options.txt, or a world run stalls behind the pause menu): mode 1 7/7, `world` 3/3, `commands` 52/52, `list` PASS,
+shared A 17/17, B 29/29 (zh_cn), C 10/10, new `ui` 25/25 in en_us and in zh_cn (nine screenshots each:
+`cakeconfighub-ui-<lang>-1-first-open` … `-9-join-after-leaving`, in the run folder's `screenshots/`). Full
+`./gradlew build` (JDK 25): all ten jars, core 143 tests pass. Other targets: build + unit tests only (old screens).
+Needs the author's look in game (wording too: "Use “Main”'s settings here" reads a bit odd in English).
 
 ## device.json5 per PC (author's answer 2026-12-09)
 
