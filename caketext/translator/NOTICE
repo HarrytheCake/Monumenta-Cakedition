@@ -2,8 +2,10 @@ CakeText Translator
 Copyright 2026 HarrytheCake
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE in
-this folder). The rest of CakeText (core/ and collector/) is under the MIT
-License (see LICENSE in the repository root).
+this folder). The rest of CakeText (core/ and collector/) is Apache-2.0 too
+from 0.4.0 (LICENSE in the repository root; versions up to 0.3.1 of those
+stay MIT). The jar carries its own relocated copy of the CakeText core
+(LICENSE_caketext-core).
 
 The machine-translation engine (io.github.harrythecake.caketext.translator.mt)
 is an independent Java implementation of the algorithms of the following

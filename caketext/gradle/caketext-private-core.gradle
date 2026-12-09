@@ -78,7 +78,8 @@ tasks.named('processResources', ProcessResources) {
 	doLast { CakeTextLang.merge(destinationDir, assetNs) }
 }
 
-// core's licence (MIT) goes into both jars: the Translator itself is Apache-2.0, its core copy MIT
+// core's licence (root LICENSE, Apache-2.0 since 0.4.0) goes into both jars next to the mod's own LICENSE_<mod_id>;
+// NOTICE_<mod_id> (mod's NOTICE + Cake series credits) comes from the kit's cake-base
 tasks.named('jar', Jar) {
 	from(rootProject.file('LICENSE')) { rename { 'LICENSE_caketext-core' } }
 }
@@ -165,7 +166,6 @@ def checkShippedJar = tasks.register('checkShippedJar') {
 	description = 'Checks that the shipped jar has its own relocated core and nothing of the shared one.'
 	dependsOn shippedJar
 	def jarFile = shippedJar.archiveFile
-	boolean apache = new File(project.property('mod_dir') as File, 'NOTICE').exists()
 	String modId = project.property('mod_id')
 	inputs.file(jarFile)
 	doLast {
@@ -187,7 +187,7 @@ def checkShippedJar = tasks.register('checkShippedJar') {
 			["${toSlash}CakeText.class", "${toSlash}platform/Platform.class", "${toSlash}template/TextTemplate.class",
 			 "META-INF/services/${toDot}platform.Platform", "assets/${assetNs}/lang/en_us.json", 'LICENSE_caketext-core',
 			 "LICENSE_${modId}"].collect { it.toString() }.each { if (!names.contains(it)) problems << "missing ${it}" }
-			if (apache && !names.contains("NOTICE_${modId}".toString())) problems << "missing NOTICE_${modId}"
+			if (!names.contains("NOTICE_${modId}".toString())) problems << "missing NOTICE_${modId}"
 			String langFile = "assets/${assetNs}/lang/en_us.json"
 			if (names.contains(langFile)) {
 				String lang = new String(z.getInputStream(z.getEntry(langFile)).bytes, 'UTF-8')

@@ -5,7 +5,7 @@
 	"name": "${mod_name}",
 	"description": "Shared code for CakeText Collector and CakeText Translator: text templates, strings files, game context and modules.",
 	"authors": ["HarrytheCake"],
-	"license": "MIT",
+	"license": "Apache-2.0",
 	"contact": {
 		"sources": "https://github.com/HarrytheCake/CakeText"
 	},

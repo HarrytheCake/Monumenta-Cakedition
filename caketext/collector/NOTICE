@@ -1,0 +1,14 @@
+CakeText Collector
+Copyright 2026 HarrytheCake
+
+CakeText Collector by HarrytheCake, made for Monumenta Cakedition.
+Licensed under the Apache License, Version 2.0 (see LICENSE in the repository root). If you share or change
+CakeText Collector, keep this NOTICE and say what you changed (Apache-2.0, section 4).
+Versions up to and including 0.3.1 of the Collector and of the shared CakeText core were released under the MIT
+License and stay under it. From 0.4.0 the jar carries its own relocated copy of the CakeText core (Apache-2.0,
+LICENSE_caketext-core).
+
+Translations
+Human translation strings made for CakeText are licensed CC BY-SA 4.0 (LICENSE-translations in the repository
+root). This covers the translators' work only: the original English text belongs to its owners (for Monumenta,
+the Monumenta team).

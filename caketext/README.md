@@ -71,6 +71,6 @@ This repository is a mirror of the [`caketext/` folder](https://github.com/Harry
 ## License
 
 - **CakeText Translator** (`translator/`): [Apache License 2.0](translator/LICENSE). See [translator/NOTICE](translator/NOTICE) for the projects its translation engine is modelled on.
-- **CakeText Collector** (`collector/`) and the shared **core** (`core/`): [MIT](LICENSE).
+- **CakeText Collector** (`collector/`) and the shared **core** (`core/`): [Apache License 2.0](LICENSE) from 0.4.0, see [collector/NOTICE](collector/NOTICE); versions up to 0.3.1 were released under MIT and stay under it.
 
 - **Human translations** (CakeText string files and the `.po` files of the CakeText translation project): [CC BY-SA 4.0](LICENSE-translations). This covers the translators' work; the original English text belongs to its owners (for Monumenta, the Monumenta team).

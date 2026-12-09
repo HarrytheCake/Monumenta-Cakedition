@@ -10,7 +10,7 @@ Two client-only mods, plus a shared library, for **Fabric and NeoForge** on Mine
 
 Either mod works alone, and any version of one works next to any version of the other (0.4.0+: each has its own core; 0.3.x bundled one shared core mod and the loader kept only the newest, so an old Collector next to a newer Translator crashed with `NoClassDefFoundError`). NeoForge mod ids can't contain `-`, hence `neoforge_mod_id` in each mod's `gradle.properties`; config files, lang keys, asset namespaces (`caketext_collector`, `caketext_translator`; core's keys are merged into both), commands and the Translator API are the same on every target.
 
-Package root: `io.github.harrythecake.caketext`. Licenses: `translator/` Apache-2.0 (`translator/LICENSE` + `NOTICE`), `core/` and `collector/` MIT (root `LICENSE`); each jar carries its file (`LICENSE_caketext-<module>`; the build takes the mod folder's own `LICENSE`/`NOTICE` first), and `fabric.mod.json` / `mods.toml` have a matching `license` field. Everything both mods write lives in `config/caketext/`.
+Package root: `io.github.harrythecake.caketext`. Licenses: `translator/` Apache-2.0 (`translator/LICENSE` + `NOTICE`), `core/` and `collector/` Apache-2.0 since 2026-12-08 (root `LICENSE`, `collector/NOTICE`; up to 0.3.1 MIT); each jar carries `LICENSE_caketext-<module>` (the mod folder's own `LICENSE` first, else the root one), `LICENSE_caketext-core` and `NOTICE_caketext-<module>` (the mod folder's `NOTICE` + the kit's Cake series credits), and `fabric.mod.json` / `mods.toml` have a matching `license` field. Everything both mods write lives in `config/caketext/`.
 
 ## Layout
 
