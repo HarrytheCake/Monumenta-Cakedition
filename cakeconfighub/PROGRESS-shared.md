@@ -163,6 +163,17 @@ Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dca
 
 ## Author test checklist (S4-S5)
 
+**Plan for automating it (author, 2026-12-09: "option 2", not now; start only on the author's go):**
+1. Opus 5.5, high effort, once: build a real-instance self-test mode (e.g. `-Dcakeconfighub.selftest=instance`, with a
+   scratch `-Dcakeconfighub.sharedDir`): join a scratch profile ("put" in the first instance, "use" in the others),
+   record each mapped mod's values before and after, check device-only settings stayed, write a report file
+   (`cakeconfighub-instance-report.json` + a short PASS/FAIL summary line), then turn shared settings off and restore.
+2. A Sonnet 5.5 subagent at medium effort runs it across Prism **copies** of the five instances below (copy, swap the
+   jar, set JVM args, launch in order, collect the reports). It greps PASS/FAIL lines and compares only the keys the maps
+   list, never reads whole logs or config files, and sends back a short summary.
+3. Opus reviews the summary and looks into only what looks off. Reusable before each release.
+The author still checks the screens and the Chinese wording in game once.
+
 Jars are in `F:/cake-worktrees/cakeconfighub-shared/cakeconfighub/build/libs/` (built 2026-12-04 from `c232b78`). **Test in a Prism copy of each instance** (right click, Copy), so a real world's settings stay as they are. Close the game before swapping jars, and remove any older `cakeconfighub-*.jar` from the copy's `mods/`.
 
 | Instance (copy of) | Jar | Has (for S4) |
