@@ -5,7 +5,7 @@
 	"name": "CakeChat",
 	"description": "Chat windows and tabs with your own rules, unlimited history that survives server switches, compacted duplicate messages, regex search and timestamps. Cakedition Updater can import your ChatPlus setup into it.",
 	"authors": ["HarrytheCake"],
-	"license": "MIT",
+	"license": "Apache-2.0",
 	"icon": "assets/cakechat/icon.png",
 	"contact": {
 		"sources": "https://github.com/HarrytheCake/CakeChat"
@@ -27,6 +27,14 @@
 		"chatplus": "*"
 	},
 	"custom": {
+		"modmenu": {
+			"parent": {
+				"id": "cake",
+				"name": "Cake series",
+				"description": "Client mods by HarrytheCake for the Monumenta Cakedition modpack, made with AI help. Licences and credits: each mod's LICENSE and NOTICE files.",
+				"icon": "cake-series.png"
+			}
+		},
 		"cakeconfighub:reload": "io.github.harrythecake.cakechat.ConfigReload"
 	}
 }

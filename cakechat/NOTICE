@@ -1,0 +1,10 @@
+CakeChat
+Copyright 2026 HarrytheCake
+
+CakeChat by HarrytheCake, made for Monumenta Cakedition.
+Licensed under the Apache License, Version 2.0 (see LICENSE). If you share or change CakeChat, keep this
+NOTICE and say what you changed (Apache-2.0, section 4).
+Versions up to and including 0.5.0 were released under the MIT License and stay under it.
+
+CakeChat is written from scratch. It can import ChatPlus's settings file (only the file format is used;
+no ChatPlus code).

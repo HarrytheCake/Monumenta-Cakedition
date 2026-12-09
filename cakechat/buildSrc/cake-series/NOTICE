@@ -1,0 +1,19 @@
+Cake series credits
+
+The Cake mods are made by HarrytheCake for Monumenta Cakedition
+(https://github.com/HarrytheCake/Monumenta-Cakedition). Each mod's own licence is in its LICENSE file and at the
+top of this NOTICE.
+
+Made with AI: most of the code, text and documentation of the Cake mods was written with Claude, an AI model by
+Anthropic, and then checked and tested by HarrytheCake.
+
+Others' work used across the Cake series (it keeps its own licence or permission; the Cake mods' licence does not
+cover it):
+  - Paperbox: background artwork from the Paperbox resource pack (main menu, loading screens, chat backgrounds),
+    used with Paperbox's permission. The artwork belongs to its artists and is not under the Cake mods' licence.
+  - Monumenta Wiki (https://monumenta.wiki.gg): text and data by the wiki's contributors, licensed CC BY-SA 4.0
+    (https://creativecommons.org/licenses/by-sa/4.0/). Data built from the wiki that ships in a Cake mod stays
+    CC BY-SA 4.0; pages shown in CakeWiki show their title, link and licence.
+  - Moe_block: the monumenta-zh Chinese translations of Monumenta, used with permission.
+  - EternityTQ: the Wynncraft guide at wynncraft.cn, shown in CakeWiki with permission.
+    (c) EternityTQ, https://github.com/EternityTQ/WynncraftCNguide

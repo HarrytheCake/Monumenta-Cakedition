@@ -1,6 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "${neoforge_loader_range}"
-license = "MIT"
+license = "Apache-2.0"
 issueTrackerURL = "https://github.com/HarrytheCake/CakeChat/issues"
 
 [[mods]]

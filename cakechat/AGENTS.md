@@ -8,7 +8,7 @@ Client-only mod (`cakechat`, package `io.github.harrythecake.cakechat`) for **Fa
 | More Chat History 1.3.0 | no line limit (it only raises vanilla's 100) | CC0 |
 | Don't Clear Chat History 1.3 | chat kept across disconnects and server switches | – |
 
-**ChatPlus is GPL-3.0: never copy or translate its code.** CakeChat is MIT and written from scratch; only the feature ideas and ChatPlus's *config format* (for the import) are used. The user decided on 2026-10-28 that CakeChat replaces ChatPlus, and that a player's ChatPlus setup can be imported into CakeChat's own format. **Since 0.3.0 that import lives in Cakedition Updater** (1.7.0, `ChatPlusImport` + `MoveIn`, user 2026-11-03): it writes into `config/cakechat/config.json` after the game closes, so CakeChat's config field names are an interface: keep them stable or update CakeUpdater too.
+**ChatPlus is GPL-3.0: never copy or translate its code.** CakeChat is Apache-2.0 (MIT up to 0.5.0) and written from scratch; only the feature ideas and ChatPlus's *config format* (for the import) are used. The user decided on 2026-10-28 that CakeChat replaces ChatPlus, and that a player's ChatPlus setup can be imported into CakeChat's own format. **Since 0.3.0 that import lives in Cakedition Updater** (1.7.0, `ChatPlusImport` + `MoveIn`, user 2026-11-03): it writes into `config/cakechat/config.json` after the game closes, so CakeChat's config field names are an interface: keep them stable or update CakeUpdater too.
 
 The mod's standalone repo is `HarrytheCake/CakeChat` (remote `cakechat`, `git subtree push --prefix=cakechat cakechat main`; CI releases `v<mod_version>`). Source of truth is this folder in the Monumenta-Cakedition repo; never commit in the standalone repo.
 
