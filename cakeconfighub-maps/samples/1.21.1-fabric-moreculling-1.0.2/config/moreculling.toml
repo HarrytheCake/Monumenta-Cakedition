@@ -1,0 +1,19 @@
+enableSodiumMenu = true
+cloudCulling = false
+signTextCulling = false
+rainCulling = true
+useBlockStateCulling = true
+useCustomItemFrameRenderer = true
+itemFrameMapCulling = true
+useItemFrameLOD = true
+itemFrameLODRange = 768
+useItemFrame3FaceCulling = true
+itemFrame3FaceCullingRange = 12.0
+leavesCullingMode = "GAP"
+leavesCullingAmount = 2
+includeMangroveRoots = false
+powderSnowCulling = true
+entityModelCulling = false
+useOnModdedBlocksByDefault = true
+[modCompatibility]
+minecraft = true

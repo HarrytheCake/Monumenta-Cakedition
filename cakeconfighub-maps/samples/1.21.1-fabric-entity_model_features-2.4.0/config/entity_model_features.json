@@ -1,0 +1,23 @@
+{
+  "logModelCreationData": false,
+  "debugOnRightClick": false,
+  "renderModeChoice": "NORMAL",
+  "vanillaModelHologramRenderMode_2": "OFF",
+  "attemptRevertingEntityModelsAlteredByAnotherMod": true,
+  "modelExportMode": "NONE",
+  "attemptPhysicsModPatch_2": "CUSTOM",
+  "modelUpdateFrequency": "Average",
+  "allowEBEModConfigModify": true,
+  "animationLODDistance": 20,
+  "retainDetailOnLowFps": true,
+  "retainDetailOnLargerMobs": true,
+  "animationFrameSkipDuringIrisShadowPass": true,
+  "preventFirstPersonHandAnimating": true,
+  "onlyClientPlayerModel": false,
+  "doubleChestAnimFix": true,
+  "variationRequiresDefaultModel": true,
+  "resetPlayerModelEachRender": true,
+  "onlyDebugRenderOnHover": false,
+  "enforceOptifineSubFoldersVariantOnly": true,
+  "enforceOptiFineAnimSyntaxLimits": true
+}

@@ -1,0 +1,33 @@
+// More Culling (config/moreculling.toml). 1.0 (1.21.1). Leaves mode GAP is new in 1.0; endGatewayCulling and
+// beaconBeamCulling aren't in the 1.0.2 file, powderSnowCulling (new) isn't mapped yet (no other sample has it).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Device-only (map-level): culling is a speed choice that follows the PC. The per-mod compatibility table isn't shared.
+// Samples: samples/1.21.1-fabric-moreculling-1.0.2
+{
+  format: 1,
+  mod: "moreculling",
+  versions: ">=1.0 <1.1",
+  file: "config/moreculling.toml",
+  type: "toml",
+  hub: false,
+  title: "More Culling",
+  device: true,
+  options: [
+    { key: "enableSodiumMenu", type: "bool" },
+    { key: "cloudCulling", type: "bool" },
+    { key: "signTextCulling", type: "bool" },
+    { key: "rainCulling", type: "bool" },
+    { key: "useBlockStateCulling", type: "bool" },
+    { key: "useCustomItemFrameRenderer", type: "bool" },
+    { key: "itemFrameMapCulling", type: "bool" },
+    { key: "useItemFrameLOD", type: "bool" },
+    { key: "itemFrameLODRange", type: "int" },
+    { key: "useItemFrame3FaceCulling", type: "bool" },
+    { key: "itemFrame3FaceCullingRange", type: "float" },
+    { key: "leavesCullingMode", type: "enum", values: ["DEFAULT", "FAST", "STATE", "CHECK", "DEPTH", "RANDOM", "GAP"] },
+    { key: "leavesCullingAmount", type: "int" },
+    { key: "includeMangroveRoots", type: "bool" },
+    { key: "useOnModdedBlocksByDefault", type: "bool" },
+    { key: "entityModelCulling", type: "bool" },
+  ],
+}

@@ -1,12 +1,13 @@
-// ImmediatelyFast (config/immediatelyfast.json, the same file on Fabric, Forge and NeoForge). 1.6.x (1.21.1).
+// ImmediatelyFast (config/immediatelyfast.json, the same file on Fabric, Forge and NeoForge). 1.3-1.6 (1.21.1): 1.3.3 has the same keys.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Device-only (map-level device: true): these are speed settings that follow the PC's GPU. The cosmetic
 // dont_add_info_into_debug_hud is a preference. Debug options aren't shared.
-// Samples: samples/1.21.1-neoforge-immediatelyfast-1.6.11, samples/1.21.1-neoforge-immediatelyfast-1.6.12
+// Samples: samples/1.21.1-fabric-immediatelyfast-1.3.3, samples/1.21.1-neoforge-immediatelyfast-1.6.11,
+// samples/1.21.1-neoforge-immediatelyfast-1.6.12
 {
   format: 1,
   mod: "immediatelyfast",
-  versions: ">=1.6 <1.7",
+  versions: ">=1.3 <1.7",
   file: "config/immediatelyfast.json",
   type: "json",
   hub: false,
