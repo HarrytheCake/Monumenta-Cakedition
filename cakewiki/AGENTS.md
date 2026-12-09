@@ -1,6 +1,6 @@
 # CakeWiki: reference for agents
 
-In-game reader for https://monumenta.wiki.gg/, plus any other MediaWiki or VuePress site the player lists in `config/cakewiki/sites.json` (client-only mod for Fabric + NeoForge on 1.20.4, 1.21.1 and 26.1.2, plus Fabric 1.21.11; the pack ships Fabric 1.20.4; id `cakewiki`, MIT). This folder is the source of truth; the standalone repo `HarrytheCake/CakeWiki` is written only by `git subtree push` / `tools/push_all.py` from the Monumenta-Cakedition repo. Keep this file current when changing the mod.
+In-game reader for https://monumenta.wiki.gg/, plus any other MediaWiki or VuePress site the player lists in `config/cakewiki/sites.json` (client-only mod for Fabric + NeoForge on 1.20.4, 1.21.1 and 26.1.2, plus Fabric 1.21.11; the pack ships Fabric 1.20.4; id `cakewiki`, Apache-2.0 since 2026-12-08 (`LICENSE` + `NOTICE`; up to 0.3.0 MIT)). This folder is the source of truth; the standalone repo `HarrytheCake/CakeWiki` is written only by `git subtree push` / `tools/push_all.py` from the Monumenta-Cakedition repo. Keep this file current when changing the mod.
 
 ## Design
 

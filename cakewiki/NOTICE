@@ -1,0 +1,14 @@
+CakeWiki
+Copyright 2026 HarrytheCake
+
+CakeWiki by HarrytheCake, made for Monumenta Cakedition.
+Licensed under the Apache License, Version 2.0 (see LICENSE). If you share or change CakeWiki, keep this
+NOTICE and say what you changed (Apache-2.0, section 4).
+Versions up to and including 0.3.0 were released under the MIT License and stay under it.
+
+This product includes jsoup (https://jsoup.org/), MIT License, Copyright (c) Jonathan Hedley; bundled
+unchanged inside the jar (META-INF/jars on Fabric, jar-in-jar on NeoForge).
+
+CakeWiki contains no wiki text: it fetches pages from each site when the player opens them and caches them
+on the player's PC. Its default site list names the Monumenta Wiki (CC BY-SA 4.0) and EternityTQ's
+wynncraft.cn guide (with permission); see the Cake series credits below.

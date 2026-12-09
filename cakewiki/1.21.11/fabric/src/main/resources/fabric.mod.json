@@ -5,7 +5,7 @@
 	"name": "CakeWiki",
 	"description": "Reads the Monumenta Wiki (monumenta.wiki.gg) inside the game. Pages are fetched from the wiki when you open them; wiki text is CC BY-SA 4.0 and each page links back to its source.",
 	"authors": ["HarrytheCake"],
-	"license": "MIT",
+	"license": "Apache-2.0",
 	"icon": "assets/cakewiki/icon.png",
 	"contact": {
 		"sources": "https://github.com/HarrytheCake/CakeWiki"
@@ -23,5 +23,15 @@
 	},
 	"suggests": {
 		"caketext-translator": ">=0.3.0"
+	},
+	"custom": {
+		"modmenu": {
+			"parent": {
+				"id": "cake",
+				"name": "Cake series",
+				"description": "Client mods by HarrytheCake for the Monumenta Cakedition modpack, made with AI help. Licences and credits: each mod's LICENSE and NOTICE files.",
+				"icon": "cake-series.png"
+			}
+		}
 	}
 }

@@ -65,4 +65,4 @@ Gradle runs on JDK 25; each Minecraft version compiles with its own Java (17 for
 
 ## License
 
-MIT (see `LICENSE`). Bundles [jsoup](https://jsoup.org/) (MIT).
+Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); versions up to and including 0.3.0 were released under MIT and stay under it. Bundles [jsoup](https://jsoup.org/) (MIT).
