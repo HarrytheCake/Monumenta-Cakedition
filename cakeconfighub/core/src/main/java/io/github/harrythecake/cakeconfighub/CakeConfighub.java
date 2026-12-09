@@ -19,9 +19,13 @@ public final class CakeConfighub {
 	public static final String SELF_TEST_MODE = System.getProperty("cakeconfighub.selftest", "");
 	/** "shared": the shared settings' two-run self-test (1.20.4 SharedSelfTest), phase from -Dcakeconfighub.sharedPhase=A|B. */
 	public static final boolean SHARED_SELF_TEST = SELF_TEST_MODE.equals("shared");
-	public static final boolean SELF_TEST = !SELF_TEST_MODE.isEmpty() && !SELF_TEST_MODE.equals("commands") && !SHARED_SELF_TEST; // "commands": fabric/CommandSelfTest
-	/** Only the "1" mode writes (and later removes) its made-up files, which replace config/cakeconfighub/pack-defaults.json5. */
-	public static final boolean SELF_TEST_FILES = SELF_TEST && !SELF_TEST_MODE.equals("list") && !SELF_TEST_MODE.equals("world");
+	/** "ui": the redesigned pages' walk-through with screenshots (1.20.4 UiSelfTest; needs -Dcakeconfighub.sharedDir). */
+	public static final boolean UI_SELF_TEST = SELF_TEST_MODE.equals("ui");
+	public static final boolean SELF_TEST = !SELF_TEST_MODE.isEmpty() && !SELF_TEST_MODE.equals("commands") && !SHARED_SELF_TEST
+			&& !UI_SELF_TEST; // "commands": fabric/CommandSelfTest
+	/** The "1" and "ui" modes write (and later remove) made-up files, which replace config/cakeconfighub/pack-defaults.json5. */
+	public static final boolean SELF_TEST_FILES = SELF_TEST && !SELF_TEST_MODE.equals("list") && !SELF_TEST_MODE.equals("world")
+			|| UI_SELF_TEST;
 
 	private CakeConfighub() {
 	}
