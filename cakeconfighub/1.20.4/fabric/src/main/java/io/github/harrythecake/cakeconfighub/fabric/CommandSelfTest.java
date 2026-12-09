@@ -52,6 +52,7 @@ final class CommandSelfTest {
 			{"cakeconfighub use", "ok"},
 			{"cakeconfighub use \"No such 档案; x\"", "ran"},
 			{"cakeconfighub offer", "ok"},
+			{"cakeconfighub offer test", "ok"},
 			{"cakeconfighub offer off", "off"},
 			{"cakeconfighub offer on", "on"},
 			{"cakeconfighub shared", "shared"},

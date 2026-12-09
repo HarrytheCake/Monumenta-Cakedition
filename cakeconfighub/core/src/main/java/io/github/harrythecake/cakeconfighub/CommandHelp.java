@@ -41,7 +41,7 @@ public final class CommandHelp {
 	 */
 	public static final List<Line> OFFER_LINES = List.of(
 			new Line("/cakeconfighub use <profile>", "cakeconfighub.command.help.use"),
-			new Line("/cakeconfighub offer off|on", "cakeconfighub.command.help.offer"),
+			new Line("/cakeconfighub offer off|on|test", "cakeconfighub.command.help.offer"),
 			new Line("/cakeconfighub shared", "cakeconfighub.command.help.shared"));
 
 	/** {@link #LINES} with {@link #SHARED_LINES} before {@code help}: the help of a version with shared settings. */

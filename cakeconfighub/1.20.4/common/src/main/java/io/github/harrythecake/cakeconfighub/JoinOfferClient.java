@@ -147,6 +147,48 @@ public final class JoinOfferClient {
 		return 1;
 	}
 
+	/**
+	 * {@code /cakeconfighub offer test}: the line a fresh install sees, shown now whatever the conditions (to look at it
+	 * and try its buttons), then a grey note: whether it would show on its own now and, if not, why. Saves nothing and
+	 * leaves the automatic once-per-start check alone ({@link #lastShown} stays the automatic line). The buttons are
+	 * the real ones: Don't show again really turns the offer off here.
+	 */
+	static int test(Consumer<Component> out) {
+		JoinOffer.Info info = SharedSettings.joinOffer();
+		out.accept(line(info));
+		out.accept(testNote(info).withStyle(ChatFormatting.GRAY));
+		CakeConfighub.LOGGER.info("CakeConfighub join offer shown by /cakeconfighub offer test (would show on its own: {})", info.wouldShow());
+		return 1;
+	}
+
+	/** The test's note: "would show now", or "wouldn't show now: <reasons>". */
+	static MutableComponent testNote(JoinOffer.Info info) {
+		if (info.wouldShow()) {
+			return Component.translatable("cakeconfighub.offer.test.would");
+		}
+		List<Component> why = new java.util.ArrayList<>();
+		if (info.instanceJoined()) {
+			String as = SharedSettings.state().joinedAs.isBlank() ? SharedSettings.state().profile : SharedSettings.state().joinedAs;
+			why.add(Component.translatable("cakeconfighub.offer.test.joined", name(as.isBlank() ? "-" : as)));
+		}
+		if (info.offerOff()) {
+			why.add(Component.translatable("cakeconfighub.offer.test.off"));
+		}
+		if (info.problem() != null) {
+			why.add(Component.translatable("cakeconfighub.offer.test.problem", name(info.problem())));
+		} else if (info.profileCount() == 0) {
+			why.add(Component.translatable("cakeconfighub.offer.test.none"));
+		}
+		if (info.held()) {
+			why.add(Component.translatable("cakeconfighub.offer.test.held"));
+		}
+		MutableComponent reasons = Component.empty();
+		for (int i = 0; i < why.size(); i++) {
+			reasons.append(i == 0 ? Component.empty() : Component.literal("; ")).append(why.get(i));
+		}
+		return Component.translatable("cakeconfighub.offer.test.wouldNot", reasons);
+	}
+
 	/** Bare {@code /cakeconfighub offer}: whether it is on here. */
 	static int showOffer(Consumer<Component> out) {
 		out.accept(Component.translatable(SharedSettings.state().joinOffer ? "cakeconfighub.offer.isOn" : "cakeconfighub.offer.isOff")

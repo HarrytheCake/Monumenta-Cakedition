@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
  * source: bare = the hub (next tick, after the chat screen closed), {@code reload} (the config maps again; pack
  * defaults stay a startup thing), {@code sync} (shared settings' Pull now) and {@code status} (ADR 0018), {@code help}
  * (core {@link CommandHelp#withOffer()}); the join offer's {@code use <profile>} (join with "use the profile's
- * settings here"; the rest of the line is the name, in double quotes or not), {@code offer off|on} and {@code shared}
+ * settings here"; the rest of the line is the name, in double quotes or not), {@code offer off|on|test} ({@code test} = the line now, for testing) and {@code shared}
  * (the Shared settings page on its join part).
  * {@code feedback} shows a line in the player's own chat. Every literal with children also runs bare, so a half-typed
  * command answers here instead of reaching the server as an unknown client command.
@@ -58,7 +58,8 @@ public final class CakeConfighubCommand {
 				.then(LiteralArgumentBuilder.<S>literal("offer")
 						.executes(ctx -> JoinOfferClient.showOffer(line -> feedback.accept(ctx.getSource(), line)))
 						.then(LiteralArgumentBuilder.<S>literal("off").executes(ctx -> JoinOfferClient.setOffer(false, line -> feedback.accept(ctx.getSource(), line))))
-						.then(LiteralArgumentBuilder.<S>literal("on").executes(ctx -> JoinOfferClient.setOffer(true, line -> feedback.accept(ctx.getSource(), line)))))
+						.then(LiteralArgumentBuilder.<S>literal("on").executes(ctx -> JoinOfferClient.setOffer(true, line -> feedback.accept(ctx.getSource(), line))))
+						.then(LiteralArgumentBuilder.<S>literal("test").executes(ctx -> JoinOfferClient.test(line -> feedback.accept(ctx.getSource(), line)))))
 				.then(LiteralArgumentBuilder.<S>literal("shared").executes(ctx -> {
 					CakeConfighubClient.openSharedNextTick();
 					return 1;
