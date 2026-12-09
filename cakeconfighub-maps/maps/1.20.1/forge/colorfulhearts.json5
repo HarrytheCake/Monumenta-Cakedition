@@ -1,0 +1,19 @@
+// Colorful Hearts (config/colorfulhearts.toml). 4.3 on 1.20.1; the same keys and ids as 10.5 on 1.21.1.
+// Forge part: only Forge builds and files were seen on 1.20.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Whether the first row keeps vanilla's red hearts, for health and absorption. The colour lists (per row, poisoned,
+// withered, frozen) are lists, which the maps don't carry.
+// Samples: samples/1.20.1-forge-colorfulhearts-4.3.16
+{
+  format: 1,
+  mod: "colorfulhearts",
+  versions: ">=4.3 <4.4",
+  file: "config/colorfulhearts.toml",
+  type: "toml",
+  hub: false,
+  title: "Colorful Hearts",
+  options: [
+    { key: "health.vanillaHearts", type: "bool" },
+    { key: "absorption.vanillaHearts", type: "bool" },
+  ],
+}

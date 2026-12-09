@@ -1,0 +1,42 @@
+// Pick Up Notifier client settings (config/pickupnotifier/pickupnotifier-client.toml). 8.0 on 1.20.1 (jar "v8.0.0");
+// the same keys and ids as 21.1 on 1.21.1.
+// Forge part: only a Forge build and file were seen on 1.20.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// What the pick-up list shows, where and how long. pickupnotifier-server.toml is never mapped. force_client_only is
+// how the mod talks to a server that has it too; it stays shared like the rest (a preference, not a balance value).
+// Samples: samples/1.20.1-forge-pickupnotifier-8.0.0
+{
+  format: 1,
+  mod: "pickupnotifier",
+  versions: ">=8.0 <8.1",
+  file: "config/pickupnotifier/pickupnotifier-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Pick Up Notifier",
+  options: [
+    { key: "display.display_single_count", type: "bool" },
+    { key: "display.inventory_count", type: "bool" },
+    { key: "display.entry_background", type: "enum", values: ["NONE", "CHAT", "TOOLTIP"] },
+    { key: "display.display_item_name", type: "bool" },
+    { key: "display.display_amount", type: "enum", values: ["OFF", "SPRITE", "TEXT", "BOTH"] },
+    { key: "display.draw_sprites", type: "bool" },
+    { key: "display.default_color", type: "enum", values: ["BLACK", "DARK_BLUE", "DARK_GREEN", "DARK_AQUA", "DARK_RED", "DARK_PURPLE", "GOLD", "GRAY", "DARK_GRAY", "BLUE", "GREEN", "AQUA", "RED", "LIGHT_PURPLE", "YELLOW", "WHITE"] },
+    { key: "display.ignore_rarity", type: "bool" },
+    { key: "display.screen_corner", type: "enum", values: ["TOP_LEFT", "TOP_RIGHT", "BOTTOM_LEFT", "BOTTOM_RIGHT"] },
+    { key: "display.offset_x", type: "int" },
+    { key: "display.offset_y", type: "int" },
+    { key: "display.max_height", type: "float" },
+    { key: "display.scale", type: "int" },
+    { key: "general.disable_in_creative", type: "bool" },
+    { key: "general.experience_value", type: "bool" },
+    { key: "general.force_client_only", type: "bool" },
+    { key: "general.include_items", type: "bool" },
+    { key: "general.include_experience", type: "bool" },
+    { key: "general.include_arrows", type: "bool" },
+    { key: "behavior.combine_entries", type: "enum", values: ["ALWAYS", "NEVER", "EXCLUDE_NAMED"] },
+    { key: "behavior.display_time", type: "int" },
+    { key: "behavior.move_out_of_screen", type: "bool" },
+    { key: "behavior.move_time", type: "int" },
+    { key: "behavior.fade_away", type: "bool" },
+  ],
+}

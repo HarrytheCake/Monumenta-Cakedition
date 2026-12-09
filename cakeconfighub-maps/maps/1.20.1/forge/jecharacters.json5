@@ -1,0 +1,28 @@
+// Just Enough Characters (config/jecharacters.toml): pinyin search in JEI and other lists. 4.5 and 4.6 on 1.20.1,
+// which write jecharacters.toml (1.21.1 and 26.1.2 write jecharacters-client.toml) with the same keys and ids.
+// Forge part: only Forge builds and files were seen on 1.20.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: the keyboard layout used for pinyin input, the fuzzy-match switches, chat search, quote mode.
+// Utilities.enableVerbose (debug logging) isn't mapped.
+// Samples: samples/1.20.1-forge-jecharacters-4.5.16, samples/1.20.1-forge-jecharacters-4.6.3
+{
+  format: 1,
+  mod: "jecharacters",
+  versions: ">=4.5 <4.7",
+  file: "config/jecharacters.toml",
+  type: "toml",
+  hub: false,
+  title: "Just Enough Characters",
+  options: [
+    { key: "General.enumKeyboard", type: "enum", values: ["QUANPIN", "DAQIAN", "XIAOHE", "ZIRANMA", "SOUGOU", "GUOBIAO", "MICROSOFT", "PINYINPP", "ZIGUANG"] },
+    { key: "General.enableFZh2z", type: "bool" },
+    { key: "General.enableFSh2s", type: "bool" },
+    { key: "General.enableFCh2c", type: "bool" },
+    { key: "General.enableFAng2an", type: "bool" },
+    { key: "General.enableFIng2in", type: "bool" },
+    { key: "General.enableFEng2en", type: "bool" },
+    { key: "General.enableFU2v", type: "bool" },
+    { key: "General.enableChat", type: "bool" },
+    { key: "General.enableQuote", type: "bool" },
+  ],
+}

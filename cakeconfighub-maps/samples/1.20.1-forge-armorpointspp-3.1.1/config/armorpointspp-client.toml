@@ -1,0 +1,62 @@
+[compatibility]
+	hideCompatWarnings = false
+[general]
+	enableHealthBar = true
+	alwaysShowMaxTablistHearts = true
+	hideArmorBar = false
+	showArmorValue = true
+	textShadow = true
+	showResistance = true
+	enableArmorBar = true
+	hideHealthBar = false
+	showHealthValue = true
+	showProtection = true
+	toughnessSide = "LEFT"
+	toughnessMirroring = "AUTO"
+	alwaysShow10HeartBGs = false
+	showToughnessWhenZero = false
+	maxTablistHeartCount = 10
+	frostbiteStyle = "ICON"
+	enableAbsorption = true
+	enableToughness = true
+	disableEastereggs = false
+	showArmorWhenZero = false
+	useToughnessBar = false
+	showToughnessValue = true
+	showFrostbitePercentage = true
+	suffix = "SI"
+	enableTablistHealth = true
+	useAbsorptionOverlay = false
+	[general.debug]
+		debug = false
+[representative]
+	protection = 0.5
+	resistance = 2.0
+	absorption = 0.25
+	toughness = 1.0
+[textcolors]
+	heartFrostbite = "0x01bef2"
+	absorption = "0xffc300"
+	heart = "0xff1313"
+	separator = "0x3d3d3d"
+	armorLT25 = "0x44ff11"
+	armorGT25 = "0xff3311"
+	heartWither = "0x2b2b2b"
+	armorEQ25 = "0xff8811"
+	heartPoison = "0x947818"
+	armor0 = "0x3d3d3d"
+	toughness = "0xff8811"
+	resistanceFull = "0x8a0f0f"
+[textconfig]
+	healthValueX = 0.0
+	armorValueAlignment = "RIGHT"
+	healthValueAlignment = "RIGHT"
+	toughnessValueX = 0.0
+	armorValueY = 0.0
+	toughnessValueY = 0.0
+	enableArmorValueConfig = false
+	healthValueY = 0.0
+	enableToughnessValueConfig = false
+	armorValueX = 0.0
+	toughnessValueAlignment = "RIGHT"
+	enableHealthValueConfig = false

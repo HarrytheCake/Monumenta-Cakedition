@@ -1,0 +1,21 @@
+// Crock Pot client settings (config/crockpot-client.toml) on 1.20.1; the same keys and ids as 0.1 on 26.1.2. Versions
+// "*": the 1.20.1 jars are named "1.0.0" and "1.20.1-1.1.1-release", one layout (1.0.0 lacks the food-values switch).
+// Forge part: only Forge builds and files were seen on 1.20.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Three display switches: food values and food effects in tooltips, the Gnaw's Gift hunger overlay.
+// crockpot-common.toml (gameplay) is never mapped.
+// Samples: samples/1.20.1-forge-crockpot-1.0.0, samples/1.20.1-forge-crockpot-1.20.1_1.1.1_release
+{
+  format: 1,
+  mod: "crockpot",
+  versions: "*",
+  file: "config/crockpot-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Crock Pot",
+  options: [
+    { key: "client.showFoodValuesTooltip", type: "bool" },
+    { key: "client.showFoodEffectsTooltip", type: "bool" },
+    { key: "client.gnawsGiftHungerOverlay", type: "bool" },
+  ],
+}

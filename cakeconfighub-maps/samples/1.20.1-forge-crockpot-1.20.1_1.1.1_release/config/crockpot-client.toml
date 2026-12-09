@@ -1,0 +1,4 @@
+[client]
+	showFoodValuesTooltip = true
+	showFoodEffectsTooltip = true
+	gnawsGiftHungerOverlay = true

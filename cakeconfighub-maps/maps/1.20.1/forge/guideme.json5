@@ -1,0 +1,22 @@
+// GuideME client settings (config/guideme.toml): the in-game guide books used by AE2 and others. 20.1 on 1.20.1; the
+// same keys and ids as 21.1 on 1.21.1 and 26.1 on 26.1.2.
+// Forge part: only Forge builds and files were seen on 1.20.1.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: translated guides on or off, recipe-error display, guide window scaling and width.
+// debug.showDebugGuiOverlays (debug) isn't mapped.
+// Samples: samples/1.20.1-forge-guideme-20.1.11, samples/1.20.1-forge-guideme-20.1.15
+{
+  format: 1,
+  mod: "guideme",
+  versions: ">=20.1 <20.2",
+  file: "config/guideme.toml",
+  type: "toml",
+  hub: false,
+  title: "GuideME",
+  options: [
+    { key: "guides.ignoreTranslatedGuides", type: "bool" },
+    { key: "guides.hideMissingRecipeErrors", type: "bool" },
+    { key: "gui.adaptiveScaling", type: "bool" },
+    { key: "gui.fullWidthLayout", type: "bool" },
+  ],
+}
