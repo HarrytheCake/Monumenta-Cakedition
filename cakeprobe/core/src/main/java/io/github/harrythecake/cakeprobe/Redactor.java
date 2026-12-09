@@ -25,7 +25,8 @@ import org.jetbrains.annotations.Nullable;
  * → {@code <player>}, wherever it stands in a string (lore, JSON text, titles);</li>
  * <li>names in known places → {@code <player>} even when the name isn't known: {@code SkullOwner} (string, or its
  * {@code Name}), a written book's {@code author}, and string values under {@link #NAME_KEYS};</li>
- * <li>every UUID → {@code <uuid>}: int arrays of four (Minecraft's UUID form) except under {@link #NOT_UUID_KEYS},
+ * <li>every UUID → {@code <uuid>}: int arrays of four (Minecraft's UUID form) except under {@link #NOT_UUID_KEYS}
+ * and an item's attribute-modifier ids ({@code AttributeModifiers[].UUID}: no personal data, author 2026-12-09),
  * {@code *UUIDMost}/{@code *UUIDLeast} longs, and UUID strings with or without dashes inside any string;</li>
  * <li>skin texture values (base64 JSON in {@code Properties.textures}): decoded, the same rules plus
  * {@code profileName} applied, encoded again (the skin URL stays); their {@code Signature} → {@code <signature>}.</li>
@@ -41,6 +42,8 @@ public final class Redactor {
 			"skullowner", "crafter", "creator", "signer", "soulbound", "soulboundto");
 	/** Int arrays of four under these keys are not UUIDs (firework colours). */
 	static final Set<String> NOT_UUID_KEYS = Set.of("colors", "fadecolors");
+	/** List whose entries' {@code UUID} int arrays stay (attribute-modifier ids, not players; author 2026-12-09). */
+	static final String KEEP_UUID_PARENT = "attributemodifiers";
 
 	private static final Pattern VALID_NAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
 	private static final Pattern UUID_DASHED = Pattern.compile(
@@ -131,7 +134,8 @@ public final class Redactor {
 			return num;
 		}
 		if (n instanceof Nbt.Arr a) {
-			if (a.type() == 'I' && a.values().size() == 4 && !NOT_UUID_KEYS.contains(k)) {
+			if (a.type() == 'I' && a.values().size() == 4 && !NOT_UUID_KEYS.contains(k)
+					&& !(k.equals("uuid") && parentKey.equalsIgnoreCase(KEEP_UUID_PARENT))) {
 				return new Nbt.Str(UUID);
 			}
 			return a;

@@ -47,10 +47,9 @@ Full reference: [`AGENTS.md`](AGENTS.md). Design: `docs/cakeprobe-design.md` (Q1
 - No CakeConfighub config map (dev tool); the `cakeconfighub:reload` hook is there.
 - ADR number 0024 (0021–0023 were taken by CakeConfighub-Maps and CakeCloud).
 
-## Questions for the author
+## Questions for the author: answered 2026-12-09
 
-1. Redacting every 4-int array as `<uuid>` also blanks attribute-modifier UUIDs (they carry no personal data but are
-   lost from `raw`). Kept that way (safer). OK, or keep `AttributeModifiers[].UUID`?
-2. Player names that are neither in the tab list nor in the world at capture time stay in free text (lore, titles)
-   unless they sit in a known name field (`author`, `SkullOwner`, …). Fine for a dev tool, or add a list of extra
-   names to redact in the config?
+1. Attribute-modifier UUIDs: **keep `AttributeModifiers[].UUID`** (author). Done: `Redactor.KEEP_UUID_PARENT`,
+   unit test `attributeModifierUuidsStay`. Every other 4-int array is still `<uuid>`.
+2. Names only in free text: **fine as is** (author: a dev tool may hold personal data, just never upload it to anything
+   public). No extra-names list.

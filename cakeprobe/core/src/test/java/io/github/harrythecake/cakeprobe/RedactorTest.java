@@ -53,6 +53,18 @@ class RedactorTest {
 	}
 
 	@Test
+	void attributeModifierUuidsStay() {
+		Nbt n = Snbt.parse("{AttributeModifiers:[{AttributeName:\"generic.armor\",UUID:[I;1,2,3,4]}],"
+				+ "Other:[{UUID:[I;5,6,7,8]}],Owner:[I;9,9,9,9]}");
+		Nbt.Compound c = (Nbt.Compound) R.nbt(n);
+		Nbt.Compound mod = (Nbt.Compound) ((Nbt.ListOf) c.get("AttributeModifiers")).items().get(0);
+		assertEquals(Snbt.parse("[I;1,2,3,4]"), mod.get("UUID"));  // modifier id, not a player (author 2026-12-09)
+		Nbt.Compound other = (Nbt.Compound) ((Nbt.ListOf) c.get("Other")).items().get(0);
+		assertEquals(new Nbt.Str("<uuid>"), other.get("UUID"));
+		assertEquals(new Nbt.Str("<uuid>"), c.get("Owner"));
+	}
+
+	@Test
 	void skullOwnerWithTexture() {
 		String texJson = "{\"timestamp\":1,\"profileId\":\"" + UUID_UPPER.replace("-", "") + "\",\"profileName\":\"MadeUpHero\","
 				+ "\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/" + "CD".repeat(32) + "\"}}}";
