@@ -1,0 +1,20 @@
+// AmbientSounds (config/ambientsounds-client.json, 6.x on 1.20.1; Fabric here).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The general section only: master volume and how sounds play. The scan step is device-only (CPU). The
+// per-dimension and per-region volume tables and the engine choice aren't mapped.
+// Samples: samples/1.20.1-fabric-ambientsounds-6.3.4
+{
+  format: 1,
+  mod: "ambientsounds",
+  versions: ">=6 <7",
+  file: "config/ambientsounds-client.json",
+  type: "json",
+  hub: false,
+  title: "AmbientSounds",
+  options: [
+    { key: "general.volume", type: "float" },
+    { key: "general.useSoundMasterSource", type: "bool" },
+    { key: "general.playSoundWithOffset", type: "bool" },
+    { key: "general.scanStepAmount", type: "int", device: true },
+  ],
+}

@@ -1,0 +1,21 @@
+// Puzzle (config/puzzle.json, 2.x on 1.20.1; Fabric only).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Puzzle's own switches only. The list of turned-off integrations, the splash screen colours (a resource pack sets
+// them: hasCustomSplashScreen says one did), the blend function list and debug messages aren't mapped.
+// Samples: samples/1.20.1-fabric-puzzle-2.2.0
+{
+  format: 1,
+  mod: "puzzle",
+  versions: ">=2 <3",
+  file: "config/puzzle.json",
+  type: "json",
+  hub: false,
+  title: "Puzzle",
+  options: [
+    { key: "enablePuzzleButton", type: "bool" },
+    { key: "resourcepackSplashScreen", type: "bool" },
+    { key: "unlimitedRotations", type: "bool" },
+    { key: "biggerModels", type: "bool" },
+    { key: "disableBlend", type: "bool" },
+  ],
+}

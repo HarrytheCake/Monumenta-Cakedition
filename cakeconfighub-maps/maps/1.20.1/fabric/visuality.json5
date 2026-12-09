@@ -1,0 +1,27 @@
+// Visuality (config/visuality.json, 0.7 on 1.20.1; Fabric only here).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Which particle effects are on is a look preference; the water circles' density and radius are device-only (cost).
+// The entity/item/block lists aren't mapped.
+// Samples: samples/1.20.1-fabric-visuality-0.7.1
+{
+  format: 1,
+  mod: "visuality",
+  versions: ">=0.7 <0.8",
+  file: "config/visuality.json",
+  type: "json",
+  hub: false,
+  title: "Visuality",
+  options: [
+    { key: "slimeEnabled", type: "bool" },
+    { key: "chargeEnabled", type: "bool" },
+    { key: "sparkleEnabled", type: "bool" },
+    { key: "soulEnabled", type: "bool" },
+    { key: "waterCircles.enabled", type: "bool" },
+    { key: "waterCircles.colored", type: "bool" },
+    { key: "waterCircles.density", type: "int", device: true },
+    { key: "waterCircles.radius", type: "int", device: true },
+    { key: "hitParticlesEnabled", type: "bool" },
+    { key: "shinyArmorEnabled", type: "bool" },
+    { key: "shinyBlocksEnabled", type: "bool" },
+  ],
+}

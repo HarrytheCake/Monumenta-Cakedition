@@ -1,0 +1,22 @@
+// Sodium Dynamic Lights (config/sodiumdynamiclights-client.toml, 1.0 on 1.20.1 Forge). A port of LambDynamicLights:
+// the same choices, but its own namespace (setting ids belong to one mod id).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Like LambDynamicLights, every option is device-only (light updates cost CPU/GPU). The TNT and creeper choices are
+// left out with the light mode: only one value of each was seen, so their value sets can't be told from the files.
+// Samples: samples/1.20.1-forge-sodiumdynamiclights-1.0.10
+{
+  format: 1,
+  mod: "sodiumdynamiclights",
+  versions: ">=1.0 <1.1",
+  file: "config/sodiumdynamiclights-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Sodium Dynamic Lights",
+  device: true,
+  options: [
+    { key: "sodiumdynamiclights.entities", type: "bool" },
+    { key: "sodiumdynamiclights.self", type: "bool" },
+    { key: "sodiumdynamiclights.block_entities", type: "bool" },
+    { key: "sodiumdynamiclights.water_sensitive_check", type: "bool" },
+  ],
+}

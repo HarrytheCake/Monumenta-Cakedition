@@ -1,0 +1,33 @@
+// FPS Reducer (config/fpsreducer/fpsreducer-client.toml, 2.5 on 1.20.1 Forge).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// When and how far the frame rate drops and the HUD's look are preferences. The HUD corner offsets and alignments, the
+// colours (hex text without "#"), the profile slot, CPU-usage readout, player-config switch and debug aren't mapped.
+// Samples: samples/1.20.1-forge-fpsreducer-2.5, samples/1.20.1-forge-fpsreducer-2.5.1
+{
+  format: 1,
+  mod: "fpsreducer",
+  versions: ">=2.5 <2.6",
+  file: "config/fpsreducer/fpsreducer-client.toml",
+  type: "toml",
+  hub: false,
+  title: "FPS Reducer",
+  options: [
+    { key: "general.enableFpsReducer", type: "bool" },
+    { key: "general.waitingTime", type: "int" },
+    { key: "general.idleFps", type: "int" },
+    { key: "general.guiScreenFps", type: "int" },
+    { key: "general.noActFps", type: "int" },
+    { key: "general.detectMoving", type: "int" },
+    { key: "general.ignoreHoldButton", type: "bool" },
+    { key: "general.reducingInGameMenu", type: "bool" },
+    { key: "general.reducingInBackground", type: "bool" },
+    { key: "general.suppressSound", type: "bool" },
+    { key: "general.suppressedVolume", type: "int" },
+    { key: "general.hudEnabled", type: "bool" },
+    { key: "general.hudReferencePos", type: "int" },
+    { key: "general.hudScale", type: "float" },
+    { key: "general.hudBehindChatBox", type: "int" },
+    { key: "general.hudInfo", type: "int" },
+    { key: "extra.allowOneFps", type: "bool" },
+  ],
+}

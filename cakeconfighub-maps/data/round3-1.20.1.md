@@ -13,3 +13,17 @@ instance A/B/C"), plus "own 1.20.1 NeoForge instance" (NeoForge 1.20.1 runs Forg
 | Entity Model Features | new map `entity_model_features` (`>=2.4 <3`; the ten 3.0 keys of 1.20.4's map, same ids) | own 1.20.1 NeoForge instance (2.4.1 Forge) |
 | Sound Physics Remastered | second sample (Forge 1.4.13; every key of the map) | own 1.20.1 NeoForge instance |
 | Simple Voice Chat | third sample (Forge 2.5.35; six newer switches listed as `missing`) | own 1.20.1 NeoForge instance |
+
+## New mods
+
+| Rank | Mod (namespace) | Maps (part, mod versions) | Sample sources |
+|---|---|---|---|
+| 36 | Puzzle (`puzzle`) | `fabric/puzzle` `>=2 <3` | own 1.20.1 Fabric instance A (2.2.0) |
+| 46 | FastQuit (`fastquit`) | `common/fastquit` `>=3 <4` | own 1.20.1 Fabric instance A (3.0.0), own 1.20.1 Forge instance B (3.0.1) |
+| 57 | Visuality (`visuality`) | `fabric/visuality` `>=0.7 <0.8` | own 1.20.1 Fabric instance A (0.7.1) |
+| 68 | Presence Footsteps (`presencefootsteps`) | `fabric/presencefootsteps` `>=1.10 <1.11` | own 1.20.1 Fabric instance A (1.10.1) |
+| 95 | AmbientSounds (`ambientsounds`) | `fabric/ambientsounds` `>=6 <7` (general section only) | own 1.20.1 Fabric instance A (6.3.4) |
+| 111 | Euphoria Patches (`euphoria_patcher`) | `common/euphoria_patcher` `>=1.8 <2` (TOML); `common/euphoria_patcher-legacy` `>=1.6 <1.7` (properties) | own 1.20.1 Fabric instance A (1.8.6), All the Mods 9 Expert (1.10.5), Create 2 Mekanism: Sky Edition 2 (1.6.5) |
+| 115 | Sodium Dynamic Lights (`sodiumdynamiclights`) | `forge/sodiumdynamiclights` `>=1.0 <1.1` (map-level device-only) | Create 2 Mekanism: Sky Edition 2 (1.0.10) |
+| - | Better Ping Display (`betterpingdisplay`) | `forge/betterpingdisplay` `>=1.1 <1.2` (Forge TOML; ids = CakeConfighub's bundled 1.20.4 map through `shareId`) | Create 2 Mekanism: Sky Edition 2 (1.1) |
+| - | FPS Reducer (`fpsreducer`) | `forge/fpsreducer` `>=2.5 <2.6` | Star Technology CE (2.5.1), Create 2 Mekanism: Sky Edition 2 (2.5) |

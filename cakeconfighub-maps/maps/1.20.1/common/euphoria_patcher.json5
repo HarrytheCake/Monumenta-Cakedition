@@ -1,0 +1,21 @@
+// Euphoria Patches' patcher mod (config/euphoria_patcher/settings.toml, 1.8 and later on 1.20.1; the same file on
+// Fabric and Forge). Older builds keep a properties file: euphoria_patcher-legacy.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The two message switches and the screenshot embedding are preferences; the shader cache size is device-only (RAM).
+// The update checker, file maintenance, the alternative shader names (free text) and debug aren't mapped.
+// Samples: samples/1.20.1-fabric-euphoria_patcher-1.8.6_r5.7.1, samples/1.20.1-forge-euphoria_patcher-1.10.5_r5.9.3
+{
+  format: 1,
+  mod: "euphoria_patcher",
+  versions: ">=1.8 <2",
+  file: "config/euphoria_patcher/settings.toml",
+  type: "toml",
+  hub: false,
+  title: "Euphoria Patches",
+  options: [
+    { key: "display.doPopUpLogging", type: "bool" },
+    { key: "display.doDisplayShaderInGameMessage", type: "bool" },
+    { key: "advanced.doEmbedShaderSettingsInScreenshots", type: "enum", values: ["enabled", "disabled", "debug"] },
+    { key: "advanced.extraDimensionShaderCacheSize", type: "int", device: true },
+  ],
+}

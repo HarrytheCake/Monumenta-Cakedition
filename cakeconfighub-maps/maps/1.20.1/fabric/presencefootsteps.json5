@@ -1,0 +1,30 @@
+// Presence Footsteps (config/presencefootsteps/userconfig.json, 1.10 on 1.20.1; Fabric only).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Volumes and which entities make sounds are preferences; the stepping-entity cap is device-only (CPU). The stance and
+// target choices are left out (only one value seen, so their value sets can't be told); the visualiser is a debug view.
+// Samples: samples/1.20.1-fabric-presencefootsteps-1.10.1
+{
+  format: 1,
+  mod: "presencefootsteps",
+  versions: ">=1.10 <1.11",
+  file: "config/presencefootsteps/userconfig.json",
+  type: "json",
+  hub: false,
+  title: "Presence Footsteps",
+  options: [
+    { key: "disabled", type: "bool" },
+    { key: "volume", type: "int", min: 0, max: 100 },
+    { key: "clientPlayerVolume", type: "int", min: 0, max: 100 },
+    { key: "otherPlayerVolume", type: "int", min: 0, max: 100 },
+    { key: "hostileEntitiesVolume", type: "int", min: 0, max: 100 },
+    { key: "passiveEntitiesVolume", type: "int", min: 0, max: 100 },
+    { key: "runningVolumeIncrease", type: "int" },
+    { key: "wetSoundsVolume", type: "int", min: 0, max: 100 },
+    { key: "foliageSoundsVolume", type: "int", min: 0, max: 100 },
+    { key: "maxSteppingEntities", type: "int", device: true },
+    { key: "multiplayer", type: "bool" },
+    { key: "global", type: "bool" },
+    { key: "footwear", type: "bool" },
+    { key: "exclusive", type: "bool" },
+  ],
+}
