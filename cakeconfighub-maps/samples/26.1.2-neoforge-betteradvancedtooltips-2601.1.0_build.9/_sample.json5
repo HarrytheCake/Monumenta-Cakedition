@@ -1,0 +1,8 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "26.1.2",
+  loader: "neoforge",
+  mod: "betteradvancedtooltips",
+  version: "2601.1.0-build.9",
+  source: "Written by the mod itself in the maintainer's own 26.1.2 NeoForge instance; copied read-only, comments and lists stripped. Version from the game's own mod list in that install's log.",
+}

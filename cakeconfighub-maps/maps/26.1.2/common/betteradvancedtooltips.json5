@@ -1,0 +1,21 @@
+// Better Advanced Tooltips client settings (config/better-advanced-tooltips-client.toml). 2601.x (26.1.2).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Five tooltip switches. fuel_tooltip only shows an item's burn time in its tooltip (a display switch; the
+// validator's gameplay-word warning on "fuel" is expected).
+// Samples: samples/26.1.2-neoforge-betteradvancedtooltips-2601.1.0_build.9
+{
+  format: 1,
+  mod: "betteradvancedtooltips",
+  versions: ">=2601 <2602",
+  file: "config/better-advanced-tooltips-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Better Advanced Tooltips",
+  options: [
+    { key: "remove_creative_tab_tooltip", type: "bool" },
+    { key: "remove_component_count_tooltip", type: "bool" },
+    { key: "fuel_tooltip", type: "bool" },
+    { key: "tag_tooltip", type: "bool" },
+    { key: "component_tooltip", type: "bool" },
+  ],
+}

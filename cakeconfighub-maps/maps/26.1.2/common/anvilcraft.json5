@@ -1,0 +1,39 @@
+// AnvilCraft client settings (config/anvilcraft-client.toml). 1.6 (26.1.2).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: when the goggles' info shows, the hammer's radial menu scale, model and effect switches, the
+// backpack HUD and where it sits, what leaving a settings category does. Device-only: render distances, particle
+// counts and chances, and the black-hole lens count. The lens shape tuning (strength, radius, scale, direction)
+// isn't mapped.
+// Samples: samples/26.1.2-neoforge-anvilcraft-1.6.0
+{
+  format: 1,
+  mod: "anvilcraft",
+  versions: ">=1.6 <1.7",
+  file: "config/anvilcraft-client.toml",
+  type: "toml",
+  hub: false,
+  title: "AnvilCraft",
+  options: [
+    { key: "goggle_mode", type: "enum", values: ["ALWAYS_SHOW", "WEARING_HAMMER", "HOLDING_HAMMER", "WEARING_OR_HOLDING_HAMMER", "TOGGLE_WITH_KEY"] },
+    { key: "anvil_hammer_radial_menu_scale", type: "float", min: 0, max: 2 },
+    { key: "heliostats_render_distance", type: "int", min: 32, max: 512, device: true },
+    { key: "heliostats_sunflower_model", type: "bool" },
+    { key: "do_not_show_tooltip_when_jade_present", type: "bool" },
+    { key: "render_power_transmitter_lines", type: "bool" },
+    { key: "render_bloom_effect", type: "bool" },
+    { key: "render_scan_preview_effect", type: "bool" },
+    { key: "ground_heave_particles_enabled", type: "bool" },
+    { key: "ground_heave_particle_count", type: "int", min: 0, max: 5, device: true },
+    { key: "ground_heave_particle_chance", type: "float", min: 0, max: 1, device: true },
+    { key: "vertical_item_frame", type: "bool" },
+    { key: "iono_craft_backpack_exhaust_particles_enabled", type: "bool" },
+    { key: "exit_category_setting_behaviour", type: "enum", values: ["CONFIRM", "CANCEL"] },
+    { key: "gravitational_lens.render_black_hole_lensing", type: "bool" },
+    { key: "gravitational_lens.max_hole_count", type: "int", min: 2, max: 256, device: true },
+    { key: "iono_craft_backpack_hud.enabled", type: "bool" },
+    { key: "iono_craft_backpack_hud.capacitor_count_enabled", type: "bool" },
+    { key: "iono_craft_backpack_hud.hud_scale", type: "float", min: 0, max: 8 },
+    { key: "iono_craft_backpack_hud.hud_x", type: "int" },
+    { key: "iono_craft_backpack_hud.hud_y", type: "int" },
+  ],
+}

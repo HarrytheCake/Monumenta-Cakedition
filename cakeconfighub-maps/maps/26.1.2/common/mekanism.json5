@@ -1,0 +1,49 @@
+// Mekanism client settings (config/Mekanism/client.toml). Mekanism 10.8 (26.1.2).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: accessibility, machine/player sounds on or off, particles on or off, the MekaSuit HUD (colours as
+// packed RGB numbers), the QIO sort. Device-only: the sound volume, the block-entity render range, radiation particle
+// radius and count, and the QIO grid size (follows the screen). Window positions ([window.*]) are per-screen state and
+// aren't mapped. The balance files in config/Mekanism/ (generators.toml, general.toml...) are never mapped here.
+// Samples: samples/26.1.2-neoforge-mekanism-10.8.0
+{
+  format: 1,
+  mod: "mekanism",
+  versions: ">=10.8 <10.9",
+  file: "config/Mekanism/client.toml",
+  type: "toml",
+  hub: false,
+  title: "Mekanism",
+  options: [
+    { key: "accessibility.whiteRadialText", type: "bool" },
+    { key: "accessibility.opaqueTransmitters", type: "bool" },
+    { key: "accessibility.allowModeScroll", type: "bool" },
+    { key: "sounds.baseVolume", type: "float", min: 0, max: 10, device: true },
+    { key: "sounds.enablePlayer", type: "bool" },
+    { key: "sounds.enableMachine", type: "bool" },
+    { key: "rendering.energyColor", type: "colour", colourAs: "int" },
+    { key: "rendering.berRange", type: "int", min: 1, max: 1024, device: true },
+    { key: "rendering.particle.multiblockFormation", type: "bool" },
+    { key: "rendering.particle.machineEffects", type: "bool" },
+    { key: "rendering.particle.radiationParticleRadius", type: "int", min: 2, max: 64, device: true },
+    { key: "rendering.particle.radiationParticleCount", type: "int", min: 0, max: 1000, device: true },
+    { key: "rendering.particle.magneticAttraction", type: "bool" },
+    { key: "rendering.particle.toolAOE", type: "bool" },
+    { key: "hud.enabled", type: "bool" },
+    { key: "hud.scale", type: "float", min: 0.25, max: 1 },
+    { key: "hud.reverse", type: "bool" },
+    { key: "hud.opacity", type: "float", min: 0, max: 1 },
+    { key: "hud.color", type: "colour", colourAs: "int" },
+    { key: "hud.warningColor", type: "colour", colourAs: "int" },
+    { key: "hud.dangerColor", type: "colour", colourAs: "int" },
+    { key: "hud.jitter", type: "float", min: 1, max: 100 },
+    { key: "hud.mekaSuitHelmetCompass", type: "bool" },
+    { key: "hud.avoidSoundSubtitleOverlap", type: "bool" },
+    { key: "hud.renderMekaSuitEnergyBar", type: "bool" },
+    { key: "qio.sortType", type: "enum", values: ["NAME", "SIZE", "MOD", "REGISTRY_NAME"] },
+    { key: "qio.sortDirection", type: "enum", values: ["ASCENDING", "DESCENDING"] },
+    { key: "qio.slotsWide", type: "int", min: 8, max: 16, device: true },
+    { key: "qio.slotsTall", type: "int", min: 2, max: 48, device: true },
+    { key: "qio.autoFocusSearchBar", type: "bool" },
+    { key: "qio.rejectsToInventory", type: "bool" },
+  ],
+}

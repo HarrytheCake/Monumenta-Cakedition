@@ -1,0 +1,27 @@
+// Just Enough Characters client settings (config/jecharacters-client.toml): pinyin search in JEI and other lists.
+// 4.6 (26.1.2).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: the keyboard layout used for pinyin input, the fuzzy-match switches, chat search, quote mode.
+// Utilities.enableVerbose (debug logging) isn't mapped.
+// Samples: samples/26.1.2-neoforge-jecharacters-4.6.3
+{
+  format: 1,
+  mod: "jecharacters",
+  versions: ">=4.6 <4.7",
+  file: "config/jecharacters-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Just Enough Characters",
+  options: [
+    { key: "General.enumKeyboard", type: "enum", values: ["QUANPIN", "DAQIAN", "XIAOHE", "ZIRANMA", "SOUGOU", "GUOBIAO", "MICROSOFT", "PINYINPP", "ZIGUANG"] },
+    { key: "General.enableFZh2z", type: "bool" },
+    { key: "General.enableFSh2s", type: "bool" },
+    { key: "General.enableFCh2c", type: "bool" },
+    { key: "General.enableFAng2an", type: "bool" },
+    { key: "General.enableFIng2in", type: "bool" },
+    { key: "General.enableFEng2en", type: "bool" },
+    { key: "General.enableFU2v", type: "bool" },
+    { key: "General.enableChat", type: "bool" },
+    { key: "General.enableQuote", type: "bool" },
+  ],
+}

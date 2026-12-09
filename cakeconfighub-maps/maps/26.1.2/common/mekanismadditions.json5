@@ -1,0 +1,16 @@
+// Mekanism: Additions client settings (config/Mekanism/additions-client.toml). 10.8 (26.1.2).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// One preference: push-to-talk for the walkie-talkie.
+// Samples: samples/26.1.2-neoforge-mekanismadditions-10.8.0
+{
+  format: 1,
+  mod: "mekanismadditions",
+  versions: ">=10.8 <10.9",
+  file: "config/Mekanism/additions-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Mekanism: Additions",
+  options: [
+    { key: "pushToTalk", type: "bool" },
+  ],
+}

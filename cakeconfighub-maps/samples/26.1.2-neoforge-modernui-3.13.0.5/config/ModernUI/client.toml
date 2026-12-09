@@ -1,0 +1,51 @@
+[screen]
+	animationDuration = 200
+	blurEffect = true
+	additionalBlurEffect = false
+	overrideVanillaBlur = true
+	blurRadius = 7
+	inventoryPause = false
+	framerateInactive = 60
+	masterVolumeInactive = 0.5
+	masterVolumeMinimized = 0.25
+	globalVolumeControl = false
+[tooltip]
+	enable = true
+	roundedShape = true
+	centerTitle = true
+	titleBreak = true
+	exactPositioning = true
+	borderCycleTime = 1000
+	borderWidth = 1.3333333333333333
+	cornerRadius = 4.0
+	shadowRadius = 10.0
+	shadowOpacity = 0.25
+	adaptiveColors = true
+	arrowScrollFactor = 60
+[general]
+	ding = true
+	dingVolume = 0.25
+	zoom = true
+	windowMode = "NORMAL"
+	useNewGuiScale = true
+	removeTelemetry = false
+	emojiShortcodes = true
+[view]
+	forceRtl = false
+	fontScale = 1.0
+	scrollbarSize = 4
+	touchSlop = 4
+	hoverSlop = 4
+	minScrollbarTouchTarget = 16
+	minimumFlingVelocity = 50
+	maximumFlingVelocity = 8000
+	scrollFriction = 0.014999999664723873
+	overscrollDistance = 0
+	overflingDistance = 12
+	verticalScrollFactor = 64.0
+	horizontalScrollFactor = 64.0
+	hoverTooltipShowTimeout = 500
+	hoverTooltipHideTimeout = 30000
+[font]
+	useColorEmoji = true
+	linearMetrics = true

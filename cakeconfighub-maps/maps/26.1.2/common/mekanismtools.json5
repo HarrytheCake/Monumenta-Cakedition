@@ -1,0 +1,17 @@
+// Mekanism: Tools client settings (config/Mekanism/tools-client.toml). 10.8 (26.1.2).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// One preference: show durability in tool tooltips (a display switch; the validator's gameplay-word warning on
+// "durability" is expected). Tool stats live in tools.toml / tools-materials-startup.toml and are never mapped.
+// Samples: samples/26.1.2-neoforge-mekanismtools-10.8.0
+{
+  format: 1,
+  mod: "mekanismtools",
+  versions: ">=10.8 <10.9",
+  file: "config/Mekanism/tools-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Mekanism: Tools",
+  options: [
+    { key: "displayDurabilityTooltips", type: "bool" },
+  ],
+}

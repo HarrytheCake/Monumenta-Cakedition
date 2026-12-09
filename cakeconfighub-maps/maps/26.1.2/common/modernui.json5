@@ -1,0 +1,59 @@
+// Modern UI client settings (config/ModernUI/client.toml). 3.13 (26.1.2). Its text settings (text.toml) are in
+// modernui-text, same namespace.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: screen animation and blur, inventory pause, the tooltip look, the ding, zoom, GUI scale style,
+// emoji shortcodes, RTL, font scale, scroll speeds and tooltip timeouts. Device-only: the window mode, the frame rate
+// and volumes while the window is inactive or minimised, the ding volume.
+// Not mapped: colour lists (background, tooltip fill/stroke), the theme list, font family names and lists, the ding
+// sound id, the blur blacklist (screen class names), touch/fling tuning, font linearMetrics.
+// Samples: samples/26.1.2-neoforge-modernui-3.13.0.5
+{
+  format: 1,
+  mod: "modernui",
+  versions: ">=3.13 <3.14",
+  file: "config/ModernUI/client.toml",
+  type: "toml",
+  hub: false,
+  title: "Modern UI",
+  options: [
+    { key: "screen.animationDuration", type: "int", min: 0, max: 800 },
+    { key: "screen.blurEffect", type: "bool" },
+    { key: "screen.additionalBlurEffect", type: "bool" },
+    { key: "screen.overrideVanillaBlur", type: "bool" },
+    { key: "screen.blurRadius", type: "int", min: 0, max: 18 },
+    { key: "screen.inventoryPause", type: "bool" },
+    { key: "screen.framerateInactive", type: "int", min: 0, max: 250, device: true },
+    { key: "screen.masterVolumeInactive", type: "float", min: 0, max: 1, device: true },
+    { key: "screen.masterVolumeMinimized", type: "float", min: 0, max: 1, device: true },
+    { key: "screen.globalVolumeControl", type: "bool" },
+    { key: "tooltip.enable", type: "bool" },
+    { key: "tooltip.roundedShape", type: "bool" },
+    { key: "tooltip.centerTitle", type: "bool" },
+    { key: "tooltip.titleBreak", type: "bool" },
+    { key: "tooltip.exactPositioning", type: "bool" },
+    { key: "tooltip.borderCycleTime", type: "int" },
+    { key: "tooltip.borderWidth", type: "float" },
+    { key: "tooltip.cornerRadius", type: "float" },
+    { key: "tooltip.shadowRadius", type: "float" },
+    { key: "tooltip.shadowOpacity", type: "float", min: 0, max: 1 },
+    { key: "tooltip.adaptiveColors", type: "bool" },
+    { key: "tooltip.arrowScrollFactor", type: "int" },
+    { key: "general.ding", type: "bool" },
+    { key: "general.dingVolume", type: "float", min: 0, max: 1, device: true },
+    { key: "general.zoom", type: "bool" },
+    { key: "general.windowMode", type: "enum", device: true,
+      values: ["NORMAL", "FULLSCREEN", "FULLSCREEN_BORDERLESS", "MAXIMIZED", "MAXIMIZED_BORDERLESS", "WINDOWED", "WINDOWED_BORDERLESS"] },
+    { key: "general.useNewGuiScale", type: "bool" },
+    { key: "general.removeTelemetry", type: "bool" },
+    { key: "general.emojiShortcodes", type: "bool" },
+    { key: "view.forceRtl", type: "bool" },
+    { key: "view.fontScale", type: "float", min: 0.5, max: 2 },
+    { key: "view.scrollbarSize", type: "int" },
+    { key: "view.scrollFriction", type: "float" },
+    { key: "view.verticalScrollFactor", type: "float" },
+    { key: "view.horizontalScrollFactor", type: "float" },
+    { key: "view.hoverTooltipShowTimeout", type: "int" },
+    { key: "view.hoverTooltipHideTimeout", type: "int" },
+    { key: "font.useColorEmoji", type: "bool" },
+  ],
+}

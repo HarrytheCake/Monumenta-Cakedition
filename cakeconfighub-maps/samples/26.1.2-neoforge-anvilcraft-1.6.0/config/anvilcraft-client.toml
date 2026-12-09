@@ -1,0 +1,27 @@
+goggle_mode = "WEARING_OR_HOLDING_HAMMER"
+anvil_hammer_radial_menu_scale = 1.0
+heliostats_render_distance = 128
+heliostats_sunflower_model = true
+do_not_show_tooltip_when_jade_present = false
+render_power_transmitter_lines = true
+render_bloom_effect = true
+render_scan_preview_effect = true
+ground_heave_particles_enabled = true
+ground_heave_particle_count = 1
+ground_heave_particle_chance = 0.8
+vertical_item_frame = false
+iono_craft_backpack_exhaust_particles_enabled = true
+exit_category_setting_behaviour = "CONFIRM"
+[gravitational_lens]
+	render_black_hole_lensing = true
+	max_hole_count = 8
+	lens_strength = 0.001953125
+	event_horizon_radius = 0.08333333333333333
+	lens_perspective_scale = 10.0
+	lens_direction = 1.0
+[iono_craft_backpack_hud]
+	enabled = true
+	capacitor_count_enabled = true
+	hud_scale = 0.75
+	hud_x = 8
+	hud_y = 8

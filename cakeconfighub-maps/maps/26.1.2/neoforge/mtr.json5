@@ -1,0 +1,28 @@
+// Minecraft Transit Railway client settings (config/mtr.json), NeoMTR build on NeoForge 26.1.2 (it keeps MTR's mod
+// id; its versions are numbered 300.x, so the range is NeoMTR's own and the map is a NeoForge part).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: MTR font, announcements in chat and as speech, rail colours, sitting toggle, language option, track
+// texture offset. Device-only: hiding translucent parts, dynamic texture resolution and train render distance (they
+// follow the GPU). "dynamic texture resolution" has spaces in its key, so it shares as dynamic_texture_resolution.
+// Samples: samples/26.1.2-neoforge-mtr-300.6.1
+{
+  format: 1,
+  mod: "mtr",
+  versions: ">=300 <301",
+  file: "config/mtr.json",
+  type: "json",
+  hub: false,
+  title: "Minecraft Transit Railway",
+  options: [
+    { key: "use_mtr_font", type: "bool" },
+    { key: "show_announcement_messages", type: "bool" },
+    { key: "use_tts_announcements", type: "bool" },
+    { key: "hide_special_rail_colors", type: "bool" },
+    { key: "shift_to_toggle_sitting", type: "bool" },
+    { key: "language_options", type: "int" },
+    { key: "track_texture_offset", type: "int" },
+    { key: "hide_translucent_parts", type: "bool", device: true },
+    { key: "dynamic texture resolution", type: "int", shareId: "dynamic_texture_resolution", device: true },
+    { key: "train_render_distance_ratio", type: "int", device: true },
+  ],
+}

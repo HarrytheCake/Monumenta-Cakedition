@@ -1,0 +1,19 @@
+// Crock Pot client settings (config/crockpot-client.toml). 0.1 (26.1.2).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Three display switches: food values and food effects in tooltips, the Gnaw's Gift hunger overlay.
+// crockpot-common.toml (gameplay) is never mapped.
+// Samples: samples/26.1.2-neoforge-crockpot-0.1.0
+{
+  format: 1,
+  mod: "crockpot",
+  versions: ">=0.1 <0.2",
+  file: "config/crockpot-client.toml",
+  type: "toml",
+  hub: false,
+  title: "Crock Pot",
+  options: [
+    { key: "client.showFoodValuesTooltip", type: "bool" },
+    { key: "client.showFoodEffectsTooltip", type: "bool" },
+    { key: "client.gnawsGiftHungerOverlay", type: "bool" },
+  ],
+}

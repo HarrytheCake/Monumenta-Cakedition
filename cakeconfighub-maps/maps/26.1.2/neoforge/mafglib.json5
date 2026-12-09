@@ -1,0 +1,25 @@
+// MaLiLib settings (config/malilib.json) as written by MaFgLib, its NeoForge port (mod id mafglib, 0.5 on 26.1.2).
+// Namespace malilib (shareAs), so these ids meet Fabric MaLiLib's once a Fabric map exists; the mod list names both
+// ids, but only mafglib exists on NeoForge, and the map is a NeoForge part, so it never applies to Fabric MaLiLib.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Preferences: action-bar message time and switch, the config switcher, large barrel previews, in-game message time.
+// Not mapped: hotkeys (key lists in MaLiLib's own text format), the keyboard type and translation mode/language (their
+// value lists aren't in the file), the config write method, realmsCommonConfig, the Debug section.
+// Samples: samples/26.1.2-neoforge-mafglib-0.5.5
+{
+  format: 1,
+  mod: ["malilib", "mafglib"],
+  versions: ">=0.5 <0.6",
+  file: "config/malilib.json",
+  type: "json",
+  hub: false,
+  title: "MaLiLib",
+  shareAs: "malilib",
+  options: [
+    { key: "Generic.actionbarHudTicks", type: "int" },
+    { key: "Generic.enableActionbarMessages.enabled", type: "bool" },
+    { key: "Generic.enableConfigSwitcher.enabled", type: "bool" },
+    { key: "Generic.enableLargeBarrelPreview.enabled", type: "bool" },
+    { key: "Generic.inGameMessageTimeout", type: "float" },
+  ],
+}

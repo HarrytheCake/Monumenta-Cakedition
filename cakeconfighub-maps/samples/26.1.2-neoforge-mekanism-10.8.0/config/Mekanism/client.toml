@@ -1,0 +1,37 @@
+[accessibility]
+	whiteRadialText = false
+	opaqueTransmitters = false
+	allowModeScroll = true
+[sounds]
+	baseVolume = 1.0
+	enablePlayer = true
+	enableMachine = true
+[rendering]
+	energyColor = 3997338
+	berRange = 256
+	[rendering.particle]
+		multiblockFormation = true
+		machineEffects = true
+		radiationParticleRadius = 30
+		radiationParticleCount = 100
+		magneticAttraction = true
+		toolAOE = true
+[hud]
+	enabled = false
+	scale = 0.6
+	reverse = false
+	opacity = 0.4000000059604645
+	color = 4257264
+	warningColor = 16768335
+	dangerColor = 16726076
+	jitter = 6.0
+	mekaSuitHelmetCompass = true
+	avoidSoundSubtitleOverlap = true
+	renderMekaSuitEnergyBar = true
+[qio]
+	sortType = "NAME"
+	sortDirection = "ASCENDING"
+	slotsWide = 8
+	slotsTall = 4
+	autoFocusSearchBar = true
+	rejectsToInventory = false
