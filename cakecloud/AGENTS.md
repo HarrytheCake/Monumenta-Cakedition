@@ -72,7 +72,7 @@ CakeCloud's own files are per PC, so they are **never in the Cake folder** (the 
 - `<cloud dir>/client.json`: server, token, account, label, paired. Every instance on the PC shares the pairing.
 - `<cloud dir>/sync-state.json`: belongs to one server + account.
 - **Migration** (`CakePaths.migrateOldCloudFiles`, at client start in `CakeCloudClient.service()`): before 2026-12-08 both files were in `<Cake folder>/cloud/`. If `client.json` is there and none is in the cloud dir, both files move once (sync state first; the emptied old folder is removed) and it is logged. An old `client.json` next to an existing new one is left alone with a warning. Never with `-Dcakecloud.dir` set.
-- The device id comes from CakeConfighub's `<Cake folder>/device.json5` (`{ format: 1, id }`). Without CakeConfighub, `CakePaths.deviceId()` reads or makes the same file.
+- The device id comes from CakeConfighub's per-PC `device.json5` (`{ format: 1, id }`; since 2026-12-09 in the system's Cake folder, never a picked one: `CakePaths.deviceFile()` = CakeConfighub's `SharedDirs.deviceRoot`). Without CakeConfighub, `CakePaths.deviceId()` reads or makes the same file.
 
 ## Tests
 

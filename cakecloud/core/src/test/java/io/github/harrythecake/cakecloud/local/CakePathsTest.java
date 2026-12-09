@@ -69,4 +69,22 @@ class CakePathsTest {
 		assertEquals(id, new io.github.harrythecake.cakeconfighub.shared.FolderStorage(p.cakeRoot()).deviceId(), "CakeConfighub reads the same id");
 		assertTrue(io.github.harrythecake.cakecloud.protocol.Api.validDevice(id));
 	}
+
+	@Test
+	void theDeviceFileIsPerPcNotInAPickedFolder() throws Exception {
+		// as CakeConfighub's SharedDirs.deviceRoot (author, 2026-12-09)
+		Map<String, String> env = Map.of("APPDATA", dir.resolve("roaming").toString());
+		Path system = dir.resolve("roaming").resolve(".cake").toAbsolutePath().normalize();
+		Path game = dir.resolve("game2");
+		Path state = game.resolve("config/cakeconfighub/shared.json5");
+		Files.createDirectories(state.getParent());
+		Files.writeString(state, "{ folder: \"" + dir.resolve("OneDrive").toString().replace("\\", "\\\\") + "\" }");
+		CakePaths picked = paths(game, Map.of(), env, "Windows 11", "h");
+		assertEquals(dir.resolve("OneDrive").toAbsolutePath().normalize(), picked.cakeRoot());
+		assertEquals(system.resolve("device.json5"), picked.deviceFile(), "picked (maybe synced): the system's folder");
+		CakePaths byProperty = paths(null, Map.of(CakePaths.PROP_SHARED, dir.resolve("cake").toString()), env, "Windows 11", "h");
+		assertEquals(byProperty.cakeRoot().resolve("device.json5"), byProperty.deviceFile(), "-D sharedDir (tests): one folder");
+		CakePaths own = paths(game, Map.of(CakePaths.PROP_DEVICE, dir.resolve("dev").toString()), env, "Windows 11", "h");
+		assertEquals(dir.resolve("dev").toAbsolutePath().normalize().resolve("device.json5"), own.deviceFile(), "-D deviceDir wins");
+	}
 }

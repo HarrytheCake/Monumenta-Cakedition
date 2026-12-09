@@ -38,13 +38,23 @@ import java.util.function.Function;
  * {@code $XDG_DATA_HOME/cake/cloud}), whatever Cake folder CakeConfighub resolved; {@code -Dcakecloud.dir=…} moves them
  * (tests). Before 2026-12-08 they were in {@code <Cake folder>/cloud/}: {@link #migrateOldCloudFiles} moves them once.
  * The profiles themselves are CakeConfighub's: CakeCloud reaches them only through its storage API.
+ * <p>
+ * <b>{@code device.json5}</b> (this PC's device id) is per PC too since 2026-12-09 (author; CakeConfighub's
+ * {@code SharedDirs.deviceRoot}): {@code -Dcakeconfighub.deviceDir}, else the Cake folder when
+ * {@code -Dcakeconfighub.sharedDir} chose it (tests), else the system's default Cake folder, never a picked one.
  */
-public record CakePaths(Path cakeRoot, Path cloudDir) {
+public record CakePaths(Path cakeRoot, Path cloudDir, Path deviceRoot) {
 	public static final String PROP_SHARED = "cakeconfighub.sharedDir";
+	public static final String PROP_DEVICE = "cakeconfighub.deviceDir";
 	public static final String PROP_CLOUD = "cakecloud.dir";
 
+	/** Tests: the device file in the Cake folder itself. */
+	public CakePaths(Path cakeRoot, Path cloudDir) {
+		this(cakeRoot, cloudDir, cakeRoot);
+	}
+
 	public Path deviceFile() {
-		return cakeRoot.resolve("device.json5");
+		return deviceRoot.resolve("device.json5");
 	}
 
 	/** Where CakeCloud's files were before 2026-12-08: inside the Cake folder, which may be a shared one. */
@@ -59,7 +69,21 @@ public record CakePaths(Path cakeRoot, Path cloudDir) {
 
 	/** Testable form of {@link #of(Path)}. */
 	public static CakePaths of(Path cakeRoot, Function<String, String> prop, Function<String, String> env, String osName, String home) {
-		return new CakePaths(cakeRoot.toAbsolutePath().normalize(), cloudDir(prop, env, osName, home));
+		return new CakePaths(cakeRoot.toAbsolutePath().normalize(), cloudDir(prop, env, osName, home),
+				deviceRoot(cakeRoot, prop, env, osName, home));
+	}
+
+	/** As CakeConfighub's {@code SharedDirs.deviceRoot}: where this PC's device.json5 is. */
+	static Path deviceRoot(Path cakeRoot, Function<String, String> prop, Function<String, String> env, String osName, String home) {
+		String d = prop.apply(PROP_DEVICE);
+		if (d != null && !d.isBlank()) {
+			return Path.of(d.strip()).toAbsolutePath().normalize();
+		}
+		String s = prop.apply(PROP_SHARED);
+		if (s != null && !s.isBlank()) {
+			return cakeRoot.toAbsolutePath().normalize();
+		}
+		return defaultRoot(env, osName, home).toAbsolutePath().normalize();
 	}
 
 	/** {@code -Dcakecloud.dir}, else {@code cloud/} in the system's default Cake folder (never a moved one). */
@@ -178,7 +202,7 @@ public record CakePaths(Path cakeRoot, Path cloudDir) {
 	}
 
 	/**
-	 * This PC's device id from {@code <Cake folder>/device.json5} ({@code { format: 1, id: "…" }}, the file CakeConfighub
+	 * This PC's device id from {@link #deviceFile()} ({@code { format: 1, id: "…" }}, the file CakeConfighub
 	 * makes), made once if missing. Used only when CakeConfighub's storage isn't there to ask.
 	 */
 	public String deviceId() throws IOException {
