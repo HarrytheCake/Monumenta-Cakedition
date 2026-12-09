@@ -455,9 +455,12 @@ public final class SharedSettings {
 		return pinned;
 	}
 
-	/** Whether a cloud storage is on in this instance (a storage other than the folder, or CakeCloud's page action). */
+	/**
+	 * Whether a cloud is on in this instance: a storage other than the folder, or this PC is signed in to a CakeCloud
+	 * server (ADR 0025: shown once signed in, not merely installed; no network, it reads the stored sign-in).
+	 */
 	public static synchronized boolean cloudOn() {
-		return !Storages.FOLDER.equals(state().storage) || Storages.actions().stream().anyMatch(a -> a.modId().startsWith("cakecloud"));
+		return !Storages.FOLDER.equals(state().storage) || io.github.harrythecake.cakeconfighub.cloud.Cloud.signedIn();
 	}
 
 	/**

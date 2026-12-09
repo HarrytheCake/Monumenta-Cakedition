@@ -5,7 +5,8 @@ import java.util.List;
 /**
  * The {@code /cakeconfighub} command's shape (0.2.0): bare = the hub, {@code reload} (the config maps again),
  * {@code sync}, {@code status}, {@code use}, {@code put}, {@code off}, {@code favorite}, {@code profile},
- * {@code restore}, {@code shared} (shared settings), {@code offer} (the join offer, Fabric 1.20.4), {@code help}.
+ * {@code restore}, {@code shared} (shared settings), {@code offer} (the join offer, Fabric 1.20.4), {@code cloud}
+ * (the cloud, while it is on), {@code help}.
  * {@code /cakeconfighub help} prints {@link #TITLE} and one line per {@link #LINES} entry (usage + the lang key of its
  * short description). Plain Java so a unit test can check every key is translated. The Cake command standard
  * (Cakedition ADR 0015): bare {@code /<mod>} opens the mod's screen, {@code reload} where there is config to
@@ -50,6 +51,26 @@ public final class CommandHelp {
 	 */
 	public static final List<Line> OFFER_LINES = List.of(
 			new Line("/cakeconfighub offer off|on|test", "cakeconfighub.command.help.offer"));
+
+	/**
+	 * The cloud's subcommands (ADR 0025: the CakeCloud client lives in CakeConfighub), on every version with client
+	 * commands, only while the cloud is on in this game (the pack switch, {@code Cloud.enabled()}).
+	 */
+	public static final List<Line> CLOUD_LINES = List.of(
+			new Line("/cakeconfighub cloud [status]", "cakeconfighub.command.help.cloud"),
+			new Line("/cakeconfighub cloud server <address>", "cakeconfighub.command.help.cloudServer"),
+			new Line("/cakeconfighub cloud signin|pair <code>", "cakeconfighub.command.help.cloudSignin"),
+			new Line("/cakeconfighub cloud sync", "cakeconfighub.command.help.cloudSync"),
+			new Line("/cakeconfighub cloud slots|tick|untick <profile>|replace <slot> <profile>", "cakeconfighub.command.help.cloudSlots"),
+			new Line("/cakeconfighub cloud web", "cakeconfighub.command.help.cloudWeb"),
+			new Line("/cakeconfighub cloud signout|delete", "cakeconfighub.command.help.cloudSignout"));
+
+	/** {@code lines} with {@link #CLOUD_LINES} before {@code help} (its last line): the help while the cloud is on. */
+	public static List<Line> withCloud(List<Line> lines) {
+		List<Line> out = new java.util.ArrayList<>(lines);
+		out.addAll(out.size() - 1, CLOUD_LINES);
+		return List.copyOf(out);
+	}
 
 	/** {@link #LINES} with {@link #SHARED_LINES} before {@code help}: the help of a version with shared settings. */
 	public static List<Line> withShared() {

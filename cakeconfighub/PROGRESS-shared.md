@@ -4,6 +4,53 @@ Branch `cakeconfighub-shared` (worktree `F:/cake-worktrees/cakeconfighub-shared`
 Design: the main folder's `docs/cakeconfighub-shared-settings-design.md`, ADR 0018 (amends 0011, 0014), `GLOSSARY.md`.
 Reference for everything built: `AGENTS.md` "Shared settings". This file is for whoever takes over; delete it when 0.2.0 is merged.
 
+## Cloud merge (2026-12-09/10, ADR 0025)
+
+The CakeCloud client (branch `cakecloud-real`, head `2d06c4f`, folder `cakecloud/`) moves into CakeConfighub;
+CakeCloud = the Go server only (stays in `cakecloud/server/` on its branch, not copied here). Author's decisions 1-11
+in the main folder's CLAUDE.md bullet "CakeCloud client merged into CakeConfighub".
+
+**Done**
+1. Core (package `cloud`): Api, HttpCloud, Gzip, CloudException, CloudConfig, SyncState, Files2, ProfileMerge, Sync,
+   LocalProfiles, StorageProfiles (was ConfighubProfiles), CloudService (keys `cakeconfighub.cloud.*`, old
+   `cakecloud.*` keys in a saved last result mapped over), `CloudPaths` (was CakePaths), `Cloud` (facade: pack switch,
+   lazy service, one press at a time on a daemon thread, answers on the game thread through `Cloud.Game`),
+   `CloudChat` (core of `/cakeconfighub cloud …`). `json/Json.java` (CakeCloud's Map/List JSON on CakeConfighub's
+   Json5, depth 64). `SharedChat.button` public + `confirmLater`; `SharedSettings.cloudOn()` = picked storage isn't
+   the folder **or** `Cloud.signedIn()` (This PC column, Q3); `CommandHelp.CLOUD_LINES` + `withCloud`. 499 lang keys
+   in all three languages. Tests: the 10 CakeCloud client test classes moved (CloudDirTest/CloudLangTest rewritten,
+   NoConfighub test dropped), `core/build.gradle` `buildGoServer` (source `-Pcakecloud_server_dir`, else
+   `../cakecloud/server`, else the `cakecloud-real` worktree; skipped without source or Go; Go must be on PATH:
+   `export PATH="/c/Program Files/Go/bin:$PATH"`). Core: 202 tests, 0 skipped with Go.
+
+**Next**
+2. Per version (1.20.1, 1.20.4, 1.21.1, 1.21.11, 26.1.2 common): `CloudGlue` (`Cloud.Game`: execute, Mojang session
+   via authlib joinServer, link via ConfirmLinkScreen), `cloud` subtree in `SharedChatCommands` (only when
+   `Cloud.enabled()`), `HelpLines` with `withCloud`, `breaks`/incompatible `cakecloud` in the metadata.
+3. 1.20.4 UI: Cloud tab (Fabric + NeoForge), Sync now in the Settings footer while signed in, legend wrap fix.
+4. Build all nine targets; Fabric 1.20.4 self-tests (old modes + new `cloud` mode against a local Go server with
+   pairing; screenshots en + zh_cn).
+5. Docs: ADR 0025 (main folder docs/adr), AGENTS.md, GLOSSARY.md, README, main-folder ROADMAP + ui-redesign status.
+
+**Decisions made here (not in the brief)**
+- Pack switch = `config/cakeconfighub/cloud.json5` `{ enabled: false }`; missing file/key = on; unreadable or not
+  true/false = off; `-Dcakeconfighub.cloud=true|false` overrides; read once per game.
+- Cloud files in `<deviceRoot>/cloud` (= `%APPDATA%/.cake/cloud`, where standalone CakeCloud kept them since
+  2026-12-08, so a sign-in carries over; in dev runs with `-Dcakeconfighub.sharedDir` the scratch folder's `cloud/`);
+  `-Dcakeconfighub.cloudDir` moves them (tests); the old `-Dcakecloud.dir` is gone. One-time move from
+  `<Cake folder>/cloud/` kept.
+- The cloud syncs the shared folder's profiles of this instance's Cake folder (as CakeCloud did).
+- Bare `/cakeconfighub cloud` = status with buttons on every version (doesn't open the tab, so commands-only targets
+  behave the same). Extra subcommands `server`, `pair`, `tick`/`untick`, `replace` so commands-only targets can do
+  everything. Status/slots buttons RUN; everything that changes something SUGGEST; delete = [Confirm].
+- Forge 1.20.1 declares no incompatibility (FML 47 has no such type and there never was a Forge CakeCloud jar).
+- API_VERSION stays 3; `addSharedSettingsAction` stays.
+- Lock order: `Cloud.signedIn()` reads `client.json` without the service lock (the SharedSettings lock may be held);
+  `CloudService.config/overview/status/lastResult` are unsynchronized for the same reason.
+
+**Questions for the author (Cloud merge)**
+- (none yet)
+
 ## UI redesign (2026-12-09)
 
 Author approved the mockups 2026-12-09 ("looks good now"; spec `docs/cakeconfighub-ui-redesign.md` in the main folder,

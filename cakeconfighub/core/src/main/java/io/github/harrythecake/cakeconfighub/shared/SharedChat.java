@@ -97,7 +97,7 @@ public final class SharedChat {
 	}
 
 	/** A button as the current {@link #buttons()} allow it: null (left out) when there are none or no command. */
-	static Part button(Text label, Text hover, String command, Click wanted) {
+	public static Part button(Text label, Text hover, String command, Click wanted) {
 		Buttons mode = buttons();
 		if (command == null || mode == Buttons.NONE) {
 			return null;
@@ -134,6 +134,14 @@ public final class SharedChat {
 		String command = ROOT + " " + CONFIRM + " " + id;
 		Part b = button(tr("cakeconfighub.chat.confirm", Color.GREEN), tr("cakeconfighub.chat.confirm.hover", null), command, Click.RUN);
 		return b != null ? b : tr("cakeconfighub.chat.confirm.type", Color.GRAY, command);
+	}
+
+	/**
+	 * A [Confirm] for an action another part of the mod asks about (the cloud's Delete account…): the same random
+	 * one-time id, {@link #CONFIRM_TIME}, and {@code /cakeconfighub confirm <id>}.
+	 */
+	public static Part confirmLater(Consumer<Consumer<Line>> action) {
+		return confirmButton(confirms.add(action));
 	}
 
 	// ---- the commands ----

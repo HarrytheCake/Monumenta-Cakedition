@@ -252,8 +252,8 @@ public final class SettingTree {
 	/**
 	 * Whether the page shows the This PC column: once the profile has been used on a second PC (a device part from
 	 * another device id: every PC that syncs writes one, for the video options that are device-only by default), when a
-	 * setting has a device-only mark made by hand (so it can be undone), or when {@code cloud} (a cloud storage such as
-	 * CakeCloud is on in this instance). Null profile = no.
+	 * setting has a device-only mark made by hand (so it can be undone), or when {@code cloud} (signed in to a CakeCloud
+	 * server on this PC, or a cloud storage picked in this instance; ADR 0025). Null profile = no.
 	 */
 	public static boolean showThisPc(Profile p, String deviceId, boolean cloud) {
 		if (cloud) {
