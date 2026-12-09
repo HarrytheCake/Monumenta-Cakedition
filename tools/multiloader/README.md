@@ -54,6 +54,18 @@ there; folder per version here).
   listed folder; `smoke.py <build folder>/<mod>` runs Gradle from the build folder. A version folder that still
   exists (even only ignored build output) counts as a version for `apply_kit.py`: delete dropped versions entirely.
 
+## Licence files and the Cake series group
+
+- Every jar carries `LICENSE_<mod_id>` (the mod folder's `LICENSE`, else the build root's) and `NOTICE_<mod_id>`
+  = the mod folder's own `NOTICE` (if any), then the **Cake series credits** from `kit/buildSrc/cake-series/NOTICE`
+  (author, made-with-AI note, credits for work used across the series). That file is the one source: edit it here,
+  then run `apply_kit.py` (or copy `buildSrc/` alone) into each mod. A mod's own third-party lines (bundled
+  libraries, ported code) go in its own `NOTICE`.
+- Every Fabric jar also carries `cake-series.png` (from `kit/buildSrc/cake-series/icon.png`), the icon of the
+  "Cake series" parent entry in Mod Menu. Each Cake mod's `fabric.mod.json` has, next to its other `custom` keys:
+  `"modmenu": { "parent": { "id": "cake", "name": "Cake series", "description": "…", "icon": "cake-series.png" } }`
+  (Mod Menu makes a stand-in parent when no mod has that id; no library mod is needed).
+
 ## Build, test, run
 
 Gradle 9.8 runs on **JDK 25** (Loom 1.19); each version compiles with its own Java (17 / 21 / 25,
