@@ -1,6 +1,6 @@
 # CakeSnapshot: agent reference
 
-Client-only mod (`cakesnapshot`, package `io.github.harrythecake.cakesnapshot`), **MIT**, started 2026-11-23 as a prototype from the grilling in `../docs/cakesnapshot-design.md` (Q1–Q27; local). Terms: [`GLOSSARY.md`](GLOSSARY.md). Fair-play rule: ADR 0012 (`../docs/adr/0012-one-press-one-server-action.md`). Cake multiloader kit layout, **only Fabric 1.20.4 for now** (`core/` + `1.20.4/common` + `1.20.4/fabric`; another version = `apply_kit.py cakesnapshot <mc>`). CakeUI is **not** a build dependency yet (only `suggests`); the CakeUI look for snapshots (Q5/Q23) is not built. Icon is a placeholder copy of CakeMonu's.
+Client-only mod (`cakesnapshot`, package `io.github.harrythecake.cakesnapshot`), **Apache-2.0** (since 2026-12-08, never released under MIT), started 2026-11-23 as a prototype from the grilling in `../docs/cakesnapshot-design.md` (Q1–Q27; local). Terms: [`GLOSSARY.md`](GLOSSARY.md). Fair-play rule: ADR 0012 (`../docs/adr/0012-one-press-one-server-action.md`). Cake multiloader kit layout, **only Fabric 1.20.4 for now** (`core/` + `1.20.4/common` + `1.20.4/fabric`; another version = `apply_kit.py cakesnapshot <mc>`). CakeUI is **not** a build dependency yet (only `suggests`); the CakeUI look for snapshots (Q5/Q23) is not built. Icon is a placeholder copy of CakeMonu's.
 
 ## What it does
 

@@ -22,4 +22,4 @@ A click on a snapshot opens that screen the way you would by hand: it closes the
 
 ## License
 
-MIT (see `LICENSE`).
+Apache-2.0 (see `LICENSE` and `NOTICE`).
