@@ -41,6 +41,14 @@
 		"cakewiki": "*"
 	},
 	"custom": {
+		"modmenu": {
+			"parent": {
+				"id": "cake",
+				"name": "Cake series",
+				"description": "Client mods by HarrytheCake for the Monumenta Cakedition modpack, made with AI help. Licences and credits: each mod's LICENSE and NOTICE files.",
+				"icon": "cake-series.png"
+			}
+		},
 		"cakeconfighub:reload": "io.github.harrythecake.cakemonu.ConfigReload"
 	}
 }
