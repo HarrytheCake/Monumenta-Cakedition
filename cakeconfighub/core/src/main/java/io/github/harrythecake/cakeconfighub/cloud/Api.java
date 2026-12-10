@@ -28,6 +28,13 @@ import java.util.regex.Pattern;
  * PUT    /v1/profiles/{slot}?base=N      token         gzip bytes + CakeCloud-Name -> {slot, name, version, …}
  * DELETE /v1/profiles/{slot}?base=N      token         {ok}
  * DELETE /v1/account                     token         {confirm: "delete"} -> {ok}
+ * POST   /v1/accounts                    none          {device} -> SignedIn + key, keySet  (servers with "key" on)
+ * POST   /v1/signin/key                  none          {key, device} -> SignedIn + keySet
+ * POST   /v1/key                         token         -> {key, keySet}: a new key, the old one stops
+ * GET    /v1/shares                      token         {shares: [{id, slot, name, code, url, created}]}
+ * POST   /v1/shares                      token         {slot} -> one share
+ * DELETE /v1/shares/{id}                 token         {ok}: the link stops
+ * POST   /v1/shared                      none          {code} -> gzip bytes, like GET /v1/profiles/{slot}
  * </pre>
  *
  * Every answer is untrusted (ADR 0022: servers may be self-hosted): the limits below are the client's own, whatever a
@@ -324,5 +331,87 @@ public final class Api {
 		} catch (Exception e) {
 			return false;
 		}
+	}
+
+	// ---- account keys and share codes (PROTOCOL.md "Account keys", "Share links") ----
+
+	/** The characters of keys and codes: letters and digits without the look-alikes O 0 I 1 L. */
+	public static final String KEY_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+	public static final String KEY_PREFIX = "CAKE";
+	public static final String SHARE_PREFIX = "SHARE";
+	/** Characters after the prefix. */
+	public static final int KEY_CHARS = 24;
+
+	/**
+	 * A typed account key ({@code prefix} {@link #KEY_PREFIX}) or share code ({@link #SHARE_PREFIX}), or a link
+	 * carrying one ({@code https://host/#key=…}, {@code #share=…}): upper case without dashes or spaces, or null when it
+	 * isn't one. Case, dashes and spaces don't matter.
+	 */
+	public static String normalizeKey(String typed, String prefix) {
+		if (typed == null || typed.length() > 512) {
+			return null;
+		}
+		String t = typed.strip();
+		String marker = prefix.equals(SHARE_PREFIX) ? "#share=" : "#key=";
+		int at = t.indexOf(marker);
+		if (at >= 0) {
+			t = t.substring(at + marker.length()).replace("%20", " ");
+		}
+		String n = t.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
+		if (!n.startsWith(prefix) || n.length() != prefix.length() + KEY_CHARS) {
+			return null;
+		}
+		for (int i = prefix.length(); i < n.length(); i++) {
+			if (KEY_ALPHABET.indexOf(n.charAt(i)) < 0) {
+				return null;
+			}
+		}
+		return n;
+	}
+
+	/** A normalized key or code in groups of four: {@code CAKE-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX}. */
+	public static String formatKey(String norm) {
+		String prefix = norm.startsWith(SHARE_PREFIX) ? SHARE_PREFIX : KEY_PREFIX;
+		StringBuilder sb = new StringBuilder(prefix);
+		for (int i = prefix.length(); i < norm.length(); i += 4) {
+			sb.append('-').append(norm, i, Math.min(norm.length(), i + 4));
+		}
+		return sb.toString();
+	}
+
+	/**
+	 * The server of a key or share link ({@code kind} "key" or "share"): {@code https://host/#key=…} → that server, when
+	 * it is an address CakeCloud accepts with path "/" (or none) and no query; null for plain typed keys and anything
+	 * else.
+	 */
+	public static URI linkServer(String text, String kind) {
+		if (text == null || text.length() > 512 || !text.contains("#" + kind + "=")) {
+			return null;
+		}
+		try {
+			URI u = new URI(text.strip());
+			if (u.getScheme() == null || u.getRawAuthority() == null || u.getRawQuery() != null) {
+				return null;
+			}
+			String path = u.getRawPath();
+			if (path != null && !path.isEmpty() && !path.equals("/")) {
+				return null;
+			}
+			return parseServer(u.getScheme() + "://" + u.getRawAuthority());
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	/** Is {@code url} this server's share link for {@code code}: {@code <server>/#share=<code>}. */
+	public static boolean validShareLink(URI server, String url, String code) {
+		URI s = linkServer(url, "share");
+		String n = normalizeKey(url, SHARE_PREFIX);
+		return s != null && s.equals(server) && n != null && n.equals(normalizeKey(code, SHARE_PREFIX));
+	}
+
+	/** A server's share-link id: 16 lower-case hex. */
+	public static boolean validShareId(String id) {
+		return id != null && id.matches("[0-9a-f]{16}");
 	}
 }

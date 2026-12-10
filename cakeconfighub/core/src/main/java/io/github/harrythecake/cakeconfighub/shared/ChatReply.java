@@ -20,7 +20,8 @@ public final class ChatReply {
 	public enum Color { GOLD, YELLOW, GREEN, RED, GRAY, AQUA, WHITE }
 
 	/** What a button's click does: run its command, or put it into the chat box (Enter runs it). */
-	public enum Click { RUN, SUGGEST }
+	/** RUN / SUGGEST a command; COPY puts {@code command} (any text: a key, a link) on the clipboard and runs nothing. */
+	public enum Click { RUN, SUGGEST, COPY }
 
 	/**
 	 * What chat buttons may do right now, set by the loader part ({@link SharedChat#setButtons}): {@code RUN} = a click

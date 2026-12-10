@@ -59,9 +59,12 @@ public final class CommandHelp {
 	public static final List<Line> CLOUD_LINES = List.of(
 			new Line("/cakeconfighub cloud [status]", "cakeconfighub.command.help.cloud"),
 			new Line("/cakeconfighub cloud server <address>", "cakeconfighub.command.help.cloudServer"),
+			new Line("/cakeconfighub cloud create|key [<key>|new]", "cakeconfighub.command.help.cloudKey"),
 			new Line("/cakeconfighub cloud signin|pair <code>", "cakeconfighub.command.help.cloudSignin"),
 			new Line("/cakeconfighub cloud sync", "cakeconfighub.command.help.cloudSync"),
 			new Line("/cakeconfighub cloud slots|tick|untick <profile>|replace <slot> <profile>", "cakeconfighub.command.help.cloudSlots"),
+			new Line("/cakeconfighub cloud share|unshare <profile>|shares", "cakeconfighub.command.help.cloudShare"),
+			new Line("/cakeconfighub cloud shared [add <link>|update <profile>|forget <profile>]", "cakeconfighub.command.help.cloudShared"),
 			new Line("/cakeconfighub cloud web", "cakeconfighub.command.help.cloudWeb"),
 			new Line("/cakeconfighub cloud signout|delete", "cakeconfighub.command.help.cloudSignout"));
 

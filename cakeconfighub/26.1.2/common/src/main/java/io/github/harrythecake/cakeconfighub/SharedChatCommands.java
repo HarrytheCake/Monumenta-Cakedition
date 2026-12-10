@@ -119,7 +119,7 @@ public final class SharedChatCommands {
 	}
 
 	/**
-	 * {@code cloud [status|server|signin|pair|sync|slots|tick|untick|replace|web|signout|delete]} (ADR 0025): never
+	 * {@code cloud [status|server|signin|pair|create|key|sync|slots|tick|untick|replace|share|unshare|shares|shared|web|signout|delete]} (ADR 0025): never
 	 * registered while the pack switch has the cloud off, so nothing of it exists then. Every press goes to the server
 	 * in the background; the answer comes as another chat line.
 	 */
@@ -158,6 +158,37 @@ public final class SharedChatCommands {
 								.executes(ctx -> CloudChat.replace(IntegerArgumentType.getInteger(ctx, "slot"), "", out(feedback, ctx)))
 								.then(SharedChatCommands.<S>profileArgument(ctx -> CloudChat.replace(IntegerArgumentType.getInteger(ctx, "slot"), name(ctx),
 										out(feedback, ctx))))))
+				.then(LiteralArgumentBuilder.<S>literal("create")
+						.executes(ctx -> CloudChat.create(out(feedback, ctx)))
+						.then(rest("cloud create", feedback)))
+				.then(LiteralArgumentBuilder.<S>literal("key")
+						.executes(ctx -> CloudChat.key(out(feedback, ctx)))
+						.then(LiteralArgumentBuilder.<S>literal("new")
+								.executes(ctx -> CloudChat.keyNew(out(feedback, ctx))))
+						.then(RequiredArgumentBuilder.<S, String>argument("key", StringArgumentType.greedyString())
+								.executes(ctx -> CloudChat.keyIn(StringArgumentType.getString(ctx, "key"), out(feedback, ctx)))))
+				.then(LiteralArgumentBuilder.<S>literal("share")
+						.executes(ctx -> CloudChat.share("", out(feedback, ctx)))
+						.then(SharedChatCommands.<S>profileArgument(ctx -> CloudChat.share(name(ctx), out(feedback, ctx)))))
+				.then(LiteralArgumentBuilder.<S>literal("unshare")
+						.executes(ctx -> CloudChat.unshare("", out(feedback, ctx)))
+						.then(SharedChatCommands.<S>profileArgument(ctx -> CloudChat.unshare(name(ctx), out(feedback, ctx)))))
+				.then(LiteralArgumentBuilder.<S>literal("shares")
+						.executes(ctx -> CloudChat.shares(out(feedback, ctx)))
+						.then(rest("cloud shares", feedback)))
+				.then(LiteralArgumentBuilder.<S>literal("shared")
+						.executes(ctx -> CloudChat.shared(out(feedback, ctx)))
+						.then(LiteralArgumentBuilder.<S>literal("add")
+								.executes(ctx -> CloudChat.sharedAdd("", out(feedback, ctx)))
+								.then(RequiredArgumentBuilder.<S, String>argument("link", StringArgumentType.greedyString())
+										.executes(ctx -> CloudChat.sharedAdd(StringArgumentType.getString(ctx, "link"), out(feedback, ctx)))))
+						.then(LiteralArgumentBuilder.<S>literal("update")
+								.executes(ctx -> CloudChat.sharedUpdate("", out(feedback, ctx)))
+								.then(SharedChatCommands.<S>profileArgument(ctx -> CloudChat.sharedUpdate(name(ctx), out(feedback, ctx)))))
+						.then(LiteralArgumentBuilder.<S>literal("forget")
+								.executes(ctx -> CloudChat.sharedForget("", out(feedback, ctx)))
+								.then(SharedChatCommands.<S>profileArgument(ctx -> CloudChat.sharedForget(name(ctx), out(feedback, ctx)))))
+						.then(rest("cloud shared", feedback)))
 				.then(LiteralArgumentBuilder.<S>literal("web")
 						.executes(ctx -> CloudChat.web(out(feedback, ctx)))
 						.then(rest("cloud web", feedback)))

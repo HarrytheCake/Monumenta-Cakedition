@@ -46,9 +46,29 @@ public final class HttpCloud {
 		public boolean pairing() {
 			return signin.contains("pairing");
 		}
+
+		/** Account keys and share links (PROTOCOL.md "Account keys"). */
+		public boolean keys() {
+			return signin.contains("key");
+		}
 	}
 
 	public record SignedIn(String token, String account, String label, String keptUntil) {
+	}
+
+	/**
+	 * An account-key sign-in: {@code key} only when the server just made the account (normalized, checked), else null;
+	 * {@code keySet} = when the account's key was last made (cleaned text), or null.
+	 */
+	public record KeySignedIn(SignedIn signedIn, String key, String keySet) {
+	}
+
+	/** A new account key (normalized, checked) and when it was made. */
+	public record NewKey(String key, String keySet) {
+	}
+
+	/** One share link of the account: {@code code} normalized, {@code url} checked to be this server's link for it. */
+	public record Share(String id, int slot, String name, String code, String url, String created) {
 	}
 
 	public record Challenge(String challenge, String serverId) {
@@ -133,7 +153,7 @@ public final class HttpCloud {
 		List<String> signin = new ArrayList<>();
 		if (m.get("signin") instanceof List<?> l && l.size() <= 16) {
 			for (Object o : l) {
-				if ("mojang".equals(o) || "pairing".equals(o)) {
+				if ("mojang".equals(o) || "pairing".equals(o) || "key".equals(o)) {
 					signin.add((String) o);
 				}
 			}
@@ -169,6 +189,46 @@ public final class HttpCloud {
 		return signedIn(json("POST", "/pair", body, false));
 	}
 
+	/** Makes a new account with a fresh key and pairs this PC with it. */
+	public KeySignedIn createAccount(String device) throws CloudException {
+		Map<String, Object> m = json("POST", "/accounts", Map.of("device", device), false);
+		String key = Api.normalizeKey(Json.str(m.get("key")), Api.KEY_PREFIX);
+		if (key == null) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, "accounts: no usable key");
+		}
+		return new KeySignedIn(signedIn(m), key, cleaned(m, "keySet"));
+	}
+
+	/** Pairs this PC with the account the key opens. */
+	public KeySignedIn signinKey(String key, String device) throws CloudException {
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("key", key);
+		body.put("device", device);
+		Map<String, Object> m = json("POST", "/signin/key", body, false);
+		return new KeySignedIn(signedIn(m), null, cleaned(m, "keySet"));
+	}
+
+	/**
+	 * A shared profile, read with its code (no token): unpacked (at most {@code maxUnpacked} bytes), or null when the
+	 * link has ended (unknown, revoked, another profile in its slot, account gone).
+	 */
+	public Download shared(String code, int maxUnpacked) throws CloudException {
+		int cap = Math.min(maxUnpacked, Api.MAX_PROFILE);
+		HttpRequest req = request("POST", "/shared", false)
+				.header("Accept", "application/gzip")
+				.header("Content-Type", "application/json; charset=utf-8")
+				.POST(HttpRequest.BodyPublishers.ofString(Json.write(Map.of("code", code), false), StandardCharsets.UTF_8))
+				.build();
+		HttpResponse<byte[]> res = send(req, cap + cap / 64 + 1024);
+		if (res.statusCode() == 404 && "not_found".equals(errorBody(res).get("error"))) {
+			return null;
+		}
+		if (res.statusCode() != 200) {
+			throw failure("POST", "/shared", res);
+		}
+		return download(res, "shared profile", cap);
+	}
+
 	private static SignedIn signedIn(Map<String, Object> m) throws CloudException {
 		String t = Json.str(m.get("token"));
 		String a = Json.str(m.get("account"));
@@ -196,6 +256,61 @@ public final class HttpCloud {
 			throw new CloudException(CloudException.Reason.PROTOCOL, "weblink: not a link to this server's page");
 		}
 		return url;
+	}
+
+	/** A new key for this account: the old one stops at once (PCs already signed in stay). */
+	public NewKey newKey() throws CloudException {
+		Map<String, Object> m = json("POST", "/key", Map.of(), true);
+		String key = Api.normalizeKey(Json.str(m.get("key")), Api.KEY_PREFIX);
+		if (key == null) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, "key: no usable key");
+		}
+		return new NewKey(key, cleaned(m, "keySet"));
+	}
+
+	/** The account's share links. */
+	public List<Share> shares() throws CloudException {
+		Map<String, Object> m = json("GET", "/shares", null, true);
+		if (!(m.get("shares") instanceof List<?> l)) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, "shares: no list");
+		}
+		if (l.size() > Api.MAX_LIST) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, "shares: " + l.size() + " entries (at most " + Api.MAX_LIST + ")");
+		}
+		List<Share> out = new ArrayList<>();
+		for (Object o : l) {
+			Map<String, Object> d = Json.obj(o);
+			if (d == null) {
+				throw new CloudException(CloudException.Reason.PROTOCOL, "shares: an entry isn't an object");
+			}
+			out.add(share(d));
+		}
+		return List.copyOf(out);
+	}
+
+	/** The share link of the profile now in {@code slot} (made on the first ask; the same one after). */
+	public Share share(int slot) throws CloudException {
+		return share(json("POST", "/shares", Map.of("slot", slot), true));
+	}
+
+	/** Ends a share link at once. */
+	public void revokeShare(String id) throws CloudException {
+		if (!Api.validShareId(id)) {
+			throw new CloudException(CloudException.Reason.LOCAL, "bad share id");
+		}
+		json("DELETE", "/shares/" + id, null, true);
+	}
+
+	private Share share(Map<String, Object> d) throws CloudException {
+		String id = Json.str(d.get("id"));
+		long slot = Json.num(d.get("slot"), -1);
+		String name = Json.str(d.get("name"));
+		String code = Api.normalizeKey(Json.str(d.get("code")), Api.SHARE_PREFIX);
+		String url = Json.str(d.get("url"));
+		if (!Api.validShareId(id) || slot < 1 || slot > 100 || !Api.validName(name) || code == null || !Api.validShareLink(base, url, code)) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, "share: a bad id, slot, name, code or link");
+		}
+		return new Share(id, (int) slot, name, code, url, cleaned(d, "created"));
 	}
 
 	public void deleteAccount() throws CloudException {
@@ -246,6 +361,11 @@ public final class HttpCloud {
 		if (res.statusCode() != 200) {
 			throw failure("GET", "/profiles/" + slot, res);
 		}
+		return download(res, "profile " + slot, cap);
+	}
+
+	/** A profile answer (GET /profiles/{slot}, POST /shared): its name and version headers, its body unpacked. */
+	private static Download download(HttpResponse<byte[]> res, String what, int cap) throws CloudException {
 		String name = Api.decodeSegment(res.headers().firstValue("CakeCloud-Name").orElse(null));
 		long version;
 		try {
@@ -254,14 +374,14 @@ public final class HttpCloud {
 			version = -1;
 		}
 		if (!Api.validName(name) || version < 1) {
-			throw new CloudException(CloudException.Reason.PROTOCOL, "profile " + slot + ": bad name or version header");
+			throw new CloudException(CloudException.Reason.PROTOCOL, what + ": bad name or version header");
 		}
 		try {
 			return new Download(name, version, Gzip.unpack(res.body(), cap));
 		} catch (Gzip.TooLarge e) {
-			throw new CloudException(CloudException.Reason.TOO_LARGE, -1, "profile " + slot + " unpacks to more than " + cap + " bytes", e);
+			throw new CloudException(CloudException.Reason.TOO_LARGE, -1, what + " unpacks to more than " + cap + " bytes", e);
 		} catch (IOException e) {
-			throw new CloudException(CloudException.Reason.PROTOCOL, -1, "profile " + slot + " isn't gzip", e);
+			throw new CloudException(CloudException.Reason.PROTOCOL, -1, what + " isn't gzip", e);
 		}
 	}
 
@@ -325,6 +445,12 @@ public final class HttpCloud {
 			throw new CloudException(CloudException.Reason.PROTOCOL, "bad version field");
 		}
 		return l;
+	}
+
+	/** A free-text field cleaned for showing ({@link Api#cleanText}), or null when absent. */
+	private static String cleaned(Map<String, Object> m, String key) throws CloudException {
+		String s = text(m, key);
+		return s == null ? null : Api.cleanText(s, Api.MAX_SHOWN);
 	}
 
 	/** A free-text field: a string of at most {@link Api#MAX_FIELD} characters, or null when absent. */

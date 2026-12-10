@@ -99,6 +99,10 @@ public final class SharedChat {
 	/** A button as the current {@link #buttons()} allow it: null (left out) when there are none or no command. */
 	public static Part button(Text label, Text hover, String command, Click wanted) {
 		Buttons mode = buttons();
+		if (wanted == Click.COPY) {
+			// copies text, runs nothing: fine whatever the command mode
+			return command == null ? null : new ChatReply.Button(label, hover, command, Click.COPY);
+		}
 		if (command == null || mode == Buttons.NONE) {
 			return null;
 		}

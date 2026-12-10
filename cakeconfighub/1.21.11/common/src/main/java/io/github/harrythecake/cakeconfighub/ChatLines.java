@@ -37,7 +37,11 @@ public final class ChatLines {
 			return color(Component.literal(n.text()), n.color());
 		}
 		ChatReply.Button b = (ChatReply.Button) p;
-		ClickEvent click = b.click() == ChatReply.Click.RUN ? new ClickEvent.RunCommand(b.command()) : new ClickEvent.SuggestCommand(b.command());
+		ClickEvent click = switch (b.click()) {
+			case RUN -> new ClickEvent.RunCommand(b.command());
+			case SUGGEST -> new ClickEvent.SuggestCommand(b.command());
+			case COPY -> new ClickEvent.CopyToClipboard(b.command());
+		};
 		HoverEvent hover = b.hover() == null ? null : new HoverEvent.ShowText(part(b.hover()));
 		return part(b.label()).withStyle(style -> style.withUnderlined(true).withClickEvent(click).withHoverEvent(hover));
 	}

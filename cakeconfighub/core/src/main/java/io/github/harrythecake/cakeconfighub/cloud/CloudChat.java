@@ -51,10 +51,16 @@ public final class CloudChat {
 		return button("status", Color.AQUA, ROOT + " status", Click.RUN);
 	}
 
-	/** A press's answer as a chat line: green when it went well, red when not; its arguments as untrusted names. */
+	/**
+	 * A press's answer as a chat line: green when it went well, red when not; its arguments as untrusted names; a
+	 * [Copy key] / [Copy link] button when it has something to copy (never printed: chat goes into the game log).
+	 */
 	static Line message(CloudService.Message m, Part... more) {
 		List<Part> parts = new ArrayList<>();
 		parts.add(text(m, m.ok() ? Color.GREEN : Color.RED));
+		if (m.copy() != null) {
+			parts.add(copyButton(m.copy()));
+		}
 		for (Part p : more) {
 			if (p != null) {
 				parts.add(p);
@@ -78,6 +84,12 @@ public final class CloudChat {
 		return started ? 1 : 0;
 	}
 
+	/** [Copy key] for an account key, [Copy link] for anything else: copies, runs nothing. */
+	static Part copyButton(String text) {
+		boolean key = Api.normalizeKey(text, Api.KEY_PREFIX) != null && !text.contains("#");
+		return button(key ? "copyKey" : "copyLink", Color.AQUA, text, Click.COPY);
+	}
+
 	// ---- the commands ----
 
 	/** {@code /cakeconfighub cloud} and {@code cloud status}: signed in or not, the server, slots, the last sync, buttons. */
@@ -92,13 +104,159 @@ public final class CloudChat {
 			}
 			out.accept(line(syncButton(), slotsButton(), button("web", Color.AQUA, ROOT + " web", Click.SUGGEST),
 					button("signout", Color.GRAY, ROOT + " signout", Click.SUGGEST)));
+			out.accept(line(button("showKey", Color.AQUA, ROOT + " key", Click.RUN), button("shares", Color.AQUA, ROOT + " shares", Click.SUGGEST),
+					button("sharedList", Color.AQUA, ROOT + " shared", Click.RUN)));
 		} else {
 			boolean server = Api.parseServer(c.server) != null;
-			out.accept(line(server ? button("signin", Color.GREEN, ROOT + " signin", Click.SUGGEST) : null,
+			out.accept(line(server ? button("create", Color.GREEN, ROOT + " create", Click.SUGGEST) : null,
+					button("key", Color.GREEN, ROOT + " key ", Click.SUGGEST),
+					server ? button("signin", Color.GRAY, ROOT + " signin", Click.SUGGEST) : null,
 					button("pair", Color.GRAY, ROOT + " pair ", Click.SUGGEST),
 					button("server", Color.AQUA, ROOT + " server ", Click.SUGGEST)));
 		}
 		return 1;
+	}
+
+	// ---- account keys ----
+
+	/** {@code cloud create}: a new account with an account key; this PC signs in and keeps a copy of the key. */
+	public static int create(Consumer<Line> out) {
+		return press(() -> Cloud.service().createAccount(), out, () -> new Part[] {slotsButton()});
+	}
+
+	/** {@code cloud key}: this PC's copy of the account key, as [Copy key] / [Copy link] buttons (no network). */
+	public static int key(Consumer<Line> out) {
+		CloudService s = Cloud.service();
+		CloudService.Message m = s.key();
+		String link = s.keyLink();
+		out.accept(message(m, link == null ? null : copyButton(link),
+				s.config().paired() ? button("newKey", Color.YELLOW, ROOT + " key new", Click.RUN) : null));
+		return m.ok() ? 1 : 0;
+	}
+
+	/** {@code cloud key <key or key link>}: signs this PC in with an account key. */
+	public static int keyIn(String typed, Consumer<Line> out) {
+		if (typed == null || typed.isBlank()) {
+			return key(out);
+		}
+		String t = typed.strip();
+		if (Api.normalizeKey(t, Api.KEY_PREFIX) == null) {
+			out.accept(message(CloudService.Message.error(K + "error.bad_key")));
+			out.accept(line(tr(K + "chat.key.usage", Color.GRAY)));
+			return 0;
+		}
+		return press(() -> Cloud.service().signInWithKey(t), out, () -> new Part[] {slotsButton()});
+	}
+
+	/** {@code cloud key new}: asks first; [Confirm] makes a new account key (the old one stops). */
+	public static int keyNew(Consumer<Line> out) {
+		if (!Cloud.service().config().paired()) {
+			out.accept(message(CloudService.Message.error(K + "error.not_paired")));
+			return 0;
+		}
+		Part confirm = SharedChat.confirmLater(o -> press(() -> Cloud.service().newKey(), o, () -> new Part[0]));
+		out.accept(line(tr(K + "chat.newKey.title", Color.YELLOW), tr(K + "chat.newKey.text", Color.GRAY), confirm));
+		return 1;
+	}
+
+	// ---- share links: the owner's side ----
+
+	/** {@code cloud share <profile>}: a read-only link of a synced profile, as a [Copy link] button. */
+	public static int share(String typed, Consumer<Line> out) {
+		String name = profile(typed, out, K + "chat.share.usage");
+		return name == null ? 0 : press(() -> Cloud.service().share(name), out, () -> new Part[] {sharesButton()});
+	}
+
+	/** {@code cloud unshare <profile>}: the profile's link stops at once. */
+	public static int unshare(String typed, Consumer<Line> out) {
+		String name = profile(typed, out, K + "chat.share.usage");
+		return name == null ? 0 : press(() -> Cloud.service().stopSharing(name), out, () -> new Part[0]);
+	}
+
+	private static Part sharesButton() {
+		return button("shares", Color.AQUA, ROOT + " shares", Click.SUGGEST);
+	}
+
+	/** {@code cloud shares}: the account's share links (asks the server), each with [Copy link] and [Stop sharing]. */
+	public static int shares(Consumer<Line> out) {
+		List<HttpCloud.Share>[] got = new List[] {List.of()};
+		boolean started = Cloud.run(() -> {
+			CloudService.SharesAnswer a = Cloud.service().shares();
+			got[0] = a.shares();
+			return a.error() != null ? a.error() : CloudService.Message.ok(K + "chat.shares.title");
+		}, m -> {
+			if (!m.ok()) {
+				out.accept(message(m));
+				return;
+			}
+			if (got[0].isEmpty()) {
+				out.accept(line(tr(K + "chat.shares.none", Color.GRAY)));
+				return;
+			}
+			out.accept(line(tr(K + "chat.shares.title", Color.GOLD)));
+			for (HttpCloud.Share sh : got[0]) {
+				out.accept(line(new ChatReply.Name(sh.name(), Color.WHITE), tr(K + "chat.slots.synced", Color.GREEN, Integer.toString(sh.slot())),
+						copyButton(sh.url()), button("unshare", Color.RED, JoinOffer.command(SUB + " unshare", sh.name()), Click.SUGGEST)));
+			}
+		});
+		return started(started, out);
+	}
+
+	// ---- share links: the friend's side ----
+
+	/** {@code cloud shared}: profiles this PC got from share links, each with [Update] and [Forget link] (no network). */
+	public static int shared(Consumer<Line> out) {
+		var copies = Cloud.service().sharedCopies();
+		if (copies.isEmpty()) {
+			out.accept(line(tr(K + "chat.shared.none", Color.GRAY)));
+			return 0;
+		}
+		out.accept(line(tr(K + "chat.shared.title", Color.GOLD)));
+		copies.forEach((name, link) -> out.accept(line(new ChatReply.Name(name, Color.WHITE), tr(K + "chat.shared.row", Color.GRAY, link.from()),
+				button("update", Color.GREEN, JoinOffer.command(SUB + " shared update", name), Click.SUGGEST),
+				button("forget", Color.GRAY, JoinOffer.command(SUB + " shared forget", name), Click.SUGGEST))));
+		return copies.size();
+	}
+
+	/** {@code cloud shared add <link>}: saves a friend's shared profile on this PC (no account needed). */
+	public static int sharedAdd(String typed, Consumer<Line> out) {
+		String t = typed == null ? "" : typed.strip();
+		if (Api.normalizeKey(t, Api.SHARE_PREFIX) == null || Api.linkServer(t, "share") == null) {
+			out.accept(message(CloudService.Message.error(K + "error.bad_share")));
+			out.accept(line(tr(K + "chat.shared.usage", Color.GRAY)));
+			return 0;
+		}
+		return press(() -> Cloud.service().addShared(t), out, () -> new Part[0]);
+	}
+
+	/** {@code cloud shared update <profile>}: merges the owner's newest version into this PC's copy. */
+	public static int sharedUpdate(String typed, Consumer<Line> out) {
+		String name = sharedProfile(typed, out);
+		return name == null ? 0 : press(() -> Cloud.service().updateShared(name), out, () -> new Part[0]);
+	}
+
+	/** {@code cloud shared forget <profile>}: forgets a copy's link; the profile stays. */
+	public static int sharedForget(String typed, Consumer<Line> out) {
+		String name = sharedProfile(typed, out);
+		if (name == null) {
+			return 0;
+		}
+		CloudService.Message m = Cloud.service().forgetShared(name);
+		out.accept(message(m));
+		return m.ok() ? 1 : 0;
+	}
+
+	private static String sharedProfile(String typed, Consumer<Line> out) {
+		String name = JoinOffer.profileArgument(typed == null ? "" : typed);
+		if (name.isEmpty()) {
+			out.accept(line(tr(K + "chat.shared.usage", Color.GRAY)));
+			return null;
+		}
+		String found = JoinOffer.findProfile(name, List.copyOf(Cloud.service().sharedCopies().keySet()));
+		if (found == null) {
+			out.accept(message(CloudService.Message.error(K + "shared.not_shared", name)));
+		}
+		return found;
 	}
 
 	/** {@code cloud server <address>}: the server to sign in to (another one signs this PC out of the old one). */
@@ -242,9 +400,13 @@ public final class CloudChat {
 
 	/** The profile a player typed, among the ones the Cloud lists (this PC's and the server's), or null (answered). */
 	private static String profile(String typed, Consumer<Line> out) {
+		return profile(typed, out, K + "chat.profile.usage");
+	}
+
+	private static String profile(String typed, Consumer<Line> out, String usage) {
 		String name = JoinOffer.profileArgument(typed == null ? "" : typed);
 		if (name.isEmpty()) {
-			out.accept(line(tr(K + "chat.profile.usage", Color.GRAY)));
+			out.accept(line(tr(usage, Color.GRAY)));
 			return null;
 		}
 		List<String> all = Cloud.service().overview().profiles().stream().map(CloudService.ProfileView::name).toList();

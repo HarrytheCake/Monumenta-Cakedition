@@ -11,7 +11,8 @@ import java.util.Map;
 
 /**
  * This PC's CakeCloud settings, {@code <cloud dir>/client.json}: the server address and, once paired, the device
- * token and the account it belongs to. One file per PC (every instance on the PC uses the same pairing), never in a
+ * token, the account it belongs to and this PC's copy of the account key (the server keeps only a hash of it; the
+ * author's choice 2026-12-10: every PC that uses the account keeps a copy and can show it). One file per PC (every instance on the PC uses the same pairing), never in a
  * game folder, never in a profile, never in a (possibly shared) Cake folder ({@link CloudPaths}).
  * The label came from the server: it is cleaned again on load ({@link Api#cleanText}), and a token or account a
  * server should never have sent counts as "not paired".
@@ -27,6 +28,10 @@ public final class CloudConfig {
 	public String label;
 	/** When this PC paired (ISO instant). */
 	public String paired;
+	/** This PC's copy of the account key, shown in groups ({@link Api#formatKey}); null = none on this PC. */
+	public String key;
+	/** When the account's key was last made, as the server said (cleaned text), or null. */
+	public String keySet;
 
 	public boolean paired() {
 		return token != null && !token.isEmpty();
@@ -52,6 +57,10 @@ public final class CloudConfig {
 				c.label = Api.cleanText(Json.str(m.get("label")), Api.MAX_SHOWN);
 				String paired = Json.str(m.get("paired"));
 				c.paired = paired == null ? null : Api.cleanText(paired, Api.MAX_SHOWN);
+				String key = Api.normalizeKey(Json.str(m.get("key")), Api.KEY_PREFIX);
+				c.key = key == null ? null : Api.formatKey(key);
+				String keySet = Json.str(m.get("keySet"));
+				c.keySet = keySet == null ? null : Api.cleanText(keySet, Api.MAX_SHOWN);
 			}
 		} catch (IOException | RuntimeException e) {
 			// unreadable: start from the defaults (the player pairs again)
@@ -68,6 +77,12 @@ public final class CloudConfig {
 			m.put("account", account);
 			m.put("label", label);
 			m.put("paired", paired);
+			if (key != null) {
+				m.put("key", key);
+			}
+			if (keySet != null) {
+				m.put("keySet", keySet);
+			}
 		}
 		Files.createDirectories(cloudDir);
 		Files2.writeAtomic(cloudDir.resolve(FILE), Json.write(m, true));
@@ -78,5 +93,7 @@ public final class CloudConfig {
 		account = null;
 		label = null;
 		paired = null;
+		key = null;
+		keySet = null;
 	}
 }

@@ -1,6 +1,7 @@
 package io.github.harrythecake.cakeconfighub.cloud;
 
 import io.github.harrythecake.cakeconfighub.CakeConfighub;
+import io.github.harrythecake.cakeconfighub.json.Json;
 
 
 import java.io.IOException;
@@ -8,6 +9,7 @@ import java.net.URI;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Supplier;
@@ -18,14 +20,27 @@ import java.util.function.Supplier;
  * (ADR 0023: no network call without a press).
  */
 public final class CloudService {
-	/** One line for the player: a lang key and its arguments. */
-	public record Message(boolean ok, String key, List<String> args) {
+	/**
+	 * One line for the player: a lang key and its arguments, and maybe something to copy ({@code copy}: an account key
+	 * or a share link). What is to copy is never an argument of the text: chat lines go into the game log, which
+	 * players paste when they ask for help, so a key or link only travels in a [Copy] button or on a screen.
+	 */
+	public record Message(boolean ok, String key, List<String> args, String copy) {
+		public Message(boolean ok, String key, List<String> args) {
+			this(ok, key, args, null);
+		}
+
 		public static Message ok(String key, Object... args) {
 			return new Message(true, key, strings(args));
 		}
 
 		public static Message error(String key, Object... args) {
 			return new Message(false, key, strings(args));
+		}
+
+		/** The same message with something to copy (a key or a link). */
+		public Message withCopy(String text) {
+			return new Message(ok, key, args, text);
 		}
 
 		private static List<String> strings(Object[] args) {
@@ -203,13 +218,354 @@ public final class CloudService {
 	}
 
 	private Message signedIn(CloudConfig c, HttpCloud cloud, HttpCloud.SignedIn s) throws IOException {
+		save(c, cloud, s);
+		return Message.ok("cakeconfighub.cloud.signin.done", c.label.isEmpty() ? "?" : c.label);
+	}
+
+	private void save(CloudConfig c, HttpCloud cloud, HttpCloud.SignedIn s) throws IOException {
 		c.token = s.token();
 		c.account = s.account();
 		c.label = Api.cleanText(s.label(), Api.MAX_SHOWN);
 		c.paired = clock.instant().toString();
+		c.key = null;
+		c.keySet = null;
 		c.save(paths.cloudDir());
 		CakeConfighub.LOGGER.info("CakeConfighub cloud: signed in to {} (account \"{}\")", cloud.base(), c.label);
-		return Message.ok("cakeconfighub.cloud.signin.done", c.label.isEmpty() ? "?" : c.label);
+	}
+
+	// ---- account keys (PROTOCOL.md "Account keys"; author 2026-12-10) ----
+
+	/**
+	 * Makes a new account on the server, with a fresh account key, and signs this PC in. The key is kept on this PC
+	 * (shown on request); the answer carries it as its {@link Message#copy}.
+	 */
+	public synchronized Message createAccount() {
+		CloudConfig c = config();
+		if (c.paired()) {
+			return Message.error("cakeconfighub.cloud.error.signed_in");
+		}
+		try {
+			HttpCloud cloud = new HttpCloud(c.server, null);
+			if (!cloud.hello().keys()) {
+				return Message.error("cakeconfighub.cloud.error.signin_off");
+			}
+			HttpCloud.KeySignedIn k = cloud.createAccount(deviceId());
+			save(c, cloud, k.signedIn());
+			c.key = Api.formatKey(k.key());
+			c.keySet = k.keySet();
+			c.save(paths.cloudDir());
+			return Message.ok("cakeconfighub.cloud.account.created").withCopy(c.key);
+		} catch (CloudException e) {
+			return fail(e);
+		} catch (IOException e) {
+			return local(e);
+		}
+	}
+
+	/**
+	 * Signs this PC in with an account key, typed or pasted ({@code CAKE-…}, any case, dashes and spaces ignored), or
+	 * a key link ({@code https://host/#key=…}: its server becomes this PC's server). This PC keeps a copy of the key.
+	 */
+	public synchronized Message signInWithKey(String typed) {
+		String norm = Api.normalizeKey(typed, Api.KEY_PREFIX);
+		if (norm == null) {
+			return Message.error("cakeconfighub.cloud.error.bad_key");
+		}
+		URI linkServer = Api.linkServer(typed, "key");
+		if (linkServer != null) {
+			Message m = setServer(linkServer.toString());
+			if (!m.ok()) {
+				return m;
+			}
+		}
+		CloudConfig c = config();
+		try {
+			HttpCloud cloud = new HttpCloud(c.server, null);
+			if (!cloud.hello().keys()) {
+				return Message.error("cakeconfighub.cloud.error.signin_off");
+			}
+			HttpCloud.KeySignedIn k;
+			try {
+				k = cloud.signinKey(norm, deviceId());
+			} catch (CloudException e) {
+				if (e.reason == CloudException.Reason.SIGNIN_FAILED) {
+					CakeConfighub.LOGGER.warn("CakeConfighub cloud: {}", e.getMessage());
+					return Message.error("cakeconfighub.cloud.error.key_refused");
+				}
+				throw e;
+			}
+			save(c, cloud, k.signedIn());
+			c.key = Api.formatKey(norm);
+			c.keySet = k.keySet();
+			c.save(paths.cloudDir());
+			return Message.ok("cakeconfighub.cloud.signin.done", c.label.isEmpty() ? "?" : c.label);
+		} catch (CloudException e) {
+			return fail(e);
+		} catch (IOException e) {
+			return local(e);
+		}
+	}
+
+	/** This PC's copy of the account key (no network call); an error when this PC has none. */
+	public Message key() {
+		CloudConfig c = config();
+		if (!c.paired()) {
+			return Message.error("cakeconfighub.cloud.error.not_paired");
+		}
+		if (c.key == null) {
+			return Message.error("cakeconfighub.cloud.key.none");
+		}
+		return Message.ok("cakeconfighub.cloud.key.show").withCopy(c.key);
+	}
+
+	/** The key link of this PC's copy ({@code <server>/#key=…}), or null. */
+	public String keyLink() {
+		CloudConfig c = config();
+		URI server = Api.parseServer(c.server);
+		return !c.paired() || c.key == null || server == null ? null : server + "/#key=" + c.key;
+	}
+
+	/** Makes a new account key: the old one stops on every PC that doesn't hold the new one (they stay signed in). */
+	public synchronized Message newKey() {
+		CloudConfig c = config();
+		if (!c.paired()) {
+			return Message.error("cakeconfighub.cloud.error.not_paired");
+		}
+		try {
+			HttpCloud.NewKey k = new HttpCloud(c.server, c.token).newKey();
+			c.key = Api.formatKey(k.key());
+			c.keySet = k.keySet();
+			c.save(paths.cloudDir());
+			return Message.ok("cakeconfighub.cloud.key.new").withCopy(c.key);
+		} catch (CloudException e) {
+			return fail(e);
+		} catch (IOException e) {
+			return local(e);
+		}
+	}
+
+	// ---- share links: the owner's side ----
+
+	/** The server's share links of this account (a press: one call), or the error. */
+	public record SharesAnswer(Message error, List<HttpCloud.Share> shares) {
+	}
+
+	public synchronized SharesAnswer shares() {
+		CloudConfig c = config();
+		if (!c.paired()) {
+			return new SharesAnswer(Message.error("cakeconfighub.cloud.error.not_paired"), List.of());
+		}
+		try {
+			return new SharesAnswer(null, new HttpCloud(c.server, c.token).shares());
+		} catch (CloudException e) {
+			return new SharesAnswer(fail(e), List.of());
+		}
+	}
+
+	/**
+	 * Shares a synced profile read-only: the server's link for its slot (the same link when asked again). The answer's
+	 * argument is the profile's name; the link is its {@link Message#copy}.
+	 */
+	public synchronized Message share(String name) {
+		CloudConfig c = config();
+		if (!c.paired()) {
+			return Message.error("cakeconfighub.cloud.error.not_paired");
+		}
+		SyncState.Entry e = find(state(c).known(), name);
+		if (e == null || e.slot() < 1) {
+			return Message.error("cakeconfighub.cloud.share.not_synced", name);
+		}
+		try {
+			HttpCloud.Share sh = new HttpCloud(c.server, c.token).share(e.slot());
+			return Message.ok("cakeconfighub.cloud.share.made", sh.name()).withCopy(sh.url());
+		} catch (CloudException ex) {
+			if (ex.reason == CloudException.Reason.PROTOCOL && ex.status == 404) {
+				return Message.error("cakeconfighub.cloud.share.not_synced", name);
+			}
+			return fail(ex);
+		}
+	}
+
+	/** Stops sharing a profile: its link ends at once (copies friends already have stay theirs). */
+	public synchronized Message stopSharing(String name) {
+		SharesAnswer a = shares();
+		if (a.error() != null) {
+			return a.error();
+		}
+		HttpCloud.Share sh = a.shares().stream().filter(x -> x.name().equalsIgnoreCase(name)).findFirst().orElse(null);
+		if (sh == null) {
+			return Message.error("cakeconfighub.cloud.share.none", name);
+		}
+		try {
+			new HttpCloud(config().server, config().token).revokeShare(sh.id());
+			return Message.ok("cakeconfighub.cloud.share.stopped", sh.name());
+		} catch (CloudException e) {
+			return fail(e);
+		}
+	}
+
+	// ---- share links: the friend's side (no account needed) ----
+
+	/** The profiles this PC got from share links (no network call). */
+	public Map<String, SharedLinks.Link> sharedCopies() {
+		return SharedLinks.load(paths.cloudDir()).all();
+	}
+
+	/**
+	 * Reads a profile from a share link ({@code https://host/#share=SHARE-…}) and saves it as a new profile of this PC,
+	 * "&lt;name&gt; (shared)" (a number added when that is taken). Needs no account and no server set. Answer arguments:
+	 * the new profile's name.
+	 */
+	public synchronized Message addShared(String link) {
+		URI server = Api.linkServer(link, "share");
+		String code = Api.normalizeKey(link, Api.SHARE_PREFIX);
+		if (server == null || code == null) {
+			return Message.error("cakeconfighub.cloud.error.bad_share");
+		}
+		try {
+			HttpCloud.Download d = new HttpCloud(server.toString(), null).shared(code, Api.MAX_PROFILE);
+			if (d == null) {
+				return Message.error("cakeconfighub.cloud.shared.gone");
+			}
+			Map<String, Object> there = parseShared(d);
+			LocalProfiles local = profiles.open();
+			for (int n = 1; n <= 20; n++) {
+				String name = sharedName(d.name(), n);
+				if (name == null || local.read(name) != null) {
+					continue;
+				}
+				boolean[] made = {false};
+				try {
+					local.update(name, here -> {
+						if (here != null) {
+							return null;
+						}
+						made[0] = true;
+						return new LinkedHashMap<>(ProfileMerge.local(ProfileMerge.shared(there), null));
+					});
+				} catch (LocalProfiles.Raced r) {
+					continue;
+				}
+				if (!made[0]) {
+					continue;
+				}
+				SharedLinks links = SharedLinks.load(paths.cloudDir());
+				links.put(name, new SharedLinks.Link(server.toString(), code, d.name(), d.version(), clock.instant().toString()));
+				links.save(paths.cloudDir());
+				CakeConfighub.LOGGER.info("CakeConfighub cloud: saved the shared profile \"{}\" from {} as \"{}\"", d.name(), server, name);
+				return Message.ok("cakeconfighub.cloud.shared.added", name);
+			}
+			return Message.error("cakeconfighub.cloud.shared.no_name", d.name());
+		} catch (CloudException e) {
+			return fail(e);
+		} catch (IOException e) {
+			return local(e);
+		}
+	}
+
+	/**
+	 * "Update from link": reads the owner's newest version and merges it into this PC's copy (per setting, the newer
+	 * change wins, so what the player changed later stays). When the link has ended, the copy stays as it is.
+	 */
+	public synchronized Message updateShared(String name) {
+		SharedLinks links = SharedLinks.load(paths.cloudDir());
+		SharedLinks.Link link = links.get(name);
+		String profile = links.all().keySet().stream().filter(n -> n.equalsIgnoreCase(name)).findFirst().orElse(name);
+		if (link == null) {
+			return Message.error("cakeconfighub.cloud.shared.not_shared", name);
+		}
+		boolean[] changed = {false};
+		int[] pulled = {0};
+		try {
+			HttpCloud.Download d = new HttpCloud(link.server(), null).shared(link.code(), Api.MAX_PROFILE);
+			if (d == null) {
+				return Message.error("cakeconfighub.cloud.shared.ended", profile);
+			}
+			Map<String, Object> there = parseShared(d);
+			LocalProfiles local = profiles.open();
+			if (local.read(profile) == null) {
+				links.remove(profile);
+				links.save(paths.cloudDir());
+				return Message.error("cakeconfighub.cloud.shared.not_shared", profile);
+			}
+			local.update(profile, here -> {
+				if (here == null) {
+					return null;
+				}
+				ProfileMerge.Result m;
+				try {
+					m = ProfileMerge.merge(here, there, null);
+				} catch (ProfileMerge.NewerFormat e) {
+					throw new CloudException(CloudException.Reason.NEWER_FORMAT, -1, profile + ": " + e.getMessage(), e);
+				}
+				pulled[0] = m.pulled();
+				Map<String, Object> next = ProfileMerge.local(m.shared(), here);
+				// the copy keeps its own name: the owner's name is in the link record
+				if (Json.canonical(next).equals(Json.canonical(here))) {
+					return null;
+				}
+				changed[0] = true;
+				return new LinkedHashMap<>(next);
+			});
+			links.put(profile, new SharedLinks.Link(link.server(), link.code(), d.name(), d.version(), clock.instant().toString()));
+			links.save(paths.cloudDir());
+		} catch (CloudException e) {
+			return fail(e);
+		} catch (IOException e) {
+			return local(e);
+		}
+		if (changed[0]) {
+			try {
+				onProfilesChanged.run();
+			} catch (RuntimeException e) {
+				CakeConfighub.LOGGER.warn("CakeConfighub cloud: applying the new profile values failed: {}", e.toString());
+			}
+		}
+		return Message.ok(changed[0] ? "cakeconfighub.cloud.shared.updated" : "cakeconfighub.cloud.shared.same", profile, pulled[0]);
+	}
+
+	/** Forgets a copy's link (no more "Update from link"); the copy itself stays. */
+	public synchronized Message forgetShared(String name) {
+		SharedLinks links = SharedLinks.load(paths.cloudDir());
+		String profile = links.all().keySet().stream().filter(n -> n.equalsIgnoreCase(name)).findFirst().orElse(name);
+		if (!links.remove(profile)) {
+			return Message.error("cakeconfighub.cloud.shared.not_shared", name);
+		}
+		try {
+			links.save(paths.cloudDir());
+		} catch (IOException e) {
+			return local(e);
+		}
+		return Message.ok("cakeconfighub.cloud.shared.forgot", profile);
+	}
+
+	/** A shared profile's JSON, checked to be a profile this CakeConfighub can read. */
+	private static Map<String, Object> parseShared(HttpCloud.Download d) throws CloudException {
+		Map<String, Object> there;
+		try {
+			there = Json.parseObject(new String(d.json(), java.nio.charset.StandardCharsets.UTF_8), "shared profile");
+		} catch (RuntimeException e) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, -1, "the shared profile isn't a profile", e);
+		}
+		if (there.get("format") instanceof Number n && n.longValue() > ProfileMerge.FORMAT) {
+			throw new CloudException(CloudException.Reason.NEWER_FORMAT, -1, "shared profile: format " + n, null);
+		}
+		if (Json.obj(there.get("settings")) == null) {
+			throw new CloudException(CloudException.Reason.PROTOCOL, -1, "the shared profile has no settings", null);
+		}
+		return there;
+	}
+
+	/** "&lt;owner's name&gt; (shared)", "… (shared 2)", …: a name CakeConfighub accepts, or null. */
+	static String sharedName(String from, int n) {
+		String suffix = n == 1 ? " (shared)" : " (shared " + n + ")";
+		String base = from.strip();
+		int room = 64 - suffix.length();
+		if (base.codePointCount(0, base.length()) > room) {
+			base = base.substring(0, base.offsetByCodePoints(0, room)).strip();
+		}
+		String name = base + suffix;
+		return io.github.harrythecake.cakeconfighub.shared.Storage.nameProblem(name) == null && Api.validName(name) ? name : null;
 	}
 
 	/** Signs this PC out: tells the server (if it answers) and forgets the token either way. */
@@ -224,11 +580,16 @@ public final class CloudService {
 		} catch (CloudException e) {
 			told = e.reason == CloudException.Reason.UNAUTHORIZED;
 		}
+		String key = c.key;
 		c.forget();
 		try {
 			c.save(paths.cloudDir());
 		} catch (IOException e) {
 			return local(e);
+		}
+		if (key != null) {
+			// this PC's copy goes with the sign-in: show it once more, it may be the only one
+			return Message.ok(told ? "cakeconfighub.cloud.unpair.done_key" : "cakeconfighub.cloud.unpair.local_key").withCopy(key);
 		}
 		return Message.ok(told ? "cakeconfighub.cloud.unpair.done" : "cakeconfighub.cloud.unpair.local");
 	}
