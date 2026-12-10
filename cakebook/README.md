@@ -40,7 +40,7 @@ A book is a folder of Markdown files, one per page and language:
 <book>/images/map.png        pictures
 ```
 
-Put it in `cakebook/books/` in the game folder (best for modpacks: pack updates replace the pages) or in a resource pack at `assets/<namespace>/cakebook/`. Links work like links between Markdown files on GitHub. The built-in **CakeBook help** book explains the format in full.
+Put it in `cakeseries/cakebook/books/` in the game folder (`cakebook/books/` before 0.2.1; CakeBook moves it once) (best for modpacks: pack updates replace the pages) or in a resource pack at `assets/<namespace>/cakebook/`. Links work like links between Markdown files on GitHub. The built-in **CakeBook help** book explains the format in full.
 
 ## For mod developers
 
@@ -55,7 +55,7 @@ Example user: [CakeMonu](https://github.com/HarrytheCake/CakeMonu)'s "Monumenta 
 
 ## Outside the game
 
-CakeBook downloads nothing and sends nothing. It reads books from resource packs and the `cakebook/books` folder, saves notes in `config/cakebook/notes/`, opens web links in your browser only after you confirm, and `/cakebook folder` opens a folder in your file manager.
+CakeBook downloads nothing and sends nothing. It reads books from resource packs and the `cakeseries/cakebook/books` folder, saves notes in `config/cakebook/notes/`, opens web links in your browser only after you confirm, and `/cakebook folder` opens a folder in your file manager.
 
 ## Building
 

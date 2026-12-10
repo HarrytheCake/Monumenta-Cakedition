@@ -7,7 +7,7 @@ For modpack and resource pack makers. A book is a folder of Markdown files, one 
 
 ## Where books go
 
-- **In a modpack:** `cakebook/books/<book>/` in the game folder. Pack updates replace the pages, and players don't have to turn anything on.
+- **In a modpack:** `cakeseries/cakebook/books/<book>/` in the game folder. Pack updates replace the pages, and players don't have to turn anything on.
 - **In a resource pack or mod:** `assets/<namespace>/cakebook/<book>/`. Only enabled packs count; a pack higher in the list replaces files of the same name.
 
 When both have the same file, the books folder wins. `<book>` is the book's id: lower-case letters, digits, `-`, `_` and `.`.

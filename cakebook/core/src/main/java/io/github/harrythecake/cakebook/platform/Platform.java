@@ -10,7 +10,7 @@ public interface Platform {
 	/** The game's config folder (config/). */
 	Path configDir();
 
-	/** The game folder (holds cakebook/books/). */
+	/** The game folder (holds cakeseries/cakebook/books/). */
 	Path gameDir();
 
 	boolean isModLoaded(String modId);
