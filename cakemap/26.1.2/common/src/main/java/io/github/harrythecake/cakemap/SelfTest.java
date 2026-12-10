@@ -129,7 +129,7 @@ final class SelfTest {
 			}
 			case 2 -> {
 				next();
-				job = StaticExport.run(server, CakeMap.dataRoot(), Services.PLATFORM.gameDir().resolve("cakemap-export"),
+				job = StaticExport.run(server, CakeMap.dataRoot(), CakeMap.exportRoot(),
 						msg -> CakeMap.LOG.info("CakeMap self-test: {}", msg));
 			}
 			case 3 -> {
@@ -452,7 +452,7 @@ final class SelfTest {
 							session.waypoints.all().size(), session.store().knownRegions().size());
 					// the static pipeline end to end: export this world, load it back as a resource pack
 					session.store().tick(0, 0, true);
-					exportJob = StaticExport.run(session.server, CakeMap.dataRoot(), client.gameDirectory.toPath().resolve("cakemap-export"),
+					exportJob = StaticExport.run(session.server, CakeMap.dataRoot(), CakeMap.exportRoot(),
 							msg -> CakeMap.LOG.info("CakeMap self-test: {}", msg));
 					next();
 				}
@@ -465,7 +465,7 @@ final class SelfTest {
 						String zip = "CakeMap-static-selftest-" + System.currentTimeMillis() + ".zip";
 						java.nio.file.Path packs = client.gameDirectory.toPath().resolve("resourcepacks");
 						java.nio.file.Files.createDirectories(packs);
-						java.nio.file.Files.copy(client.gameDirectory.toPath().resolve("cakemap-export").resolve(exported), packs.resolve(zip));
+						java.nio.file.Files.copy(CakeMap.exportRoot().resolve(exported), packs.resolve(zip));
 						var rpm = client.getResourcePackRepository();
 						rpm.reload();
 						java.util.List<String> on = new java.util.ArrayList<>(rpm.getSelectedIds());

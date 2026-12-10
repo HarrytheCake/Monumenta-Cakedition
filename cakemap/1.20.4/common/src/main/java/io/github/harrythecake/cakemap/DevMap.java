@@ -58,7 +58,7 @@ public final class DevMap {
 	}
 
 	static Path exportDir() {
-		return Services.PLATFORM.gameDir().resolve("cakemap-export");
+		return CakeMap.exportRoot();
 	}
 
 	/** The cuts of a server (loaded from its file on first use). */
