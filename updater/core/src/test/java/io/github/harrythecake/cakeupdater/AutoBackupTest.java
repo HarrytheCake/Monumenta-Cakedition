@@ -86,7 +86,7 @@ class AutoBackupTest {
 		assertTrue(all.stream().anyMatch(b -> b.name().equals(imported)), "the import backup stays");
 		backups.prune(1);
 		assertEquals(2, backups.list().stream().filter(b -> b.kind().equals("auto")).count(), "keep for other kinds doesn't apply");
-		Path newest = game.resolve(Backups.DIR).resolve(all.get(0).name());
+		Path newest = Backups.dir(game).resolve(all.get(0).name());
 		assertEquals("{\"n\": 3}", Files.readString(newest.resolve("config/some-mod.json")));
 		assertFalse(Files.exists(newest.resolve("config/spark/profile-1.sparkprofile")));
 	}

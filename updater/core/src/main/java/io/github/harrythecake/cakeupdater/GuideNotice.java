@@ -15,15 +15,19 @@ final class GuideNotice {
 
 	/** The CakeBook page the button opens ({@code /cakebook open <PAGE>}). */
 	static final String PAGE = "cakedition/cake/index";
-	/** Where the pack ships that page (any language will do; en_us always exists). */
-	private static final String PAGE_FILE = "cakebook/books/cakedition/en_us/cake/index.md";
+	/**
+	 * Where the pack ships that page (any language will do; en_us always exists): CakeBook 0.2.1+ reads
+	 * {@code cakeseries/cakebook/books/}, older CakeBook {@code cakebook/books/} (Cakedition ADR 0026).
+	 */
+	private static final String PAGE_FILE = "cakeseries/cakebook/books/cakedition/en_us/cake/index.md";
+	private static final String OLD_PAGE_FILE = "cakebook/books/cakedition/en_us/cake/index.md";
 	private static final String SHOWN = "guide-shown.txt";
 
 	private GuideNotice() {}
 
 	/** What to show now, or null; records the version. {@code version} null (unknown) counts as "?". */
 	static Kind check(Path gameDir, String version, boolean cakeBookLoaded) {
-		if (!cakeBookLoaded || !Files.isRegularFile(gameDir.resolve(PAGE_FILE))) {
+		if (!cakeBookLoaded || !(Files.isRegularFile(gameDir.resolve(PAGE_FILE)) || Files.isRegularFile(gameDir.resolve(OLD_PAGE_FILE)))) {
 			return null;
 		}
 		String current = version == null || version.isBlank() ? "?" : version.strip();
