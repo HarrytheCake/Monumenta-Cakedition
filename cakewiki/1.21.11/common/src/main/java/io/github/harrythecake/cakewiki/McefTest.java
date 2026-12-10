@@ -33,7 +33,7 @@ final class McefTest {
 			return;
 		}
 		active = true;
-		Path cache = Services.PLATFORM.gameDir().resolve("cakewiki").resolve("cache");
+		Path cache = CakeSeriesDir.of(Services.PLATFORM.gameDir(), "cakewiki", Log.LOG::info).resolve("cache");
 		if (Files.isDirectory(cache)) {
 			try (Stream<Path> all = Files.walk(cache)) {
 				all.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());

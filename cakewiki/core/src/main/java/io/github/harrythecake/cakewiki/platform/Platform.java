@@ -7,7 +7,7 @@ public interface Platform {
 	/** "fabric" or "neoforge". */
 	String loader();
 
-	/** The game folder (cakewiki/cache/ lives in it). */
+	/** The game folder (cakeseries/cakewiki/cache/ lives in it). */
 	Path gameDir();
 
 	/** The game's config folder (config/). */

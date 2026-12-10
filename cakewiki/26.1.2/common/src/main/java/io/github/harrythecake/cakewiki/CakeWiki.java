@@ -49,7 +49,7 @@ public final class CakeWiki {
 
 	public static void init() {
 		String version = Services.PLATFORM.modVersion(MOD_ID);
-		reader = new Reader(version, Services.PLATFORM.gameDir().resolve("cakewiki").resolve("cache"),
+		reader = new Reader(version, CakeSeriesDir.of(Services.PLATFORM.gameDir(), "cakewiki", Log.LOG::info).resolve("cache"),
 				Services.PLATFORM.configDir().resolve("cakewiki"), CakeWiki::serverHost);
 		DevShots.startIfAsked();
 		McefTest.startIfAsked();
