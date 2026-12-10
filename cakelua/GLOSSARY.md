@@ -2,7 +2,7 @@
 
 Design: `docs/cakelua-design.md` (local). Sandbox: ADR 0016; fair play: ADR 0017.
 
-- **Script pack** (脚本包): a folder or `.zip` of Lua scripts, assets and a manifest that CakeLua runs; installed in `<game>/cakelua/packs/` or shipped inside a mod's jar, never taken from a server's resource pack. _Avoid_: pack (in this project "pack" is the Cakedition modpack), datapack (only as a comparison), addon, plugin.
+- **Script pack** (脚本包): a folder or `.zip` of Lua scripts, assets and a manifest that CakeLua runs; installed in `<game>/cakeseries/cakelua/packs/` or shipped inside a mod's jar, never taken from a server's resource pack. _Avoid_: pack (in this project "pack" is the Cakedition modpack), datapack (only as a comparison), addon, plugin.
 - **Manifest**: a script pack's `cakelua.json5`: id, name, version, authors, description, API version, required mods and script packs, permissions, settings.
 - **Pack list**: CakeLua's screen (`/cakelua`) where the player turns script packs on and off and sees each one's permissions, settings (⚙), cost and errors.
 - **Lua state**: the separate Lua world each script pack runs in: its own globals, its own budget, nothing shared with other script packs.

@@ -62,7 +62,7 @@ final class ClientSelfTest {
 		game = gameDir;
 		try {
 			cleanUp();
-			Path packs = Files.createDirectories(gameDir.resolve("cakelua").resolve("packs"));
+			Path packs = Files.createDirectories(gameDir.resolve("cakeseries").resolve("cakelua").resolve("packs"));
 			Path demo = findExample(gameDir, "demo");
 			if (demo == null) {
 				failures++;
@@ -129,7 +129,7 @@ final class ClientSelfTest {
 	}
 
 	private static void cleanUp() throws IOException {
-		Path packs = game.resolve("cakelua").resolve("packs");
+		Path packs = game.resolve("cakeseries").resolve("cakelua").resolve("packs");
 		for (String id : TEST_PACKS) {
 			delete(packs.resolve(id));
 			delete(game.resolve("config").resolve("cakelua").resolve("settings").resolve(id + ".json"));
@@ -276,7 +276,7 @@ final class ClientSelfTest {
 			}
 			case 120 -> {
 				check("42".equals(lua(pack(m, "st-client"), "marker")), "st-client still has eval's marker before the change");
-				Path main = game.resolve("cakelua").resolve("packs").resolve("st-client").resolve("scripts").resolve("main.lua");
+				Path main = game.resolve("cakeseries").resolve("cakelua").resolve("packs").resolve("st-client").resolve("scripts").resolve("main.lua");
 				try {
 					Files.writeString(main, Files.readString(main) + "-- changed\n");
 					Files.setLastModifiedTime(main, FileTime.fromMillis(System.currentTimeMillis() + 5000));

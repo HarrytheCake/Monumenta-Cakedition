@@ -191,8 +191,13 @@ public final class PackManager implements AutoCloseable {
 		this.engineOptions = engineOptions;
 	}
 
+	/** {@code <game>/cakeseries/cakelua} (Cakedition ADR 0026; {@code <game>/cakelua} before, moved once). */
+	public Path dataDir() {
+		return io.github.harrythecake.cakelua.CakeSeriesDir.of(host.gameDir(), CakeLua.MOD_ID, this::note);
+	}
+
 	public Path packsDir() {
-		return host.gameDir().resolve(CakeLua.MOD_ID).resolve(PackDiscovery.FOLDER);
+		return dataDir().resolve(PackDiscovery.FOLDER);
 	}
 
 	/** {@code config/cakelua}. */
@@ -286,7 +291,7 @@ public final class PackManager implements AutoCloseable {
 		for (String id : order.order()) {
 			Entry e = entries.get(id);
 			e.settings = new PackSettings(host.configDir().resolve("settings").resolve(id + ".json"), e.manifest(), this::note);
-			e.storage = new PackStorage(host.gameDir().resolve(CakeLua.MOD_ID).resolve("storage").resolve(id), PackStorage.DEFAULT_LIMIT, this::note);
+			e.storage = new PackStorage(dataDir().resolve("storage").resolve(id), PackStorage.DEFAULT_LIMIT, this::note);
 			e.pack = engine.add(id, e.candidate.files());
 		}
 		for (String id : order.order()) {
