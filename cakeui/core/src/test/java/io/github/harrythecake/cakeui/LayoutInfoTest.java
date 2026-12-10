@@ -92,7 +92,19 @@ class LayoutInfoTest {
 		Files.writeString(game.resolve("cakeui/layouts/readme.txt"), "not a folder");
 		List<LayoutInfo> list = LayoutInfo.list(game, "", "en_us");
 		assertEquals(List.of("Alpha", "beta", "Zeta"), list.stream().map(LayoutInfo::name).toList());
-		assertEquals("cakeui/layouts/window_c", list.get(0).path());
+		assertEquals("cakeseries/cakeui/layouts/window_c", list.get(0).path());
+		assertTrue(Files.isDirectory(game.resolve("cakeseries/cakeui/layouts/window_c")), "the old folder moved in (ADR 0026)");
+		assertFalse(Files.exists(game.resolve("cakeui")));
+	}
+
+	@Test
+	void anOldConfigPathFindsTheMovedLayout() throws IOException {
+		layout("window_mine", "{ format: 1, name: \"Mine\" }"); // in the old cakeui/layouts/
+		Path moved = game.resolve("cakeseries/cakeui/layouts/window_mine").normalize();
+		assertEquals(moved, LayoutInfo.resolve(game, "cakeui/layouts/window_mine"));
+		assertEquals(moved, LayoutInfo.resolve(game, "cakeseries/cakeui/layouts/window_mine"));
+		assertEquals(game.resolve("elsewhere/x").normalize(), LayoutInfo.resolve(game, "elsewhere/x"));
+		assertTrue(Files.isRegularFile(moved.resolve("window.json5")));
 	}
 
 	@Test

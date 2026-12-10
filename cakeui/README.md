@@ -8,7 +8,7 @@ With no layout chosen (the default), CakeUI changes nothing. It also leaves alon
 
 ## Using a layout
 
-1. Put a layout folder in `.minecraft/cakeui/layouts/`, e.g. `cakeui/layouts/window_example/` (the example is in [`examples/`](examples/)).
+1. Put a layout folder in `.minecraft/cakeseries/cakeui/layouts/` (`cakeseries/cakeui/layouts/` before 0.5.1; moved once), e.g. `cakeseries/cakeui/layouts/window_example/` (the example is in [`examples/`](examples/)).
 2. In `config/cakeui/config.json5`:
    ```json5
    {
@@ -18,9 +18,9 @@ With no layout chosen (the default), CakeUI changes nothing. It also leaves alon
    ```
 3. Start the game. With `devMode` on, saving any file in the layout reloads it at once. Problems are listed in the top-left corner with file and line. A reload with problems keeps the previous version on screen.
 
-With [Mod Menu](https://modrinth.com/mod/modmenu) on Fabric, or the Config button in NeoForge's mod list, CakeUI opens its settings: pick a layout from `cakeui/layouts/`, turn dev mode and button ids on or off, reload, or open the layouts folder. Every change applies at once.
+With [Mod Menu](https://modrinth.com/mod/modmenu) on Fabric, or the Config button in NeoForge's mod list, CakeUI opens its settings: pick a layout from `cakeseries/cakeui/layouts/`, turn dev mode and button ids on or off, reload, or open the layouts folder. Every change applies at once.
 
-On Minecraft 1.20.4 the settings start with the **layout list**: **Vanilla (no layout)** first, then every folder in `cakeui/layouts/` with its preview picture, name, author and description (see [Name, description and preview](#name-description-and-preview)). Click a row (or select it and press Enter) to use that layout; the one in use is marked "In use". A folder that can't be a layout says why in red (no `window.json5`, a broken one, or one made for a newer CakeUI). **Reload layout** also looks for new folders. (On 1.21.1 and 26.1.2 the settings still pick the layout with a button that cycles through the folders.)
+On Minecraft 1.20.4 the settings start with the **layout list**: **Vanilla (no layout)** first, then every folder in `cakeseries/cakeui/layouts/` with its preview picture, name, author and description (see [Name, description and preview](#name-description-and-preview)). Click a row (or select it and press Enter) to use that layout; the one in use is marked "In use". A folder that can't be a layout says why in red (no `window.json5`, a broken one, or one made for a newer CakeUI). **Reload layout** also looks for new folders. (On 1.21.1 and 26.1.2 the settings still pick the layout with a button that cycles through the folders.)
 
 Controls → CakeUI has two unbound keys: **Reload layout**, and **Show button ids** (dev mode).
 
