@@ -69,8 +69,37 @@ self-test + fixes, `66a4629` command self-test, then the docs commit.
   custom domain + rate limiting.
 - Test instance / `1.20.4(1)`: not touched by this job; the coordinator swaps the Fabric 1.20.4 jar in if wanted.
 - Pack later: `cloud.json5` with `enabled: false` → `PACK_OWNED`; CakeConfighub changelog line.
-- Not done: no Cloud tab on the seven other targets (commands only there, by design); a standalone `cakecloud` jar
-  next to CakeConfighub is refused by Fabric/NeoForge metadata (not tried in game).
+- Cloud tab on the seven other targets: **built 2026-12-10** (next section). A standalone `cakecloud` jar next to
+  CakeConfighub is refused by Fabric/NeoForge metadata (not tried in game).
+
+### Cloud tab on the other seven targets (2026-12-10)
+
+Main session's request via Discord (author away: only prompt-free work, nothing run in game). Forge 1.20.1, Fabric
+1.20.1, Fabric/NeoForge 1.21.1, Fabric 1.21.11, Fabric/NeoForge 26.1.2 had only `/cakeconfighub cloud …`; now their
+Shared settings page has the Cloud tab too. Reference: AGENTS.md "Cloud" → "Cloud tab on the other seven targets".
+
+- **Approach:** added to each version's **old** `SharedSettingsScreen` (four common folders, one identical block; the UI
+  redesign stays 1.20.4 only: porting it = `CakeWidgets` + `SettingTreeList` + the new hub/mod pages, ~1500 lines per
+  version with that version's render API, far bigger than this job). Plain vanilla buttons, no tints or icons.
+- **Behaviour = 1.20.4's:** signed out = hint, Server + Save, Official server (only when set), Sign in with Minecraft
+  (greyed without a saved server), sign-in note, "Use a pairing code…" → code + Pair; signed in = "Signed in as X on
+  Y" + Sync now, profile rows (tick button, name ★, state, Replace when every slot is taken), Web page / Sign out /
+  Delete account… (asks). Presses greyed while one runs; local presses (tick, Replace, Save) at once, server presses
+  in the background. The line under the title shows Working… / the last answer / last sync · slots · kept until.
+  "Cloud: Sync now" sits in the row above the tabs on the Settings tab while signed in (where other mods' actions go).
+- **Layout choices:** five tab buttons get narrower (50 wide + Done 50) while Cloud is there; four as before when the
+  pack switched the cloud off. The tab switch now clears the last message (as on 1.20.4).
+- **This PC:** these pages always had a per-row All PCs/This PC button, so nothing to show once signed in.
+- **Forge 1.20.1:** the page is a client screen, so its buttons act locally like every other page button there; only
+  chat buttons are SUGGEST-only on Forge 1.20.1 (unchanged).
+- **Tests:** `CloudLangTest.everyKeyTheCodeUsesExists` now reads every version's common code (was 1.20.4 only). No new
+  lang keys (the tab reuses 1.20.4's). Full `./gradlew build` (see the result line below).
+- **Not run in game (build + unit tests only):** the Cloud tab and the Settings tab's "Cloud: Sync now" on all seven
+  targets: layout at small GUI sizes and in zh_cn/zh_tw (tab buttons 48 px wide, the hint wrapping), sign-in, pairing,
+  Sync now, ticks, Replace, Web page (ConfirmLinkScreen back to the page), Sign out, Delete account, busy greying.
+  No cloud self-test mode on these versions (1.20.4's `CloudSelfTest` drives 1.20.4's widgets).
+- **Questions for the author:** (Q-C7) OK that these versions get the Cloud tab in the old look rather than the
+  redesign? (Q-C8) The signed-in tick is a small button showing ✔ or nothing (no icon sprites on these versions); OK?
 
 **Decisions made here (not in the brief)**
 - Pack switch = `config/cakeconfighub/cloud.json5` `{ enabled: false }`; missing file/key = on; unreadable or not
