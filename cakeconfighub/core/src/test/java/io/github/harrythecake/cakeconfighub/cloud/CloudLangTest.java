@@ -82,7 +82,7 @@ class CloudLangTest {
 	/**
 	 * Every key the cloud's code names exists in en_us (and so in all three): full {@code "cakeconfighub.cloud.…"}
 	 * strings, {@code K + "…"} / {@code KEYS + "…"}, and {@code button("x", …)} in {@link CloudChat} (= {@code chat.x}
-	 * + {@code chat.x.hover}). Also the 1.20.4 screens when they are next to core.
+	 * + {@code chat.x.hover}). Also every version's common code (the Cloud tab, its glue) when it is next to core.
 	 */
 	@Test
 	void everyKeyTheCodeUsesExists() throws IOException {
@@ -91,9 +91,19 @@ class CloudLangTest {
 		Pattern prefixed = Pattern.compile("\\b(?:K|KEYS) \\+ \"([a-z_.]+)\"(?!\\s*\\+)");
 		Pattern button = Pattern.compile("\\bbutton\\(\"([a-z_]+)\"");
 		Path cloudSrc = Path.of("src/main/java/io/github/harrythecake/cakeconfighub/cloud");
-		Path mc = Path.of("../1.20.4");
+		List<Path> versions = new java.util.ArrayList<>();
+		for (String v : List.of("1.20.1", "1.20.4", "1.21.1", "1.21.11", "26.1.2")) {
+			Path src = Path.of("..", v, "common/src");
+			if (Files.isDirectory(src)) {
+				versions.add(src);
+			}
+		}
 		int checked = 0;
-		try (Stream<Path> files = Stream.concat(Files.walk(cloudSrc), Files.isDirectory(mc) ? Files.walk(mc.resolve("common/src")) : Stream.empty())) {
+		Stream<Path> all = Files.walk(cloudSrc);
+		for (Path v : versions) {
+			all = Stream.concat(all, Files.walk(v));
+		}
+		try (Stream<Path> files = all) {
 			for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
 				String text = Files.readString(f);
 				Matcher m = full.matcher(text);
