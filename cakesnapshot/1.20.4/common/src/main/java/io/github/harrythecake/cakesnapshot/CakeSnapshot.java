@@ -80,7 +80,7 @@ public final class CakeSnapshot {
 
 	public static void onJoin(String server) {
 		Minecraft mc = Minecraft.getInstance();
-		snapshotFile = mc.gameDirectory.toPath().resolve(MOD_ID).resolve(Snapshots.folderName(server)).resolve("snapshots.json");
+		snapshotFile = CakeSeriesDir.of(mc.gameDirectory.toPath(), MOD_ID, LOG::info).resolve(Snapshots.folderName(server)).resolve("snapshots.json");
 		snapshots = Snapshots.load(snapshotFile);
 	}
 
