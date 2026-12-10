@@ -92,5 +92,15 @@ Jar in the instance, but the only file is the pack's shipped copy (install date)
 
 ## Progress (for a fresh agent)
 
-- Done and committed: batch 1 above.
-- Next: a last pass over the instance for anything missed, the final validator run and this file's final numbers.
+- Done and committed: everything above (8 maps: 4 for mods already mapped on other versions, 4 new namespaces; 8 samples).
+  Last pass over the instance done: the other files the game rewrote are first-wave (Sodium, Sodium Extra, Iris),
+  performance internals (VMP, ScalableLux, ModernFix, FerriteCore), libraries, Fabric API's renderer file, or already
+  mapped (Continuity, Distant Horizons, EMF, ETF, Falling Leaves, ImmediatelyFast, More Culling, No Chat Reports:
+  same files as round 1, nothing new).
+- Nothing half-done. What's left needs a game run (list above) or the author's answers.
+
+## Final validator result
+
+163 maps, 226 samples (whole repo, while other agents were working), 10 errors. **1.21.11 has 2 errors**, both the
+`allowedKeys` cases in "For the main session" item 1; 4 warnings ("samples on one Minecraft version only" for
+`itemphysiclite`, `rsls`, `wynnmounts`, `wynnvp`). The other 8 errors belong to other versions' folders.
