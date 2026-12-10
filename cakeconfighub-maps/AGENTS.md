@@ -128,7 +128,8 @@ layout changes (`<25.3` / `>=25.3`) so two layouts never apply at once.
   LambDynamicLights) are map-level `device: true` with the few preferences marked `device: false`.
 - **Shared** (default): look and behaviour preferences: HUD layout, colours, keys' behaviour, animations, which
   features are on.
-- **Not mapped** (leave the key out): debug switches, config/format versions, onboarding/"seen" flags, mute state,
+- **Not mapped** (leave the key out): settings that make a mod act in the game for the player (auto dialogue skip,
+  Litematica's easy place, auto-progress; maintainer 2026-12-10), debug switches, config/format versions, onboarding/"seen" flags, mute state,
   update-check timestamps, per-server or per-world data, profile names, lists of items/blocks/dimensions/mods, anything
   from the hard rules above. If a key must stay in the map for the hub, `share: false`.
 - `rules.json5` holds globs (`deviceOnly`, `notDeviceOnly`, `neverShared`) that the validator checks; extend them when

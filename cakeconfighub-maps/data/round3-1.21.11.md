@@ -85,8 +85,7 @@ Jar in the instance, but the only file is the pack's shipped copy (install date)
 
 ## Open questions for the author
 
-- WynnDialogueSkip / Voices of Wynn's `autoProgress`: dialogue automation, left out as "acts in the game". Should a
-  dialogue-skip switch travel between instances?
+- WynnDialogueSkip / Voices of Wynn's `autoProgress`: **stay out** (author, 2026-12-10): settings that make a mod act in the game for the player are never mapped, like Litematica's easy place.
 - The round-1 samples in "For the main session" item 3: remove (and the five maps with them), or keep because the pack
   author's install wrote them?
 
