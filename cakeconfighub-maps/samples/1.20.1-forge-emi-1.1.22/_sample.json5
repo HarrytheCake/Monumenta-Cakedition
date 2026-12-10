@@ -1,0 +1,8 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.20.1",
+  loader: "forge",
+  mod: "emi",
+  version: "1.1.22+1.20.1+forge",
+  source: "Written by the mod itself in the maintainer's Create 2 Mekanism: Sky Edition 2 (CurseForge modpack) install (1.20.1 forge; emi.css rewritten during a logged game start); copied read-only, comments and list values stripped.",
+}

@@ -1,0 +1,92 @@
+#general {
+	enabled: true;
+	cheat-mode: creative;
+	help-level: normal;
+	index-source: creative;
+	search-sidebar: right;
+	search-tooltip-by-default: true;
+	search-mod-name-by-default: false;
+	search-tags-by-default: false;
+}
+
+#ui {
+	recipe-book-action: toggle-craftables;
+	effect-location: top;
+	show-hover-overlay: true;
+	append-mod-id: true;
+	append-item-mod-id: true;
+	miscraft-prevention: true;
+	fluid-unit: millibuckets;
+	use-batched-renderer: false;
+	center-search-bar: true;
+	search-sidebar-focus: index;
+	empty-search-sidebar-focus: none;
+	emi-config-button-visibility: shown;
+	recipe-tree-button-visibility: auto;
+	maximum-recipe-screen-height: 256;
+	minimum-recipe-screen-width: 176;
+	vertical-margin: 20;
+	workstation-location: left;
+	show-cost-per-batch: true;
+	recipe-default-button: true;
+	recipe-tree-button: true;
+	recipe-fill-button: true;
+	recipe-screenshot-button: false;
+	recipe-screenshot-scale: 0;
+	left-sidebar-pages: favorites;
+	left-sidebar-subpanels: none;
+	left-sidebar-header: visible;
+	left-sidebar-theme: transparent;
+	right-sidebar-subpanels: none;
+	right-sidebar-header: visible;
+	right-sidebar-theme: transparent;
+	top-sidebar-pages: none;
+	top-sidebar-subpanels: none;
+	top-sidebar-header: visible;
+	top-sidebar-theme: transparent;
+	bottom-sidebar-pages: none;
+	bottom-sidebar-subpanels: none;
+	bottom-sidebar-header: visible;
+	bottom-sidebar-theme: transparent;
+}
+
+#binds {
+	toggle-visibility: "ctrl key.keyboard.o";
+	focus-search: "ctrl key.keyboard.f";
+	clear-search: "key.keyboard.unknown";
+	view-recipes: "key.keyboard.r";
+	view-recipes: "key.mouse.left";
+	view-uses: "key.keyboard.u";
+	view-uses: "key.mouse.right";
+	favorite: "key.keyboard.a";
+	default-stack: "ctrl key.mouse.left";
+	view-stack-tree: "key.keyboard.unknown";
+	view-tree: "key.keyboard.unknown";
+	back: "key.keyboard.backspace";
+	forward: "key.keyboard.unknown";
+	craft-one: "key.mouse.left";
+	craft-all: "shift key.mouse.left";
+	craft-one-to-inventory: "key.keyboard.unknown";
+	craft-all-to-inventory: "key.keyboard.unknown";
+	craft-one-to-cursor: "ctrl key.mouse.left";
+	show-craft: "key.keyboard.left.shift";
+	cheat-one-to-inventory: "ctrl key.mouse.right";
+	cheat-stack-to-inventory: "ctrl key.mouse.left";
+	cheat-one-to-cursor: "ctrl key.mouse.middle";
+	cheat-stack-to-cursor: "key.keyboard.unknown";
+	delete-cursor-stack: "key.mouse.left";
+	copy-recipe-id: "key.keyboard.c";
+	hide-stack: "ctrl key.mouse.left";
+	hide-stack-by-id: "ctrl shift key.mouse.left";
+}
+
+#dev {
+	dev-mode: false;
+	edit-mode: false;
+	log-untranslated-tags: false;
+	log-non-tag-ingredients: false;
+	show-recipe-ids: true;
+	show-recipe-decorators: false;
+	highlight-defaulted: false;
+	highlight-exclusion-areas: false;
+}

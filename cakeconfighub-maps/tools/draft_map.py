@@ -16,7 +16,8 @@ What it does (rules from tools/validator/rules.json5, the same the validator enf
 
 It never guesses ranges, labels or device-only choices beyond the rules: every option has a TODO for a person, who
 checks each key in the mod's own settings screen (never inside the mod's jar: CONTRIBUTING.md). Formats: json, json5,
-toml, properties (also ``key = value`` .cfg), options (``key:value`` .txt), ini. Python 3.9+, standard library only.
+toml, properties (also ``key = value`` .cfg), options (``key:value`` .txt), ini, css (EMI's ``emi.css``: quoted
+values are hotkeys, mapped by hand as ``type: "key", format: "emi"``). Python 3.9+, standard library only.
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 GAMEPLAY_FILE = re.compile(r"(?:.*/)?(?:serverconfig|defaultconfigs)/.*|.*[-_](?:common|server)\.[A-Za-z0-9]+")
-FILE = re.compile(r"config/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(json|json5|toml|properties|cfg|ini|txt|conf)")
+FILE = re.compile(r"config/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(json|json5|toml|properties|cfg|ini|txt|conf|css)")
 
 
 # ------------------------------------------------------------------ a small JSON5 reader (rules.json5, json5 configs)
@@ -236,6 +237,15 @@ def read_ini(text: str):
             yield [(section + "." if section else "") + k.strip()], text_value(v)
 
 
+def read_css(text: str):
+    """EMI's emi.css: #section { key: value; } blocks, /* */ comments; keys are section.key. A quoted value is text."""
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    for m in re.finditer(r"#([A-Za-z0-9_.-]+)\s*\{([^{}]*)\}", text):
+        for d in re.finditer(r"([A-Za-z0-9_.-]+)\s*:\s*(\"[^\"\n]*\"|[^;\n]*);", m.group(2)):
+            v = d.group(2).strip()
+            yield [m.group(1) + "." + d.group(1)], ("text",) if v.startswith("\"") or "," in v else text_value(v)
+
+
 # ------------------------------------------------------------------ main
 
 def globs(entries, field="id"):
@@ -262,7 +272,7 @@ def main():
     ap.add_argument("--loader", required=True, choices=["fabric", "forge", "neoforge", "common"])
     ap.add_argument("--versions", required=True, help="the mod versions this layout fits, e.g. \">=6.0\"")
     ap.add_argument("--file", help="its path in the game folder (default: from 'config/' in the given path)")
-    ap.add_argument("--type", choices=["json", "json5", "toml", "properties", "options", "ini"])
+    ap.add_argument("--type", choices=["json", "json5", "toml", "properties", "options", "ini", "css"])
     ap.add_argument("--out", help="write here instead of stdout (never overwrites)")
     a = ap.parse_args()
 
@@ -284,7 +294,7 @@ def main():
 
     ext = rel.rsplit(".", 1)[1]
     kind = a.type or {"json": "json", "json5": "json5", "toml": "toml", "properties": "properties", "cfg": "properties",
-                      "txt": "options", "ini": "ini", "conf": "properties"}[ext]
+                      "txt": "options", "ini": "ini", "conf": "properties", "css": "css"}[ext]
     text = src.read_text(encoding="utf-8", errors="replace")
     if kind in ("json", "json5"):
         entries = list(walk_tree(json5(text)))
@@ -292,13 +302,15 @@ def main():
         entries = list(read_toml(text))
     elif kind == "ini":
         entries = list(read_ini(text))
+    elif kind == "css":
+        entries = list(read_css(text))
     else:
         entries = list(read_flat(text, ":" if kind == "options" else "="))
 
     lines, mapped = [], 0
     for path, v in entries:
         key = ".".join(path)
-        key_js = q(key) if not any("." in p for p in path) or kind in ("properties", "options", "ini") else \
+        key_js = q(key) if not any("." in p for p in path) or kind in ("properties", "options", "ini", "css") else \
             "[" + ", ".join(q(p) for p in path) + "]"
         sid = a.mod + ":" + key
         if isinstance(v, list) or v == ("list",):

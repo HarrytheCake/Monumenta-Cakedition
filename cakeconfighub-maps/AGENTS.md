@@ -8,7 +8,7 @@ Licence: CC0-1.0 for everything. Don't copy text from a mod's source beyond key 
 
 ## Hard rules (the validator enforces them; don't work around them)
 
-- `file` = plain relative path under `config/`, extension `.json .json5 .toml .properties .cfg .ini .txt .conf`, no `..`.
+- `file` = plain relative path under `config/`, extension `.json .json5 .toml .properties .cfg .ini .txt .conf .css`, no `..`.
   Never `options.txt`, `servers.dat`, `saves/`, `resourcepacks/`, `shaderpacks/`, `mods/`, `.jar .dat .nbt`.
 - No `type: "string"` / `"text"`. Text values → `type: "enum"` + `values` of plain words (`[A-Za-z0-9_.+-]{1,64}`).
   A setting that is really free text is **not mapped**.
@@ -58,7 +58,7 @@ samples/<mc>-<loader>-<modid>-<version>/config/<path of the mod's file>
   mod: "modid",                 // or ["modid", "forkid"]: any loaded applies the map
   versions: ">=1.5 <1.6",       // mod version range, see below
   file: "config/modid.json",
-  type: "json",                 // json | json5 | toml | options | properties | ini
+  type: "json",                 // json | json5 | toml | options | properties | ini | css
   hub: false,
   title: "Mod Name",
   shareAs: "modid",             // optional: namespace of setting ids (default: map id)
@@ -100,7 +100,9 @@ Keys per `type`:
 - `options`: `key:value` lines (Xaero's old `.txt` files). Keys are flat.
 - `properties`: `key=value` lines (also `key = value` `.cfg` files like Xaero's new profiles). Keys are flat.
 - `ini`: `[section]` + `key=value`; the map key is `section.key`.
-In `options`/`properties`/`ini` every value is text: the map's `type` says how to read it (`true`, `12`, `0.5`).
+- `css` (EMI's `emi.css`, CakeConfighub 0.2.0+): `#section { key: value; }`; the map key is `section.key` (`ui.append-mod-id`).
+  A quoted value is read without its quotes. A list value (`12, 100`) is never mapped.
+In `options`/`properties`/`ini`/`css` every value is text: the map's `type` says how to read it (`true`, `12`, `0.5`).
 
 **Versions:** space-separated conditions that must all hold: `>=v`, `>v`, `<=v`, `<v`, `=v`, bare `v` (exactly), or
 `*`. `+build` is ignored (`2.15.2+1.20.4` = 2.15.2); `-x` marks a pre-release (lower than the release). Mods that
@@ -119,11 +121,12 @@ JEI, AE2 and most mods) are shared by CakeConfighub already: never map them.
 | `vanilla` | Minecraft's key name, no modifiers | `"key.keyboard.left.shift"` | the text |
 | `malilib` | MaLiLib's list (MaLiLib, Litematica, Tweakeroo, their ports): GLFW key names, `BUTTON_1..8`, `""` = not bound | `"LEFT_CONTROL,M"` | the `keys` text (`Hotkeys.<name>.keys`, a toggle's `<name>.hotkey.keys`) |
 | `rei` | REI's `{ keyCode, modifier }` | `{ "keyCode": "key.keyboard.o", "modifier": 2 }` | the object (`basics.keyBindings.<name>`) |
+| `emi` | EMI's text in `emi.css`: `ctrl`/`shift` words, then Minecraft's key name | `"ctrl shift key.mouse.left"` | `binds.<name>` |
 
 - Use a format only where a **live sample** shows the mod writing that format. Another way of writing keys = a new
   format in CakeConfighub first (ask in an issue).
 - A hotkey the shared value can't hold (MaLiLib's two plain keys `"M,A"`, a right-hand modifier, REI's Alt/Shift bits
-  until a live file confirms them) stays each instance's own; the validator counts such sample values and accepts them.
+  and EMI's Alt until a live file confirms them, an EMI action bound twice: the key written on two lines) stays each instance's own; the validator counts such sample values and accepts them.
   A sample value that isn't the format at all is an error.
 - `default` (rarely needed) is Minecraft's key name with modifiers first: `"control+key.keyboard.g"`.
 - Hotkeys that switch on automation (easy place, auto-anything) follow the same rule as their settings: not mapped.

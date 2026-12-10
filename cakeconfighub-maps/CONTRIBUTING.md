@@ -23,7 +23,7 @@ review, and a PR that loosens a rule needs a reason in its description.
    preferences). A gameplay value inside a preference file gets `gameplay: true` (never shared, the pack's value
    stays) or is left out; the validator warns on keys that look like one (`gameplayKeyWords`).
 1. **Files only under `config/`.** A map's `file` is a plain relative path under `config/` ending in `.json`, `.json5`,
-   `.toml`, `.properties`, `.cfg`, `.ini`, `.txt` or `.conf`. Never `options.txt`, `servers.dat`, anything in `saves/`,
+   `.toml`, `.properties`, `.cfg`, `.ini`, `.txt`, `.conf` or `.css` (EMI's `emi.css`). Never `options.txt`, `servers.dat`, anything in `saves/`,
    `resourcepacks/`, `shaderpacks/`, `mods/`, never a `.jar`, `.dat` or `.nbt`, never `..`.
 2. **No free text.** `type: "string"` (or `"text"`) isn't accepted. A text setting must be an `enum` with a `values`
    list, each value a short plain word (`[A-Za-z0-9_.+-]`, at most 64). If a setting really is free text, leave it out

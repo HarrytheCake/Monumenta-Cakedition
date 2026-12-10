@@ -1,0 +1,63 @@
+// EMI (config/emi.css, a CSS-like file: #section { key: value; }; type "css", CakeConfighub 0.2.0+). 1.1.22-1.1.24 on
+// Forge 1.20.1 (the only live files on the maintainer's PC; EMI writes the same file on Fabric, but no Fabric sample yet,
+// so the map stays in forge/).
+// Share map (hub: false). Search defaults, tooltips, the recipe screen's buttons and EMI's own hotkeys (#binds, type
+// "key", format "emi": shared like vanilla key bindings) are preferences. Device-only: the batched renderer (GPU) and
+// the recipe screen's size and margin in pixels (they follow the window). show-cost-per-batch only shows a recipe's
+// ingredient count on hover (the validator's "cost" warning is expected).
+// Not mapped: cheat-mode, the cheat-* hotkeys and delete-cursor-stack (give or delete items), hide-stack and
+// hide-stack-by-id (index editing for pack makers), enabled (EMI's on/off state; a hotkey toggles it), the #dev section
+// (debug switches), the sidebar pages/subpanels/size/margins/align (lists), and every enum (help-level, index-source,
+// search-sidebar, recipe-book-action, effect-location, fluid-unit, the search-sidebar focus pair, the two button
+// visibilities, workstation-location, the sidebar header/theme): the files show only one or two values of each, so
+// their value lists need the settings screen (throwaway run).
+// view-recipes and view-uses are bound twice in every live file (a key and a mouse button: EMI writes the key twice);
+// such a hotkey stays each instance's own. Alt in a hotkey isn't in a live file yet: kept, never written.
+// Samples: samples/1.20.1-forge-emi-1.1.22, samples/1.20.1-forge-emi-1.1.24
+{
+  format: 1,
+  mod: "emi",
+  versions: ">=1.1.22 <1.2",
+  file: "config/emi.css",
+  type: "css",
+  hub: false,
+  title: "EMI",
+  options: [
+    { key: "general.search-tooltip-by-default", type: "bool" },
+    { key: "general.search-mod-name-by-default", type: "bool" },
+    { key: "general.search-tags-by-default", type: "bool" },
+    { key: "ui.show-hover-overlay", type: "bool" },
+    { key: "ui.append-mod-id", type: "bool" },
+    { key: "ui.append-item-mod-id", type: "bool" },
+    { key: "ui.miscraft-prevention", type: "bool" },
+    { key: "ui.use-batched-renderer", type: "bool", device: true },
+    { key: "ui.center-search-bar", type: "bool" },
+    { key: "ui.maximum-recipe-screen-height", type: "int", min: 0, device: true },
+    { key: "ui.minimum-recipe-screen-width", type: "int", min: 0, device: true },
+    { key: "ui.vertical-margin", type: "int", min: 0, device: true },
+    { key: "ui.show-cost-per-batch", type: "bool" },
+    { key: "ui.recipe-default-button", type: "bool" },
+    { key: "ui.recipe-tree-button", type: "bool" },
+    { key: "ui.recipe-fill-button", type: "bool" },
+    { key: "ui.recipe-screenshot-button", type: "bool" },
+    { key: "ui.recipe-screenshot-scale", type: "int", min: 0 },
+    { key: "binds.toggle-visibility", type: "key", format: "emi" },
+    { key: "binds.focus-search", type: "key", format: "emi" },
+    { key: "binds.clear-search", type: "key", format: "emi" },
+    { key: "binds.view-recipes", type: "key", format: "emi" },
+    { key: "binds.view-uses", type: "key", format: "emi" },
+    { key: "binds.favorite", type: "key", format: "emi" },
+    { key: "binds.default-stack", type: "key", format: "emi" },
+    { key: "binds.view-stack-tree", type: "key", format: "emi" },
+    { key: "binds.view-tree", type: "key", format: "emi" },
+    { key: "binds.back", type: "key", format: "emi" },
+    { key: "binds.forward", type: "key", format: "emi" },
+    { key: "binds.craft-one", type: "key", format: "emi" },
+    { key: "binds.craft-all", type: "key", format: "emi" },
+    { key: "binds.craft-one-to-inventory", type: "key", format: "emi" },
+    { key: "binds.craft-all-to-inventory", type: "key", format: "emi" },
+    { key: "binds.craft-one-to-cursor", type: "key", format: "emi" },
+    { key: "binds.show-craft", type: "key", format: "emi" },
+    { key: "binds.copy-recipe-id", type: "key", format: "emi" },
+  ],
+}

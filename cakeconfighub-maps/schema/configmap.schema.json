@@ -28,12 +28,12 @@
     "file": {
       "type": "string",
       "description": "The config file, relative to the game folder. Only files under config/ with a plain config extension; never options.txt, servers.dat, saves/, resourcepacks/, mods/, .jar/.dat/.nbt.",
-      "pattern": "^config/([A-Za-z0-9_.+-]+/)*[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\\.(json|json5|toml|properties|cfg|ini|txt|conf)$",
+      "pattern": "^config/([A-Za-z0-9_.+-]+/)*[A-Za-z0-9_+-][A-Za-z0-9_.+-]*\\.(json|json5|toml|properties|cfg|ini|txt|conf|css)$",
       "not": { "pattern": "(^|/)\\.\\.(/|$)" }
     },
     "type": {
-      "enum": ["json", "json5", "toml", "options", "properties", "ini"],
-      "description": "File format. options = key:value lines (options.txt style), properties = key=value lines, ini = [section] key=value (keys are section.key)."
+      "enum": ["json", "json5", "toml", "options", "properties", "ini", "css"],
+      "description": "File format. options = key:value lines (options.txt style), properties = key=value lines, ini = [section] key=value (keys are section.key), css = EMI's emi.css: #section { key: value; } (keys are section.key; CakeConfighub 0.2.0+)."
     },
     "reload": { "enum": ["auto", "restart"], "description": "auto (default): the mod rereads the file. restart: changes need a game restart." },
     "hub": { "type": "boolean", "description": "Required in this repo. false = a share map (only shared settings use it). true = also listed on the hub page: the maintainer decides." },
@@ -87,7 +87,7 @@
       "required": ["key", "type"],
       "properties": {
         "key": {
-          "description": "The key in the file. Dots go into tables (json/toml); a list of parts keeps dots inside one part. ini: section.key.",
+          "description": "The key in the file. Dots go into tables (json/toml); a list of parts keeps dots inside one part. ini, css: section.key.",
           "oneOf": [
             { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$" },
             { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$" } }
@@ -98,8 +98,8 @@
           "enum": ["bool", "boolean", "int", "integer", "float", "number", "double", "enum", "colour", "color", "key"]
         },
         "format": {
-          "description": "key options only: how the mod writes the hotkey. vanilla = Minecraft's key name alone (\"key.keyboard.left.shift\"); malilib = MaLiLib's list (\"LEFT_CONTROL,G\", \"\" = not bound); rei = REI's object { keyCode, modifier } (the option's key is the object). Shared as Minecraft's key name + Ctrl/Shift/Alt; a hotkey the format or the shared form can't hold stays each instance's own. Needs CakeConfighub 0.2.0+.",
-          "enum": ["vanilla", "malilib", "rei"]
+          "description": "key options only: how the mod writes the hotkey. vanilla = Minecraft's key name alone (\"key.keyboard.left.shift\"); malilib = MaLiLib's list (\"LEFT_CONTROL,G\", \"\" = not bound); rei = REI's object { keyCode, modifier } (the option's key is the object); emi = EMI's text in emi.css (\"ctrl shift key.mouse.left\"; a key bound twice stays each instance's own). Shared as Minecraft's key name + Ctrl/Shift/Alt; a hotkey the format or the shared form can't hold stays each instance's own. Needs CakeConfighub 0.2.0+.",
+          "enum": ["vanilla", "malilib", "rei", "emi"]
         },
         "label": { "type": "string", "maxLength": 80 },
         "min": { "type": "number" },

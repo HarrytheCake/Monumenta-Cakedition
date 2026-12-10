@@ -98,7 +98,7 @@ LambDynamicLights 2.3 so their ids are checked against the other versions.
 | 59 | Crash Assistant | Not mapped (its licence forbids studying it) |
 | 66 | BetterF3 | CakeConfighub bundles a 1.20.4 map; the rest of its file is module lists |
 | 73 | Controlify | Per-controller state keyed by controller ids |
-| 87 | EMI | Its config is CSS-like `emi.css`, a format CakeConfighub can't read |
+| 87 | EMI | Mapped 2026-12-10 after this round: `css` file type in CakeConfighub 0.2.0, `maps/1.20.1/forge/emi.json5`; see [`recipe-viewers.md`](recipe-viewers.md) |
 | 94 | ShulkerBoxTooltip | CakeConfighub bundles a 1.20.4 map; other versions next round |
 
 Mods ranked 62-98 not named above weren't reviewed one by one: the 30 were full.

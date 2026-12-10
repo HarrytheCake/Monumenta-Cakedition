@@ -55,7 +55,7 @@ public final class ValidateMaps {
 	private static final Pattern GAMEPLAY_FILE = Pattern.compile(
 			"(?:.*/)?(?:serverconfig|defaultconfigs)/.*|.*[-_](?:common|server)\\.[A-Za-z0-9]+");
 	/** Where a map may point: a plain relative path under config/ with a config-file extension. */
-	private static final Pattern FILE = Pattern.compile("config/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(json|json5|toml|properties|cfg|ini|txt|conf)");
+	private static final Pattern FILE = Pattern.compile("config/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(json|json5|toml|properties|cfg|ini|txt|conf|css)");
 	/** An enum value: a short plain word or a number/bool (never a URL, command, path or name). */
 	private static final Pattern CHOICE = Pattern.compile("[A-Za-z0-9_.+-]{1,64}");
 	private static final Pattern PERSONAL = Pattern.compile(
@@ -264,7 +264,7 @@ public final class ValidateMaps {
 		}
 		String file = o.get("file") instanceof JValue.JString s ? s.value : "";
 		if (!FILE.matcher(file).matches() || file.contains("..")) {
-			errors.add(where + ": \"file\" must be a plain relative path under config/ ending in .json/.json5/.toml/.properties/.cfg/.ini/.txt/.conf (got \""
+			errors.add(where + ": \"file\" must be a plain relative path under config/ ending in .json/.json5/.toml/.properties/.cfg/.ini/.txt/.conf/.css (got \""
 					+ file + "\")");
 		} else if (GAMEPLAY_FILE.matcher(file).matches() && !rules.allowedFiles.contains(file)) {
 			errors.add(where + ": \"" + file + "\" holds gameplay or world settings (a -common/-server file or a serverconfig/defaultconfigs"
@@ -449,7 +449,10 @@ public final class ValidateMaps {
 				if (pm.find()) {
 					errors.add(rel(f) + ": looks personal or external near \"" + pm.group() + "\" (paths, addresses, UUIDs, URLs, shader/resource pack names)");
 				}
-				if (Pattern.compile("(?m)^\\s*(#|//)").matcher(text).find() && !f.getFileName().toString().endsWith(".cfg")) {
+				String name = f.getFileName().toString();
+				// comment lines: '#' or '//' (a .cfg's '#' lines are layout); in EMI's .css '#' starts a section and comments are /* */
+				Pattern comment = name.endsWith(".css") ? Pattern.compile("/\\*") : Pattern.compile("(?m)^\\s*(#|//)");
+				if (comment.matcher(text).find() && !name.endsWith(".cfg")) {
 					warnings.add(rel(f) + ": still has comment lines (strip them unless they are part of the layout)");
 				}
 			}

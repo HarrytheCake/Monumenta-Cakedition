@@ -15,7 +15,7 @@ Per map (`maps/<mc>/<part>/<id>.json5`):
 - `<mc>/<part>` is a target in `rules.json5` (`part` = `common` or a loader of that version); the id is `[a-z0-9_.-]+`.
 - CakeConfighub parses it with no problem; no unknown fields (top, section, option, choice), `format: 1`, explicit
   `hub` (`hub: true` gives a warning: the maintainer decides), `versions` present.
-- **`file`** is a plain relative path under `config/` ending in `.json/.json5/.toml/.properties/.cfg/.ini/.txt/.conf`
+- **`file`** is a plain relative path under `config/` ending in `.json/.json5/.toml/.properties/.cfg/.ini/.txt/.conf/.css`
   (so never `options.txt`, `servers.dat`, `saves/`, `resourcepacks/`, `mods/`, `.jar/.dat/.nbt`), no `..`.
 - **Preferences only**: a `<mod>-common.*` / `<mod>-server.*` file (also `_`) or one in `serverconfig/` /
   `defaultconfigs/` is refused unless `allowedFiles` lists it with a reason; a file on `gameplayFiles` needs map-level

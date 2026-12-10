@@ -98,6 +98,7 @@
     "sound_physics_remastered:environment_evaluation_ray_*", "sound_physics_remastered:max_occlusion_rays",
     "sound_physics_remastered:sound_update_interval", "sound_physics_remastered:max_sound_processing_distance",
     "skinlayers3d:renderDistanceLOD", "skinlayers3d:fastRender",
+    "emi:ui.use-batched-renderer",
     "xaeroworldmap:map_writing_distance", "voicechat:output_buffer_size", "voicechat:audio_packet_threshold",
     "voicechat:java_microphone_implementation", "voicechat:use_natives", "voicechat:microphone_gain",
     "voicechat:voice_activation_threshold", "voicechat:denoiser", "voicechat:automatic_gain_control",
