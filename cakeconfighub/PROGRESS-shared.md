@@ -103,7 +103,9 @@ Validator against this branch: 154 maps / 215 samples / 0 errors (14 combo value
 the next map round; CI's `CAKECONFIGHUB_REF` must name a commit with `KeyFormat`. `tools/schema_check.py` not run
 (Python `jsonschema`/`json5` modules missing).
 
-**Open questions for the author:**
+**Author's answers (Discord, 2026-12-10):** K1 combined keys ("M,A") **shall be shared**: build the ordered key-list value. K2 keep (default combos never overwritten). K3 option (b), settled from REI's public source: Cloth Config's `Modifier` (LGPL-3.0, from Amecs; REI is MIT; only the constants taken) = ALT 1, CONTROL 2, SHIFT 4, OR-ed into a short; matches the live file's Ctrl = 2 (read on cloth-config `v8`, the 1.20.4-era branch is gone from GitHub). K4 yes (text box for now). K5 EMI yes (built, section "EMI"), Fzzy Config skipped (= E5). JEI-family sharing (= E4): yes, build after the EMI job ("record as plan, do it after the subagent finishes").
+
+**Former questions (answered above):**
 - K1. Two plain keys (MaLiLib's "M,A", most of Litematica's defaults) aren't shared. A later `keys` value type (an
   ordered key list; older builds keep an entry with an unknown type untouched) could carry them. Recommended: wait
   until a player asks.
