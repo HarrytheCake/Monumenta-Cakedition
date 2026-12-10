@@ -3,9 +3,8 @@
 // Look, layout, tooltips and search behaviour are preferences; async search, recipe registration on another thread
 // and the entry-rendering caches are device-only (CPU/GPU). REI's own hotkeys (basics.keyBindings.*, an object
 // { keyCode, modifier } each) are type "key", format "rei" (CakeConfighub 0.2.0+): shared like vanilla key bindings;
-// with useNativeKeybinds REI uses vanilla key bindings instead, which CakeConfighub shares anyway. Only the Ctrl bit
-// (2) of "modifier" is confirmed by a live file, so a hotkey with Alt or Shift stays each instance's own until a
-// throwaway run confirms those bits. Not mapped: favourites, history, category order and filtering lists, the command
+// with useNativeKeybinds REI uses vanilla key bindings instead, which CakeConfighub shares anyway. "modifier" bits are
+// Cloth Config's Modifier (Alt 1, Ctrl 2, Shift 4; from REI's public source, the live Ctrl+O = 2 agrees). Not mapped: favourites, history, category order and filtering lists, the command
 // templates, cheat mode (gives items), the overlay's on/off state (a hotkey toggles it), debug switches, and every
 // enum: only one value of each was seen in the files, so their value lists need the settings screen (throwaway run).
 // Samples: samples/1.20.4-fabric-roughlyenoughitems-14.1.786

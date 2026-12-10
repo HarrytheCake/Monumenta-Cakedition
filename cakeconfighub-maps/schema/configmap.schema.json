@@ -98,7 +98,7 @@
           "enum": ["bool", "boolean", "int", "integer", "float", "number", "double", "enum", "colour", "color", "key"]
         },
         "format": {
-          "description": "key options only: how the mod writes the hotkey. vanilla = Minecraft's key name alone (\"key.keyboard.left.shift\"); malilib = MaLiLib's list (\"LEFT_CONTROL,G\", \"\" = not bound); rei = REI's object { keyCode, modifier } (the option's key is the object); emi = EMI's text in emi.css (\"ctrl shift key.mouse.left\"; a key bound twice stays each instance's own). Shared as Minecraft's key name + Ctrl/Shift/Alt; a hotkey the format or the shared form can't hold stays each instance's own. Needs CakeConfighub 0.2.0+.",
+          "description": "key options only: how the mod writes the hotkey. vanilla = Minecraft's key name alone (\"key.keyboard.left.shift\"); malilib = MaLiLib's list (\"LEFT_CONTROL,G\", \"\" = not bound); rei = REI's object { keyCode, modifier } (modifier bits Alt 1, Ctrl 2, Shift 4; the option's key is the object); emi = EMI's text in emi.css (\"ctrl shift key.mouse.left\"; a key bound twice stays each instance's own). Shared as Minecraft's key name + Ctrl/Shift/Alt; a hotkey the format or the shared form can't hold stays each instance's own. Needs CakeConfighub 0.2.0+.",
           "enum": ["vanilla", "malilib", "rei", "emi"]
         },
         "label": { "type": "string", "maxLength": 80 },

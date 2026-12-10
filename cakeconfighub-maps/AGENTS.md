@@ -120,13 +120,13 @@ JEI, AE2 and most mods) are shared by CakeConfighub already: never map them.
 |---|---|---|---|
 | `vanilla` | Minecraft's key name, no modifiers | `"key.keyboard.left.shift"` | the text |
 | `malilib` | MaLiLib's list (MaLiLib, Litematica, Tweakeroo, their ports): GLFW key names, `BUTTON_1..8`, `""` = not bound | `"LEFT_CONTROL,M"` | the `keys` text (`Hotkeys.<name>.keys`, a toggle's `<name>.hotkey.keys`) |
-| `rei` | REI's `{ keyCode, modifier }` | `{ "keyCode": "key.keyboard.o", "modifier": 2 }` | the object (`basics.keyBindings.<name>`) |
+| `rei` | REI's `{ keyCode, modifier }`; modifier bits Alt 1, Ctrl 2, Shift 4 (Cloth Config's `Modifier`) | `{ "keyCode": "key.keyboard.o", "modifier": 2 }` | the object (`basics.keyBindings.<name>`) |
 | `emi` | EMI's text in `emi.css`: `ctrl`/`shift` words, then Minecraft's key name | `"ctrl shift key.mouse.left"` | `binds.<name>` |
 
 - Use a format only where a **live sample** shows the mod writing that format. Another way of writing keys = a new
   format in CakeConfighub first (ask in an issue).
-- A hotkey the shared value can't hold (MaLiLib's two plain keys `"M,A"`, a right-hand modifier, REI's Alt/Shift bits
-  and EMI's Alt until a live file confirms them, an EMI action bound twice: the key written on two lines) stays each instance's own; the validator counts such sample values and accepts them.
+- A hotkey the shared value can't hold (MaLiLib's two plain keys `"M,A"`, a right-hand modifier, a REI
+  modifier bit above 4, EMI's Alt until a live file confirms it, an EMI action bound twice: the key written on two lines) stays each instance's own; the validator counts such sample values and accepts them.
   A sample value that isn't the format at all is an error.
 - `default` (rarely needed) is Minecraft's key name with modifiers first: `"control+key.keyboard.g"`.
 - Hotkeys that switch on automation (easy place, auto-anything) follow the same rule as their settings: not mapped.
