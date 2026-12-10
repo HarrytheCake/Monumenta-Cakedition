@@ -10,6 +10,7 @@ import io.github.harrythecake.cakeconfighub.json.Json5;
 import io.github.harrythecake.cakeconfighub.json.Json5Exception;
 import io.github.harrythecake.cakeconfighub.shared.Convert;
 import io.github.harrythecake.cakeconfighub.shared.MapSettings;
+import io.github.harrythecake.cakeconfighub.shared.Value;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -70,8 +71,13 @@ public final class ValidateMaps {
 	private int mapCount;
 	private int sampleCount;
 	private int optionReads;
-	/** Key options whose sample value is a real hotkey the shared form can't hold (MaLiLib's "M,A"): fine, counted. */
+	/**
+	 * Key options whose sample value is a real hotkey the shared form can't hold (EMI's action bound on two lines, a REI
+	 * modifier bit CakeConfighub doesn't know): fine, counted.
+	 */
 	private int keyCombos;
+	/** Key options whose sample value is several keys held together (MaLiLib's "M,A"): shared as a keys value since K1. */
+	private int keyLists;
 	/** Every mod id of a repo map → the setting namespaces its maps give (must be one, on every version and loader). */
 	private final Map<String, Map<String, Set<String>>> namespacesPerMod = new TreeMap<>();
 
@@ -100,6 +106,9 @@ public final class ValidateMaps {
 		v.run();
 		v.warnings.forEach(w -> System.out.println("WARN  " + w));
 		v.errors.forEach(e -> System.out.println("ERROR " + e));
+		if (v.keyLists > 0) {
+			System.out.printf("%d hotkey value(s) in the samples are key lists (several keys held together; shared as keys values)%n", v.keyLists);
+		}
 		if (v.keyCombos > 0) {
 			System.out.printf("%d hotkey value(s) in the samples are combos the shared form can't hold (kept per instance, fine)%n", v.keyCombos);
 		}
@@ -339,7 +348,7 @@ public final class ValidateMaps {
 
 	/**
 	 * A key option (type key) whose sample value is there but not one the shared form holds: a real hotkey of its format
-	 * (MaLiLib's "M,A") is fine and counted; anything else is an error here (wrong format for the file). False for other
+	 * (EMI's action bound on two lines) is fine and counted; anything else is an error here (wrong format for the file). False for other
 	 * options and for a missing value (the caller reports those).
 	 */
 	private boolean keyCombo(Sample s, String id, ConfigMap.Option o, ConfigFile f) {
@@ -556,6 +565,8 @@ public final class ValidateMaps {
 							+ " (wrong key, a value outside \"values\", or the mod version lacks it: then add it to \"missing\" in _sample.json5)");
 				} else if (Convert.toShared(spec.option(), v) == null) {
 					errors.add(s.folder + ": " + spec.id() + " doesn't convert to a shared value");
+				} else if (Convert.toShared(spec.option(), v).type() == Value.Type.KEYS) {
+					keyLists++;
 				}
 				checkRules(s.folder, spec);
 			}

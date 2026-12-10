@@ -39,8 +39,9 @@ Per sample (`samples/<mc>-<loader>-<mod>-<version>/` with `_sample.json5`):
   `config/`, at most 256 KiB each.
 - The maps that apply (by Minecraft version, loader, mod id and version) give at least one setting; **every option
   reads a value from the sample file and converts it** (or is listed in `missing`). A hotkey whose sample value is a
-  real hotkey of its format that the shared value can't hold (MaLiLib's `"M,A"`) is accepted and counted; one that
-  isn't the format at all is an error.
+  key list (several keys held together: MaLiLib's `"M,A"`) converts to a `keys` value and is counted; a real hotkey of
+  its format that the shared value can't hold (EMI's action bound on two lines) is accepted and counted; one that isn't
+  the format at all is an error.
 - Setting ids follow `deviceOnly` / `notDeviceOnly` / `neverShared` in `rules.json5`.
 
 Across samples:
@@ -60,9 +61,9 @@ python tools/validator/run.py --core <CakeConfighub checkout> [--repo .]
 `PATH`) into `tools/validator/build/` (git-ignored) and runs the validator. `slf4j-api` 2.0.17 comes from `--slf4j`,
 the local Gradle cache, or Maven Central (sha256-checked). CI does the same against a pinned commit of
 `HarrytheCake/CakeConfighub` (`CAKECONFIGHUB_REF` in `.github/workflows/validate.yml`; empty = CI only warns, until
-CakeConfighub 0.2.0 is on the public repo). The checkout must have the shared-settings code and the hotkey type
-(`configmap/KeyFormat.java`: branch `cakeconfighub-keymap` from 2026-12-10, or 0.2.0+ once merged); an older checkout
-doesn't compile `ValidateMaps`.
+CakeConfighub 0.2.0 is on the public repo). The checkout must have the shared-settings code, the hotkey type and
+key lists (`configmap/KeyFormat.java` with `KeyList`, `shared/Value.java` with type `keys`: branch
+`cakeconfighub-shared` from 2026-12-10, or 0.2.0+ once merged); an older checkout doesn't compile `ValidateMaps`.
 
 `--core` is a CakeConfighub checkout (or a copy with the same layout): the validator reads its bundled maps from
 `<mc>/<part>/src/main/resources/assets/cakeconfighub/configmaps/` (for the id-collision check) and its samples from

@@ -6,9 +6,9 @@
 // HUD and tool HUD placement and scale, pick-block and tool behaviour, material-list display. A "toggle" setting is
 // stored as { enabled, hotkey }. Device-only: overlay culling, modern AO, translucent resorting, the verifier's
 // highlight cap. Hotkeys (CakeConfighub 0.2.0+): every Hotkeys.<name>.keys and the hotkey of each mapped toggle
-// (<toggle>.hotkey.keys) are type "key", format "malilib", shared like vanilla key bindings. A hotkey of two plain keys
-// ("M,A": hold M, press A; most of Litematica's defaults) can't be shared and stays each instance's own; one key with
-// Ctrl/Shift/Alt ("LEFT_CONTROL,M") or a single key ("PAGE_UP") travels.
+// (<toggle>.hotkey.keys) are type "key", format "malilib", shared like vanilla key bindings. One key with Ctrl/Shift/Alt
+// ("LEFT_CONTROL,M") or a single key ("PAGE_UP") meets vanilla key bindings; several keys held together ("M,A": hold M,
+// press A; most of Litematica's defaults) travel as a key list (CakeConfighub's keys value) to other key lists.
 // Not mapped: every enum (alignments, modes: their value lists aren't in the file), command names and the
 // command/paste/fill/datafixer/entity-sync/server-NBT settings (they act on worlds and servers), easy-place switches
 // and their hotkeys (placement automation, left to each instance), thread count, the schematic folder (a path), the

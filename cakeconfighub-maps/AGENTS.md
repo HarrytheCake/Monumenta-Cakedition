@@ -125,8 +125,13 @@ JEI, AE2 and most mods) are shared by CakeConfighub already: never map them.
 
 - Use a format only where a **live sample** shows the mod writing that format. Another way of writing keys = a new
   format in CakeConfighub first (ask in an issue).
-- A hotkey the shared value can't hold (MaLiLib's two plain keys `"M,A"`, a right-hand modifier, a REI
-  modifier bit above 4, EMI's Alt until a live file confirms it, an EMI action bound twice: the key written on two lines) stays each instance's own; the validator counts such sample values and accepts them.
+- Several keys held together (MaLiLib's `"M,A"`, `"RIGHT_CONTROL,G"`, `"LEFT_ALT,LEFT_CONTROL,S"`) are a **key list**:
+  shared as CakeConfighub's `keys` value (2-8 keys in order) and written only in `malilib`. A list that is just
+  `LEFT_CONTROL`/`LEFT_SHIFT`/`LEFT_ALT` (in that order) and one key is a key + modifiers instead and meets vanilla key
+  bindings. The validator counts key-list sample values.
+- A hotkey the shared value can't hold (MaLiLib text with spaces or a repeated key, more than 8 keys, a REI modifier
+  bit above 4, EMI's Alt until a live file confirms it, an EMI action bound twice: the key written on two lines, i.e.
+  two alternatives) stays each instance's own; the validator counts such sample values and accepts them.
   A sample value that isn't the format at all is an error.
 - `default` (rarely needed) is Minecraft's key name with modifiers first: `"control+key.keyboard.g"`.
 - Hotkeys that switch on automation (easy place, auto-anything) follow the same rule as their settings: not mapped.
