@@ -114,7 +114,8 @@ the shipped copies; ids = the key paths):
    replacement exists on this PC. The other dev/test samples were rewritten later or have no yosbr copy.
 8. The 1.21.1 BetterF3 map and sample are gone from the working tree (the 1.21.1 agent's live-files clean-up), so the
    three `betterf3-shared` ids (taken from that map: `general.animationSpeed`, `general.fontScale`,
-   `general.space_modules`) meet nothing for now; a later 1.21.1 map should reuse them.
+   `general.space_modules`) meet nothing for now; a later 1.21.1 map should reuse them. The 1.21.1 Particle Core sample is gone too; the
+   1.20.4 `particle_core` map keeps that map's three ids.
 
 ## Validator
 
