@@ -93,7 +93,8 @@ Shared settings page has the Cloud tab too. Reference: AGENTS.md "Cloud" → "Cl
 - **Forge 1.20.1:** the page is a client screen, so its buttons act locally like every other page button there; only
   chat buttons are SUGGEST-only on Forge 1.20.1 (unchanged).
 - **Tests:** `CloudLangTest.everyKeyTheCodeUsesExists` now reads every version's common code (was 1.20.4 only). No new
-  lang keys (the tab reuses 1.20.4's). Full `./gradlew build` (see the result line below).
+  lang keys (the tab reuses 1.20.4's). Full `./gradlew build` (JDK 25, Go on PATH) 2026-12-10 from `d7913ce`: all ten
+  jars build, core 202 tests, 0 failed, 0 skipped (the jars in `build/libs/` are now from this build).
 - **Not run in game (build + unit tests only):** the Cloud tab and the Settings tab's "Cloud: Sync now" on all seven
   targets: layout at small GUI sizes and in zh_cn/zh_tw (tab buttons 48 px wide, the hint wrapping), sign-in, pairing,
   Sync now, ticks, Replace, Web page (ConfirmLinkScreen back to the page), Sign out, Delete account, busy greying.
