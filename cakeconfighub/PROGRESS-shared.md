@@ -4,6 +4,29 @@ Branch `cakeconfighub-shared` (worktree `F:/cake-worktrees/cakeconfighub-shared`
 Design: the main folder's `docs/cakeconfighub-shared-settings-design.md`, ADR 0018 (amends 0011, 0014), `GLOSSARY.md`.
 Reference for everything built: `AGENTS.md` "Shared settings". This file is for whoever takes over; delete it when 0.2.0 is merged.
 
+## Recipe viewers: JEI-family sharing (2026-12-10, author's answer E4: "do it after the subagent finishes")
+
+Started by a subagent that stopped before committing (uncommitted `CrossMod` + five core files found 2026-12-10),
+finished in the main session. No game launch, no push. Reference: `AGENTS.md` "Cross-mod ids"; plan and pairs: the maps
+repo's `data/recipe-viewers.md` (section "Built").
+- Core: `shared/CrossMod` (group `recipeviewer` = EMI → REI → JEI, JEI key-binding alias table, `keysLedByMaps`),
+  `MapSettings.specs` (members only, the higher rank leads, `modsOf`), `KeySettings` (cross-mod aliases, led-by-maps
+  set, group Mods, folders), `ConfigMap` (a map's `keyAliases` value may not hold ":"), `SharedSettings.keysLedByMaps()`
+  (reads the maps quietly: `specs()` already logs their problems), `SettingTree.crossModFolders`.
+- Every target's `SharedSettingsClient.keys` passes `keysLedByMaps()`; the 1.20.4 screen names the folder
+  (`cakeconfighub.ui.tree.crossmod.recipeviewer`, en/zh_cn/zh_tw). The other seven targets' old screens show the
+  namespace as it is (`recipeviewer`).
+- JEI's six bundled maps: `ingredientList.maxRows`/`maxColumns` → `recipeviewer:` ids (setting ids change: fine, 0.2.0
+  isn't released). `ModMapsTest` accepts a member's cross-mod ids.
+- Maps repo (main): REI + EMI maps' shareIds, `jei-152`, schema pattern, validator checks, AGENTS/CONTRIBUTING/README.
+- Tests: 236 core tests (new `CrossModTest`, 8), ten jars build. Not run in game; no Fabric self-test (no rendering,
+  screen layout or mixin change beyond a folder title).
+- **Questions for the author (R1-R3):**
+  - R1. Priority EMI → REI → JEI where two run together (EMI draws the overlay when it runs on top of JEI). OK?
+  - R2. JEI's `showRecipe2` / `showUses2` (second bindings) stay plain key bindings, and EMI's `view-recipes` /
+    `view-uses` bound on two lines stay each instance's own. OK?
+  - R3. Folder name "Recipe viewers (JEI, REI, EMI)" / 配方查看器 / 配方檢視器. OK?
+
 ## EMI (2026-12-10, author's go via Discord, question K5)
 
 Built by a subagent while the author was away (no game launch, no push). Core: new file type **`css`** (`configmap/CssDoc`,

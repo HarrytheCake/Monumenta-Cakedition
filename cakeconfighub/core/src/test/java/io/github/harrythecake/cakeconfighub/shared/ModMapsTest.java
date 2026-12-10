@@ -58,7 +58,7 @@ class ModMapsTest {
 					"mousetweaks:WheelSearchOrder", "mousetweaks:WheelScrollDirection", "mousetweaks:ScrollItemScaling"),
 			"appleskin", Set.of("appleskin:showSaturationHudOverlay", "appleskin:showFoodValuesInTooltip", "appleskin:maxHudOverlayFlashAlpha"),
 			"jade", Set.of("jade:general.displayMode", "jade:overlay.overlayScale", "jade:general.extendedReach", "jade:overlay.activeTheme"),
-			"jei", Set.of("jei:cheating.giveMode", "jei:ingredientList.maxColumns", "jei:recipes.showTagRecipesEnabled",
+			"jei", Set.of("jei:cheating.giveMode", "recipeviewer:ingredientList.maxColumns", "jei:recipes.showTagRecipesEnabled",
 					"jei:search.resourceLocationSearchMode", "jei:bookmarkList.dragToRearrangeBookmarksEnabled", "jei:tooltips.tagContentTooltipEnabled"),
 			"zoomify", Set.of("zoomify:initialZoom", "zoomify:zoomKeyBehaviour", "zoomify:secondaryZoomAmount", "zoomify:relativeSensitivity"));
 
@@ -179,7 +179,10 @@ class ModMapsTest {
 			Set<String> ids = new TreeSet<>();
 			for (MapSettings.Spec s : specs(c, new ArrayList<>())) {
 				ids.add(s.id());
-				assertTrue(s.id().startsWith(namespace(c.mod) + ":"), c.folder + ": " + s.id() + " is in " + namespace(c.mod));
+				// a cross-mod id (recipeviewer:*) of a member mod counts as the mod's own here
+				CrossMod.Group cross = CrossMod.of(s.id());
+				assertTrue(s.id().startsWith(namespace(c.mod) + ":") || (cross != null && cross.rank(c.mod) != Integer.MAX_VALUE),
+						c.folder + ": " + s.id() + " is in " + namespace(c.mod));
 			}
 			idsPerMod.computeIfAbsent(namespace(c.mod), k -> new LinkedHashMap<>()).put(c.folder, ids);
 		}

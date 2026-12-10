@@ -245,7 +245,10 @@ public final class ConfigMap {
 		Map<String, String> aliases = new LinkedHashMap<>();
 		if (o.get("keyAliases") instanceof JValue.JObject ka) {
 			for (Map.Entry<String, JValue> a : ka.map.entrySet()) {
-				if (a.getValue() instanceof JValue.JString as && !as.value.isBlank()) {
+				if (a.getValue() instanceof JValue.JString as && as.value.contains(":")) {
+					// a map renames a binding; it never moves one into another namespace (cross-mod ids are CakeConfighub's own)
+					problems.add(a.getValue().where() + ": keyAliases: \"" + as.value + "\" is a binding name, without \":\"");
+				} else if (a.getValue() instanceof JValue.JString as && !as.value.isBlank()) {
 					aliases.put(a.getKey(), as.value);
 				} else {
 					problems.add(a.getValue().where() + ": keyAliases: \"" + a.getKey() + "\" needs the binding's name in the profile");

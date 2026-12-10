@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -142,6 +143,17 @@ public final class SharedSettings {
 			}
 		}
 		return out;
+	}
+
+	/**
+	 * Cross-mod ids a viewer's map leads here (EMI or REI next to JEI): {@link KeySettings} leaves JEI's bindings for
+	 * them alone ({@link CrossMod#keysLedByMaps}).
+	 */
+	public static Set<String> keysLedByMaps() {
+		// specs() logs the maps' problems for the file side already: read them quietly here
+		List<MapSettings.Spec> specs = MapSettings.specs(ConfigHub.loadMaps().maps(), Services.PLATFORM::isModLoaded,
+				Services.PLATFORM::modVersion, new ArrayList<>());
+		return CrossMod.keysLedByMaps(MapSettings.modsOf(specs));
 	}
 
 	/** The file side: every shared option in its file. {@code reloader} null = before the game reads its files. */

@@ -329,6 +329,11 @@ public final class SettingTree {
 		return "";
 	}
 
+	/** The folders of a cross-mod setting ({@link CrossMod}): Mods → its namespace ("recipeviewer"). */
+	public static List<String> crossModFolders(String id) {
+		return List.of(MODS, id.substring(0, id.indexOf(':')));
+	}
+
 	/** The folders of a key binding: Minecraft → Key bindings → its category (when known). */
 	public static List<String> keyFolders(String category) {
 		return category == null || category.isBlank() ? List.of(MINECRAFT, KEYS) : List.of(MINECRAFT, KEYS, category);

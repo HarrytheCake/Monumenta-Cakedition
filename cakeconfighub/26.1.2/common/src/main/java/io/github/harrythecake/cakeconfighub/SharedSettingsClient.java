@@ -131,7 +131,7 @@ public final class SharedSettingsClient {
 	}
 
 	static KeySettings keys(Minecraft mc, Instant changedAt) {
-		return new KeySettings(new SharedKeyAccess(mc), SharedSettings.keyAliases(), changedAt);
+		return new KeySettings(new SharedKeyAccess(mc), SharedSettings.keyAliases(), changedAt, SharedSettings.keysLedByMaps());
 	}
 
 	/**

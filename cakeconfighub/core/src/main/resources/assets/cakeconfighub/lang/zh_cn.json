@@ -320,6 +320,7 @@
 	"cakeconfighub.ui.turnOff.confirm": "在本实例关闭共享设置？",
 	"cakeconfighub.ui.turnOff.confirm2": "本实例保留现有的值并停止同步。配置档案本身不会改变。",
 	"cakeconfighub.ui.tree.mods": "模组",
+	"cakeconfighub.ui.tree.crossmod.recipeviewer": "配方查看器（JEI、REI、EMI）",
 	"cakeconfighub.ui.tree.keys": "按键绑定",
 	"cakeconfighub.ui.tree.video": "视频",
 	"cakeconfighub.ui.tree.controls": "控制",

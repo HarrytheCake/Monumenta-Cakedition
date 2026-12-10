@@ -5,12 +5,18 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Key bindings as shared settings (Q10): id {@code minecraft:<binding name>} for every binding the game has (vanilla
  * and mods'), value = key + modifiers. A binding only some instances have stays in the profile for those. An instance
  * that can't express a value's modifiers keeps its own binding (never G alone for what was Shift+G). Bindings renamed
  * between versions meet through the maps' {@code keyAliases}.
+ *
+ * <p>JEI's bindings in {@link CrossMod#KEY_ALIASES} are listed under their cross-mod id ({@code recipeviewer:key.showRecipe},
+ * group mods), so they meet REI's and EMI's own hotkeys; one that a map of a viewer ranked before JEI gives here
+ * ({@code ledByMaps}: EMI or REI in the same instance) isn't listed at all: that viewer leads, JEI's binding stays the
+ * instance's own.
  */
 public final class KeySettings implements LocalSettings {
 	public static final String NAMESPACE = "minecraft";
@@ -43,6 +49,8 @@ public final class KeySettings implements LocalSettings {
 	/** binding name here → name in the profile. */
 	private final Map<String, String> aliases;
 	private final Instant changedAt;
+	/** Cross-mod ids a map of a higher-ranked member gives here: not listed ({@link CrossMod#keysLedByMaps}). */
+	private final Set<String> ledByMaps;
 	private final Map<String, String> names = new LinkedHashMap<>();
 	/** id → the binding's category (for the settings tree). */
 	private final Map<String, String> categories = new LinkedHashMap<>();
@@ -50,13 +58,30 @@ public final class KeySettings implements LocalSettings {
 
 	/** {@code changedAt}: when the bindings last changed here at the latest (options.txt's time before this start). */
 	public KeySettings(KeyAccess access, Map<String, String> aliases, Instant changedAt) {
+		this(access, aliases, changedAt, Set.of());
+	}
+
+	/**
+	 * {@code aliases}: the maps' keyAliases (binding name here → name in the profile; never a full id: maps can't move
+	 * a binding into another namespace); {@link CrossMod#KEY_ALIASES} come first. {@code ledByMaps}: see the class.
+	 */
+	public KeySettings(KeyAccess access, Map<String, String> aliases, Instant changedAt, Set<String> ledByMaps) {
 		this.access = access;
-		this.aliases = aliases;
+		Map<String, String> all = new LinkedHashMap<>();
+		aliases.forEach((k, v) -> {
+			if (!v.contains(":")) {
+				all.put(k, v);
+			}
+		});
+		all.putAll(CrossMod.KEY_ALIASES);
+		this.aliases = all;
 		this.changedAt = changedAt;
+		this.ledByMaps = Set.copyOf(ledByMaps);
 	}
 
 	public String idOf(String bindingName) {
-		return NAMESPACE + ":" + aliases.getOrDefault(bindingName, bindingName);
+		String alias = aliases.getOrDefault(bindingName, bindingName);
+		return alias.contains(":") ? alias : NAMESPACE + ":" + alias;
 	}
 
 	@Override
@@ -66,8 +91,10 @@ public final class KeySettings implements LocalSettings {
 		categories.clear();
 		for (KeyAccess.Binding b : access.bindings()) {
 			String id = idOf(b.name());
-			if (names.containsKey(id)) {
-				continue;  // two bindings on one id (an alias onto a name that exists too): the first is used
+			if (names.containsKey(id) || ledByMaps.contains(id)) {
+				// two bindings on one id (an alias onto a name that exists too): the first is used; a cross-mod id
+				// another viewer's map leads here: this binding stays the instance's own
+				continue;
 			}
 			names.put(id, b.name());
 			if (b.category() != null) {
@@ -79,7 +106,7 @@ public final class KeySettings implements LocalSettings {
 			} catch (IllegalArgumentException e) {
 				v = null;
 			}
-			out.add(new Local(id, Group.KEYS, v, changedAt, false, b.name()));
+			out.add(new Local(id, CrossMod.isCrossMod(id) ? Group.MODS : Group.KEYS, v, changedAt, false, b.name()));
 		}
 		return out;
 	}
@@ -89,6 +116,9 @@ public final class KeySettings implements LocalSettings {
 	public List<String> folders(String id) {
 		if (names.isEmpty()) {
 			list();
+		}
+		if (CrossMod.isCrossMod(id)) {
+			return SettingTree.crossModFolders(id);
 		}
 		return SettingTree.keyFolders(categories.get(id));
 	}

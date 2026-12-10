@@ -14,6 +14,7 @@ import io.github.harrythecake.cakeconfighub.cloud.Cloud;
 import io.github.harrythecake.cakeconfighub.cloud.CloudConfig;
 import io.github.harrythecake.cakeconfighub.cloud.CloudService;
 import io.github.harrythecake.cakeconfighub.shared.Backups;
+import io.github.harrythecake.cakeconfighub.shared.CrossMod;
 import io.github.harrythecake.cakeconfighub.shared.Group;
 import io.github.harrythecake.cakeconfighub.shared.InstanceState;
 import io.github.harrythecake.cakeconfighub.shared.JoinOffer;
@@ -375,6 +376,10 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			};
 		}
 		if (path.size() == 2 && path.get(0).equals(SettingTree.MODS)) {
+			if (CrossMod.isCrossMod(seg + ":")) {
+				// a cross-mod namespace (recipeviewer): the same folder whichever member mod leads here
+				return Component.translatable("cakeconfighub.ui.tree.crossmod." + seg);
+			}
 			String t = modTitles.get(seg);
 			return t == null ? Component.literal(SafeText.display(seg)) : text(t);
 		}

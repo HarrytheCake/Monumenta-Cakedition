@@ -2,6 +2,7 @@
 // Share map (ADR 0018, design Q12): hub: false = not on the hub page, only shared settings use it.
 // Setting ids jei:<section>.<key> as in JEI's newest layout (MezzConfig, client/default/jei-client.ini); the older
 // layouts (jei-legacy, jei-1520) give shareId so they meet. Enums list the values of JEI's own enums (checked in its jars). Sort orders, colours and debug aren't shared.
+// ingredientList.maxRows/maxColumns are recipeviewer:* ids (cross-mod, shared with REI; CrossMod, author's answer E4 2026-12-10)
 {
   format: 1,
   mod: "jei",
@@ -22,8 +23,8 @@
     { key: "search.SearchModIds", type: "bool", shareId: "search.searchModIds" },
     { key: "search.SearchShortModNames", type: "bool", shareId: "search.searchShortModNames" },
     { key: "search.SearchIngredientAliases", type: "bool", shareId: "search.searchIngredientAliases" },
-    { key: "IngredientList.MaxRows", type: "int", min: 1, max: 100, shareId: "ingredientList.maxRows" },
-    { key: "IngredientList.MaxColumns", type: "int", min: 2, max: 100, shareId: "ingredientList.maxColumns" },
+    { key: "IngredientList.MaxRows", type: "int", min: 1, max: 100, shareId: "recipeviewer:ingredientList.maxRows" },
+    { key: "IngredientList.MaxColumns", type: "int", min: 2, max: 100, shareId: "recipeviewer:ingredientList.maxColumns" },
     { key: "IngredientList.HorizontalAlignment", type: "enum", values: ["LEFT", "CENTER", "RIGHT"], shareId: "ingredientList.horizontalAlignment" },
     { key: "IngredientList.VerticalAlignment", type: "enum", values: ["TOP", "CENTER", "BOTTOM"], shareId: "ingredientList.verticalAlignment" },
     { key: "BookmarkList.MaxRows", type: "int", min: 1, max: 100, shareId: "bookmarkList.maxRows" },

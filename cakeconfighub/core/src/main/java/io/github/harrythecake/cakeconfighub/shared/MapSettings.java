@@ -74,6 +74,10 @@ public final class MapSettings implements LocalSettings {
 	 * Every shared option of the maps whose mod is loaded in a version the map fits; an id two maps give is kept from
 	 * the first (with a problem). A file key that any map marks {@code gameplay} is shared by none (another map that
 	 * would share it gets a problem), so a profile can never carry or overwrite a gameplay value.
+	 *
+	 * <p>Cross-mod ids ({@link CrossMod}, e.g. {@code recipeviewer:key.showRecipe}): only a member mod's map may give one
+	 * (else a problem, not shared); when two members' maps give it here (EMI and REI in one instance), the member ranked
+	 * first leads and the other's option isn't shared at all (no problem: the rule, not a mistake).
 	 */
 	public static List<Spec> specs(Map<String, ConfigMap> maps, Predicate<String> loaded, Function<String, String> versionOf,
 			List<String> problems) {
@@ -102,7 +106,19 @@ public final class MapSettings implements LocalSettings {
 					continue;
 				}
 				String id = idOf(e.getKey(), map, o);
+				CrossMod.Group cross = CrossMod.of(id);
+				if (cross != null && cross.rank(modId) == Integer.MAX_VALUE) {
+					problems.add(e.getKey() + " / " + o.key + " isn't shared: " + id + " belongs to the mods " + cross.members());
+					continue;
+				}
 				Spec there = out.get(id);
+				if (there != null && cross != null && !there.modId.equals(modId)) {
+					// two recipe viewers in one instance: the one ranked first leads, the other keeps its own copy
+					if (cross.rank(modId) < cross.rank(there.modId)) {
+						out.put(id, new Spec(id, groupOf(map), e.getKey(), modId, map, o));
+					}
+					continue;
+				}
 				if (there != null) {
 					// the same option of the same file in two maps (the hub's map and the share map) is one setting
 					if (!there.map.file.equals(map.file) || !there.option.key.equals(o.key)) {
@@ -135,11 +151,26 @@ public final class MapSettings implements LocalSettings {
 		return specs;
 	}
 
-	/** Minecraft → its vanilla folder, or Mods → the mod → the option's section ({@link SettingTree#folders}). */
+	/**
+	 * Minecraft → its vanilla folder, or Mods → the mod → the option's section ({@link SettingTree#folders}); a cross-mod
+	 * id: Mods → its namespace (the same folder in every instance, whichever member leads there).
+	 */
 	@Override
 	public List<String> folders(String id) {
 		Spec s = specs.get(id);
+		if (s != null && CrossMod.isCrossMod(id)) {
+			return SettingTree.crossModFolders(id);
+		}
 		return s == null ? List.of() : SettingTree.folders(s.group(), s.modId(), s.map(), s.option());
+	}
+
+	/** Setting id → the mod whose map gives it here (for {@link CrossMod#keysLedByMaps}). */
+	public static Map<String, String> modsOf(List<Spec> specs) {
+		Map<String, String> out = new LinkedHashMap<>();
+		for (Spec s : specs) {
+			out.put(s.id(), s.modId());
+		}
+		return out;
 	}
 
 	/** The file of a spec (opened once per path; a second map on the same file must have the same type). */
