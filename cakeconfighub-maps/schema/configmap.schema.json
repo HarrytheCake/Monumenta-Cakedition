@@ -87,10 +87,10 @@
       "required": ["key", "type"],
       "properties": {
         "key": {
-          "description": "The key in the file. Dots go into tables (json/toml); a list of parts keeps dots inside one part. ini, css: section.key.",
+          "description": "The key in the file, as the mod writes it (spaces and brackets are fine: \"General settings\", \"ScreenShake(on/off)\"). Dots go into tables (json/toml); a list of parts keeps dots inside one part. ini, css: section.key. No control characters.",
           "oneOf": [
-            { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$" },
-            { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$" } }
+            { "type": "string", "pattern": "^[^\\u0000-\\u001f\\u007f]{1,128}$" },
+            { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[^\\u0000-\\u001f\\u007f]{1,128}$" } }
           ]
         },
         "type": {
