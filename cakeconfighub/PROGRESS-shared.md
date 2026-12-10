@@ -4,6 +4,24 @@ Branch `cakeconfighub-shared` (worktree `F:/cake-worktrees/cakeconfighub-shared`
 Design: the main folder's `docs/cakeconfighub-shared-settings-design.md`, ADR 0018 (amends 0011, 0014), `GLOSSARY.md`.
 Reference for everything built: `AGENTS.md` "Shared settings". This file is for whoever takes over; delete it when 0.2.0 is merged.
 
+## Account keys + share links (2026-12-10, author's choice after Mojang refused the Worker)
+
+Built in the main session (`45aedd0` core + commands, `7033412` screens; server `cakecloud-real` `8f3c38a`). Reference:
+`AGENTS.md` "Cloud" (first bullet "Account keys + share links"). Author's answers: key = letters + digits only, shown in
+groups with dashes (dashes/spaces/case ignored when typed); each PC keeps a copy and can always show it; Minecraft
+sign-in kept for self-hosters; share links now: a friend's copy ("<name> (shared)"), updatable from the link until
+revoked, one per slot, ending with the account.
+- Tests: 242 core tests (`AccountKeyTest` 6: formats, `SharedLinks`, names, the whole flow against the real Go server);
+  cloud self-test 82/82 en_us + zh_cn (Fabric 1.20.4); ten jars build. Old-look targets (seven): build only.
+- Found by the self-test and fixed: `Message.toString()` carried the key (now `copy=<hidden>`); a copy took the
+  owner's `name` on every update.
+- Test instance: `cakeconfighub-0.2.0.jar` = the `7033412` Fabric 1.20.4 build (previous one in that session's
+  scratchpad `testinstance-old-jars-2026-12-10-keys/`).
+- **Not done:** the Worker deploy (refused by the permission check in the session; the author runs
+  `npx wrangler deploy` in `cakecloud/server/worker`, then `cakecloud-server check --new-account <worker URL>`). Until
+  then the Worker still runs the old server: Make a new account answers with an unknown-path error there.
+- Open for the author: none of the answers above changed; wording of the new strings (en/zh) on a look.
+
 ## Recipe viewers: JEI-family sharing (2026-12-10, author's answer E4: "do it after the subagent finishes")
 
 Started by a subagent that stopped before committing (uncommitted `CrossMod` + five core files found 2026-12-10),
