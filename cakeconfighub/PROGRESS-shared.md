@@ -40,10 +40,20 @@ in the main folder's CLAUDE.md bullet "CakeCloud client merged into CakeConfighu
    their folder" moves to its own line under the boxes when it doesn't fit (the unused `.short` key dropped).
    `CloudService.lastSync()` added. Compiles on all nine.
 
-**Next**
-4. Build all nine targets; Fabric 1.20.4 self-tests (old modes + new `cloud` mode against a local Go server with
-   pairing; screenshots en + zh_cn).
-5. Docs: ADR 0025 (main folder docs/adr), AGENTS.md, GLOSSARY.md, README, main-folder ROADMAP + ui-redesign status.
+Commits so far: `bbdd977` (core), `b410c29` (commands + glue + metadata), `8c6676e` (Cloud tab). Worktree clean
+after each; no self-test run yet for the cloud parts (only `:core:test` 202/202 with Go, all nine `compileJava`).
+
+**Next** (resume here)
+4. `./gradlew build` (all nine, with Go on PATH). Cloud self-test mode `cloud` on Fabric 1.20.4: new
+   `CloudSelfTest` (1.20.4 common), excluded from `SELF_TEST` in `CakeConfighub.java` like `commands`/`shared`;
+   starts a local Go server (`cakecloud-server serve --pairing`, binary from `core/build/go/`, path via
+   `-Dcakeconfighub.goServer`), refuses to run without `-Dcakeconfighub.sharedDir` (scratch) so the real
+   `%APPDATA%/.cake/cloud` is never touched; checks: Cloud tab signed out (fields/buttons), Save address, pairing code
+   → signed in, This PC column shows, ticks, Sync now (tab + Settings footer), `/cakeconfighub cloud` status/slots/
+   sync/signout/delete [Confirm]; screenshots signed out + signed in, en + zh_cn (look at them). Then rerun the old
+   modes: 1, world, commands, list, shared A/B/C, ui en + zh. Dev-client lock `F:/cake-worktrees/.devclient.lock`.
+5. Docs: ADR 0025 (main folder `docs/adr/`, not committed), AGENTS.md, GLOSSARY.md, README (worktree), main-folder
+   `docs/ROADMAP.md` + `docs/cakeconfighub-ui-redesign.md` status lines, Modrinth "External system interactions" ON.
 
 **Decisions made here (not in the brief)**
 - Pack switch = `config/cakeconfighub/cloud.json5` `{ enabled: false }`; missing file/key = on; unreadable or not
@@ -62,7 +72,13 @@ in the main folder's CLAUDE.md bullet "CakeCloud client merged into CakeConfighu
   `CloudService.config/overview/status/lastResult` are unsynchronized for the same reason.
 
 **Questions for the author (Cloud merge)**
-- (none yet)
+- Q-C1 Tab order: Settings, Profiles, **Cloud**, Backups, Sync log (Cloud next to Profiles, usable before the first
+  join so a new PC can sign in and fetch profiles). OK, or Cloud last?
+- Q-C2 The slot count in the signed-out hint ("keeps up to %s of your profiles") shows 3 until the first Sync now
+  tells the real number (the official server's limit). OK?
+- Q-C3 Pack switch file `config/cakeconfighub/cloud.json5` `{ enabled: false }` (pack-owned, ADR 0007): goes on
+  `PACK_OWNED` in `tools/packwiz_sync.py` when CakeConfighub 0.2.0 ships. A file that can't be read = off. OK?
+- Q-C4 Bare `/cakeconfighub cloud` shows status + buttons in chat (doesn't open the tab), the same on every version.
 
 ## UI redesign (2026-12-09)
 
