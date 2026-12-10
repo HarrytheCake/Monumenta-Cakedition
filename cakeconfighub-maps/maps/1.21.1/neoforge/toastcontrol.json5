@@ -1,6 +1,6 @@
 // Toast Control (config/toastcontrol-client.toml). 9.0 (1.21.1).
 // NeoForge part: only NeoForge builds and files were seen on 1.21.1.
-// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Hub map (hub: true, the author's choice 2026-12-10): listed on CakeConfighub's hub page and used by shared settings.
 // Which toasts are blocked and how the rest look (time, translucency, count, place, slide). Not mapped: the blocked
 // class list (class names) and the debug switch.
 // Samples: samples/1.21.1-neoforge-toastcontrol-9.0.1
@@ -10,7 +10,7 @@
   versions: ">=9.0 <10",
   file: "config/toastcontrol-client.toml",
   type: "toml",
-  hub: false,
+  hub: true,
   title: "Toast Control",
   options: [
     { key: "client.blocked_toasts.advancements", type: "bool" },

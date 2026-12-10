@@ -1,8 +1,0 @@
-// Where this sample comes from. CC0-1.0 like the rest of the repo.
-{
-  mc: "1.21.1",
-  loader: "fabric",
-  mod: "enhancedblockentities",
-  version: "0.10.2+1.21",
-  source: "Shipped as a default config (config/yosbr) in the maintainer's own 1.21.1 Fabric instance A (1.21.1 fabric): written by the mod (keys and value formats are the mod's own), mod version from the instance's jar; copied read-only, comments, lists and per-instance values stripped.",
-}

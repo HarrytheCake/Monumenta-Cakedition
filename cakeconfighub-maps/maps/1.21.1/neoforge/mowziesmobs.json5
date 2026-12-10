@@ -1,12 +1,12 @@
-// Mowzie's Mobs client settings (config/mowziesmobs-client.toml). 1.7-1.8 (1.21.1; versions "*": the jars are named "<mc>-<x>", so the mod's own version string may be too).
+// Mowzie's Mobs client settings (config/mowziesmobs-client.toml). 1.7-1.8 (1.21.1; 1.7.5 and 1.8.2 from the game logs).
 // NeoForge part: only NeoForge builds and files were seen on 1.21.1.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Glow, footprints, camera shake, boss music and bar, player animations, sounds: all look/sound preferences.
-// Samples: samples/1.21.1-neoforge-mowziesmobs-1.21.1_1.7.5, samples/1.21.1-neoforge-mowziesmobs-1.21.1_1.8.2
+// Samples: samples/1.21.1-neoforge-mowziesmobs-1.7.5, samples/1.21.1-neoforge-mowziesmobs-1.8.2
 {
   format: 1,
   mod: "mowziesmobs",
-  versions: "*",
+  versions: ">=1.7 <1.9",
   file: "config/mowziesmobs-client.toml",
   type: "toml",
   hub: false,

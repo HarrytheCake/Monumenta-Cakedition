@@ -1,14 +1,14 @@
 // Sophisticated Core client settings (config/sophisticatedcore-client.toml), shared by Sophisticated Backpacks and
-// Storage. 1.3-1.4 (1.21.1; versions "*": the jars are named "<mc>-<x>", so the mod's own version string may be too).
+// Storage. 1.3-1.4 (1.21.1; versions from the game logs, without the jar's build number).
 // NeoForge part: only NeoForge builds and files were seen on 1.21.1.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Sort button place, button sound, Mouse Tweaks scrolling.
-// Samples: samples/1.21.1-neoforge-sophisticatedcore-1.21.1_1.3.87.1229, samples/1.21.1-neoforge-sophisticatedcore-1.21.1_1.4.44.1923,
-// samples/1.21.1-neoforge-sophisticatedcore-1.21.1_1.4.90.2299
+// Samples: samples/1.21.1-neoforge-sophisticatedcore-1.3.87, samples/1.21.1-neoforge-sophisticatedcore-1.4.44,
+// samples/1.21.1-neoforge-sophisticatedcore-1.4.90
 {
   format: 1,
   mod: "sophisticatedcore",
-  versions: "*",
+  versions: ">=1.3 <1.5",
   file: "config/sophisticatedcore-client.toml",
   type: "toml",
   hub: false,

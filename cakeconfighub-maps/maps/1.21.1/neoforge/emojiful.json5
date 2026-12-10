@@ -1,13 +1,13 @@
-// Emojiful client settings (config/emojiful-client.toml). 5.2 (1.21.1; versions "*": the jars are named "<mc>-<x>", so the mod's own version string may be too).
+// Emojiful client settings (config/emojiful-client.toml). 5.2 (1.21.1; 5.2.4 from the game log).
 // NeoForge part: only NeoForge builds and files were seen on 1.21.1.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Emoji rendering, selector, autocomplete, GIFs, short-code replacement, emoji sources, the profanity filter switch.
 // Not mapped: the profanity replacement text (free text).
-// Samples: samples/1.21.1-neoforge-emojiful-1.21_5.2.4
+// Samples: samples/1.21.1-neoforge-emojiful-5.2.4
 {
   format: 1,
   mod: "emojiful",
-  versions: "*",
+  versions: ">=5.2 <5.3",
   file: "config/emojiful-client.toml",
   type: "toml",
   hub: false,

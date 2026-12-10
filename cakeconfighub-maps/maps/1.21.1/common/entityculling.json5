@@ -1,14 +1,12 @@
-// Entity Culling (config/entityculling.json, the same file on every loader). 1.7-1.11 (1.21.1).
+// Entity Culling (config/entityculling.json, the same file on every loader). 1.10-1.11 (1.21.1).
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Device-only (map-level): culling distances and switches follow the PC. renderNametagsThroughWalls and disableF3 are
 // preferences. The white lists (entity/block entity ids) and debugMode aren't shared.
-// captureRate and blockEntityFrustumCulling are absent from the 1.7.2 file (listed as missing in that sample).
-// Samples: samples/1.21.1-fabric-entityculling-1.7.2, samples/1.21.1-neoforge-entityculling-1.10.2,
-// samples/1.21.1-neoforge-entityculling-1.10.5
+// Samples: samples/1.21.1-neoforge-entityculling-1.10.2, samples/1.21.1-neoforge-entityculling-1.10.5
 {
   format: 1,
   mod: "entityculling",
-  versions: ">=1.7 <1.12",
+  versions: ">=1.10 <1.12",
   file: "config/entityculling.json",
   type: "json",
   hub: false,

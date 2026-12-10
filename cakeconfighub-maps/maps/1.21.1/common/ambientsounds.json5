@@ -3,7 +3,8 @@
 // The general section only, the same ids as the 1.20.1 map: master volume and how sounds play. The scan step is
 // device-only (CPU). The per-dimension and per-region volume tables, the category volumes and the engine choice aren't
 // mapped.
-// Samples: samples/1.21.1-fabric-ambientsounds-6.1.4, samples/1.21.1-neoforge-ambientsounds-6.1.6
+// Only a NeoForge file was seen on 1.21.1; the Fabric build writes the same file (1.20.1 Fabric sample).
+// Samples: samples/1.21.1-neoforge-ambientsounds-6.1.6
 {
   format: 1,
   mod: "ambientsounds",

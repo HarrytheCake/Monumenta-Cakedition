@@ -1,11 +1,11 @@
-// Patchouli client settings (config/patchouli-client.toml). Builds 92-93 on 1.21.1 (versions "*": Patchouli versions
-// as "<mc>-<build>").
+// Patchouli client settings (config/patchouli-client.toml). Builds 92-93 on 1.21.1 (versions "*": Patchouli's version
+// is "<mc>-<build>-NEOFORGE", e.g. 1.21.1-93-NEOFORGE, which a range can't order by build).
 // NeoForge part: only NeoForge builds and files were seen on 1.21.1.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Preferences: how long text that overflows a page is handled, the quick-lookup key and time. Not mapped:
 // disableAdvancementLocking (unlocks a modpack's book entries early: progression, not a preference), testingMode
 // (debug), the inventory-button book and the no-advancement book list (ids).
-// Samples: samples/1.21.1-neoforge-patchouli-1.21.1_92, samples/1.21.1-neoforge-patchouli-1.21.1_93
+// Samples: samples/1.21.1-neoforge-patchouli-1.21.1_92_NEOFORGE, samples/1.21.1-neoforge-patchouli-1.21.1_93_NEOFORGE
 {
   format: 1,
   mod: "patchouli",

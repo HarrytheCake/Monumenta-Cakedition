@@ -2,7 +2,7 @@
 // AE2 19 (1.21.1) and 26.1 (26.1.2) moved these to config/ae2-client.toml with new section and key names: every key
 // here meets those maps' ids through shareId (the JEI-only entries became the recipeViewers section; terminal
 // style values are lower case here, upper case there: rename).
-// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Hub map (hub: true, the author's choice 2026-12-10): listed on CakeConfighub's hub page and used by shared settings.
 // terminalMargin follows the screen's size (device-only, as on the newer versions). The power unit isn't mapped:
 // modpack files here hold a value ("rf") the newer versions don't have. The controller animation, pinned rows and
 // fancy pattern tooltips appear only in one forked build (15.5.4-uelm), and debug overlays aren't mapped.
@@ -15,7 +15,7 @@
   versions: ">=15.4 <16",
   file: "config/ae2/client.json",
   type: "json",
-  hub: false,
+  hub: true,
   title: "Applied Energistics 2",
   options: [
     { key: "client.disableColoredCableRecipesInJEI", type: "bool", shareId: "recipeViewers.disableColoredCableRecipesInRecipeViewer" },

@@ -1,13 +1,13 @@
-// L_Ender's Cataclysm client settings (config/cataclysm-client.toml). 3.x (1.21.1; versions "*": the jars are named "<mc>-<x>", so the mod's own version string may be too).
+// L_Ender's Cataclysm client settings (config/cataclysm-client.toml). 3.3x (1.21.1; 3.31 and 3.33 from the game logs).
 // NeoForge part: only NeoForge builds and files were seen on 1.21.1.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Screen shake, boss camera switches, custom boss bar, boss music and its volume, shader compatibility. Several keys
 // hold "(on/off)" in their names, so they are written as key lists. showLoginNotice (onboarding) isn't mapped.
-// Samples: samples/1.21.1-neoforge-cataclysm-1.21.1_3.31, samples/1.21.1-neoforge-cataclysm-1.21.1_3.33
+// Samples: samples/1.21.1-neoforge-cataclysm-3.31, samples/1.21.1-neoforge-cataclysm-3.33
 {
   format: 1,
   mod: "cataclysm",
-  versions: "*",
+  versions: ">=3.3 <4",
   file: "config/cataclysm-client.toml",
   type: "toml",
   hub: false,
