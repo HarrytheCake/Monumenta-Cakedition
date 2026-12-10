@@ -1,0 +1,289 @@
+package io.github.harrythecake.cakeconfighub.shared;
+
+import io.github.harrythecake.cakeconfighub.configmap.ConfigFile;
+import io.github.harrythecake.cakeconfighub.configmap.ConfigMap;
+import io.github.harrythecake.cakeconfighub.configmap.ConfigMaps;
+import io.github.harrythecake.cakeconfighub.configmap.KeyFormat;
+import io.github.harrythecake.cakeconfighub.configmap.PackDefaults;
+import io.github.harrythecake.cakeconfighub.json.Json5;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Mods' own hotkeys as shared key values (option type key, map field format). */
+class KeyMapTest {
+	@TempDir
+	Path game;
+	@TempDir
+	Path cake;
+	Map<String, ConfigMap> maps;
+	List<String> problems;
+
+	static final String LITE_MAP = """
+			{ mod: "litematica", file: "config/litematica.json", type: "json",
+			  options: [
+			    { key: "Hotkeys.addSelectionBox.keys", type: "key", format: "malilib" },
+			    { key: "Hotkeys.openGuiMainMenu.keys", type: "key", format: "malilib" },
+			    { key: "Hotkeys.pickBlockLast.keys", type: "key", format: "malilib" },
+			    { key: "Hotkeys.toolSelect.keys", type: "key", format: "malilib" },
+			    { key: "Generic.pickBlockEnabled", type: "bool" },
+			  ] }
+			""";
+	static final String REI_MAP = """
+			{ mod: "rei", file: "config/rei.json5", type: "json5",
+			  options: [
+			    { key: "basics.keyBindings.hideKeybind", type: "key", format: "rei" },
+			    { key: "basics.keyBindings.recipeKeybind", type: "key", format: "rei" },
+			  ] }
+			""";
+	static final String SBT_MAP = """
+			{ mod: "sbt", file: "config/sbt.json5", type: "json5",
+			  options: [ { key: "controls.previewKey.code", type: "key", format: "vanilla", default: "key.keyboard.left.shift" } ] }
+			""";
+	static final String LITE_FILE = """
+			{
+			  "Generic": {
+			    "pickBlockEnabled": true
+			  },
+			  "Hotkeys": {
+			    "addSelectionBox": {
+			      "keys": "M,A"
+			    },
+			    "openGuiMainMenu": {
+			      "keys": "LEFT_CONTROL,M"
+			    },
+			    "pickBlockLast": {
+			      "keys": ""
+			    },
+			    "toolSelect": {
+			      "keys": "BUTTON_3"
+			    }
+			  }
+			}
+			""";
+	static final String REI_FILE = """
+			{
+				"basics": {
+					"keyBindings": {
+						// a comment the write keeps
+						"hideKeybind": {
+							"keyCode": "key.keyboard.o",
+							"modifier": 2
+						},
+						"recipeKeybind": {
+							"keyCode": "key.keyboard.r",
+							"modifier": 0
+						}
+					}
+				}
+			}
+			""";
+
+	@BeforeEach
+	void setUp() throws Exception {
+		ConfigMaps.Loaded loaded = ConfigMaps.load(List.of(new ConfigMaps.Source("litematica", "litematica.json5", LITE_MAP),
+				new ConfigMaps.Source("rei", "rei.json5", REI_MAP), new ConfigMaps.Source("sbt", "sbt.json5", SBT_MAP)));
+		assertEquals(List.of(), loaded.problems());
+		maps = loaded.maps();
+		problems = new ArrayList<>();
+		write("config/litematica.json", LITE_FILE);
+		write("config/rei.json5", REI_FILE);
+		write("config/sbt.json5", "{\n\t\"controls\": {\n\t\t\"previewKey\": {\n\t\t\t\"code\": \"key.keyboard.left.alt\"\n\t\t}\n\t}\n}\n");
+	}
+
+	private void write(String rel, String text) throws Exception {
+		Files.createDirectories(game.resolve(rel).getParent());
+		Files.writeString(game.resolve(rel), text, StandardCharsets.UTF_8);
+	}
+
+	private String read(String rel) throws Exception {
+		return Files.readString(game.resolve(rel), StandardCharsets.UTF_8);
+	}
+
+	private MapSettings open(Path dir) {
+		return MapSettings.open(MapSettings.specs(maps, id -> true, id -> "1.0.0", problems), dir, null);
+	}
+
+	private static Map<String, Value> values(MapSettings m) {
+		Map<String, Value> out = new java.util.LinkedHashMap<>();
+		for (LocalSettings.Local l : m.list()) {
+			out.put(l.id(), l.value());
+		}
+		return out;
+	}
+
+	@Test
+	void hotkeysAreReadAsKeyValues() {
+		Map<String, Value> v = values(open(game));
+		assertTrue(Value.key("key.keyboard.m", List.of("control")).same(v.get("litematica:Hotkeys.openGuiMainMenu.keys")));
+		assertTrue(Value.key("key.keyboard.unknown", List.of()).same(v.get("litematica:Hotkeys.pickBlockLast.keys")), "\"\" = not bound");
+		assertTrue(Value.key("key.mouse.middle", List.of()).same(v.get("litematica:Hotkeys.toolSelect.keys")));
+		assertTrue(Value.key("key.keyboard.o", List.of("control")).same(v.get("rei:basics.keyBindings.hideKeybind")));
+		assertTrue(Value.key("key.keyboard.r", List.of()).same(v.get("rei:basics.keyBindings.recipeKeybind")));
+		assertTrue(Value.key("key.keyboard.left.alt", List.of()).same(v.get("sbt:controls.previewKey.code")));
+		assertTrue(Value.bool(true).same(v.get("litematica:Generic.pickBlockEnabled")));
+		// "M,A" (hold M, press A) is a hotkey CakeConfighub can't hold: not listed, so never put in and never written over
+		assertFalse(v.containsKey("litematica:Hotkeys.addSelectionBox.keys"), v.keySet().toString());
+		assertEquals(List.of(), problems);
+	}
+
+	@Test
+	void profileValuesAreWrittenInEachModsFormat() throws Exception {
+		MapSettings m = open(game);
+		m.list();
+		assertNull(m.apply("litematica:Hotkeys.openGuiMainMenu.keys", Value.key("key.keyboard.s", List.of("alt", "control"))));
+		assertNull(m.apply("litematica:Hotkeys.pickBlockLast.keys", Value.key("key.mouse.right", List.of("shift"))));
+		assertNull(m.apply("litematica:Hotkeys.toolSelect.keys", Value.key("key.keyboard.unknown", List.of())));
+		assertNull(m.apply("rei:basics.keyBindings.recipeKeybind", Value.key("key.keyboard.y", List.of("control"))));
+		assertNull(m.apply("rei:basics.keyBindings.hideKeybind", Value.key("key.keyboard.h", List.of())));
+		assertNull(m.apply("sbt:controls.previewKey.code", Value.key("key.keyboard.left.control", List.of())));
+		// what doesn't fit is never written and says why
+		assertTrue(m.apply("rei:basics.keyBindings.hideKeybind", Value.key("key.keyboard.h", List.of("alt")))
+				.contains("can't be written in this mod's own hotkey format (rei)"));
+		assertTrue(m.apply("sbt:controls.previewKey.code", Value.key("key.keyboard.g", List.of("shift"))).contains("(vanilla)"));
+		assertTrue(m.apply("litematica:Hotkeys.toolSelect.keys", Value.key("key.keyboard.nope", List.of())).contains("there is no key"));
+		assertTrue(m.apply("litematica:Hotkeys.toolSelect.keys", Value.text("BUTTON_3")).contains("here it is a key"));
+		assertTrue(m.apply("litematica:Hotkeys.addSelectionBox.keys", Value.key("key.keyboard.g", List.of())).contains("kept its own"),
+				"the player's \"M,A\" is never written over");
+		assertEquals(Map.of(), m.finish().failed());
+
+		String lite = read("config/litematica.json");
+		assertTrue(lite.contains("\"keys\": \"LEFT_CONTROL,LEFT_ALT,S\""), lite);
+		assertTrue(lite.contains("\"keys\": \"LEFT_SHIFT,BUTTON_2\""), lite);
+		assertTrue(lite.contains("\"toolSelect\": {\n      \"keys\": \"\"\n"), lite);
+		assertTrue(lite.contains("\"keys\": \"M,A\""), "kept: " + lite);
+		String rei = read("config/rei.json5");
+		assertTrue(rei.matches("(?s).*\"keyCode\": \"key\\.keyboard\\.y\",\\s*\"modifier\": 2\\s.*"), rei);
+		assertTrue(rei.matches("(?s).*\"keyCode\": \"key\\.keyboard\\.h\",\\s*\"modifier\": 0\\s.*"), rei);
+		assertTrue(rei.contains("// a comment the write keeps"), "value-only writes");
+		assertTrue(read("config/sbt.json5").contains("\"code\": \"key.keyboard.left.control\""));
+
+		// read back: the same values
+		Map<String, Value> v = values(open(game));
+		assertTrue(Value.key("key.keyboard.s", List.of("alt", "control")).same(v.get("litematica:Hotkeys.openGuiMainMenu.keys")));
+		assertTrue(Value.key("key.keyboard.y", List.of("control")).same(v.get("rei:basics.keyBindings.recipeKeybind")));
+	}
+
+	@Test
+	void aMissingHotkeyIsAddedLikeAnyOtherOption() throws Exception {
+		write("config/rei.json5", "{\n\t\"basics\": {\n\t\t\"keyBindings\": {}\n\t}\n}\n");
+		MapSettings m = open(game);
+		Map<String, Value> v = values(m);
+		assertTrue(v.containsKey("rei:basics.keyBindings.hideKeybind") && v.get("rei:basics.keyBindings.hideKeybind") == null);
+		assertNull(m.apply("rei:basics.keyBindings.hideKeybind", Value.key("key.keyboard.o", List.of("control"))));
+		m.finish();
+		assertTrue(Value.key("key.keyboard.o", List.of("control")).same(values(open(game)).get("rei:basics.keyBindings.hideKeybind")),
+				read("config/rei.json5"));
+	}
+
+	@Test
+	void aHotkeyTravelsBetweenInstancesThroughAProfile() throws Exception {
+		Path other = Files.createTempDirectory(cake, "other");
+		Files.createDirectories(other.resolve("config"));
+		// the other instance: Litematica's defaults ("M,A" kept), the main-menu key not set yet
+		Files.writeString(other.resolve("config/litematica.json"), LITE_FILE.replace("LEFT_CONTROL,M", "M"), StandardCharsets.UTF_8);
+		Files.writeString(other.resolve("config/rei.json5"), REI_FILE, StandardCharsets.UTF_8);
+		Files.writeString(other.resolve("config/sbt.json5"), read("config/sbt.json5"), StandardCharsets.UTF_8);
+		FolderStorage storage = new FolderStorage(cake.resolve("store"));
+		storage.create(new Profile("Main"));
+		InstanceState a = new InstanceState(), b = new InstanceState();
+		for (InstanceState s : List.of(a, b)) {
+			s.enabled = true;
+			s.profile = "Main";
+		}
+		Instant t0 = Instant.parse("2026-12-10T09:00:00Z");
+		SyncEngine.run(SyncEngine.Mode.JOIN_PUT, storage, a, List.of(open(game)), t0, "Pack A");
+		Profile p = storage.read("Main");
+		assertTrue(Value.key("key.keyboard.m", List.of("control")).same(p.settings.get("litematica:Hotkeys.openGuiMainMenu.keys").value()));
+		assertFalse(p.settings.containsKey("litematica:Hotkeys.addSelectionBox.keys"), "\"M,A\" never goes into a profile");
+		SyncEngine.Result r = SyncEngine.run(SyncEngine.Mode.JOIN_USE, storage, b, List.of(open(other)), t0.plusSeconds(10), "Pack B");
+		assertTrue(r.appliedIds.contains("litematica:Hotkeys.openGuiMainMenu.keys"), r.applied.toString());
+		String lite = Files.readString(other.resolve("config/litematica.json"), StandardCharsets.UTF_8);
+		assertTrue(lite.contains("\"keys\": \"LEFT_CONTROL,M\""), lite);
+		assertTrue(lite.contains("\"keys\": \"M,A\""), lite);
+	}
+
+	@Test
+	void hubAndPackDefaultsUseTheCanonicalText() throws Exception {
+		ConfigMap.Option lite = maps.get("litematica").option("Hotkeys.openGuiMainMenu.keys");
+		assertEquals("control+key.keyboard.m", lite.read("LEFT_CONTROL,M"), "the file's text");
+		assertEquals("control+key.keyboard.m", lite.read("control+key.keyboard.m"), "typed on the hub / a pack default");
+		assertNull(lite.read("M,A"));
+		assertNull(lite.read("control+key.keyboard.nope"));
+		assertTrue(lite.allows("alt+control+shift+key.keyboard.g"));
+		assertEquals("LEFT_CONTROL,LEFT_SHIFT,LEFT_ALT,G", lite.toFile("alt+control+shift+key.keyboard.g"));
+		ConfigMap.Option sbt = maps.get("sbt").option("controls.previewKey.code");
+		assertEquals("key.keyboard.left.shift", sbt.fallback, "a map's default in canonical text");
+		assertNull(sbt.read("shift+key.keyboard.g"), "the vanilla format has no modifiers");
+		assertFalse(sbt.allows("shift+key.keyboard.g"));
+		ConfigMap.Option rei = maps.get("rei").option("basics.keyBindings.hideKeybind");
+		assertEquals("control+key.keyboard.o", rei.read("control+key.keyboard.o"), "typed text for a format kept in fields");
+		assertEquals(KeyFormat.Status.COMBO, maps.get("litematica").option("Hotkeys.addSelectionBox.keys").keyStatus("M,A"));
+		assertEquals(KeyFormat.Status.BAD, lite.keyStatus("CTRL,M"));
+		assertEquals(KeyFormat.Status.KEY, lite.keyStatus(""));
+
+		// a pack default for a hotkey: written in the mod's format while untouched
+		write("config/litematica.json", LITE_FILE.replace("""
+				    "pickBlockLast": {
+				      "keys": ""
+				    },
+				""", ""));
+		List<String> p = new ArrayList<>();
+		PackDefaults d = PackDefaults.read(Json5.parse("""
+				{ format: 1, litematica: { "Hotkeys.pickBlockLast.keys": "shift+key.keyboard.p", "Hotkeys.addSelectionBox.keys": "key.keyboard.g" } }
+				""", "pack-defaults.json5"), p);
+		assertEquals(List.of(), p);
+		PackDefaults.Report rep = d.apply(maps, PackDefaults.Record.read("{}", p), game, id -> true, id -> "1.0.0");
+		String text = read("config/litematica.json");
+		assertTrue(text.contains("LEFT_SHIFT,P"), "a missing key is untouched: " + text + rep.problems);
+		assertTrue(text.contains("\"keys\": \"M,A\""), "a hotkey that can't be read is the player's: left alone; " + rep.problems);
+		ConfigFile f = ConfigFile.open(maps.get("litematica"), game);
+		assertEquals("shift+key.keyboard.p", f.read(maps.get("litematica").option("Hotkeys.pickBlockLast.keys")));
+	}
+
+	@Test
+	void badKeyOptionsAreProblems() {
+		ConfigMaps.Loaded l = ConfigMaps.load(List.of(new ConfigMaps.Source("bad", "bad.json5", """
+				{ mod: "bad", file: "config/bad.properties", type: "properties",
+				  options: [
+				    { key: "a", type: "key" },
+				    { key: "b", type: "key", format: "emi" },
+				    { key: "c", type: "bool", format: "malilib" },
+				    { key: "d", type: "key", format: "rei" },
+				    { key: "e", type: "key", format: "malilib", scale: 2 },
+				    { key: "f", type: "key", format: "malilib" },
+				  ] }
+				""")));
+		String all = String.join("\n", l.problems());
+		assertTrue(all.contains("option a: a key needs \"format\": vanilla, malilib, rei"), all);
+		assertTrue(all.contains("option b: a key needs \"format\""), all);
+		assertTrue(all.contains("option c: \"format\" is for key options"), all);
+		assertTrue(all.contains("option d: format rei keeps a key in several fields of an object; a properties file has none"), all);
+		assertTrue(all.contains("option e: \"scale\"/\"offset\" are for int and float options"), all);
+		List<String> keys = l.maps().get("bad").options().stream().map(o -> o.key).collect(Collectors.toList());
+		assertEquals(List.of("c", "e", "f"), keys, "options without a usable format are left out");
+	}
+
+	@Test
+	void aGameplayHotkeyIsNeverShared() {
+		ConfigMaps.Loaded l = ConfigMaps.load(List.of(new ConfigMaps.Source("g", "g.json5", """
+				{ mod: "g", file: "config/g.json", type: "json", options: [ { key: "k", type: "key", format: "malilib", gameplay: true } ] }
+				""")));
+		assertEquals(List.of(), l.problems());
+		assertTrue(MapSettings.specs(l.maps(), id -> true, id -> "1", new ArrayList<>()).isEmpty());
+	}
+}

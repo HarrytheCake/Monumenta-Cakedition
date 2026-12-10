@@ -1,0 +1,161 @@
+package io.github.harrythecake.cakeconfighub.configmap;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Mods' own hotkey formats ↔ the canonical key (option type key): each format both ways, round trips, rejects. */
+class KeyFormatTest {
+	/**
+	 * Every non-empty hotkey text in the live MaLiLib-family files on the author's PC (Litematica/Forgematica, Tweakeroo,
+	 * TweakerGE, MaLiLib/MaFgLib, AdvancedChat; 2026-12-10) that the canonical form holds.
+	 */
+	static final List<String> LIVE_MALILIB_KEYS = List.of("BUTTON_1", "BUTTON_2", "BUTTON_3", "COMMA", "F8", "I", "KP_MULTIPLY",
+			"KP_SUBTRACT", "LEFT_ALT", "LEFT_CONTROL", "LEFT_CONTROL,COMMA", "LEFT_CONTROL,LEFT_ALT,S", "LEFT_CONTROL,M", "LEFT_SHIFT",
+			"M", "PAGE_DOWN", "PAGE_UP", "RIGHT_CONTROL", "UP");
+	/** The live ones it can't hold: two plain keys pressed together (hold the first, press the second). */
+	static final List<String> LIVE_MALILIB_COMBOS = List.of("A,C", "COMMA,A", "COMMA,PAGE_UP", "F3,COMMA", "F3,M", "M,A", "M,BUTTON_3",
+			"X,C", "Z,1", "Z,6");
+
+	static KeyFormat.Combo combo(String text) {
+		return KeyFormat.canonical(text);
+	}
+
+	static KeyFormat.Fields rei(Object keyCode, Object modifier) {
+		Map<String, Object> m = new LinkedHashMap<>();
+		if (keyCode != null) {
+			m.put("keyCode", keyCode);
+		}
+		if (modifier != null) {
+			m.put("modifier", modifier);
+		}
+		return new KeyFormat.Fields(m);
+	}
+
+	@Test
+	void canonicalText() {
+		assertEquals("key.keyboard.g", combo("key.keyboard.g").text());
+		assertEquals("alt+control+key.keyboard.g", combo("control+alt+key.keyboard.g").text(), "modifiers sorted");
+		assertEquals("shift+key.mouse.left", combo(" Shift + key.mouse.left ").text(), "spaces and case of modifiers");
+		assertTrue(combo("key.keyboard.unknown").unbound());
+		assertNull(combo("control+key.keyboard.unknown"), "not bound has no modifiers");
+		assertNull(combo("key.keyboard.nope"), "only Minecraft's key names");
+		assertNull(combo("super+key.keyboard.g"), "modifiers are alt, control, shift");
+		assertNull(combo("control+control+key.keyboard.g"), "no repeats");
+		assertNull(combo("+key.keyboard.g"));
+		assertNull(combo(""));
+		assertNull(combo(null));
+		assertNull(combo("control+".repeat(40) + "key.keyboard.g"), "over the length cap");
+		assertTrue(KeyFormat.knownKey("key.keyboard.keypad.multiply") && KeyFormat.knownKey("key.mouse.8") && KeyFormat.knownKey("key.keyboard.left.win"));
+		assertFalse(KeyFormat.knownKey("key.mouse.9"));
+		assertEquals(KeyFormat.MALILIB, KeyFormat.of("malilib"));
+		assertNull(KeyFormat.of("emi"));
+	}
+
+	@Test
+	void vanillaFormat() {
+		KeyFormat f = KeyFormat.VANILLA;
+		KeyFormat.Parsed p = f.parse("key.keyboard.left.shift");
+		assertEquals(KeyFormat.Status.KEY, p.status());
+		assertEquals("key.keyboard.left.shift", p.combo().text());
+		assertEquals("key.keyboard.left.shift", f.write(p.combo()));
+		assertEquals("key.keyboard.unknown", f.write(KeyFormat.Combo.UNBOUND));
+		assertNull(f.write(combo("control+key.keyboard.g")), "a plain key name has no modifiers: not written");
+		assertEquals(KeyFormat.Status.BAD, f.parse("").status());
+		assertEquals(KeyFormat.Status.BAD, f.parse("key.keyboard.nope").status());
+		assertEquals(KeyFormat.Status.BAD, f.parse("LEFT_SHIFT").status());
+		assertEquals(KeyFormat.Status.BAD, f.parse(2.0).status());
+	}
+
+	@Test
+	void malilibLiveValuesRoundTrip() {
+		KeyFormat f = KeyFormat.MALILIB;
+		for (String s : LIVE_MALILIB_KEYS) {
+			KeyFormat.Parsed p = f.parse(s);
+			assertEquals(KeyFormat.Status.KEY, p.status(), s);
+			assertEquals(s, f.write(p.combo()), "written back exactly as the mod wrote it: " + s);
+		}
+		for (String s : LIVE_MALILIB_COMBOS) {
+			assertEquals(KeyFormat.Status.COMBO, f.parse(s).status(), s);
+		}
+		assertEquals("alt+control+key.keyboard.s", f.parse("LEFT_CONTROL,LEFT_ALT,S").combo().text());
+		assertEquals("control+key.keyboard.comma", f.parse("LEFT_CONTROL,COMMA").combo().text());
+		assertEquals("key.mouse.right", f.parse("BUTTON_2").combo().text(), "GLFW mouse button 2 = right (Litematica's use key)");
+		assertEquals("key.mouse.middle", f.parse("BUTTON_3").combo().text());
+		assertEquals("key.keyboard.keypad.multiply", f.parse("KP_MULTIPLY").combo().text());
+		assertEquals("key.keyboard.page.up", f.parse("PAGE_UP").combo().text());
+		assertEquals("key.keyboard.right.control", f.parse("RIGHT_CONTROL").combo().text(), "a modifier key alone is the key");
+		assertEquals("key.keyboard.1", f.parse("1").combo().text());
+	}
+
+	@Test
+	void malilibUnboundOrderAndRejects() {
+		KeyFormat f = KeyFormat.MALILIB;
+		assertTrue(f.parse("").combo().unbound());
+		assertEquals("", f.write(KeyFormat.Combo.UNBOUND));
+		assertEquals("LEFT_CONTROL,LEFT_SHIFT,LEFT_ALT,G", f.write(combo("alt+control+shift+key.keyboard.g")), "control, shift, alt, then the key");
+		assertEquals("LEFT_SHIFT,BUTTON_1", f.write(combo("shift+key.mouse.left")));
+		assertEquals("control+key.keyboard.left.alt", f.parse("LEFT_CONTROL,LEFT_ALT").combo().text(), "hold Ctrl, press Alt");
+		// combos the canonical form can't hold: kept, never written over
+		for (String s : List.of("RIGHT_CONTROL,G", "G,LEFT_CONTROL", "LEFT_ALT,LEFT_CONTROL,G", "LEFT_CONTROL,LEFT_CONTROL,G", "LEFT_SUPER,G",
+				"LEFT_CONTROL, G")) {
+			assertEquals(KeyFormat.Status.COMBO, f.parse(s).status(), s);
+		}
+		// not MaLiLib's text at all
+		for (String s : List.of("CTRL,G", "g", "LEFT_CONTROL,", ",G", "key.keyboard.g", "LEFT_CONTROL;G")) {
+			assertEquals(KeyFormat.Status.BAD, f.parse(s).status(), s);
+		}
+		assertEquals(KeyFormat.Status.BAD, f.parse("A,".repeat(200) + "A").status(), "over the length cap");
+		assertEquals(KeyFormat.Status.BAD, f.parse(true).status());
+	}
+
+	@Test
+	void everyKeyNameRoundTripsThroughMalilib() {
+		for (String name : List.of("key.keyboard.a", "key.keyboard.z", "key.keyboard.0", "key.keyboard.f25", "key.keyboard.keypad.enter",
+				"key.keyboard.grave.accent", "key.keyboard.left.bracket", "key.keyboard.print.screen", "key.keyboard.num.lock",
+				"key.keyboard.world.2", "key.keyboard.left.win", "key.keyboard.menu", "key.mouse.4", "key.mouse.8", "key.keyboard.space")) {
+			KeyFormat.Combo c = combo("control+" + name);
+			Object text = KeyFormat.MALILIB.write(c);
+			assertTrue(text instanceof String, name);
+			KeyFormat.Parsed back = KeyFormat.MALILIB.parse(text);
+			assertEquals(KeyFormat.Status.KEY, back.status(), name + " → " + text);
+			assertEquals(c, back.combo(), name + " → " + text);
+		}
+	}
+
+	@Test
+	void reiFormat() {
+		KeyFormat f = KeyFormat.REI;
+		assertEquals(List.of("keyCode", "modifier"), f.fields());
+		// the live file: hideKeybind = O with modifier 2 (REI's Ctrl+O default)
+		KeyFormat.Parsed p = f.parse(rei("key.keyboard.o", 2.0));
+		assertEquals(KeyFormat.Status.KEY, p.status());
+		assertEquals("control+key.keyboard.o", p.combo().text());
+		assertEquals(rei("key.keyboard.o", 2L), f.write(p.combo()));
+		assertEquals("key.keyboard.r", f.parse(rei("key.keyboard.r", 0.0)).combo().text());
+		assertEquals("key.mouse.middle", f.parse(rei("key.mouse.middle", 0.0)).combo().text());
+		assertTrue(f.parse(rei("key.keyboard.unknown", 0.0)).combo().unbound());
+		assertEquals(rei("key.keyboard.unknown", 0L), f.write(KeyFormat.Combo.UNBOUND));
+		// alt and shift bits aren't confirmed by a live file: such a value is kept, and alt/shift aren't written
+		assertEquals(KeyFormat.Status.COMBO, f.parse(rei("key.keyboard.o", 1.0)).status());
+		assertEquals(KeyFormat.Status.COMBO, f.parse(rei("key.keyboard.o", 6.0)).status());
+		assertEquals(KeyFormat.Status.COMBO, f.parse(rei("key.keyboard.unknown", 2.0)).status());
+		assertNull(f.write(combo("alt+key.keyboard.o")));
+		assertNull(f.write(combo("control+shift+key.keyboard.o")));
+		// not REI's object
+		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.o", 8.0)).status());
+		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.o", 2.5)).status());
+		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.o", -2.0)).status());
+		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.nope", 0.0)).status());
+		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.o", null)).status(), "no modifier field");
+		assertEquals(KeyFormat.Status.BAD, f.parse(rei(null, 0.0)).status());
+		assertEquals(KeyFormat.Status.BAD, f.parse("key.keyboard.o").status());
+	}
+}

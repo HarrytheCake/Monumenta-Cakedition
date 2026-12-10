@@ -1,11 +1,12 @@
 package io.github.harrythecake.cakeconfighub.shared;
 
 import io.github.harrythecake.cakeconfighub.configmap.ConfigMap;
+import io.github.harrythecake.cakeconfighub.configmap.KeyFormat;
 
 /**
  * A mapped option's value (as {@link ConfigMap.Option#read} gives it) ↔ its shared value (Q11/Q12): numbers through
  * the option's scale and offset, enum values through its renames, bools through {@code invert}, colours with or without
- * alpha.
+ * alpha, a mod's own hotkeys ({@code key}) through its {@link KeyFormat} as the same key value vanilla key bindings share.
  */
 public final class Convert {
 	private Convert() {
@@ -22,6 +23,10 @@ public final class Convert {
 			case INT, FLOAT -> typed instanceof Number n ? Value.number(n.doubleValue() * sh.scale() + sh.offset()) : null;
 			case STRING -> typed instanceof String s ? Value.text(s) : null;
 			case COLOUR -> typed instanceof Number n ? Value.colour(n.longValue(), o.alpha) : null;
+			case KEY -> {
+				KeyFormat.Combo c = typed instanceof String s ? KeyFormat.canonical(s) : null;
+				yield c == null ? null : Value.key(c.key(), c.modifiers());
+			}
 			case ENUM -> {
 				String renamed = sh.rename().get(ConfigMap.Option.choiceText(typed));
 				if (renamed != null) {
@@ -79,6 +84,20 @@ public final class Convert {
 					return Fit.no(SharedText.tr("cakeconfighub.log.fit.pattern", v.display()));
 				}
 				typed = v.asText();
+			}
+			case KEY -> {
+				if (v.type() != Value.Type.KEY) {
+					return Fit.no(SharedText.tr("cakeconfighub.log.fit.key", v.type().id()));
+				}
+				KeyFormat.Combo c = KeyFormat.Combo.of(v.asKey().key(), v.asKey().modifiers());
+				if (c == null) {
+					return Fit.no(SharedText.tr("cakeconfighub.log.fit.noKey", v.display()));
+				}
+				if (!o.keyFormat.expresses(c)) {
+					// e.g. Alt+G for a mod whose own hotkeys can't have Alt: never written, the instance keeps its own
+					return Fit.no(SharedText.tr("cakeconfighub.log.fit.keyFormat", v.display(), o.keyFormat.id));
+				}
+				typed = c.text();
 			}
 			case COLOUR -> {
 				if (v.type() != Value.Type.COLOUR) {
