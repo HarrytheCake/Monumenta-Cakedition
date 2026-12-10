@@ -122,7 +122,7 @@ public final class Quests {
 		}
 	}
 
-	/** {@code <game>/cakeseries/cakemonu} (Cakedition ADR 0026; {@code <game>/cakemonu} before 0.2.1, moved once): the advancement dumps and match suggestions. */
+	/** {@code <game>/cakeseries/cakemonu} (Cakedition ADR 0026; {@code <game>/cakemonu} before 0.2.2, moved once): the advancement dumps and match suggestions. */
 	public static Path folder() {
 		return io.github.harrythecake.cakemonu.CakeSeriesDir.of(Services.PLATFORM.gameDir(), CakeMonu.MOD_ID,
 				org.slf4j.LoggerFactory.getLogger("CakeMonu")::info);
