@@ -7,7 +7,7 @@ Design: `docs/cakesound-design.md` (local). Decision: ADR 0020.
 - **Cue** (提示): a music sound the server sent, intercepted before it plays and read as "this should play now". _Avoid_: trigger (a cue is one kind of trigger), request.
 - **Trigger**: anything that makes CakeSound pick what plays: a cue, a stop, a place change.
 - **Track** (曲目): one playable piece of music: a music event from a resource pack, or one of the player's own `.ogg` files (`cakesound:local/<name>`). _Avoid_: song (player text only), sound.
-- **Own track**: an `.ogg` in `<game>/cakesound/music/`.
+- **Own track**: an `.ogg` in `<game>/cakeseries/cakesound/music/`.
 - **Event music**: a cue whose file sits in `boss/`, `strike/` or `dungeon/`: a fight or event started; it interrupts a playlist or pin (setting). **Place music**: a cue from `city/`, `overworldandplots/`, `misc/` or `custom/`; it follows the place rule. Which folder is which kind: the editable **kind list**.
 - **Place** (地点): where the player is, by world name: a shard (`valley`, `isles`, …), an instance of a shard (`<shard><n>`), or any other world; saved per server. _Avoid_: area, region, zone (kept for coordinate areas inside a shard, later).
 - **Place rule**: what plays in a place: *Monumenta's* (follow cues; the default), a playlist, or silence.
