@@ -20,7 +20,7 @@ class KeyFormatTest {
 	static final List<String> LIVE_MALILIB_KEYS = List.of("BUTTON_1", "BUTTON_2", "BUTTON_3", "COMMA", "F8", "I", "KP_MULTIPLY",
 			"KP_SUBTRACT", "LEFT_ALT", "LEFT_CONTROL", "LEFT_CONTROL,COMMA", "LEFT_CONTROL,LEFT_ALT,S", "LEFT_CONTROL,M", "LEFT_SHIFT",
 			"M", "PAGE_DOWN", "PAGE_UP", "RIGHT_CONTROL", "UP");
-	/** The live ones it can't hold: two plain keys pressed together (hold the first, press the second). */
+	/** The live ones that are several keys held together (hold the first, press the second): key lists (K1). */
 	static final List<String> LIVE_MALILIB_COMBOS = List.of("A,C", "COMMA,A", "COMMA,PAGE_UP", "F3,COMMA", "F3,M", "M,A", "M,BUTTON_3",
 			"X,C", "Z,1", "Z,6");
 
@@ -84,8 +84,13 @@ class KeyFormatTest {
 			assertEquals(s, f.write(p.combo()), "written back exactly as the mod wrote it: " + s);
 		}
 		for (String s : LIVE_MALILIB_COMBOS) {
-			assertEquals(KeyFormat.Status.COMBO, f.parse(s).status(), s);
+			KeyFormat.Parsed p = f.parse(s);
+			assertEquals(KeyFormat.Status.KEY, p.status(), s);
+			assertTrue(p.hotkey() instanceof KeyFormat.KeyList, s);
+			assertEquals(s, f.write(p.hotkey()), "a key list written back exactly: " + s);
 		}
+		assertEquals("key.keyboard.m,key.keyboard.a", f.parse("M,A").hotkey().text());
+		assertEquals("key.keyboard.f3,key.keyboard.comma", f.parse("F3,COMMA").hotkey().text());
 		assertEquals("alt+control+key.keyboard.s", f.parse("LEFT_CONTROL,LEFT_ALT,S").combo().text());
 		assertEquals("control+key.keyboard.comma", f.parse("LEFT_CONTROL,COMMA").combo().text());
 		assertEquals("key.mouse.right", f.parse("BUTTON_2").combo().text(), "GLFW mouse button 2 = right (Litematica's use key)");
@@ -104,9 +109,15 @@ class KeyFormatTest {
 		assertEquals("LEFT_CONTROL,LEFT_SHIFT,LEFT_ALT,G", f.write(combo("alt+control+shift+key.keyboard.g")), "control, shift, alt, then the key");
 		assertEquals("LEFT_SHIFT,BUTTON_1", f.write(combo("shift+key.mouse.left")));
 		assertEquals("control+key.keyboard.left.alt", f.parse("LEFT_CONTROL,LEFT_ALT").combo().text(), "hold Ctrl, press Alt");
-		// combos the canonical form can't hold: kept, never written over
-		for (String s : List.of("RIGHT_CONTROL,G", "G,LEFT_CONTROL", "LEFT_ALT,LEFT_CONTROL,G", "LEFT_CONTROL,LEFT_CONTROL,G", "LEFT_SUPER,G",
-				"LEFT_CONTROL, G")) {
+		// several keys held together that aren't left modifiers (control, shift, alt order) + one key: key lists
+		for (String s : List.of("RIGHT_CONTROL,G", "G,LEFT_CONTROL", "LEFT_ALT,LEFT_CONTROL,G", "LEFT_SUPER,G", "LEFT_SHIFT,LEFT_CONTROL,G")) {
+			KeyFormat.Parsed p = f.parse(s);
+			assertEquals(KeyFormat.Status.KEY, p.status(), s);
+			assertTrue(p.hotkey() instanceof KeyFormat.KeyList, s);
+			assertEquals(s, f.write(p.hotkey()), s);
+		}
+		// real hotkeys a key list can't hold exactly: kept, never written over
+		for (String s : List.of("LEFT_CONTROL,LEFT_CONTROL,G", "LEFT_CONTROL, G", "A,B,C,D,E,F,G,H,I")) {
 			assertEquals(KeyFormat.Status.COMBO, f.parse(s).status(), s);
 		}
 		// not MaLiLib's text at all
@@ -129,6 +140,47 @@ class KeyFormatTest {
 			assertEquals(KeyFormat.Status.KEY, back.status(), name + " → " + text);
 			assertEquals(c, back.combo(), name + " → " + text);
 		}
+	}
+
+	@Test
+	void keyLists() {
+		// a list that is left modifiers (control, shift, alt) + one key is that combo: it meets vanilla key bindings
+		assertEquals(combo("control+key.keyboard.m"), KeyFormat.ofKeys(List.of("key.keyboard.left.control", "key.keyboard.m")));
+		assertEquals(combo("alt+control+shift+key.keyboard.g"), KeyFormat.ofKeys(List.of("key.keyboard.left.control",
+				"key.keyboard.left.shift", "key.keyboard.left.alt", "key.keyboard.g")));
+		assertEquals(combo("key.keyboard.g"), KeyFormat.ofKeys(List.of("key.keyboard.g")));
+		assertEquals(List.of("key.keyboard.left.control", "key.keyboard.left.alt", "key.keyboard.s"), combo("alt+control+key.keyboard.s").keys());
+		assertEquals(List.of(), KeyFormat.Combo.UNBOUND.keys());
+		// anything else is a key list, kept in its order
+		KeyFormat.Hotkey ma = KeyFormat.ofKeys(List.of("key.keyboard.m", "key.keyboard.a"));
+		assertTrue(ma instanceof KeyFormat.KeyList);
+		assertEquals("key.keyboard.m,key.keyboard.a", ma.text());
+		assertTrue(KeyFormat.ofKeys(List.of("key.keyboard.left.alt", "key.keyboard.left.control", "key.keyboard.s")) instanceof KeyFormat.KeyList,
+				"another modifier order is another hotkey");
+		assertTrue(KeyFormat.ofKeys(List.of("key.keyboard.right.control", "key.keyboard.g")) instanceof KeyFormat.KeyList);
+		// canonical text both ways
+		assertEquals(ma, KeyFormat.hotkey("key.keyboard.m,key.keyboard.a"));
+		assertEquals(ma, KeyFormat.hotkey(" key.keyboard.m , key.keyboard.a "));
+		assertEquals(combo("control+key.keyboard.m"), KeyFormat.hotkey("key.keyboard.left.control,key.keyboard.m"));
+		assertEquals(combo("shift+key.keyboard.p"), KeyFormat.hotkey("shift+key.keyboard.p"));
+		// rejects
+		assertNull(KeyFormat.ofKeys(List.of()));
+		assertNull(KeyFormat.ofKeys(List.of("key.keyboard.m", "key.keyboard.m")), "no repeats");
+		assertNull(KeyFormat.ofKeys(List.of("key.keyboard.m", "key.keyboard.unknown")), "never \"not bound\" in a list");
+		assertNull(KeyFormat.ofKeys(List.of("key.keyboard.m", "key.keyboard.nope")), "only Minecraft's key names");
+		assertNull(KeyFormat.ofKeys(List.of("key.keyboard.a", "key.keyboard.b", "key.keyboard.c", "key.keyboard.d", "key.keyboard.e",
+				"key.keyboard.f", "key.keyboard.g", "key.keyboard.h", "key.keyboard.i")), "at most " + KeyFormat.MAX_KEYS);
+		assertNull(KeyFormat.hotkey("key.keyboard.m,"));
+		assertNull(KeyFormat.hotkey("control+key.keyboard.m,key.keyboard.a"), "a list holds keys, not modifier words");
+		assertNull(KeyFormat.hotkey(",".repeat(300)));
+		// only malilib writes a key list; the others keep their own
+		assertEquals("M,A", KeyFormat.MALILIB.write(ma));
+		assertNull(KeyFormat.VANILLA.write(ma));
+		assertNull(KeyFormat.REI.write(ma));
+		assertNull(KeyFormat.EMI.write(ma));
+		assertFalse(KeyFormat.EMI.expresses(ma));
+		// EMI's action bound twice (two lines) is two alternatives, not keys held together: still kept per instance
+		assertEquals(KeyFormat.Status.COMBO, KeyFormat.EMI.parse(new ConfigDoc.Repeated(List.of("key.keyboard.r", "key.mouse.left"))).status());
 	}
 
 	@Test

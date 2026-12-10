@@ -102,6 +102,10 @@ public final class KeySettings implements LocalSettings {
 		if (name == null) {
 			return SharedText.tr("cakeconfighub.log.fit.noBinding");
 		}
+		if (value.type() == Value.Type.KEYS) {
+			// several keys held together (a mod's own hotkey): a key binding holds one key + modifiers
+			return SharedText.tr("cakeconfighub.log.fit.keyList", value.display());
+		}
 		if (value.type() != Value.Type.KEY) {
 			return SharedText.tr("cakeconfighub.log.fit.key", value.type().id());
 		}

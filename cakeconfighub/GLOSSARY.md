@@ -41,8 +41,12 @@ A config map with `hub: false` that exists only so a mod's options get setting i
 _Avoid_: Sync map, adapter
 
 **Hotkey format** (快捷键格式 / 快捷鍵格式):
-How a mod writes one of its own hotkeys in its config file (a config map option with `type: "key"` names it with `format`: `vanilla`, `malilib`, `rei`, `emi`). Every hotkey format is read into the same shared key value as vanilla key bindings (Minecraft's key name + Ctrl/Shift/Alt); a hotkey the format or the shared value can't hold (MaLiLib's two-key "M,A", EMI's action bound to two keys) is a **combo** and stays each instance's own.
+How a mod writes one of its own hotkeys in its config file (a config map option with `type: "key"` names it with `format`: `vanilla`, `malilib`, `rei`, `emi`). Every hotkey format is read into the same shared key value as vanilla key bindings (Minecraft's key name + Ctrl/Shift/Alt); several keys held together (MaLiLib's "M,A") are a **key list**; a hotkey the format or the shared value can't hold (EMI's action bound to two keys on two lines, a REI modifier bit it doesn't know) is a **combo** and stays each instance's own.
 _Avoid_: Key format (sounds like a key of the file), keybind type
+
+**Key list** (按键组合 / 按鍵組合):
+A mod's hotkey that is several keys held together in order (MaLiLib's "M,A": hold M, press A), shared as a `keys` value of Minecraft's key names (modifier keys included as keys). A list that is just left Ctrl/Shift/Alt (in that order) and one key is a plain key + modifiers instead, so it still meets vanilla key bindings; any other key list meets only other key lists. Not EMI's action bound to two keys (two alternatives: a combo).
+_Avoid_: Chord, multi-key (unclear whether the keys are alternatives or held together)
 
 **Sync log** (同步日志 / 同步日誌):
 `config/cakeconfighub/shared-log.txt` and the page's log tab: one line per sync and per change, each in the game's language at the time it was written.

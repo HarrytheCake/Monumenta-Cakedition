@@ -640,17 +640,18 @@ public final class ConfigMap {
 		}
 
 		/**
-		 * A key option's file value (text, or {@link KeyFormat.Fields}) as canonical text ({@link KeyFormat.Combo#text}), or
+		 * A key option's file value (text, or {@link KeyFormat.Fields}) as canonical text ({@link KeyFormat.Hotkey#text}: a key +
+	 * modifiers or a key list), or
 		 * null when it is a hotkey the canonical form can't hold or not the format at all. Canonical text itself (typed
 		 * on the hub, a pack default, a map's {@code default}) is taken too when the format can write it.
 		 */
 		private String readKey(Object raw) {
 			KeyFormat.Parsed p = keyFormat.parse(raw);
 			if (p.status() == KeyFormat.Status.KEY) {
-				return p.combo().text();
+				return p.hotkey().text();
 			}
 			if (raw instanceof String s) {
-				KeyFormat.Combo c = KeyFormat.canonical(s.trim());
+				KeyFormat.Hotkey c = KeyFormat.hotkey(s.trim());
 				if (c != null && keyFormat.expresses(c)) {
 					return c.text();
 				}
@@ -677,7 +678,7 @@ public final class ConfigMap {
 				case FLOAT -> ((Number) typed).doubleValue();
 				case ENUM -> integral(typed);
 				case STRING -> (String) typed;
-				case KEY -> keyFormat.write(KeyFormat.canonical((String) typed));
+				case KEY -> keyFormat.write(KeyFormat.hotkey((String) typed));
 				case COLOUR -> {
 					long c = ((Number) typed).longValue() & 0xFFFFFFFFL;
 					if (!alpha) {
@@ -704,7 +705,7 @@ public final class ConfigMap {
 				case ENUM -> choices.stream().anyMatch(c -> ConfigDoc.same(c.value, typed));
 				case STRING -> typed instanceof String s && (pattern == null || pattern.matcher(s).matches());
 				case COLOUR -> typed instanceof Number;
-				case KEY -> typed instanceof String s && keyFormat.expresses(KeyFormat.canonical(s));
+				case KEY -> typed instanceof String s && keyFormat.expresses(KeyFormat.hotkey(s));
 			};
 		}
 

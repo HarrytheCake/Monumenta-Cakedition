@@ -37,7 +37,12 @@ declaration, a `/** */` comment above each; values bare (`true`, `256`, `12, 100
    hide-stack binds (index editing), `enabled` (toggled by a hotkey), `#dev`, list values, and every enum (value lists
    not known from the files: same rule as REI's map). Details in the map's header.
 
-**Questions for the author:**
+**Author's answers (Discord, 2026-12-10, "ye do that" = the recommendations):** E1 wait: EMI's enums stay unmapped
+until a throwaway EMI run shows their full value lists; E2 keep the recipe-screen pixel sizes device-only; E3 OK: the
+craft-* hotkeys stay mapped as preferences (only the key choice is shared). E4 yes: built (section "Recipe viewers"
+once done). E5 Fzzy Config left out (= K5).
+
+**Former questions (answered above):**
 - E1. Enums: map EMI's enums with only the values seen in live files (a value outside the list reads as unreadable),
   or wait for a throwaway EMI run to read the full lists from its settings screen (recommended; same as REI)?
 - E2. Recipe-screen height/width/margin marked device-only (they follow the window); JEI's first-wave
@@ -48,6 +53,44 @@ declaration, a `/** */` comment above each; values bare (`true`, `256`, `12, 100
 - E5. Fzzy Config `keybinds.toml` (K5): not built. Not trivial: each key is a TOML table with `ctrl`/`shift`/`alt` as
   `"default"`/true/false (a "don't care" state the shared key value has no way to say), `type` keyboard/mouse and a
   short key name (`page.up`); only its config screen's navigation keys. Recommended: leave out.
+
+## Key lists (2026-12-10, author's answer K1: combined keys "shall be saved and shared")
+
+Built by a subagent while the author was away (no game launch, no push). Core only: `KeyFormat` (`Hotkey` = `Combo` |
+`KeyList`, `ofKeys`, `hotkey(text)`, `MAX_KEYS` 8), `Value` type `keys`, `Convert`, `ConfigMap` (read/toFile/allows take
+list text), `Limits`, `KeySettings` (refuses a list), three lang keys per language; 1.20.4 screens show a list as
+"M + A". Tests: `KeyFormatTest.keyLists` + the MaLiLib tests (every live MaLiLib list from the author's PC now round-trips
+as a key list), `KeyMapTest` (lists read, written, travelling A → B through a profile, profile entries, caps, a key
+binding refusing a list). Reference: `AGENTS.md` "Key lists".
+
+**Decisions (subagent; the author may overrule):**
+1. **One normalisation rule** (`KeyFormat.ofKeys`): a list that is exactly left Ctrl, Shift, Alt (those present, in that
+   order: MaLiLib's own write order) and then one key *is* that key + modifiers, a `key` value; so every hotkey that met
+   vanilla key bindings before still does, both ways. Every other list (another modifier order, a right-hand modifier,
+   two plain keys) is a `keys` value and meets only other key lists: MaLiLib cares about the order keys are held in, so
+   "LEFT_ALT,LEFT_CONTROL,S" isn't Ctrl+Alt+S.
+2. **New value type `keys`** (an ordered list of Minecraft's key names), not an extra field on `key`: an older build
+   would read `{ key, modifiers, keys }` as a plain key and write the wrong hotkey. Older 0.2.0 test builds keep a
+   `keys` entry untouched (unknown type), with one gap: a build whose instance has the same setting as a single key sees
+   "no entry" and puts its own value over it. Only test builds are affected (0.2.0 isn't released).
+3. **Lossless or untouched, as before:** a MaLiLib text is a KEY only when it is written back exactly (no spaces, no
+   repeats, at most 8 keys); anything else stays a combo, the player's own. Only `malilib` writes a list; the other
+   formats and vanilla key bindings refuse it (logged, the instance keeps its own).
+4. **EMI's two-line binds stay per instance** (`view-recipes` = R *or* left click: alternatives, not keys held
+   together). A clean way would need a second value type ("one of these binds"); not built. Recommended: wait until a
+   player asks.
+5. **Caps:** 8 keys per list (`KeyFormat.MAX_KEYS` = `Limits.KEY_LIST`), key names 64 characters (as for `key`), a
+   profile entry with more than 64 items isn't read at all (kept, `Limits.KEY_LIST_READ`).
+6. **K2 now** ("default combos never overwritten", kept): with K1 a MaLiLib "M,A" is a shareable value like any other, so
+   newest wins for it (an instance still on Litematica's default "M,A" takes the "Ctrl+M" chosen elsewhere when that is
+   newer, and the other way round). K2's rule now covers only what still can't be held (EMI's two-line binds, a REI bit
+   it doesn't know, MaLiLib text with spaces/repeats/over 8 keys).
+
+**Questions for the author:**
+- KL1. Decision 6: is it OK that a hotkey still on its default "M,A" now takes part in newest-wins (it's a value like
+  any other), or should a mod's *default* combo keep K2's old "never written over" treatment (would need the map to know
+  each default)? Recommended: as built.
+- KL2. Hub: a key list is typed as `key.keyboard.m,key.keyboard.a` in the text box (no capture widget, as K4). OK?
 
 ## REI Alt/Shift bits (2026-12-10, author's answer K3)
 

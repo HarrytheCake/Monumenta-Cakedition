@@ -1390,6 +1390,18 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			}
 			return SafeText.display(sb.toString());
 		}
+		if (v.type() == Value.Type.KEYS) {
+			// several keys held together in order (a mod's own hotkey, MaLiLib's "M,A"): "M + A"
+			List<String> names = new ArrayList<>();
+			for (String k : v.asKeys()) {
+				try {
+					names.add(InputConstants.getKey(k).getDisplayName().getString());
+				} catch (IllegalArgumentException e) {
+					names.add(k);
+				}
+			}
+			return SafeText.display(String.join(" + ", names));
+		}
 		return SafeText.display(v.display());
 	}
 

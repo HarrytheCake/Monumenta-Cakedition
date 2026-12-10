@@ -1,6 +1,7 @@
 package io.github.harrythecake.cakeconfighub.shared;
 
 import io.github.harrythecake.cakeconfighub.configmap.ConfigDoc;
+import io.github.harrythecake.cakeconfighub.configmap.KeyFormat;
 import io.github.harrythecake.cakeconfighub.json.JValue;
 
 import java.util.ArrayList;
@@ -11,14 +12,19 @@ import java.util.TreeSet;
 
 /**
  * A shared setting's value, the same in every version and loader (Q4): true/false, a number, a text, a key
- * (Minecraft's key name + modifiers) or a colour ("#RRGGBB" or "#AARRGGBB").
+ * (Minecraft's key name + modifiers), several keys held together in order ({@code keys}: a mod's own hotkey like
+ * MaLiLib's "M,A"; author's answer K1, 2026-12-10) or a colour ("#RRGGBB" or "#AARRGGBB").
+ *
+ * <p>A {@code keys} value is never one key + modifiers ({@link KeyFormat#ofKeys}): such a list is read as a {@code key}
+ * value, so it meets vanilla key bindings. Older 0.2.0 builds don't know the type and keep such an entry untouched.
  *
  * @param type what it is
- * @param data Boolean, Double, String, {@link Key} or the colour's text (upper case)
+ * @param data Boolean, Double, String, {@link Key}, the keys (an unmodifiable list of Minecraft's key names) or the
+ *             colour's text (upper case)
  */
 public record Value(Type type, Object data) {
 	public enum Type {
-		BOOL, NUMBER, TEXT, KEY, COLOUR;
+		BOOL, NUMBER, TEXT, KEY, KEYS, COLOUR;
 
 		public String id() {
 			return name().toLowerCase(Locale.ROOT);
@@ -75,6 +81,14 @@ public record Value(Type type, Object data) {
 		return new Value(Type.KEY, new Key(key, new ArrayList<>(modifiers)));
 	}
 
+	/** Several keys held together, in order (Minecraft's key names; not checked here: a side checks them on apply). */
+	public static Value keys(List<String> keys) {
+		if (keys.isEmpty()) {
+			throw new IllegalArgumentException("no keys");
+		}
+		return new Value(Type.KEYS, List.copyOf(keys));
+	}
+
 	/** A colour from its ARGB bits; {@code alpha} false = "#RRGGBB" (the alpha bits are dropped). */
 	public static Value colour(long argb, boolean alpha) {
 		return new Value(Type.COLOUR, alpha ? String.format("#%08X", argb & 0xFFFFFFFFL) : String.format("#%06X", argb & 0xFFFFFF));
@@ -94,6 +108,11 @@ public record Value(Type type, Object data) {
 
 	public Key asKey() {
 		return (Key) data;
+	}
+
+	@SuppressWarnings("unchecked")
+	public List<String> asKeys() {
+		return (List<String>) data;
 	}
 
 	/** A colour's ARGB bits (alpha FF when the colour has none). */
@@ -137,6 +156,14 @@ public record Value(Type type, Object data) {
 				}
 				yield sb.append("] }").toString();
 			}
+			case KEYS -> {
+				StringBuilder sb = new StringBuilder("[");
+				List<String> keys = asKeys();
+				for (int i = 0; i < keys.size(); i++) {
+					sb.append(i == 0 ? "" : ", ").append(ConfigDoc.quoted(keys.get(i)));
+				}
+				yield sb.append("]").toString();
+			}
 		};
 	}
 
@@ -145,6 +172,7 @@ public record Value(Type type, Object data) {
 		return switch (type) {
 			case NUMBER -> J5.number(asNumber());
 			case TEXT -> "\"" + SafeText.clip((String) data, SafeText.SHOWN_CHARS) + "\"";
+			case KEYS -> SafeText.clip(String.join(",", asKeys()), SafeText.SHOWN_CHARS);
 			default -> SafeText.clip(data.toString(), SafeText.SHOWN_CHARS);
 		};
 	}
@@ -186,6 +214,23 @@ public record Value(Type type, Object data) {
 						yield null;
 					}
 					yield key(k.value, mods);
+				}
+				case KEYS -> {
+					// a list of key names; one that is a single key + modifiers is that key value (KeyFormat.ofKeys)
+					if (!(v instanceof JValue.JArray arr) || arr.list.isEmpty() || arr.list.size() > Limits.KEY_LIST_READ) {
+						yield null;
+					}
+					List<String> keys = new ArrayList<>();
+					for (JValue k : arr.list) {
+						if (!(k instanceof JValue.JString ks) || ks.value.isBlank()) {
+							yield null;
+						}
+						keys.add(ks.value);
+					}
+					if (KeyFormat.ofKeys(keys) instanceof KeyFormat.Combo c) {
+						yield key(c.key(), c.modifiers());
+					}
+					yield keys(keys);
 				}
 			};
 		} catch (IllegalArgumentException e) {

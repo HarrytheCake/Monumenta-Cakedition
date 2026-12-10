@@ -6,7 +6,8 @@ import io.github.harrythecake.cakeconfighub.configmap.KeyFormat;
 /**
  * A mapped option's value (as {@link ConfigMap.Option#read} gives it) ↔ its shared value (Q11/Q12): numbers through
  * the option's scale and offset, enum values through its renames, bools through {@code invert}, colours with or without
- * alpha, a mod's own hotkeys ({@code key}) through its {@link KeyFormat} as the same key value vanilla key bindings share.
+ * alpha, a mod's own hotkeys ({@code key}) through its {@link KeyFormat} as the same key value vanilla key bindings share
+ * (several keys held together: a {@code keys} value, which only meets other key lists).
  */
 public final class Convert {
 	private Convert() {
@@ -24,8 +25,11 @@ public final class Convert {
 			case STRING -> typed instanceof String s ? Value.text(s) : null;
 			case COLOUR -> typed instanceof Number n ? Value.colour(n.longValue(), o.alpha) : null;
 			case KEY -> {
-				KeyFormat.Combo c = typed instanceof String s ? KeyFormat.canonical(s) : null;
-				yield c == null ? null : Value.key(c.key(), c.modifiers());
+				KeyFormat.Hotkey h = typed instanceof String s ? KeyFormat.hotkey(s) : null;
+				if (h instanceof KeyFormat.Combo c) {
+					yield Value.key(c.key(), c.modifiers());
+				}
+				yield h instanceof KeyFormat.KeyList l ? Value.keys(l.keys()) : null;
 			}
 			case ENUM -> {
 				String renamed = sh.rename().get(ConfigMap.Option.choiceText(typed));
@@ -86,10 +90,14 @@ public final class Convert {
 				typed = v.asText();
 			}
 			case KEY -> {
-				if (v.type() != Value.Type.KEY) {
+				KeyFormat.Hotkey c;
+				if (v.type() == Value.Type.KEY) {
+					c = KeyFormat.Combo.of(v.asKey().key(), v.asKey().modifiers());
+				} else if (v.type() == Value.Type.KEYS) {
+					c = KeyFormat.ofKeys(v.asKeys());  // a list that is one key + modifiers comes back as that combo
+				} else {
 					return Fit.no(SharedText.tr("cakeconfighub.log.fit.key", v.type().id()));
 				}
-				KeyFormat.Combo c = KeyFormat.Combo.of(v.asKey().key(), v.asKey().modifiers());
 				if (c == null) {
 					return Fit.no(SharedText.tr("cakeconfighub.log.fit.noKey", v.display()));
 				}

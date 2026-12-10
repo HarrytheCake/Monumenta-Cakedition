@@ -1,5 +1,6 @@
 package io.github.harrythecake.cakeconfighub.shared;
 
+import io.github.harrythecake.cakeconfighub.configmap.KeyFormat;
 import io.github.harrythecake.cakeconfighub.json.Json5;
 
 import java.io.IOException;
@@ -32,6 +33,13 @@ public final class Limits {
 	public static final int TEXT_CHARS = 256;
 	/** A key binding's key name or modifier (characters). */
 	public static final int KEY_CHARS = 64;
+	/** The most keys a shared key list ({@code keys} value) may hold: {@link KeyFormat#MAX_KEYS}. */
+	public static final int KEY_LIST = KeyFormat.MAX_KEYS;
+	/**
+	 * A profile's {@code keys} entry with more entries than this isn't read at all (kept as it is, like a newer type);
+	 * between {@link #KEY_LIST} and this it is read and doesn't fit anywhere.
+	 */
+	public static final int KEY_LIST_READ = 64;
 
 	private Limits() {
 	}
@@ -84,6 +92,16 @@ public final class Limits {
 				for (String m : k.modifiers()) {
 					if (m.length() > KEY_CHARS) {
 						return SharedText.tr("cakeconfighub.log.fit.tooLong", m.length(), KEY_CHARS);
+					}
+				}
+				return null;
+			case KEYS:
+				if (v.asKeys().size() > KEY_LIST) {
+					return SharedText.tr("cakeconfighub.log.fit.tooManyKeys", v.asKeys().size(), KEY_LIST);
+				}
+				for (String name : v.asKeys()) {
+					if (name.length() > KEY_CHARS) {
+						return SharedText.tr("cakeconfighub.log.fit.tooLong", name.length(), KEY_CHARS);
 					}
 				}
 				return null;

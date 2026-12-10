@@ -136,8 +136,9 @@ class KeyMapTest {
 		assertTrue(Value.key("key.keyboard.r", List.of()).same(v.get("rei:basics.keyBindings.recipeKeybind")));
 		assertTrue(Value.key("key.keyboard.left.alt", List.of()).same(v.get("sbt:controls.previewKey.code")));
 		assertTrue(Value.bool(true).same(v.get("litematica:Generic.pickBlockEnabled")));
-		// "M,A" (hold M, press A) is a hotkey CakeConfighub can't hold: not listed, so never put in and never written over
-		assertFalse(v.containsKey("litematica:Hotkeys.addSelectionBox.keys"), v.keySet().toString());
+		// "M,A" (hold M, press A): a key list (author's answer K1), shared as a keys value
+		assertTrue(Value.keys(List.of("key.keyboard.m", "key.keyboard.a")).same(v.get("litematica:Hotkeys.addSelectionBox.keys")),
+				String.valueOf(v.get("litematica:Hotkeys.addSelectionBox.keys")));
 		assertEquals(List.of(), problems);
 	}
 
@@ -156,15 +157,21 @@ class KeyMapTest {
 		assertTrue(m.apply("sbt:controls.previewKey.code", Value.key("key.keyboard.g", List.of("shift"))).contains("(vanilla)"));
 		assertTrue(m.apply("litematica:Hotkeys.toolSelect.keys", Value.key("key.keyboard.nope", List.of())).contains("there is no key"));
 		assertTrue(m.apply("litematica:Hotkeys.toolSelect.keys", Value.text("BUTTON_3")).contains("here it is a key"));
-		assertTrue(m.apply("litematica:Hotkeys.addSelectionBox.keys", Value.key("key.keyboard.g", List.of())).contains("kept its own"),
-				"the player's \"M,A\" is never written over");
+		// a key list: written in MaLiLib's format; formats that hold one key keep their own
+		assertNull(m.apply("litematica:Hotkeys.addSelectionBox.keys", Value.keys(List.of("key.keyboard.z", "key.keyboard.right.control", "key.keyboard.6"))));
+		assertTrue(m.apply("rei:basics.keyBindings.recipeKeybind", Value.keys(List.of("key.keyboard.m", "key.keyboard.a")))
+				.contains("can't be written in this mod's own hotkey format (rei)"));
+		assertTrue(m.apply("sbt:controls.previewKey.code", Value.keys(List.of("key.keyboard.m", "key.keyboard.nope"))).contains("there is no key"));
+		assertTrue(m.apply("litematica:Hotkeys.toolSelect.keys", Value.keys(List.of("key.keyboard.a", "key.keyboard.b", "key.keyboard.c",
+				"key.keyboard.d", "key.keyboard.e", "key.keyboard.f", "key.keyboard.g", "key.keyboard.h", "key.keyboard.i"))).contains("there is no key"),
+				"more than KeyFormat.MAX_KEYS (the sync engine's Limits check says so first)");
 		assertEquals(Map.of(), m.finish().failed());
 
 		String lite = read("config/litematica.json");
 		assertTrue(lite.contains("\"keys\": \"LEFT_CONTROL,LEFT_ALT,S\""), lite);
 		assertTrue(lite.contains("\"keys\": \"LEFT_SHIFT,BUTTON_2\""), lite);
 		assertTrue(lite.contains("\"toolSelect\": {\n      \"keys\": \"\"\n"), lite);
-		assertTrue(lite.contains("\"keys\": \"M,A\""), "kept: " + lite);
+		assertTrue(lite.contains("\"keys\": \"Z,RIGHT_CONTROL,6\""), lite);
 		String rei = read("config/rei.json5");
 		assertTrue(rei.matches("(?s).*\"keyCode\": \"key\\.keyboard\\.y\",\\s*\"modifier\": 2\\s.*"), rei);
 		assertTrue(rei.matches("(?s).*\"keyCode\": \"key\\.keyboard\\.h\",\\s*\"modifier\": 5\\s.*"), rei);
@@ -193,7 +200,9 @@ class KeyMapTest {
 	void aHotkeyTravelsBetweenInstancesThroughAProfile() throws Exception {
 		Path other = Files.createTempDirectory(cake, "other");
 		Files.createDirectories(other.resolve("config"));
-		// the other instance: Litematica's defaults ("M,A" kept), the main-menu key not set yet
+		// this instance: the player held Z, then 6 for "add selection box"; the other: Litematica's defaults ("M,A"), the
+		// main-menu key not set yet
+		write("config/litematica.json", LITE_FILE.replace("\"M,A\"", "\"Z,6\""));
 		Files.writeString(other.resolve("config/litematica.json"), LITE_FILE.replace("LEFT_CONTROL,M", "M"), StandardCharsets.UTF_8);
 		Files.writeString(other.resolve("config/rei.json5"), REI_FILE, StandardCharsets.UTF_8);
 		Files.writeString(other.resolve("config/sbt.json5"), read("config/sbt.json5"), StandardCharsets.UTF_8);
@@ -208,12 +217,65 @@ class KeyMapTest {
 		SyncEngine.run(SyncEngine.Mode.JOIN_PUT, storage, a, List.of(open(game)), t0, "Pack A");
 		Profile p = storage.read("Main");
 		assertTrue(Value.key("key.keyboard.m", List.of("control")).same(p.settings.get("litematica:Hotkeys.openGuiMainMenu.keys").value()));
-		assertFalse(p.settings.containsKey("litematica:Hotkeys.addSelectionBox.keys"), "\"M,A\" never goes into a profile");
+		assertTrue(Value.keys(List.of("key.keyboard.z", "key.keyboard.6")).same(p.settings.get("litematica:Hotkeys.addSelectionBox.keys").value()));
+		assertTrue(p.text().contains("\"litematica:Hotkeys.addSelectionBox.keys\": { type: \"keys\", value: [\"key.keyboard.z\", \"key.keyboard.6\"]"),
+				p.text());
 		SyncEngine.Result r = SyncEngine.run(SyncEngine.Mode.JOIN_USE, storage, b, List.of(open(other)), t0.plusSeconds(10), "Pack B");
 		assertTrue(r.appliedIds.contains("litematica:Hotkeys.openGuiMainMenu.keys"), r.applied.toString());
 		String lite = Files.readString(other.resolve("config/litematica.json"), StandardCharsets.UTF_8);
 		assertTrue(lite.contains("\"keys\": \"LEFT_CONTROL,M\""), lite);
-		assertTrue(lite.contains("\"keys\": \"M,A\""), lite);
+		assertTrue(r.appliedIds.contains("litematica:Hotkeys.addSelectionBox.keys"), r.applied.toString());
+		assertTrue(lite.contains("\"keys\": \"Z,6\""), "the key list reached the other instance: " + lite);
+	}
+
+	@Test
+	void keyListsInProfilesAndKeyBindings() throws Exception {
+		// a profile entry of type "keys" reads back; a hand-made list that is one key + modifiers reads as that key value
+		Profile p = Profile.read("""
+				{ format: 1, name: "Main", settings: {
+				  "litematica:a": { type: "keys", value: ["key.keyboard.m", "key.keyboard.a"] },
+				  "litematica:b": { type: "keys", value: ["key.keyboard.left.control", "key.keyboard.m"] },
+				  "litematica:c": { type: "keys", value: "key.keyboard.m" },
+				  "litematica:d": { type: "keys", value: [] },
+				} }
+				""", "test");
+		assertTrue(Value.keys(List.of("key.keyboard.m", "key.keyboard.a")).same(p.settings.get("litematica:a").value()));
+		assertTrue(Value.key("key.keyboard.m", List.of("control")).same(p.settings.get("litematica:b").value()),
+				"a list that is a key + modifiers meets vanilla key bindings");
+		assertFalse(p.settings.containsKey("litematica:c"));
+		assertFalse(p.settings.containsKey("litematica:d"));
+		String text = p.text();
+		assertTrue(text.contains("\"litematica:c\""), "an entry this version can't read is kept as it is: " + text);
+		assertTrue(Value.keys(List.of("key.keyboard.m", "key.keyboard.a")).same(Profile.read(text, "again").settings.get("litematica:a").value()));
+		// over the caps: doesn't fit (never handed to a side)
+		List<String> nine = List.of("key.keyboard.a", "key.keyboard.b", "key.keyboard.c", "key.keyboard.d", "key.keyboard.e", "key.keyboard.f",
+				"key.keyboard.g", "key.keyboard.h", "key.keyboard.i");
+		assertTrue(Limits.valueProblem(Value.keys(nine)).contains("9 keys"));
+		assertTrue(Limits.valueProblem(Value.keys(List.of("key.keyboard." + "x".repeat(80), "key.keyboard.a"))).contains("characters"));
+		assertNull(Limits.valueProblem(Value.keys(List.of("key.keyboard.m", "key.keyboard.a"))));
+		// a vanilla key binding holds one key + modifiers: a key list doesn't fit it
+		KeySettings keys = new KeySettings(new KeySettings.KeyAccess() {
+			@Override
+			public List<Binding> bindings() {
+				return List.of(new Binding("key.litematica.x", "key.keyboard.g", List.of()));
+			}
+
+			@Override
+			public int maxModifiers() {
+				return 3;
+			}
+
+			@Override
+			public String set(String name, String key, List<String> modifiers) {
+				return null;
+			}
+
+			@Override
+			public void save() {
+			}
+		}, Map.of(), Instant.EPOCH);
+		keys.list();
+		assertTrue(keys.apply("minecraft:key.litematica.x", Value.keys(List.of("key.keyboard.m", "key.keyboard.a"))).contains("several keys"));
 	}
 
 	@Test
@@ -221,7 +283,11 @@ class KeyMapTest {
 		ConfigMap.Option lite = maps.get("litematica").option("Hotkeys.openGuiMainMenu.keys");
 		assertEquals("control+key.keyboard.m", lite.read("LEFT_CONTROL,M"), "the file's text");
 		assertEquals("control+key.keyboard.m", lite.read("control+key.keyboard.m"), "typed on the hub / a pack default");
-		assertNull(lite.read("M,A"));
+		assertEquals("key.keyboard.m,key.keyboard.a", lite.read("M,A"), "a key list's canonical text");
+		assertEquals("key.keyboard.m,key.keyboard.a", lite.read("key.keyboard.m,key.keyboard.a"), "typed on the hub");
+		assertEquals("control+key.keyboard.m", lite.read("key.keyboard.left.control,key.keyboard.m"), "a list that is a key + modifiers");
+		assertTrue(lite.allows("key.keyboard.m,key.keyboard.a"));
+		assertEquals("M,A", lite.toFile("key.keyboard.m,key.keyboard.a"));
 		assertNull(lite.read("control+key.keyboard.nope"));
 		assertTrue(lite.allows("alt+control+shift+key.keyboard.g"));
 		assertEquals("LEFT_CONTROL,LEFT_SHIFT,LEFT_ALT,G", lite.toFile("alt+control+shift+key.keyboard.g"));
@@ -229,9 +295,12 @@ class KeyMapTest {
 		assertEquals("key.keyboard.left.shift", sbt.fallback, "a map's default in canonical text");
 		assertNull(sbt.read("shift+key.keyboard.g"), "the vanilla format has no modifiers");
 		assertFalse(sbt.allows("shift+key.keyboard.g"));
+		assertFalse(sbt.allows("key.keyboard.m,key.keyboard.a"), "the vanilla format holds one key");
 		ConfigMap.Option rei = maps.get("rei").option("basics.keyBindings.hideKeybind");
 		assertEquals("control+key.keyboard.o", rei.read("control+key.keyboard.o"), "typed text for a format kept in fields");
-		assertEquals(KeyFormat.Status.COMBO, maps.get("litematica").option("Hotkeys.addSelectionBox.keys").keyStatus("M,A"));
+		assertNull(rei.read("key.keyboard.m,key.keyboard.a"), "REI holds one key + modifier bits");
+		assertEquals(KeyFormat.Status.KEY, maps.get("litematica").option("Hotkeys.addSelectionBox.keys").keyStatus("M,A"));
+		assertEquals(KeyFormat.Status.COMBO, lite.keyStatus("M, A"), "not written back exactly: kept");
 		assertEquals(KeyFormat.Status.BAD, lite.keyStatus("CTRL,M"));
 		assertEquals(KeyFormat.Status.KEY, lite.keyStatus(""));
 
@@ -240,7 +309,7 @@ class KeyMapTest {
 				    "pickBlockLast": {
 				      "keys": ""
 				    },
-				""", ""));
+				""", "").replace("\"M,A\"", "\"M, A\""));
 		List<String> p = new ArrayList<>();
 		PackDefaults d = PackDefaults.read(Json5.parse("""
 				{ format: 1, litematica: { "Hotkeys.pickBlockLast.keys": "shift+key.keyboard.p", "Hotkeys.addSelectionBox.keys": "key.keyboard.g" } }
@@ -249,7 +318,7 @@ class KeyMapTest {
 		PackDefaults.Report rep = d.apply(maps, PackDefaults.Record.read("{}", p), game, id -> true, id -> "1.0.0");
 		String text = read("config/litematica.json");
 		assertTrue(text.contains("LEFT_SHIFT,P"), "a missing key is untouched: " + text + rep.problems);
-		assertTrue(text.contains("\"keys\": \"M,A\""), "a hotkey that can't be read is the player's: left alone; " + rep.problems);
+		assertTrue(text.contains("\"keys\": \"M, A\""), "a hotkey that can't be read is the player's: left alone; " + rep.problems);
 		ConfigFile f = ConfigFile.open(maps.get("litematica"), game);
 		assertEquals("shift+key.keyboard.p", f.read(maps.get("litematica").option("Hotkeys.pickBlockLast.keys")));
 	}
