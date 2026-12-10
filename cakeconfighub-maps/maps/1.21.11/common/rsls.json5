@@ -1,0 +1,18 @@
+// Raise Sound Limit Simplified (config/rsls.properties, 1.1 on 1.21.11; Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Map-level device-only: how many sound sources the audio device opens follows the PC.
+// Samples: samples/1.21.11-fabric-rsls-1.1.17
+{
+  format: 1,
+  mod: "rsls",
+  versions: ">=1.1 <1.2",
+  file: "config/rsls.properties",
+  type: "properties",
+  hub: false,
+  title: "Raise Sound Limit Simplified",
+  device: true,
+  options: [
+    { key: "maxSourcesCount", type: "int", min: 1 },
+    { key: "maxStreamingSources", type: "int", min: 1 },
+  ],
+}

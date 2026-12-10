@@ -1,0 +1,14 @@
+[display]
+	doPopUpLogging = true
+	doDisplayShaderInGameMessage = true
+[updates]
+	doUpdateChecking = "important"
+[maintenance]
+	doRenameOldShaderFiles = true
+	doDeleteOldShaderFiles = false
+[debug]
+	doDebugLogging = false
+[advanced]
+	doEmbedShaderSettingsInScreenshots = "enabled"
+	extraDimensionShaderCacheSize = 2
+	autoMergeBlockProperties = false

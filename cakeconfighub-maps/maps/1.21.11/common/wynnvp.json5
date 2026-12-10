@@ -1,0 +1,28 @@
+// Voices of Wynn (config/wynnvp.toml, 3.0 on 1.21.11; Fabric, voice acting for Wynncraft).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Plain audio preferences only. The voice volume follows the PC's audio (device-only, like other mods' volumes);
+// the sound-physics ray count is a cost (device-only). Not mapped: the download/feedback/report switches (network),
+// automatic dialogue progress (acts in the game), the installation id, word, addresses, tags, nickname override,
+// the debug section (paths), last-shown timestamps and settings whose meaning wasn't clear (blockCutOff,
+// routeMasterSoundsToBlocks, earlyPlayOverlay*).
+// Samples: samples/1.21.11-fabric-wynnvp-3.0.0
+{
+  format: 1,
+  mod: "wynnvp",
+  versions: ">=3.0 <3.1",
+  file: "config/wynnvp.toml",
+  type: "toml",
+  hub: false,
+  title: "Voices of Wynn",
+  options: [
+    { key: "voiceVolume", type: "int", min: 0, device: true },
+    { key: "playbackSpeed", type: "int", min: 1 },
+    { key: "playAllSoundsOnPlayer", type: "bool" },
+    { key: "enableReverb", type: "bool" },
+    { key: "soundPhysics", type: "bool" },
+    { key: "soundPhysicsReverbStrength", type: "int", min: 0 },
+    { key: "soundPhysicsOcclusionStrength", type: "int", min: 0 },
+    { key: "soundPhysicsRays", type: "int", min: 1, device: true },
+    { key: "blockVillagerSoundsDuringVoiceDialog", type: "bool" },
+  ],
+}

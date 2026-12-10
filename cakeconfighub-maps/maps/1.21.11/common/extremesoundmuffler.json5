@@ -1,0 +1,31 @@
+// Extreme Sound Muffler, Fabric build (config/extremesoundmuffler.json5, 4.x on 1.21.11; jar "4.04_Fabric-1.21.11",
+// the loader reports 4.4). Same file layout as the 1.20.1 Fabric 3.5x build. Section names have spaces, so keys are
+// lists of parts; every key meets the NeoForge/Forge build's ids (extremesoundmuffler) through shareId.
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Look and button places are preferences. Not mapped: the muffled sound and mod lists, useGlobalMuffledSounds (new
+// in 4.x, where the player's muffle list is stored; one sample only).
+// Samples: samples/1.21.11-fabric-extremesoundmuffler-4.04
+{
+  format: 1,
+  mod: "extremesoundmuffler",
+  versions: ">=4 <5",
+  file: "config/extremesoundmuffler.json5",
+  type: "json5",
+  hub: false,
+  title: "Extreme Sound Muffler",
+  options: [
+    { key: ["General settings", "lawfulAllList"], type: "bool", shareId: "general.lawfulAllList" },
+    { key: ["General settings", "defaultMuteVolume"], type: "float", min: 0, max: 0.9, shareId: "general.defaultMuteVolume" },
+    { key: ["General settings", "leftButtons"], type: "bool", shareId: "general.leftButtons" },
+    { key: ["General settings", "showTip"], type: "bool", shareId: "general.showTip" },
+    { key: ["General settings", "useDarkTheme"], type: "bool", shareId: "general.useDarkTheme" },
+    { key: ["Inventory button settings", "disableInventoryButton"], type: "bool", shareId: "inventory_button.disableInventoryButton" },
+    { key: ["Inventory button settings", "invButtonHorizontal"], type: "int", shareId: "inventory_button.invButtonX" },
+    { key: ["Inventory button settings", "invButtonVertical"], type: "int", shareId: "inventory_button.invButtonY" },
+    { key: ["Inventory button settings", "disableCreativeInventoryButton"], type: "bool", shareId: "inventory_button.disableCreativeInventoryButton" },
+    { key: ["Inventory button settings", "creativeInvButtonHorizontal"], type: "int", shareId: "inventory_button.creativeInvButtonX" },
+    { key: ["Inventory button settings", "creativeInvButtonVertical"], type: "int", shareId: "inventory_button.creativeInvButtonY" },
+    { key: ["Anchor settings", "disableAnchors"], type: "bool", shareId: "Anchors.disableAnchors" },
+    { key: ["Anchor settings", "maxAnchorRange"], type: "int", shareId: "Anchors.anchorRange" },
+  ],
+}

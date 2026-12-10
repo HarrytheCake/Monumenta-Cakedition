@@ -1,0 +1,9 @@
+playAllSoundsOnPlayer = false
+voiceVolume = 100
+playbackSpeed = 100
+enableReverb = true
+soundPhysics = true
+soundPhysicsReverbStrength = 100
+soundPhysicsOcclusionStrength = 100
+soundPhysicsRays = 48
+blockVillagerSoundsDuringVoiceDialog = true

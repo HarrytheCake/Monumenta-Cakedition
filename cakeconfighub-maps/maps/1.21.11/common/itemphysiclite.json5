@@ -1,0 +1,17 @@
+// ItemPhysic Lite (config/itemphysiclite-client.json, 1.6 on 1.21.11; Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// How dropped items lie and turn is a look preference. Not mapped: the block/tag lists that lift items.
+// Samples: samples/1.21.11-fabric-itemphysiclite-1.6.11
+{
+  format: 1,
+  mod: "itemphysiclite",
+  versions: ">=1.6 <1.7",
+  file: "config/itemphysiclite-client.json",
+  type: "json",
+  hub: false,
+  title: "ItemPhysic Lite",
+  options: [
+    { key: "oldRotation", type: "bool" },
+    { key: "rotateSpeed", type: "float", min: 0 },
+  ],
+}
