@@ -21,7 +21,8 @@ repo's `data/recipe-viewers.md` (section "Built").
 - Maps repo (main): REI + EMI maps' shareIds, `jei-152`, schema pattern, validator checks, AGENTS/CONTRIBUTING/README.
 - Tests: 236 core tests (new `CrossModTest`, 8), ten jars build. Not run in game; no Fabric self-test (no rendering,
   screen layout or mixin change beyond a folder title).
-- **Questions for the author (R1-R3):**
+- **Author's answers 2026-12-10: R1, R2, R3 all yes** (kept as built).
+- Former questions (R1-R3):
   - R1. Priority EMI → REI → JEI where two run together (EMI draws the overlay when it runs on top of JEI). OK?
   - R2. JEI's `showRecipe2` / `showUses2` (second bindings) stay plain key bindings, and EMI's `view-recipes` /
     `view-uses` bound on two lines stay each instance's own. OK?
