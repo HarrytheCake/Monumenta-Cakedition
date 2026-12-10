@@ -51,4 +51,5 @@ jobs:
 
       - name: Validator not pinned yet
         if: env.CAKECONFIGHUB_REF == ''
-        run: echo "::warning::CAKECONFIGHUB_REF is empty (CakeConfighub 0.2.0 not on the public repo yet): run tools/validator/run.py by hand before merging."
+        run: |
+          echo "::warning::CAKECONFIGHUB_REF is empty (CakeConfighub 0.2.0 not on the public repo yet): run tools/validator/run.py by hand before merging."
