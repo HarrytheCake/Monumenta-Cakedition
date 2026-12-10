@@ -1,0 +1,12 @@
+[client]
+
+	[client.visual_options]
+		name_separator = true
+		borders_match_rarity = true
+		tooltip_shadow = true
+		shine_effect = true
+		centered_title = true
+		enforce_minimum_width = true
+		compact_tooltips = false
+		render_item_model = "NONE"
+		model_rotation_speed = 12.0

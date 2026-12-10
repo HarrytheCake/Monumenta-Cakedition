@@ -1,0 +1,26 @@
+// Legendary Tooltips (config/legendarytooltips-common.toml; despite the name a client-only file of tooltip looks).
+// 1.4 (1.20.4, Fabric). Needs an allowedFiles entry in rules.json5 (the "-common" name trips the gameplay-file rule).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// The visual options are look preferences. Not mapped: the tooltip definitions, priorities and colour lists (lists,
+// and a modpack's own item-matching rules). render_item_model's values are the ones the file's own comment allows.
+// Samples: samples/1.20.4-fabric-legendarytooltips-1.4.5
+{
+  format: 1,
+  mod: "legendarytooltips",
+  versions: ">=1.4 <1.5",
+  file: "config/legendarytooltips-common.toml",
+  type: "toml",
+  hub: false,
+  title: "Legendary Tooltips",
+  options: [
+    { key: "client.visual_options.name_separator", type: "bool" },
+    { key: "client.visual_options.borders_match_rarity", type: "bool" },
+    { key: "client.visual_options.tooltip_shadow", type: "bool" },
+    { key: "client.visual_options.shine_effect", type: "bool" },
+    { key: "client.visual_options.centered_title", type: "bool" },
+    { key: "client.visual_options.enforce_minimum_width", type: "bool" },
+    { key: "client.visual_options.compact_tooltips", type: "bool" },
+    { key: "client.visual_options.render_item_model", type: "enum", values: ["NONE", "EQUIPMENT", "ALL"] },
+    { key: "client.visual_options.model_rotation_speed", type: "float", min: 0 },
+  ],
+}

@@ -1,0 +1,58 @@
+// Roughly Enough Items (config/roughlyenoughitems/config.json5). 14.1 (1.20.4, Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Look, layout, tooltips and search behaviour are preferences; async search, recipe registration on another thread
+// and the entry-rendering caches are device-only (CPU/GPU). Not mapped: favourites, history, category order and
+// filtering lists, key bindings (key names), the command templates, cheat mode (gives items), the overlay's on/off
+// state (a hotkey toggles it), debug switches, and every enum: only one value of each was seen in the files, so
+// their value lists need the settings screen (throwaway run).
+// Samples: samples/1.20.4-fabric-roughlyenoughitems-14.1.786
+{
+  format: 1,
+  mod: "roughlyenoughitems",
+  versions: ">=14.1 <14.2",
+  file: "config/roughlyenoughitems/config.json5",
+  type: "json5",
+  hub: false,
+  title: "Roughly Enough Items",
+  options: [
+    { key: "basics.favoritesEnabled", type: "bool" },
+    { key: "basics.reduceMotion", type: "bool" },
+    { key: "appearance.layout.showCraftableOnlyButton", type: "bool" },
+    { key: "appearance.scrollingEntryListWidget", type: "bool" },
+    { key: "appearance.hideEntryPanelIfIdle", type: "bool" },
+    { key: "appearance.rainbow", type: "bool" },
+    { key: "appearance.horizontalEntriesBoundaries", type: "float", min: 0, max: 1 },
+    { key: "appearance.verticalEntriesBoundaries", type: "float", min: 0, max: 1 },
+    { key: "appearance.horizontalEntriesBoundariesColumns", type: "int", min: 1 },
+    { key: "appearance.verticalEntriesBoundariesRows", type: "int", min: 1 },
+    { key: "appearance.horizontalEntriesBoundariesAlignment", type: "float", min: 0, max: 1 },
+    { key: "appearance.verticalEntriesBoundariesAlignment", type: "float", min: 0, max: 1 },
+    { key: "appearance.favoritesHorizontalEntriesBoundaries", type: "float", min: 0, max: 1 },
+    { key: "appearance.favoritesHorizontalEntriesBoundariesColumns", type: "int", min: 1 },
+    { key: "appearance.isFocusModeZoomed", type: "bool" },
+    { key: "functionality.disableRecipeBook", type: "bool" },
+    { key: "functionality.leftSideMobEffects", type: "bool" },
+    { key: "functionality.isSubsetsEnabled", type: "bool" },
+    { key: "functionality.allowInventoryHighlighting", type: "bool" },
+    { key: "functionality.inventoryHighlightingDarkenOpacity", type: "float", min: 0, max: 1 },
+    { key: "functionality.inventoryHighlightingOpacity", type: "float", min: 0, max: 1 },
+    { key: "advanced.tooltips.appendModNames", type: "bool" },
+    { key: "advanced.tooltips.displayFavoritesTooltip", type: "bool" },
+    { key: "advanced.tooltips.displayIMEHints", type: "bool" },
+    { key: "advanced.layout.maxRecipesPerPage", type: "int", min: 1 },
+    { key: "advanced.layout.maxRecipesPageHeight", type: "int", min: 1 },
+    { key: "advanced.layout.mergeDisplayUnderOne", type: "bool" },
+    { key: "advanced.accessibility.entrySize", type: "float", min: 0 },
+    { key: "advanced.accessibility.compositeScrollBarPermanent", type: "bool" },
+    { key: "advanced.accessibility.toastDisplayedOnCopyIdentifier", type: "bool" },
+    { key: "advanced.accessibility.useCompactTabs", type: "bool" },
+    { key: "advanced.accessibility.useCompactTabButtons", type: "bool" },
+    { key: "advanced.search.asyncSearch", type: "bool", device: true },
+    { key: "advanced.search.asyncSearchPartitionSize", type: "int", min: 1, device: true },
+    { key: "advanced.miscellaneous.clickableRecipeArrows", type: "bool" },
+    { key: "advanced.miscellaneous.registerRecipesInAnotherThread", type: "bool", device: true },
+    { key: "advanced.miscellaneous.newFastEntryRendering", type: "bool", device: true },
+    { key: "advanced.miscellaneous.cachingFastEntryRendering", type: "bool", device: true },
+    { key: "advanced.miscellaneous.cachingDisplayLookup", type: "bool", device: true },
+  ],
+}

@@ -1,0 +1,84 @@
+{
+  "basics": {
+    "cheating": false,
+    "favoritesEnabled": true,
+    "reduceMotion": false,
+    "overlayVisible": false,
+    "cheatingStyle": "GRAB"
+  },
+  "appearance": {
+    "recipeScreenType": "ORIGINAL",
+    "theme": "DARK",
+    "layout": {
+      "searchFieldLocation": "CENTER",
+      "configButtonLocation": "LOWER",
+      "showCraftableOnlyButton": true
+    },
+    "recipeBorder": "DEFAULT",
+    "scrollingEntryListWidget": false,
+    "hideEntryPanelIfIdle": false,
+    "rainbow": false,
+    "horizontalEntriesBoundaries": 1.0,
+    "verticalEntriesBoundaries": 1.0,
+    "horizontalEntriesBoundariesColumns": 6,
+    "verticalEntriesBoundariesRows": 5,
+    "horizontalEntriesBoundariesAlignment": 1.0,
+    "verticalEntriesBoundariesAlignment": 0.0,
+    "favoritesHorizontalEntriesBoundaries": 1.0,
+    "favoritesHorizontalEntriesBoundariesColumns": 50,
+    "syntaxHighlightingMode": "COLORFUL_UNDERSCORED",
+    "isFocusModeZoomed": false
+  },
+  "functionality": {
+    "disableRecipeBook": true,
+    "leftSideMobEffects": true,
+    "isSubsetsEnabled": false,
+    "allowInventoryHighlighting": true,
+    "inventoryHighlightingDarkenOpacity": 0.8500000000000001,
+    "inventoryHighlightingOpacity": 1.0,
+    "itemCheatingMode": "REI_LIKE"
+  },
+  "advanced": {
+    "tooltips": {
+      "appendModNames": false,
+      "displayFavoritesTooltip": true,
+      "displayIMEHints": true
+    },
+    "layout": {
+      "entryPanelOrdering": "REGISTRY_ASCENDING",
+      "maxRecipesPerPage": 8,
+      "maxRecipesPageHeight": 300,
+      "debugRenderTimeRequired": false,
+      "mergeDisplayUnderOne": true,
+      "favoriteAddWidgetMode": "ALWAYS_VISIBLE"
+    },
+    "accessibility": {
+      "entrySize": 1.0,
+      "displayPanelLocation": "RIGHT",
+      "compositeScrollBarPermanent": false,
+      "toastDisplayedOnCopyIdentifier": true,
+      "useCompactTabs": true,
+      "useCompactTabButtons": false
+    },
+    "search": {
+      "debugSearchTimeRequired": false,
+      "asyncSearch": true,
+      "asyncSearchPartitionSize": 100,
+      "patchAsyncThreadCrash": true,
+      "tooltipSearch": "ALWAYS",
+      "tagSearch": "ALWAYS",
+      "identifierSearch": "ALWAYS",
+      "modSearch": "PREFIX"
+    },
+    "miscellaneous": {
+      "clickableRecipeArrows": true,
+      "registerRecipesInAnotherThread": true,
+      "newFastEntryRendering": true,
+      "cachingFastEntryRendering": false,
+      "cachingDisplayLookup": true
+    },
+    "filtering": {
+      "shouldFilterDisplays": true
+    }
+  }
+}

@@ -1,0 +1,17 @@
+// No Death Animations Plus (config/nodeathanimationsplus.toml). 1.0 (1.20.4, Fabric).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Samples: samples/1.20.4-fabric-nodeathanimationsplus-1.0
+{
+  format: 1,
+  mod: "nodeathanimationsplus",
+  versions: ">=1.0 <1.1",
+  file: "config/nodeathanimationsplus.toml",
+  type: "toml",
+  hub: false,
+  title: "No Death Animations Plus",
+  options: [
+    { key: "poofParticles", type: "bool" },
+    { key: "deathAnimation", type: "bool" },
+    { key: "deathFlipDegrees", type: "int" },
+  ],
+}

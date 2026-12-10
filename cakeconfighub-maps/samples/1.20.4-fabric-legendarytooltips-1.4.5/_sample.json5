@@ -1,0 +1,8 @@
+// Where this sample comes from. CC0-1.0 like the rest of the repo.
+{
+  mc: "1.20.4",
+  loader: "fabric",
+  mod: "legendarytooltips",
+  version: "1.4.5",
+  source: "Written by the mod itself in the maintainer's Deepa Lite 1.2.1 install (the modpack plus extra mods; live config folder, rewritten in a run; 1.20.4 fabric); copied read-only, comments stripped; only the visual options section kept (the tooltip definitions, priorities and colour lists removed).",
+}

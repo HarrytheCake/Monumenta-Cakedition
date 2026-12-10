@@ -1,0 +1,19 @@
+// ClickThrough Plus (config/clickthrough.json, flat keys). 3.x on 1.20.4 (Fabric; its mod id is "clickthrough",
+// like the older ClickThrough it continues, whose file layout is the map clickthrough-legacy).
+// Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
+// Not mapped: the container list (block ids), the file's version, is_active (the older layout has no master switch,
+// so the id would meet no other sample).
+// Samples: samples/1.20.4-fabric-clickthrough-3.5.0
+{
+  format: 1,
+  mod: "clickthrough",
+  versions: ">=3 <4",
+  file: "config/clickthrough.json",
+  type: "json",
+  hub: false,
+  title: "ClickThrough",
+  options: [
+    { key: "onlycontainers", type: "bool" },
+    { key: "sneaktodye", type: "bool" },
+  ],
+}
