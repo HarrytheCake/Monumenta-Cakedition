@@ -165,7 +165,7 @@ public final class CloudChat {
 		}
 		CloudService.Overview o = s.overview();
 		out.accept(line(tr(K + "chat.slots.title", Color.GOLD, o.used() < 0 ? "?" : Integer.toString(o.used()),
-				o.max() < 0 ? "?" : Integer.toString(o.max()), o.keptUntil() == null || o.keptUntil().isBlank() ? "-" : o.keptUntil())));
+				o.max() < 0 ? "?" : Integer.toString(o.max()), CloudService.shownDay(o.keptUntil()))));
 		if (o.profiles().isEmpty()) {
 			out.accept(line(tr(K + "screen.no_profiles", Color.GRAY)));
 			return 0;

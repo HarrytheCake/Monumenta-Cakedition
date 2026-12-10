@@ -1399,6 +1399,10 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 		if (tab == Tab.SETTINGS && SharedSettings.enabled() && tree != null) {
 			CakeWidgets.panel(g, tree.getX(), tree.getY() - 1, tree.getWidth(), tree.getHeight() + 2);
 		}
+		if (tab == Tab.CLOUD && cloudConfig != null && cloudConfig.paired()) {
+			// under the rows' buttons (drawn before the widgets)
+			CakeWidgets.panel(g, contentLeft(), cloudListTop(), contentWidth(), cloudListBottom() - cloudListTop());
+		}
 	}
 
 	@Override
@@ -1558,14 +1562,13 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			CloudService.Overview o = cloudOverview;
 			Component slots = o.max() < 0 ? Component.translatable("cakeconfighub.cloud.ui.slotsUnknown")
 					: Component.translatable("cakeconfighub.cloud.ui.slots", Math.max(0, o.used()), o.max(),
-					o.keptUntil() == null || o.keptUntil().isBlank() ? "-" : Api.cleanText(o.keptUntil(), Api.MAX_SHOWN));
+					CloudService.shownDay(o.keptUntil()));
 			line2 = when.copy().append(" · ").append(slots);
 			color = 0xAAAAAA;
 		}
 		g.drawString(font, CakeWidgets.clip(font, SafeText.display(line2.getString()), room), x + 14, 65, color, false);
 		g.drawString(font, CakeWidgets.clip(font, Component.translatable("cakeconfighub.cloud.ui.profiles").getString(), w), x + 2, 80, 0xC8C8C8, false);
-		int top = cloudListTop(), bottom = cloudListBottom();
-		CakeWidgets.panel(g, x, top, w, bottom - top);
+		int top = cloudListTop();
 		List<CloudService.ProfileView> list = cloudOverview.profiles();
 		if (list.isEmpty()) {
 			g.drawCenteredString(font, CakeWidgets.clip(font, Component.translatable("cakeconfighub.cloud.screen.no_profiles").getString(), w - 10),

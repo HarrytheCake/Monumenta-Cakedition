@@ -97,5 +97,6 @@ public final class CakeConfighubClient {
 		ConfigHubSelfTest.tick(client);
 		SharedSelfTest.tick(client);
 		UiSelfTest.tick(client);
+		CloudSelfTest.tick(client);
 	}
 }

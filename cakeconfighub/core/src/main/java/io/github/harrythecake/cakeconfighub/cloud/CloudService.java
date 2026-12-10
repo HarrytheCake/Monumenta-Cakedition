@@ -386,9 +386,26 @@ public final class CloudService {
 		SyncState state = state(c);
 		String label = Api.cleanText(c.label, Api.MAX_SHOWN);
 		return Message.ok("cakeconfighub.cloud.status.paired", label.isEmpty() ? "?" : label, server,
-				state.lastSync == null ? "-" : Api.cleanText(state.lastSync, Api.MAX_SHOWN),
-				state.used < 0 ? "?" : state.used, state.max < 0 ? "?" : state.max,
-				state.keptUntil == null || state.keptUntil.isBlank() ? "-" : Api.cleanText(state.keptUntil, Api.MAX_SHOWN));
+				state.lastSync == null ? "-" : shownTime(state.lastSync),
+				state.used < 0 ? "?" : state.used, state.max < 0 ? "?" : state.max, shownDay(state.keptUntil));
+	}
+
+	/** A time this PC wrote (ISO instant) as "5 minutes ago" (CakeConfighub's wording), else the cleaned text. */
+	public static String shownTime(String iso) {
+		try {
+			return io.github.harrythecake.cakeconfighub.shared.SharedSettings.ago(java.time.Instant.parse(iso));
+		} catch (RuntimeException e) {
+			return Api.cleanText(iso, Api.MAX_SHOWN);
+		}
+	}
+
+	/** The server's kept-until (an ISO time) as its day ("2027-12-10"); "-" when there is none; anything else cleaned. */
+	public static String shownDay(String iso) {
+		if (iso == null || iso.isBlank()) {
+			return "-";
+		}
+		String t = Api.cleanText(iso, Api.MAX_SHOWN);
+		return t.matches("\\d{4}-\\d{2}-\\d{2}([T ].*)?") ? t.substring(0, 10) : t;
 	}
 
 	/** The last sync's result as a message, or null. */

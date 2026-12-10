@@ -382,7 +382,7 @@
 	"cakeconfighub.ui.mod.sub.off": "%s",
 	"cakeconfighub.ui.mod.offLine": "加入配置档案后可以选择哪些设置同步",
 	"cakeconfighub.ui.mod.savedSharing": "已保存随配置档案同步的设置。",
-	"cakeconfighub.cloud.screen.hint": "CakeCloud 在服务器上保存你最多 %s 个配置档案，让你的其他电脑也能取得，只在你按下“立即同步”时进行。固定项和“仅本机”设置留在本机。",
+	"cakeconfighub.cloud.screen.hint": "CakeCloud在服务器上保存你最多%s个配置档案，让你的其他电脑也能取得，只在你按下“立即同步”时进行。固定项和“仅本机”设置留在本机。",
 	"cakeconfighub.cloud.screen.server": "服务器",
 	"cakeconfighub.cloud.screen.server.hint": "https://…",
 	"cakeconfighub.cloud.screen.server.save": "保存",

@@ -22,7 +22,7 @@ public final class CakeConfighub {
 	/** "ui": the redesigned pages' walk-through with screenshots (1.20.4 UiSelfTest; needs -Dcakeconfighub.sharedDir). */
 	public static final boolean UI_SELF_TEST = SELF_TEST_MODE.equals("ui");
 	public static final boolean SELF_TEST = !SELF_TEST_MODE.isEmpty() && !SELF_TEST_MODE.equals("commands") && !SHARED_SELF_TEST
-			&& !UI_SELF_TEST; // "commands": fabric/CommandSelfTest
+			&& !UI_SELF_TEST && !SELF_TEST_MODE.equals("cloud"); // "commands": fabric/CommandSelfTest; "cloud": 1.20.4 CloudSelfTest
 	/** The "1" and "ui" modes write (and later remove) made-up files, which replace config/cakeconfighub/pack-defaults.json5. */
 	public static final boolean SELF_TEST_FILES = SELF_TEST && !SELF_TEST_MODE.equals("list") && !SELF_TEST_MODE.equals("world")
 			|| UI_SELF_TEST;
