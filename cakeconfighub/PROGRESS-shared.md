@@ -49,6 +49,13 @@ declaration, a `/** */` comment above each; values bare (`true`, `256`, `12, 100
   `"default"`/true/false (a "don't care" state the shared key value has no way to say), `type` keyboard/mouse and a
   short key name (`page.up`); only its config screen's navigation keys. Recommended: leave out.
 
+## REI Alt/Shift bits (2026-12-10, author's answer K3)
+
+`KeyFormat.REI` knows all three bits of Cloth Config's `Modifier` (REI's public source; only the constants were read):
+ALT 1, CONTROL 2, SHIFT 4, OR-ed into a short. So Alt+X, Shift+X, Ctrl+Shift+X (and Alt+Ctrl+Shift) are read, shared and
+written; round trips in `KeyFormatTest.reiFormat`, `KeyMapTest` writes Alt+Shift+H as `modifier: 5`. A bit above 4 (a
+newer REI) is still a combo (kept per instance); a negative, non-whole or over-a-short number is BAD. Not run in game.
+
 ## Key type (2026-12-10, branch `cakeconfighub-keymap`)
 
 Author's idea (CLAUDE.md "Not built, idea: a `type: "key"` map field"), built by a subagent while the author was away
@@ -85,8 +92,8 @@ language); **no screen code**, so merging next to the Cloud-screens work touches
    MENU, KP_ADD, BUTTON_4+).
 6. **REI:** `{ keyCode: "<key name>", modifier: <bits> }` under the option's key (`KeyFormat.Fields`; the map key
    points at the object, `ConfigFile` reads/writes `keyCode` + `modifier`). Bit 2 = Ctrl is proven (live hideKeybind
-   O + 2 = REI's Ctrl+O default). **Alt/Shift bits are not proven**, so 1/4 in a file is a combo (kept) and Alt/Shift
-   values aren't written. `useNativeKeybinds: true` makes REI use vanilla key bindings, which `KeySettings` shares anyway.
+   O + 2 = REI's Ctrl+O default). ~~Alt/Shift bits are not proven~~ **Done 2026-12-10 (K3):** alt 1, shift 4 from
+   Cloth Config's `Modifier` (section "REI Alt/Shift bits" below). `useNativeKeybinds: true` makes REI use vanilla key bindings, which `KeySettings` shares anyway.
 7. **JEI and AE2 need nothing:** their hotkeys are vanilla `KeyMapping`s in options.txt (checked: `key_key.jei.*` /
    `key_key.ae2.*` lines in MCSummer and 1.20.1(1); their config files hold none).
 8. Bundled maps unchanged (Shulker Box Tooltip's `controls.*Key.code` is the `vanilla` format, but the only file on

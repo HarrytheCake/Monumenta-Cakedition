@@ -149,11 +149,10 @@ class KeyMapTest {
 		assertNull(m.apply("litematica:Hotkeys.pickBlockLast.keys", Value.key("key.mouse.right", List.of("shift"))));
 		assertNull(m.apply("litematica:Hotkeys.toolSelect.keys", Value.key("key.keyboard.unknown", List.of())));
 		assertNull(m.apply("rei:basics.keyBindings.recipeKeybind", Value.key("key.keyboard.y", List.of("control"))));
-		assertNull(m.apply("rei:basics.keyBindings.hideKeybind", Value.key("key.keyboard.h", List.of())));
+		// REI's Alt (1) and Shift (4) bits: Cloth Config's Modifier (author's answer K3)
+		assertNull(m.apply("rei:basics.keyBindings.hideKeybind", Value.key("key.keyboard.h", List.of("alt", "shift"))));
 		assertNull(m.apply("sbt:controls.previewKey.code", Value.key("key.keyboard.left.control", List.of())));
 		// what doesn't fit is never written and says why
-		assertTrue(m.apply("rei:basics.keyBindings.hideKeybind", Value.key("key.keyboard.h", List.of("alt")))
-				.contains("can't be written in this mod's own hotkey format (rei)"));
 		assertTrue(m.apply("sbt:controls.previewKey.code", Value.key("key.keyboard.g", List.of("shift"))).contains("(vanilla)"));
 		assertTrue(m.apply("litematica:Hotkeys.toolSelect.keys", Value.key("key.keyboard.nope", List.of())).contains("there is no key"));
 		assertTrue(m.apply("litematica:Hotkeys.toolSelect.keys", Value.text("BUTTON_3")).contains("here it is a key"));
@@ -168,7 +167,7 @@ class KeyMapTest {
 		assertTrue(lite.contains("\"keys\": \"M,A\""), "kept: " + lite);
 		String rei = read("config/rei.json5");
 		assertTrue(rei.matches("(?s).*\"keyCode\": \"key\\.keyboard\\.y\",\\s*\"modifier\": 2\\s.*"), rei);
-		assertTrue(rei.matches("(?s).*\"keyCode\": \"key\\.keyboard\\.h\",\\s*\"modifier\": 0\\s.*"), rei);
+		assertTrue(rei.matches("(?s).*\"keyCode\": \"key\\.keyboard\\.h\",\\s*\"modifier\": 5\\s.*"), rei);
 		assertTrue(rei.contains("// a comment the write keeps"), "value-only writes");
 		assertTrue(read("config/sbt.json5").contains("\"code\": \"key.keyboard.left.control\""));
 

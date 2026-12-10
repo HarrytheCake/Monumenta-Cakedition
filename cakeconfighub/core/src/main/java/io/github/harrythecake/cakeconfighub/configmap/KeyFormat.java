@@ -34,8 +34,9 @@ import java.util.TreeSet;
  * unchanged); right-hand modifiers before a key, two plain keys ("M,A"), modifiers after the key or in another order:
  * COMBO (kept).</li>
  * <li>{@code rei}: Roughly Enough Items' object {@code { keyCode: "<key name>", modifier: <bits> }}; the option's key is
- * the object. Bit 2 = control (live file: REI's Ctrl+O default). Alt and shift bits aren't confirmed by a live file
- * yet, so a file value with them is COMBO (kept) and a value with alt/shift isn't written.</li>
+ * the object. The bits are Cloth Config's {@code Modifier} (REI's public source; author's answer K3, 2026-12-10): alt 1,
+ * control 2, shift 4, OR-ed into a short (the live file's Ctrl+O default = 2). Any other bit (a newer REI) makes the value
+ * COMBO (kept); a negative or non-whole number, or one over a short, is BAD.</li>
  * <li>{@code emi}: EMI's text in {@code emi.css} ({@code "ctrl shift key.mouse.left"}): modifier words, one space each,
  * then Minecraft's key name; {@code "key.keyboard.unknown"} = not bound. Live files (EMI 1.0.30, 1.1.22, 1.1.24) show
  * {@code ctrl}, {@code shift} and the order {@code ctrl shift}; Alt isn't in one yet, so {@code alt ...} is COMBO (kept)
@@ -115,10 +116,13 @@ public enum KeyFormat {
 	REI("rei") {
 		private static final String KEY_CODE = "keyCode";
 		private static final String MODIFIER = "modifier";
-		/** REI's modifier bits seen in a live file: 2 = control (its Ctrl+O default). */
-		private static final Map<String, Integer> KNOWN_BITS = Map.of("control", 2);
-		/** Every bit REI's modifier may have (alt, control, shift); bits other than KNOWN_BITS are kept, never written. */
-		private static final int ALL_BITS = 7;
+		/**
+		 * REI's modifier bits: Cloth Config's {@code Modifier} constants (ALT 1, CONTROL 2, SHIFT 4; only the constants were
+		 * read, author's answer K3); the live file's Ctrl+O default (2) agrees.
+		 */
+		private static final Map<String, Integer> KNOWN_BITS = Map.of("alt", 1, "control", 2, "shift", 4);
+		/** The modifier is a short: anything above it isn't REI's value. Bits other than KNOWN_BITS: kept, never written. */
+		private static final int MAX_MODIFIER = Short.MAX_VALUE;
 
 		@Override
 		public List<String> fields() {
@@ -132,7 +136,7 @@ public enum KeyFormat {
 				return Parsed.BAD;
 			}
 			double d = n.doubleValue();
-			if (d != Math.rint(d) || d < 0 || d > ALL_BITS) {
+			if (d != Math.rint(d) || d < 0 || d > MAX_MODIFIER) {
 				return Parsed.BAD;
 			}
 			int bits = (int) d;

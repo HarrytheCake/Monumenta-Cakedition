@@ -144,14 +144,26 @@ class KeyFormatTest {
 		assertEquals("key.mouse.middle", f.parse(rei("key.mouse.middle", 0.0)).combo().text());
 		assertTrue(f.parse(rei("key.keyboard.unknown", 0.0)).combo().unbound());
 		assertEquals(rei("key.keyboard.unknown", 0L), f.write(KeyFormat.Combo.UNBOUND));
-		// alt and shift bits aren't confirmed by a live file: such a value is kept, and alt/shift aren't written
-		assertEquals(KeyFormat.Status.COMBO, f.parse(rei("key.keyboard.o", 1.0)).status());
-		assertEquals(KeyFormat.Status.COMBO, f.parse(rei("key.keyboard.o", 6.0)).status());
-		assertEquals(KeyFormat.Status.COMBO, f.parse(rei("key.keyboard.unknown", 2.0)).status());
-		assertNull(f.write(combo("alt+key.keyboard.o")));
-		assertNull(f.write(combo("control+shift+key.keyboard.o")));
+		// Cloth Config's Modifier bits (REI's source, author's answer K3): alt 1, control 2, shift 4
+		assertEquals("alt+key.keyboard.x", f.parse(rei("key.keyboard.x", 1.0)).combo().text());
+		assertEquals("shift+key.keyboard.x", f.parse(rei("key.keyboard.x", 4.0)).combo().text());
+		assertEquals("control+shift+key.keyboard.x", f.parse(rei("key.keyboard.x", 6.0)).combo().text());
+		assertEquals("alt+control+shift+key.mouse.left", f.parse(rei("key.mouse.left", 7.0)).combo().text());
+		for (String text : List.of("alt+key.keyboard.x", "shift+key.keyboard.x", "control+shift+key.keyboard.x", "alt+control+shift+key.keyboard.x")) {
+			Object written = f.write(combo(text));
+			KeyFormat.Parsed back = f.parse(written);
+			assertEquals(KeyFormat.Status.KEY, back.status(), text);
+			assertEquals(combo(text), back.combo(), "round trip " + text + " → " + written);
+		}
+		assertEquals(rei("key.keyboard.x", 1L), f.write(combo("alt+key.keyboard.x")));
+		assertEquals(rei("key.keyboard.x", 4L), f.write(combo("shift+key.keyboard.x")));
+		assertEquals(rei("key.keyboard.x", 6L), f.write(combo("control+shift+key.keyboard.x")));
+		// a bit REI doesn't have today (a newer REI): kept as the instance's own, never written over
+		assertEquals(KeyFormat.Status.COMBO, f.parse(rei("key.keyboard.o", 8.0)).status());
+		assertEquals(KeyFormat.Status.COMBO, f.parse(rei("key.keyboard.o", 10.0)).status());
+		assertEquals(KeyFormat.Status.COMBO, f.parse(rei("key.keyboard.unknown", 2.0)).status(), "not bound with a modifier");
 		// not REI's object
-		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.o", 8.0)).status());
+		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.o", 40000.0)).status(), "over a short");
 		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.o", 2.5)).status());
 		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.o", -2.0)).status());
 		assertEquals(KeyFormat.Status.BAD, f.parse(rei("key.keyboard.nope", 0.0)).status());
