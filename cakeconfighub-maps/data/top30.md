@@ -9,6 +9,27 @@ without settings are out.
 sample files (read-only copies, values only): public modpacks by name, the maintainer's other instances as
 "own <version> <loader> instance".
 
+## Round 3 (2026-12-10)
+
+One agent per Minecraft version, instances on the maintainer's PC only, no game launches; details per version in
+[`round3-1.20.1.md`](round3-1.20.1.md), [`round3-1.20.4.md`](round3-1.20.4.md), [`round3-1.21.1.md`](round3-1.21.1.md),
+[`round3-1.21.11.md`](round3-1.21.11.md), [`round3-26.1.2.md`](round3-26.1.2.md) (added mods, left out, needs a throwaway
+run). Validator after the round: 154 maps, 215 samples, 0 errors.
+
+**Live-files rule (maintainer, 2026-12-10)** applied to every round: samples only from files the mod wrote in an
+instance that ran (AGENTS.md "Samples"). Removed as shipped copies: all 20 samples of "own 1.21.1 Fabric instance A"
+(never launched; also round 1's 3D Skin Layers 1.7.4 and Xaero's Minimap 24.6.1 there), and round 1-2's 1.20.4 Capes 1.5.3,
+CIT Resewn 1.1.4 + 1.1.5, Entity Culling 1.10.5, Mod Menu 9.2.0, Not Enough Animations 1.12.4 and 1.21.11 Capes 1.5.10,
+Entity Culling 1.11.3, Mod Menu 17.0.1, Not Enough Animations 1.12.6, 3D Skin Layers 1.11.3. Maps left without a sample
+went with them (1.20.4: capes, citresewn, modmenu, notenoughanimations; 1.21.11: capes, entityculling, modmenu,
+notenoughanimations, skinlayers3d; 1.21.1: see its notes); they come back with a throwaway run. **The tables below are
+as of round 2**: where a row names a removed map or sample, the paragraph above wins.
+
+Other answers that day: `hub: true` for Toast Control, Create (client) and AE2 (client) (Dynamic FPS too once it has a
+live sample); ports may share the original's namespace through a mod list (Forgematica/MaFgLib); Litematica's easy place
+and other world-acting settings, Patchouli's `disableAdvancementLocking` and TeaCon 2026's jam mods stay out; mod
+versions may come from the loader's mod list in the game log; `legendarytooltips-common.toml` allowed (client-only).
+
 ## CakeConfighub's first wave (maps live in CakeConfighub for now)
 
 | Rank | Mod | Where | Filled here |

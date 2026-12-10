@@ -138,7 +138,11 @@ layout changes (`<25.3` / `>=25.3`) so two layouts never apply at once.
 
 A sample is **the mod's own file**, written by the mod, so keys and value formats are real.
 
-1. Get the file, in this order: an instance where the mod already ran (read-only: copy, never edit in place); a
+1. **Live files only** (maintainer, 2026-12-10): a file the mod itself wrote or rewrote in an instance that has actually
+   run (it has `logs/` or `options.txt`). Never a shipped-defaults copy: `config/yosbr/`, ConfiguredDefaults or other
+   default-config folders, `defaultconfigs/`, or a modpack's file in `config/` that is still byte-for-byte the shipped
+   copy with the install timestamp (an instance that was never launched holds only such copies).
+   Get the file, in this order: an instance where the mod already ran (read-only: copy, never edit in place); a
    throwaway instance with only the mod and its dependencies, started once, settings screen opened and saved; the mod's
    published default config from its source repository, **open-licence mods only** (record the source URL's project
    and the licence in `source`); never a file out of a mod's jar.

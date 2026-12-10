@@ -57,7 +57,8 @@ mod's code or its writing. Keep it that way:
 ## Writing a map
 
 1. **Get a real sample.** Install the mod, open its settings screen, change something and save, so the mod writes its
-   whole file. Copy the file into `samples/<mc>-<loader>-<modid>-<version>/config/<path>` (the path in the game folder;
+   whole file. Only a file the mod wrote in a game that ran: never a modpack's shipped default (`config/yosbr/`,
+   default-config folders, or an untouched copy from a never-launched install). Copy the file into `samples/<mc>-<loader>-<modid>-<version>/config/<path>` (the path in the game folder;
    `<version>` without `+build`, `-` turned into `_`). Strip comments, lists (item ids, dimension lists, history) and
    anything personal; keep the values. Add `_sample.json5` (see [`AGENTS.md`](AGENTS.md#samples)).
 2. **Write the map** in `maps/<mc>/common/<modid>.json5` (or `maps/<mc>/<loader>/` when that loader's file differs).

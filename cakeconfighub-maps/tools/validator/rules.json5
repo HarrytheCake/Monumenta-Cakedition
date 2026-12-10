@@ -39,11 +39,18 @@
     { id: "immediatelyfast:experimental_disable_resource_pack_conflict_handling", why: "a bool; holds no pack name" },
     { id: "enhancedblockentities:force_resource_pack_compat", why: "a bool: keep vanilla models when a resource pack changes them; holds no pack name" },
     { id: "entity_texture_features:optifine_preventBaseTextureInOptifineDirectory", why: "a bool about how OptiFine-format packs are read; holds no path" },
+    { id: "configured:includeFoldersInSearch", why: "a bool: the settings-screen search also matches folder names; holds no path" },
+    { id: "fastquit:allowMultipleServers", why: "a bool: allow joining another world while one still saves; holds no address" },
+    { id: "presencefootsteps:hostileEntitiesVolume", why: "a 0-100 volume slider ('host' inside 'hostile')" },
+    { id: "puzzle:resourcepackSplashScreen", why: "a bool: let resource packs style the loading screen; holds no pack name" },
+    { id: "wynnmounts:showTrainingPath", why: "a bool: draw the mount training path; holds no path" },
+    { id: "litematica:Visuals.ghostBlockAlpha", why: "a float: opacity of the schematic's ghost blocks ('host' inside 'ghost')" },
   ],
 
   // Files that look like gameplay/world settings (<mod>-common.*, <mod>-server.*, serverconfig/, defaultconfigs/) but
   // really hold player preferences (file, why). Everything else of that shape is refused: maps are preferences only.
   allowedFiles: [
+    { file: "config/legendarytooltips-common.toml", why: "Legendary Tooltips is client-only; the file holds tooltip looks only (author, 2026-12-10)" },
   ],
 
   // Files that hold a modpack's balance although their names don't say so (file glob, why). A map on one of them must
@@ -93,6 +100,8 @@
     "xaeroworldmap:map_writing_distance", "voicechat:output_buffer_size", "voicechat:audio_packet_threshold",
     "voicechat:java_microphone_implementation", "voicechat:use_natives", "voicechat:microphone_gain",
     "voicechat:voice_activation_threshold", "voicechat:denoiser", "voicechat:automatic_gain_control",
+    "particle_core:*", "feytweaks:*", "rsls:*", "fastquit:backgroundPriority", "ambientsounds:general.scanStepAmount",
+    "mekanism:rendering.berRange", "wynnvp:voiceVolume", "wynnvp:soundPhysicsRays",
   ],
 
   // Preferences that must stay shared on every PC (not device-only), as globs.
@@ -101,6 +110,7 @@
     "immediatelyfast:dont_add_info_into_debug_hud", "entityculling:renderNametagsThroughWalls", "entityculling:disableF3",
     "distanthorizons:client.showDhOptionsButtonInMinecraftUi", "distanthorizons:client.advanced.autoUpdater.*",
     "xaerominimap:display_minimap", "xaerominimap:minimap_size", "xaerominimap:minimap_shape", "xaerominimap:minimap_north_locked",
+    "toastcontrol:*",
   ],
 
   // Setting ids that are never shared: per-instance state, debug switches, things that mean nothing elsewhere.
@@ -116,11 +126,8 @@
 
   // Setting ids only one mod version has (so they meet no other sample). Checked by hand when this list changes.
   singleIds: [
-    { id: "capes:enableWynntils", why: "Capes 1.5 on 1.20.4 only; later builds dropped the Wynntils service" },
-    { id: "citresewn:enabled", why: "the only CIT Resewn 1.1 sample (1.20.4); the 1.20.1 sample's file holds broken_paths only" },
-    { id: "citresewn:mute_errors", why: "as citresewn:enabled" },
-    { id: "citresewn:mute_warns", why: "as citresewn:enabled" },
-    { id: "citresewn:cache_ms", why: "as citresewn:enabled" },
+    { id: "betterpingdisplay:pingTextFormatString", why: "read only by CakeConfighub's bundled 1.20.4 map; no community map reads it" },
+    { id: "modmenu:update_channel", why: "Mod Menu 11+ (1.21.1); the 1.21.11 sample that also had it was a shipped copy, removed 2026-12-10" },
     { id: "continuity:use_manual_culling", why: "early Continuity 3.0 builds only (1.20.1)" },
     { id: "immediatelyfast:enhanced_batching", why: "new in ImmediatelyFast 1.14 (1.21.11); replaces hud_batching with a different meaning" },
     { id: "immediatelyfast:skip_text_translucency_sorting", why: "new in ImmediatelyFast 1.14 (1.21.11)" },
