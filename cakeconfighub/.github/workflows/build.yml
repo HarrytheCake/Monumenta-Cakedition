@@ -83,7 +83,7 @@ jobs:
           SUMS=$(sha256sum cakeconfighub-*"$VERSION".jar)
           NOTES=$(printf '%s\n\n%s\n\n**SHA-256**\n```\n%s\n```\n' \
             "Fabric and NeoForge for Minecraft 1.20.4, 1.21.1 and 26.1.2: pick \`cakeconfighub-<loader>-<minecraft>-$VERSION.jar\`." \
-            "\`cakeconfighub-$VERSION.jar\` is the Fabric 1.20.4 jar under a short name (used by the Monumenta Cakedition modpack)." \
+            "\`cakeconfighub-$VERSION.jar\` is the Fabric 1.20.4 jar under a short name (for modpacks that link one fixed file name)." \
             "$SUMS")
           # --notes goes before the generated notes
           gh release create "v$VERSION" cakeconfighub-*"$VERSION".jar \
