@@ -6,6 +6,10 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * One mapped config file on disk, opened for reading and writing through its {@link ConfigMap}: typed reads, value-only
@@ -65,12 +69,35 @@ public final class ConfigFile {
 
 	/** The option's value as its type (see {@link ConfigMap.Option#read}), or null when missing or unreadable. */
 	public Object read(ConfigMap.Option option) {
-		return doc == null ? null : option.read(doc.get(option.path));
+		return doc == null ? null : option.read(raw(option));
+	}
+
+	/**
+	 * The option's value as the file holds it ({@link ConfigDoc#get}), or null when missing. A key option whose format
+	 * spreads one hotkey over several fields (REI's keyCode + modifier) gives {@link KeyFormat.Fields} with every field
+	 * found (null when none is there).
+	 */
+	public Object raw(ConfigMap.Option option) {
+		if (doc == null) {
+			return null;
+		}
+		List<String> fields = option.keyFormat == null ? List.of() : option.keyFormat.fields();
+		if (fields.isEmpty()) {
+			return doc.get(option.path);
+		}
+		Map<String, Object> found = new LinkedHashMap<>();
+		for (String field : fields) {
+			Object v = doc.get(with(option.path, field));
+			if (v != null) {
+				found.put(field, v);
+			}
+		}
+		return found.isEmpty() ? null : new KeyFormat.Fields(found);
 	}
 
 	/** Whether the option's key is in the file at all. */
 	public boolean has(ConfigMap.Option option) {
-		return doc != null && doc.get(option.path) != null;
+		return raw(option) != null;
 	}
 
 	/** Writes a typed value into the text (not to disk yet: {@link #save}). */
@@ -78,7 +105,23 @@ public final class ConfigFile {
 		if (doc == null) {
 			throw new ConfigDocException(0, problem);
 		}
-		doc.set(option.path, option.toFile(typed));
+		Object v = option.toFile(typed);
+		if (v == null) {
+			throw new IllegalArgumentException(option.key + ": " + typed + " can't be written in this file");
+		}
+		if (v instanceof KeyFormat.Fields f) {
+			for (Map.Entry<String, Object> e : f.values().entrySet()) {
+				doc.set(with(option.path, e.getKey()), e.getValue());
+			}
+			return;
+		}
+		doc.set(option.path, v);
+	}
+
+	private static List<String> with(List<String> path, String field) {
+		List<String> out = new ArrayList<>(path);
+		out.add(field);
+		return out;
 	}
 
 	/** Whether the text differs from what was read. */

@@ -4,6 +4,76 @@ Branch `cakeconfighub-shared` (worktree `F:/cake-worktrees/cakeconfighub-shared`
 Design: the main folder's `docs/cakeconfighub-shared-settings-design.md`, ADR 0018 (amends 0011, 0014), `GLOSSARY.md`.
 Reference for everything built: `AGENTS.md` "Shared settings". This file is for whoever takes over; delete it when 0.2.0 is merged.
 
+## Key type (2026-12-10, branch `cakeconfighub-keymap`)
+
+Author's idea (CLAUDE.md "Not built, idea: a `type: "key"` map field"), built by a subagent while the author was away
+(Discord request: no game launch, no push). Branch `cakeconfighub-keymap` from `cakeconfighub-shared` `0fbaae6`,
+worktree `F:/cake-worktrees/cakeconfighub-keymap`. Only map loading, value conversion and sync changed (core
+`configmap/KeyFormat` (new), `ConfigMap`, `ConfigFile`, `shared/Convert`, `shared/MapSettings`, three lang keys per
+language); **no screen code**, so merging next to the Cloud-screens work touches different files. Reference:
+`AGENTS.md` "Mods' own hotkeys"; glossary "Hotkey format".
+
+**Built:** option `type: "key"` with `format` = `vanilla` | `malilib` | `rei`. Core tests 215 (13 new: `KeyFormatTest`,
+`KeyMapTest`), all ten jars build. Not run in game (no game launches; hub and sync code paths are unit-tested only).
+
+**Decisions (made by the subagent; the author may overrule any):**
+1. **No new value type.** A mod's hotkey is shared as the existing `key` value (Minecraft's key name + sorted
+   alt/control/shift), the one vanilla key bindings use; profiles stay format 1 and older 0.2.0 test builds read them.
+2. **Canonical text** `control+key.keyboard.g` is a key option's typed value (hub text box, pack defaults, a map's
+   `default`), parsed by `KeyFormat.canonical`. Only Minecraft's own key names (InputConstants' list: keyboard keys,
+   mouse buttons 1-8, `key.keyboard.unknown` = not bound, never with modifiers) are accepted, so an untrusted profile
+   can't hand REI/Shulker Box Tooltip a name they would throw on. String caps: a file's key text over 256 characters
+   isn't read; profile key names/modifiers keep `Limits.KEY_CHARS` (64).
+3. **Lossless or untouched.** A file value is KEY (written back exactly as it was read), COMBO (a real hotkey of the
+   format the canonical form can't hold) or BAD (not the format). A present COMBO/BAD value is **the player's own**:
+   `MapSettings.list` leaves the setting out (nothing into the profile, nothing written over it, no sync-log line
+   every start), `apply` refuses it (`fit.keyKept`). A missing value is listed like any option (profile value added).
+4. **A profile value the format can't write isn't written** (`fit.keyFormat`: e.g. Alt+G for `rei`, any modifier for
+   `vanilla`); an unknown key name doesn't fit (`fit.noKey`, existing key).
+5. **MaLiLib:** GLFW's key names without `GLFW_KEY_` (`LEFT_CONTROL`, `PAGE_UP`, `KP_MULTIPLY`, `COMMA`, `1`, `F3`),
+   mouse `BUTTON_1` = left, `BUTTON_2` = right (Litematica's easy-place use key), `BUTTON_3` = middle, `BUTTON_4..8` =
+   `key.mouse.4..8`; "" = not bound. Written LEFT_CONTROL, LEFT_SHIFT, LEFT_ALT (that order, as the live
+   "LEFT_CONTROL,LEFT_ALT,S"), then the key. **Only left-hand modifiers** count (MaLiLib tells left from right; vanilla
+   and Amecs don't): "RIGHT_CONTROL,G" is a combo. A modifier key alone ("LEFT_ALT", "RIGHT_CONTROL") is a plain key.
+   Names checked in live files: digits, letters, F3, F8, COMMA, UP, PAGE_UP/DOWN, KP_MULTIPLY, KP_SUBTRACT,
+   LEFT_ALT/CONTROL/SHIFT, RIGHT_CONTROL, BUTTON_1-3; the rest follow GLFW's names unverified (LEFT_SUPER, WORLD_1/2,
+   MENU, KP_ADD, BUTTON_4+).
+6. **REI:** `{ keyCode: "<key name>", modifier: <bits> }` under the option's key (`KeyFormat.Fields`; the map key
+   points at the object, `ConfigFile` reads/writes `keyCode` + `modifier`). Bit 2 = Ctrl is proven (live hideKeybind
+   O + 2 = REI's Ctrl+O default). **Alt/Shift bits are not proven**, so 1/4 in a file is a combo (kept) and Alt/Shift
+   values aren't written. `useNativeKeybinds: true` makes REI use vanilla key bindings, which `KeySettings` shares anyway.
+7. **JEI and AE2 need nothing:** their hotkeys are vanilla `KeyMapping`s in options.txt (checked: `key_key.jei.*` /
+   `key_key.ae2.*` lines in MCSummer and 1.20.1(1); their config files hold none).
+8. Bundled maps unchanged (Shulker Box Tooltip's `controls.*Key.code` is the `vanilla` format, but the only file on
+   this PC (Deepa Lite) is the install-time copy, not a live one).
+
+**Maps repo (`cakeconfighub-maps/` on main):** REI 1.20.4 map + 10 hotkeys + `useNativeKeybinds` (sample's
+`basics.keyBindings` added from the same live Deepa Lite file), Forgematica 26.1.2 + 99 hotkeys (`Hotkeys.*.keys`
+except easy place, and each mapped toggle's `.hotkey.keys`), MaFgLib 26.1.2 + 4; schema (`type: "key"`, `format`),
+validator (`format` field; a sample's COMBO value is fine and counted, BAD is an error), `allowedKeys` for
+`litematica:Hotkeys.invertGhostBlockRenderState.keys` ("host" in "ghost"), AGENTS.md/CONTRIBUTING/validator README.
+Validator against this branch: 154 maps / 215 samples / 0 errors (14 combo values counted).
+**Validator note:** the frozen `F:/cake-worktrees/maps-validator-core` (`81b7c5c`) can no longer compile the updated
+`ValidateMaps` (no `KeyFormat`) and would refuse `type: "key"`: move it to this branch's head (or a later merge) before
+the next map round; CI's `CAKECONFIGHUB_REF` must name a commit with `KeyFormat`. `tools/schema_check.py` not run
+(Python `jsonschema`/`json5` modules missing).
+
+**Open questions for the author:**
+- K1. Two plain keys (MaLiLib's "M,A", most of Litematica's defaults) aren't shared. A later `keys` value type (an
+  ordered key list; older builds keep an entry with an unknown type untouched) could carry them. Recommended: wait
+  until a player asks.
+- K2. Decision 3 means an instance whose hotkey is still a default combo ("M,A") never receives the Ctrl+M the player
+  chose in another instance. Alternative: write over combos like other option kinds write over unreadable values.
+  Recommended: keep (the rule given for this job: "never written, kept as the player's own").
+- K3. REI's Alt (1?) and Shift (4?) bits: a throwaway REI 14.1 run with Alt+X and Shift+X set in its screen, then one
+  line in `KeyFormat.REI` `KNOWN_BITS`.
+- K4. Hub: a key option shows a text box with the canonical text (no key-capture widget; screens untouched on
+  purpose). Every key option so far is in a `hub: false` map, so no player sees it. A capture button later?
+- K5. More formats seen on this PC, not built: EMI `config/emi.css` (`"ctrl key.keyboard.o"`, easy, but `.css` is no
+  file type of CakeConfighub or the maps repo), Fzzy Config `keybinds.toml` (ctrl/shift/alt as "default"/true/false +
+  type + key in a table). Maps not written yet although live files exist: Tweakeroo (1.20.1 Fabric), TweakerGE /
+  Forgematica / MaFgLib (1.20.1 Forge, KumoOTagayasu).
+
 ## Cloud merge (2026-12-09/10, ADR 0025)
 
 The CakeCloud client (branch `cakecloud-real`, head `2d06c4f`, folder `cakecloud/`) moves into CakeConfighub;

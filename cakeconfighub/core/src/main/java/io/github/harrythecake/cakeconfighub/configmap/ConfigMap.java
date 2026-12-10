@@ -44,7 +44,8 @@ import java.util.regex.PatternSyntaxException;
  *
  * Option types: bool, int, float (min, max, step), enum (values: scalars or {value, label}), string (optional
  * {@code pattern}: a Java regex the whole value must match; a map whose pattern doesn't compile is refused), colour
- * (colourAs: "string" = "#RRGGBB" / "#AARRGGBB" with alpha: true, or "int"). Option keys are dotted paths
+ * (colourAs: "string" = "#RRGGBB" / "#AARRGGBB" with alpha: true, or "int"), key (a mod's own hotkey; {@code format}:
+ * vanilla | malilib | rei, see {@link KeyFormat}; shared like a vanilla key binding). Option keys are dotted paths
  * ("overlay.overlayTextScale"; "\." for a dot inside a key) or a list of keys. {@code default} is the option's own
  * default for "Reset this mod" where the pack sets none.
  */
@@ -90,7 +91,7 @@ public final class ConfigMap {
 	}
 
 	public enum Kind {
-		BOOL, INT, FLOAT, ENUM, STRING, COLOUR;
+		BOOL, INT, FLOAT, ENUM, STRING, COLOUR, KEY;
 
 		static Kind of(String s) {
 			return switch (s) {
@@ -100,6 +101,7 @@ public final class ConfigMap {
 				case "enum" -> ENUM;
 				case "string", "text" -> STRING;
 				case "colour", "color" -> COLOUR;
+				case "key" -> KEY;
 				default -> null;
 			};
 		}
@@ -324,9 +326,12 @@ public final class ConfigMap {
 		public final Share share;
 		/** String options: the regex the whole value must match ({@code pattern} in the map), or null for none. */
 		public final Pattern pattern;
+		/** Key options: how the mod writes the hotkey ({@code format} in the map); null for other kinds. */
+		public final KeyFormat keyFormat;
 
 		private Option(String key, List<String> path, Kind kind, Format format, String label, Double min, Double max,
-				Double step, List<Choice> choices, Object fallback, boolean colourAsInt, boolean alpha, Share share, Pattern pattern) {
+				Double step, List<Choice> choices, Object fallback, boolean colourAsInt, boolean alpha, Share share, Pattern pattern,
+				KeyFormat keyFormat) {
 			this.key = key;
 			this.path = path;
 			this.kind = kind;
@@ -341,6 +346,7 @@ public final class ConfigMap {
 			this.alpha = alpha;
 			this.share = share;
 			this.pattern = pattern;
+			this.keyFormat = keyFormat;
 		}
 
 		static Option read(JValue v, Format format, boolean mapDevice, boolean mapGameplay, List<String> problems) {
@@ -374,7 +380,7 @@ public final class ConfigMap {
 			}
 			Kind kind = str(o, "type") == null ? null : Kind.of(str(o, "type").toLowerCase(Locale.ROOT));
 			if (kind == null) {
-				problems.add(o.where() + ": option " + key + ": \"type\" must be bool, int, float, enum, string or colour");
+				problems.add(o.where() + ": option " + key + ": \"type\" must be bool, int, float, enum, string, colour or key");
 				return null;
 			}
 			Double min = num(o, "min"), max = num(o, "max"), step = num(o, "step");
@@ -417,17 +423,32 @@ public final class ConfigMap {
 					}
 				}
 			}
+			KeyFormat keyFormat = null;
+			if (kind == Kind.KEY) {
+				keyFormat = KeyFormat.of(str(o, "format"));
+				if (keyFormat == null) {
+					problems.add(o.where() + ": option " + key + ": a key needs \"format\": " + KeyFormat.ids());
+					return null;
+				}
+				if (!keyFormat.fields().isEmpty() && format.flatKeys()) {
+					problems.add(o.where() + ": option " + key + ": format " + keyFormat.id + " keeps a key in several fields of an object;"
+							+ " a " + format.id + " file has none");
+					return null;
+				}
+			} else if (o.get("format") != null) {
+				problems.add(o.get("format").where() + ": option " + key + ": \"format\" is for key options");
+			}
 			String colourAs = str(o, "colourAs") != null ? str(o, "colourAs") : str(o, "colorAs");
 			boolean alpha = o.get("alpha") instanceof JValue.JBool b && b.value;
 			Share share = share(o, key, kind, choices, mapDevice, mapGameplay, problems);
 			Option opt = new Option(key, path, kind, format, str(o, "label") != null ? str(o, "label") : key, min, max, step,
-					List.copyOf(choices), null, "int".equals(colourAs), alpha, share, pattern);
+					List.copyOf(choices), null, "int".equals(colourAs), alpha, share, pattern, keyFormat);
 			Object fallback = o.get("default") == null ? null : opt.read(fileValue(scalar(o.get("default")), format));
 			if (o.get("default") != null && fallback == null) {
 				problems.add(o.get("default").where() + ": option " + key + ": the default doesn't fit the option's type");
 			}
 			return fallback == null ? opt : new Option(key, path, kind, format, opt.label, min, max, step, opt.choices,
-					fallback, opt.colourAsInt, alpha, share, pattern);
+					fallback, opt.colourAsInt, alpha, share, pattern, keyFormat);
 		}
 
 		private static Share share(JValue.JObject o, String key, Kind kind, List<Choice> choices, boolean mapDevice, boolean mapGameplay,
@@ -582,6 +603,8 @@ public final class ConfigMap {
 						return null;
 					case STRING:
 						return raw instanceof String s ? s : null;
+					case KEY:
+						return readKey(raw);
 					case COLOUR:
 						if (raw instanceof Number n) {
 							long c = n.longValue() & 0xFFFFFFFFL;
@@ -609,6 +632,36 @@ public final class ConfigMap {
 			}
 		}
 
+		/**
+		 * A key option's file value (text, or {@link KeyFormat.Fields}) as canonical text ({@link KeyFormat.Combo#text}), or
+		 * null when it is a hotkey the canonical form can't hold or not the format at all. Canonical text itself (typed
+		 * on the hub, a pack default, a map's {@code default}) is taken too when the format can write it.
+		 */
+		private String readKey(Object raw) {
+			KeyFormat.Parsed p = keyFormat.parse(raw);
+			if (p.status() == KeyFormat.Status.KEY) {
+				return p.combo().text();
+			}
+			if (raw instanceof String s) {
+				KeyFormat.Combo c = KeyFormat.canonical(s.trim());
+				if (c != null && keyFormat.expresses(c)) {
+					return c.text();
+				}
+			}
+			return null;
+		}
+
+		/**
+		 * What a key option's file value is ({@link KeyFormat.Status}): null for other kinds or a missing value. A
+		 * {@link KeyFormat.Status#COMBO} is a real hotkey CakeConfighub can't share; it stays the player's own.
+		 */
+		public KeyFormat.Status keyStatus(Object raw) {
+			if (kind != Kind.KEY || raw == null) {
+				return null;
+			}
+			return readKey(raw) != null ? KeyFormat.Status.KEY : keyFormat.parse(raw).status();
+		}
+
 		/** A typed value (as {@link #read} returns) in the form {@link ConfigDoc#set} writes for this file. */
 		public Object toFile(Object typed) {
 			Object v = switch (kind) {
@@ -617,6 +670,7 @@ public final class ConfigMap {
 				case FLOAT -> ((Number) typed).doubleValue();
 				case ENUM -> integral(typed);
 				case STRING -> (String) typed;
+				case KEY -> keyFormat.write(KeyFormat.canonical((String) typed));
 				case COLOUR -> {
 					long c = ((Number) typed).longValue() & 0xFFFFFFFFL;
 					if (!alpha) {
@@ -643,6 +697,7 @@ public final class ConfigMap {
 				case ENUM -> choices.stream().anyMatch(c -> ConfigDoc.same(c.value, typed));
 				case STRING -> typed instanceof String s && (pattern == null || pattern.matcher(s).matches());
 				case COLOUR -> typed instanceof Number;
+				case KEY -> typed instanceof String s && keyFormat.expresses(KeyFormat.canonical(s));
 			};
 		}
 

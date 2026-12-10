@@ -184,13 +184,23 @@ public final class MapSettings implements LocalSettings {
 		List<Local> out = new ArrayList<>();
 		for (Spec s : specs.values()) {
 			ConfigFile f = file(s);
-			if (f == null || !f.usable()) {
+			if (f == null || !f.usable() || unreadableKey(s, f)) {
 				continue;
 			}
 			out.add(new Local(s.id, s.group, Convert.toShared(s.option, f.read(s.option)), times.get(path(s)), s.option.share.device(),
 					s.option.label));
 		}
 		return out;
+	}
+
+	/**
+	 * A mod's own hotkey (option type key) whose file value is there but isn't one CakeConfighub can share (MaLiLib's
+	 * "M,A": two keys together; not the mod's format at all): it stays the player's own, so the setting isn't listed
+	 * (nothing put into the profile, nothing applied over it, nothing logged each sync) until the player sets a key that
+	 * can be shared. A missing value is listed like any other option's (the profile's value is written in).
+	 */
+	private static boolean unreadableKey(Spec s, ConfigFile f) {
+		return s.option.kind == ConfigMap.Kind.KEY && f.has(s.option) && f.read(s.option) == null;
 	}
 
 	@Override
@@ -202,6 +212,9 @@ public final class MapSettings implements LocalSettings {
 		ConfigFile f = file(s);
 		if (f == null || !f.usable()) {
 			return f == null ? SharedText.tr("cakeconfighub.log.fit.otherMap") : f.problem;
+		}
+		if (unreadableKey(s, f)) {
+			return SharedText.tr("cakeconfighub.log.fit.keyKept");
 		}
 		Convert.Fit fit = Convert.fromShared(s.option, value);
 		if (fit.why() != null) {
