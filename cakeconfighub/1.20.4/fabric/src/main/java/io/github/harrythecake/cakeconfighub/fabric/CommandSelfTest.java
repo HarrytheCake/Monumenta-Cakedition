@@ -107,13 +107,18 @@ final class CommandSelfTest {
 			for (String old : CommandHelp.OLD_ROOTS) {
 				check(d != null && d.getRoot().getChild(old) == null, "old /" + old + " is gone");
 			}
+			// the cloud's lines too while the pack switch has it on (ADR 0025)
+			java.util.List<CommandHelp.Line> help = io.github.harrythecake.cakeconfighub.cloud.Cloud.enabled()
+					? CommandHelp.withCloud(CommandHelp.withOffer()) : CommandHelp.withOffer();
+			check(d != null && (d.getRoot().getChild(CommandHelp.ROOT).getChild("cloud") != null) == io.github.harrythecake.cakeconfighub.cloud.Cloud.enabled(),
+					"/" + CommandHelp.ROOT + " cloud registered exactly while the cloud is on");
 			boolean translated = I18n.exists(CommandHelp.TITLE);
-			for (CommandHelp.Line l : CommandHelp.withOffer()) {
+			for (CommandHelp.Line l : help) {
 				translated &= I18n.exists(l.key());
 			}
 			check(translated, "every help text has a translation");
 			int lines = run(mc, CommandHelp.ROOT + " help");
-			check(lines == CommandHelp.withOffer().size() + 1, "/" + CommandHelp.ROOT + " help printed " + lines + " lines");
+			check(lines == help.size() + 1, "/" + CommandHelp.ROOT + " help printed " + lines + " lines");
 		} else if (ticks == 60) {
 			shot(mc, "0");
 			check(scratch, "join offer: a scratch Cake folder (-D" + SharedDirs.PROPERTY + ") " + SharedSettings.cakeFolder().root());
