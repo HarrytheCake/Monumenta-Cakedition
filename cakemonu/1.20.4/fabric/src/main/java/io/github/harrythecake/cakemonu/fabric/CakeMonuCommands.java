@@ -120,7 +120,7 @@ final class CakeMonuCommands {
 			source.sendError(Component.translatable("cakemonu.advancements.none"));
 			return 0;
 		}
-		Path folder = Services.PLATFORM.gameDir().resolve(CakeMonu.MOD_ID);
+		Path folder = io.github.harrythecake.cakemonu.quest.Quests.folder();
 		Path file;
 		try {
 			file = AdvancementDump.write(folder, list, LocalDateTime.now());
