@@ -266,7 +266,7 @@ final class MoveIn {
 	}
 
 	private static Path pendingFile(Path gameDir) {
-		return gameDir.resolve(Backups.DIR).resolve(PENDING);
+		return Backups.dir(gameDir).resolve(PENDING);
 	}
 
 	// --- Applying (after close, or at the next start) ---
@@ -408,7 +408,7 @@ final class MoveIn {
 		p.setProperty("source", done.source());
 		p.setProperty("backup", done.backup());
 		p.setProperty("files", String.valueOf(done.files()));
-		try (Writer w = Files.newBufferedWriter(gameDir.resolve(Backups.DIR).resolve(DONE), StandardCharsets.UTF_8)) {
+		try (Writer w = Files.newBufferedWriter(Backups.dir(gameDir).resolve(DONE), StandardCharsets.UTF_8)) {
 			p.store(w, null);
 		}
 	}
@@ -416,7 +416,7 @@ final class MoveIn {
 	/** The last finished import, once (the file is removed), or null. */
 	@Nullable
 	static Done takeDone(Path gameDir) {
-		Path file = gameDir.resolve(Backups.DIR).resolve(DONE);
+		Path file = Backups.dir(gameDir).resolve(DONE);
 		if (!Files.isRegularFile(file)) {
 			return null;
 		}

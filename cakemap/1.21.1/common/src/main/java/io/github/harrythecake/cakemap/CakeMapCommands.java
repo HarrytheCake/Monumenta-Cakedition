@@ -90,7 +90,7 @@ public final class CakeMapCommands {
 			server = CakeMap.session() == null ? "monumenta" : CakeMap.session().server;
 		}
 		CakeMap.closeSessionForExport();
-		StaticExport.run(server, CakeMap.dataRoot(), Services.PLATFORM.gameDir().resolve("cakemap-export"),
+		StaticExport.run(server, CakeMap.dataRoot(), CakeMap.exportRoot(),
 				msg -> feedback.accept(c.getSource(), Component.literal(msg)));
 		return 1;
 	}

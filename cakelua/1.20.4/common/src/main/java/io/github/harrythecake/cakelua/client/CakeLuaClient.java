@@ -148,7 +148,7 @@ public final class CakeLuaClient {
 		};
 	}
 
-	/** {@code <game>/cakelua/packs/} in the system's file browser (made if missing): only on the player's press. */
+	/** {@code <game>/cakeseries/cakelua/packs/} in the system's file browser (made if missing): only on the player's press. */
 	public static void openPacksFolder() {
 		if (manager == null) return;
 		try {

@@ -30,7 +30,7 @@ import java.util.stream.Stream;
 
 /**
  * Dev-client check of M1, {@code -Dcakelua.selftest=packs} in a world (smoke.py {@code --world}). Before the game
- * starts it puts test packs into {@code <game>/cakelua/packs/}: the example pack {@code hello} (copied from the repo's
+ * starts it puts test packs into {@code <game>/cakeseries/cakelua/packs/}: the example pack {@code hello} (copied from the repo's
  * {@code examples/}), {@code st-plain} (no permissions), {@code st-loop} (an endless loop: CPU stop), {@code st-needs}
  * (needs a missing pack) and {@code st-broken} (a bad manifest). In the world it checks states, {@code /cakelua} and
  * its help, the list, permission, settings and details screens (screenshots {@code cakelua-packs-<n>.png}), settings
@@ -54,7 +54,7 @@ final class PacksSelfTest {
 		game = gameDir;
 		try {
 			cleanUp();
-			Path packs = Files.createDirectories(gameDir.resolve("cakelua").resolve("packs"));
+			Path packs = Files.createDirectories(gameDir.resolve("cakeseries").resolve("cakelua").resolve("packs"));
 			Path example = findExample(gameDir);
 			if (example == null) {
 				failures++;
@@ -101,10 +101,10 @@ final class PacksSelfTest {
 
 	/** Removes the test packs, their settings, storage and the pack config (the dev run folder only). */
 	private static void cleanUp() throws IOException {
-		Path packs = game.resolve("cakelua").resolve("packs");
+		Path packs = game.resolve("cakeseries").resolve("cakelua").resolve("packs");
 		for (String id : TEST_PACKS) {
 			delete(packs.resolve(id));
-			delete(game.resolve("cakelua").resolve("storage").resolve(id));
+			delete(game.resolve("cakeseries").resolve("cakelua").resolve("storage").resolve(id));
 			delete(game.resolve("config").resolve("cakelua").resolve("settings").resolve(id + ".json"));
 		}
 		delete(game.resolve("config").resolve("cakelua").resolve("config.json5"));
@@ -224,7 +224,7 @@ final class PacksSelfTest {
 				ScriptPack pack = m.entry("hello").pack();
 				check(pack != null && pack.runChunk("selftest", "storage.server.set(\"seen\", true)").isDone(), "storage.server works in a world");
 				m.flush();
-				Path storage = game.resolve("cakelua").resolve("storage").resolve("hello");
+				Path storage = game.resolve("cakeseries").resolve("cakelua").resolve("storage").resolve("hello");
 				check(read(storage.resolve("global.json")).contains("\"starts\""), "hello's global storage is saved");
 				try (Stream<Path> s = Files.list(storage.resolve("server"))) {
 					String files = s.map(p -> p.getFileName().toString()).toList().toString();

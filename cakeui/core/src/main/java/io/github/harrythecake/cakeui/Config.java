@@ -18,7 +18,7 @@ public final class Config {
 			// CakeUI settings.
 			{
 			  // The layout to use: a window_<name> folder, relative to the game folder,
-			  // e.g. "cakeui/layouts/window_example". Empty = no layout: the game looks vanilla.
+			  // e.g. "cakeseries/cakeui/layouts/window_example" (the old "cakeui/layouts/…" still works). Empty = no layout: the game looks vanilla.
 			  layoutPath: "",
 			  // Dev mode: reload the layout when its files change, and list layout problems on screen.
 			  devMode: false,
@@ -77,7 +77,6 @@ public final class Config {
 		if (layoutPath.isEmpty()) {
 			return null;
 		}
-		Path p = Path.of(layoutPath);
-		return p.isAbsolute() ? p : Services.PLATFORM.gameDir().resolve(p).normalize();
+		return io.github.harrythecake.cakeui.model.LayoutInfo.resolve(Services.PLATFORM.gameDir(), layoutPath);
 	}
 }

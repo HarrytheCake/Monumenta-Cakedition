@@ -16,7 +16,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
  * Finds the books. Two places, the folder winning when both have the same file:
  * <ol>
  *   <li>resource packs (and mod jars): {@code assets/<any namespace>/cakebook/<book>/…}</li>
- *   <li>the books folder: {@code <game folder>/cakebook/books/<book>/…}. A modpack ships its book here, so pack
+ *   <li>the books folder: {@code <game folder>/cakeseries/cakebook/books/<book>/…}. A modpack ships its book here, so pack
  *       updates replace the pages and nothing has to be turned on in the resource pack list.</li>
  * </ol>
  */
@@ -25,8 +25,9 @@ final class BookLoader {
 
 	private BookLoader() {}
 
+	/** {@code <game>/cakeseries/cakebook/books} (Cakedition ADR 0026; {@code <game>/cakebook/books} before 0.2.1, moved in once). */
 	static Path folder(Path gameDir) {
-		return gameDir.resolve(ROOT).resolve("books");
+		return CakeSeriesDir.of(gameDir, ROOT, CakeBook.LOGGER::info).resolve("books");
 	}
 
 	static Library load(ResourceManager resources, Path folder) {

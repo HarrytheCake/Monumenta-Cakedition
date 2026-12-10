@@ -27,7 +27,7 @@ import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * CakeUI's settings (Mod Menu): the layout list (every folder in cakeui/layouts/ with its preview, name and
+ * CakeUI's settings (Mod Menu): the layout list (every folder in cakeseries/cakeui/layouts/ with its preview, name and
  * description, plus "Vanilla (no layout)"; a click makes one the active layout), dev mode, button ids,
  * reload, the layouts folder and the editors. Every change is saved and applied at once, so the result shows
  * straight away.
@@ -56,7 +56,7 @@ public final class ConfigScreen extends Screen {
 	}
 
 	private static Path layoutsFolder() {
-		return gameDir().resolve(LayoutInfo.LAYOUTS);
+		return LayoutInfo.layoutsFolder(gameDir());
 	}
 
 	private static Component layoutName(String path) {
@@ -449,7 +449,7 @@ public final class ConfigScreen extends Screen {
 		}
 	}
 
-	/** Shown when cakeui/layouts/ holds no layout yet. */
+	/** Shown when cakeseries/cakeui/layouts/ holds no layout yet. */
 	final class HintEntry extends Row {
 		@Override
 		public Component getNarration() {

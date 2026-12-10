@@ -98,9 +98,17 @@ public final class CakeMap {
 		}
 	}
 
-	/** The folder with every server's maps and waypoints: {@code <game>/cakemap}. */
+	/**
+	 * The folder with every server's maps and waypoints: {@code <game>/cakeseries/cakemap} (Cakedition ADR 0026;
+	 * {@code <game>/cakemap} before 0.2.1, moved once).
+	 */
 	public static Path dataRoot() {
-		return Services.PLATFORM.gameDir().resolve("cakemap");
+		return CakeSeriesDir.of(Services.PLATFORM.gameDir(), "cakemap", LOG::info);
+	}
+
+	/** Dev exports (static packs, waypoint packs): {@code <game>/cakeseries/cakemap-export} ({@code <game>/cakemap-export} before 0.2.1). */
+	public static Path exportRoot() {
+		return CakeSeriesDir.of(Services.PLATFORM.gameDir(), "cakemap-export", LOG::info);
 	}
 
 	public static MapSession session() {

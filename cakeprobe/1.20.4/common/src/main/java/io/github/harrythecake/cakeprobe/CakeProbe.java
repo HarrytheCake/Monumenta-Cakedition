@@ -98,8 +98,9 @@ public final class CakeProbe {
 		return config;
 	}
 
+	/** {@code <game>/cakeseries/cakeprobe} (Cakedition ADR 0026; {@code <game>/cakeprobe} before, moved once). */
 	public static Path dataRoot() {
-		return Services.PLATFORM.gameDir().resolve(MOD_ID);
+		return CakeSeriesDir.of(Services.PLATFORM.gameDir(), MOD_ID, LOG::info);
 	}
 
 	/** The server key of the current connection, or null outside a world (same rule as CakeMap). */

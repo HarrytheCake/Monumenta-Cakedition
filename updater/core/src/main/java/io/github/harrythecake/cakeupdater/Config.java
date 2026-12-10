@@ -175,7 +175,7 @@ final class Config {
 			  },
 
 			  // Every game close saves the server list and configs, and the save from before a modpack update is kept
-			  // in cakeupdater-backups/. Restore it from Mod Menu, /cakeupdater backups or the chat message after an update.
+			  // in cakeseries/cakeupdater-backups/. Restore it from Mod Menu, /cakeupdater backups or the chat message after an update.
 			  "backups": {
 			    "enabled": true,
 			    // How many backups to keep (the oldest are deleted).

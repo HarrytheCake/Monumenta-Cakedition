@@ -19,7 +19,7 @@ import java.util.stream.Stream;
  * (optional keys of its window.json5, plain text or one text per language), its {@code preview.png} and,
  * when it can't be a layout, why. Read without loading the layout, so listing stays cheap.
  *
- * @param path    what goes into the config's layoutPath ("cakeui/layouts/window_x", or the configured path as written)
+ * @param path    what goes into the config's layoutPath ("cakeseries/cakeui/layouts/window_x", or the configured path as written)
  * @param folder  the folder on disk
  * @param name    the layout's own name, else the folder's name
  * @param description one line or two, "" when the layout has none
@@ -39,7 +39,20 @@ public record LayoutInfo(String path, Path folder, String name, String descripti
 	/** window.json5 keys that only describe the layout (the list reads them; the layout itself ignores them). */
 	public static final List<String> KEYS = List.of("name", "description", "author");
 	/** Where layouts live, relative to the game folder (what the list scans). */
-	public static final String LAYOUTS = "cakeui/layouts";
+	public static final String LAYOUTS = "cakeseries/cakeui/layouts";
+
+	/**
+	 * {@code <game>/cakeseries/cakeui} (Cakedition ADR 0026; {@code <game>/cakeui} before 0.5.1, moved in once by
+	 * {@link io.github.harrythecake.cakeui.CakeSeriesDir}; if the move must wait, the old folder).
+	 */
+	public static Path uiFolder(Path gameDir) {
+		return io.github.harrythecake.cakeui.CakeSeriesDir.of(gameDir, "cakeui", org.slf4j.LoggerFactory.getLogger("CakeUI")::info);
+	}
+
+	/** The layouts folder: {@code uiFolder(gameDir)/layouts}. */
+	public static Path layoutsFolder(Path gameDir) {
+		return uiFolder(gameDir).resolve("layouts");
+	}
 
 	/** Sorted by name (ignoring case), then by path. */
 	public static final Comparator<LayoutInfo> ORDER = Comparator.comparing((LayoutInfo i) -> i.name().toLowerCase(Locale.ROOT))
@@ -81,12 +94,12 @@ public record LayoutInfo(String path, Path folder, String name, String descripti
 	}
 
 	/**
-	 * Every folder in {@code <gameDir>/cakeui/layouts/} (dot folders skipped), plus the configured layout
+	 * Every folder in {@code <gameDir>/cakeseries/cakeui/layouts/} (dot folders skipped), plus the configured layout
 	 * {@code current} when it lives elsewhere; sorted by {@link #ORDER}. Never throws: a missing folder lists nothing.
 	 */
 	public static List<LayoutInfo> list(Path gameDir, String current, String lang) {
 		List<LayoutInfo> out = new ArrayList<>();
-		Path dir = gameDir.resolve(LAYOUTS);
+		Path dir = layoutsFolder(gameDir);
 		try (Stream<Path> entries = Files.list(dir)) {
 			for (Path p : entries.toList()) {
 				String n = p.getFileName().toString();
@@ -107,10 +120,22 @@ public record LayoutInfo(String path, Path folder, String name, String descripti
 		return out;
 	}
 
-	/** A layoutPath as a folder: relative paths start at the game folder (as {@code Config.layoutFolder} does). */
+	/**
+	 * A layoutPath as a folder: relative paths start at the game folder, except that {@code cakeseries/cakeui/…} and
+	 * the old {@code cakeui/…} (configs from before 0.5.1) both mean {@link #uiFolder}, wherever it really is.
+	 */
 	public static Path resolve(Path gameDir, String layoutPath) {
-		Path p = Path.of(layoutPath.strip().replace('\\', '/'));
-		return (p.isAbsolute() ? p : gameDir.resolve(p)).normalize();
+		Path p = Path.of(layoutPath.strip().replace('\\', '/')).normalize();
+		if (p.isAbsolute()) {
+			return p;
+		}
+		String s = p.toString().replace('\\', '/');
+		for (String prefix : new String[] {"cakeseries/cakeui/", "cakeui/"}) {
+			if (s.startsWith(prefix)) {
+				return uiFolder(gameDir).resolve(s.substring(prefix.length())).normalize();
+			}
+		}
+		return gameDir.resolve(p).normalize();
 	}
 
 	/** True when {@code info} is the layout the config's {@code layoutPath} names. */

@@ -70,7 +70,12 @@ final class Backups {
 	}
 
 	Path root() {
-		return gameDir.resolve(DIR);
+		return dir(gameDir);
+	}
+
+	/** {@code <game>/cakeseries/cakeupdater-backups} (Cakedition ADR 0026; {@code <game>/cakeupdater-backups} before 1.9.1, moved in once). */
+	static Path dir(Path gameDir) {
+		return CakeSeriesDir.of(gameDir, DIR, LOG::info);
 	}
 
 	private Path configDir() {

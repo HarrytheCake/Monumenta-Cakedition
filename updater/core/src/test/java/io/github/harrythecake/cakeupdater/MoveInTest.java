@@ -106,7 +106,7 @@ class MoveInTest {
 		assertEquals(2, cakechat.getAsJsonArray("windows").get(0).getAsJsonObject().getAsJsonArray("tabs").size());
 
 		// what was replaced is in the import backup, the originals (options.txt saved once, before the key was set)
-		Path saved = game.resolve(Backups.DIR).resolve(backup);
+		Path saved = Backups.dir(game).resolve(backup);
 		assertEquals("version:3700\nkey_key.jump:key.keyboard.j\n", Files.readString(saved.resolve("options.txt")));
 		assertEquals("{\"ours\": true}", Files.readString(saved.resolve("config/unofficial-monumenta-mod.json")));
 		assertEquals("ours\n", Files.readString(saved.resolve("XaeroWaypoints/Multiplayer_server.playmonumenta.com/mw$default_1.txt")));
@@ -179,7 +179,7 @@ class MoveInTest {
 		assertEquals("our newer map", Files.readString(game.resolve(map)), "our map tile stays");
 		assertEquals("old map 2", Files.readString(game.resolve(newMap)), "a tile we lacked is added");
 		assertFalse(Files.exists(game.resolve(lock)), "Xaero's lock files aren't copied");
-		Path saved = game.resolve(Backups.DIR).resolve(backup);
+		Path saved = Backups.dir(game).resolve(backup);
 		assertEquals("#\n" + camp + "\n", Files.readString(saved.resolve(wp)), "our list as it was, in the import backup");
 		assertFalse(Files.exists(saved.resolve(map)), "untouched files aren't backed up");
 	}

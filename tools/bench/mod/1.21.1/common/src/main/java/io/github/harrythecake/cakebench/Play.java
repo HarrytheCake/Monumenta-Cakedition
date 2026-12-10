@@ -28,7 +28,7 @@ import java.util.Map;
 /**
  * A recording while you play, without a plan: {@code /cakebench start [name]}, play, {@code /cakebench stop}. In
  * between it records every frame's time, GPU/CPU time per render phase ({@link GpuTimer}) and, with spark installed,
- * a spark CPU profile of every thread. Stop writes them to {@code cakebench-results/play/<date>-<name>/} and sums them
+ * a spark CPU profile of every thread. Stop writes them to {@code cakeseries/cakebench-results/play/<date>-<name>/} and sums them
  * up in chat. Purely local: a client command never reaches the server, and the spark profile is saved to a file
  * (never uploaded). A shard switch is no disconnect, so one recording can span several; leaving the server saves it.
  */
@@ -191,7 +191,7 @@ public final class Play {
 		if (gpu != null) {
 			r.put("gpu", gpu);
 		}
-		Path dir = Services.PLATFORM.gameDir().resolve("cakebench-results").resolve("play")
+		Path dir = CakeSeriesDir.of(Services.PLATFORM.gameDir(), "cakebench-results", org.slf4j.LoggerFactory.getLogger("CakeBench")::info).resolve("play")
 				.resolve(LocalDateTime.now().format(STAMP) + "-" + name);
 		Map<String, Object> out = CakeBench.environment(client);
 		out.put("run", name);
@@ -298,7 +298,7 @@ public final class Play {
 	}
 
 	private static void saved(Minecraft client, Path dir) {
-		say(client, Component.literal("CakeBench: saved to cakebench-results/play/" + dir.getFileName() + " ")
+		say(client, Component.literal("CakeBench: saved to cakeseries/cakebench-results/play/" + dir.getFileName() + " ")
 				.append(Component.literal("[Open folder]").setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withUnderlined(true)
 						.withClickEvent(Compat.openFile(dir.toAbsolutePath().toString())))));
 	}

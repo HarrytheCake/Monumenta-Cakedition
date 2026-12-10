@@ -71,7 +71,7 @@ Since 0.2.0: `io.github.harrythecake.cakemap.CakeMapApi.track(dimension, x, y, z
 ## Files
 
 - `config/cakemap/config.json`: settings.
-- `cakemap/<server>/`: your waypoints (`waypoints.json`, with bookmarks, hidden kinds and the tracked waypoint), revealed shards and the dynamic map (`<namespace>/<path>/<rx>_<rz>.cmr`).
+- `cakeseries/cakemap/<server>/` (`cakemap/` before 0.2.1; moved once): your waypoints (`waypoints.json`, with bookmarks, hidden kinds and the tracked waypoint), revealed shards and the dynamic map (`<namespace>/<path>/<rx>_<rz>.cmr`).
 
 ## Versions
 

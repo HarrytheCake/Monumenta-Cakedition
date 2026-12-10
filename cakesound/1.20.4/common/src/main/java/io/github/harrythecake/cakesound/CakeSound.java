@@ -71,12 +71,17 @@ public final class CakeSound {
 		return Services.PLATFORM.configDir().resolve(MOD_ID);
 	}
 
+	/** {@code <game>/cakeseries/cakesound} (Cakedition ADR 0026; {@code <game>/cakesound} before 0.1.1, moved once). */
+	static Path dataDir() {
+		return CakeSeriesDir.of(Services.PLATFORM.gameDir(), MOD_ID, org.slf4j.LoggerFactory.getLogger("CakeSound")::info);
+	}
+
 	static Path musicDir() {
-		return Services.PLATFORM.gameDir().resolve(MOD_ID).resolve("music");
+		return dataDir().resolve("music");
 	}
 
 	private static Path placesFile() {
-		return Services.PLATFORM.gameDir().resolve(MOD_ID).resolve(server).resolve("places.json");
+		return dataDir().resolve(server).resolve("places.json");
 	}
 
 	/** Reads every file again (start, /cakesound reload, CakeConfighub). */

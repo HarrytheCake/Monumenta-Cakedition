@@ -85,8 +85,8 @@ class PackManagerTest {
 	}
 
 	void pack(String folder, String manifest, String main) throws IOException {
-		write(game.resolve("cakelua/packs/" + folder + "/cakelua.json5"), manifest);
-		write(game.resolve("cakelua/packs/" + folder + "/scripts/main.lua"), main);
+		write(game.resolve("cakeseries/cakelua/packs/" + folder + "/cakelua.json5"), manifest);
+		write(game.resolve("cakeseries/cakelua/packs/" + folder + "/scripts/main.lua"), main);
 	}
 
 	static void write(Path file, String text) throws IOException {
@@ -127,7 +127,7 @@ class PackManagerTest {
 
 	@Test
 	void examplePackRunsEndToEnd() throws Exception {
-		copy(examples().resolve("hello"), game.resolve("cakelua/packs/hello"));
+		copy(examples().resolve("hello"), game.resolve("cakeseries/cakelua/packs/hello"));
 		manager.load();
 		assertEquals(PackManager.State.OFF, manager.entry("hello").state(), "a dropped-in pack starts off");
 
@@ -143,7 +143,7 @@ class PackManagerTest {
 		assertTrue(log("hello").contains("heard hello's greeting #3"), log("hello").toString());
 		assertTrue(log("hello").contains("Hello is done greeting."), log("hello").toString());
 		manager.flush();
-		String saved = Files.readString(game.resolve("cakelua/storage/hello/global.json"));
+		String saved = Files.readString(game.resolve("cakeseries/cakelua/storage/hello/global.json"));
 		assertTrue(saved.contains("\"starts\": 1") && saved.contains("\"heard\": 3"), saved);
 
 		// settings: the player's values, checked against the manifest
@@ -163,7 +163,7 @@ class PackManagerTest {
 
 	@Test
 	void packsUseEachOthersExportsAndEvents() throws Exception {
-		copy(examples().resolve("hello"), game.resolve("cakelua/packs/hello"));
+		copy(examples().resolve("hello"), game.resolve("cakeseries/cakelua/packs/hello"));
 		pack("friend", "{ id: 'friend', version: '1.0', api: 1, requires: { packs: { hello: '>=1.0' } } }", """
 				local g = require("hello:greet")
 				print(g.greet("friend"))
@@ -242,18 +242,18 @@ class PackManagerTest {
 		serverKey = "world_New World";
 		assertTrue(run("store", "return storage.server.get('where') == nil").first().toBoolean(), "another world, another store");
 		manager.flush();
-		assertTrue(Files.exists(game.resolve("cakelua/storage/store/server/server_play.example.net.json")));
-		try (Stream<Path> s = Files.list(game.resolve("cakelua/storage/store/server"))) {
+		assertTrue(Files.exists(game.resolve("cakeseries/cakelua/storage/store/server/server_play.example.net.json")));
+		try (Stream<Path> s = Files.list(game.resolve("cakeseries/cakelua/storage/store/server"))) {
 			assertEquals(1, s.count(), "an empty store isn't written");
 		}
 
 		// a broken storage file: reported, left alone, the pack starts with empty storage
 		manager.close();
-		write(game.resolve("cakelua/storage/store/global.json"), "{ broken");
+		write(game.resolve("cakeseries/cakelua/storage/store/global.json"), "{ broken");
 		setUp();
 		manager.load();
 		assertTrue(run("store", "return storage.global.get('t') == nil").first().toBoolean());
-		assertEquals("{ broken", Files.readString(game.resolve("cakelua/storage/store/global.json")));
+		assertEquals("{ broken", Files.readString(game.resolve("cakeseries/cakelua/storage/store/global.json")));
 	}
 
 	@Test
@@ -298,7 +298,7 @@ class PackManagerTest {
 		manager.setOn("p", true);
 		assertEquals(PackManager.State.RUNNING, manager.entry("p").state());
 		// an update asks for more
-		write(game.resolve("cakelua/packs/p/cakelua.json5"), "{ id: 'p', version: '2', api: 1, permissions: ['storage', 'send'] }");
+		write(game.resolve("cakeseries/cakelua/packs/p/cakelua.json5"), "{ id: 'p', version: '2', api: 1, permissions: ['storage', 'send'] }");
 		manager.load();
 		assertEquals(PackManager.State.NEEDS_PERMISSION, manager.entry("p").state());
 		assertNull(manager.entry("p").pack(), "it doesn't run");

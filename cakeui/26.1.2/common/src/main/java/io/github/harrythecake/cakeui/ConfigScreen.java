@@ -29,17 +29,17 @@ public final class ConfigScreen extends Screen {
 	}
 
 	private static Path layoutsFolder() {
-		return Services.PLATFORM.gameDir().resolve("cakeui").resolve("layouts");
+		return io.github.harrythecake.cakeui.model.LayoutInfo.layoutsFolder(Services.PLATFORM.gameDir());
 	}
 
-	/** "" (no layout), every folder in cakeui/layouts/, and the configured path if it is elsewhere. */
+	/** "" (no layout), every folder in cakeseries/cakeui/layouts/, and the configured path if it is elsewhere. */
 	private static List<String> layoutChoices(String current) {
 		List<String> choices = new ArrayList<>();
 		choices.add("");
 		try (Stream<Path> dirs = Files.list(layoutsFolder())) {
 			for (Path p : dirs.sorted().toList()) {
 				if (Files.isDirectory(p)) {
-					choices.add("cakeui/layouts/" + p.getFileName());
+					choices.add(io.github.harrythecake.cakeui.model.LayoutInfo.LAYOUTS + "/" + p.getFileName());
 				}
 			}
 		} catch (IOException e) {

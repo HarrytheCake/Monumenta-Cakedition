@@ -18,7 +18,7 @@ A click on a snapshot opens that screen the way you would by hand: it closes the
 
 ## Files
 
-`config/cakesnapshot/groups.json5` (your groups), `config/cakesnapshot/config.json5` (settings), `cakesnapshot/<server>/snapshots.json` (what you last saw; stays on your PC). `/cakesnapshot reload` reads the config files again.
+`config/cakesnapshot/groups.json5` (your groups), `config/cakesnapshot/config.json5` (settings), `cakeseries/cakesnapshot/<server>/snapshots.json` (what you last saw; stays on your PC). `/cakesnapshot reload` reads the config files again.
 
 ## License
 
