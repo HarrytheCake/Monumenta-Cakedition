@@ -8,8 +8,8 @@ import java.util.List;
  * comments, key order, formatting and keys nobody mapped stay exactly as they were (ADR 0011).
  *
  * <p>Values read back are {@link Boolean}, {@link Double} (every number), {@link String}, or {@link #OTHER} (lists,
- * tables, null, anything else); a missing key reads as {@code null}. The line formats ({@code options.txt},
- * {@code .properties}, {@code .ini}) have no types: their values read back as the raw {@link String}. {@link #set} takes Boolean,
+ * tables, null, anything else) or {@link Repeated} (a key written more than once; css only); a missing key reads as {@code null}. The line formats ({@code options.txt},
+ * {@code .properties}, {@code .ini}, EMI's {@code .css}) have no types: their values read back as the raw {@link String}. {@link #set} takes Boolean,
  * Long (written without a decimal point), Double (written with one) or String.
  */
 public abstract class ConfigDoc {
@@ -20,6 +20,17 @@ public abstract class ConfigDoc {
 			return "(not a plain value)";
 		}
 	};
+
+	/**
+	 * A key the file holds more than once (EMI's emi.css: one line per bind of a hotkey), read as every value in file
+	 * order. Only a {@link Format#CSS} file gives it; a key option's format may read it (EMI: a combo, kept), every other
+	 * option reads it as not readable. It is never written over ({@link #set} refuses the key).
+	 */
+	public record Repeated(List<String> values) {
+		public Repeated {
+			values = List.copyOf(values);
+		}
+	}
 
 	protected String text;
 
@@ -36,6 +47,7 @@ public abstract class ConfigDoc {
 			case OPTIONS -> new LineDoc(t, false);
 			case PROPERTIES -> new LineDoc(t, true);
 			case INI -> new IniDoc(t);
+			case CSS -> new CssDoc(t);
 		};
 	}
 

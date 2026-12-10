@@ -4,6 +4,51 @@ Branch `cakeconfighub-shared` (worktree `F:/cake-worktrees/cakeconfighub-shared`
 Design: the main folder's `docs/cakeconfighub-shared-settings-design.md`, ADR 0018 (amends 0011, 0014), `GLOSSARY.md`.
 Reference for everything built: `AGENTS.md` "Shared settings". This file is for whoever takes over; delete it when 0.2.0 is merged.
 
+## EMI (2026-12-10, author's go via Discord, question K5)
+
+Built by a subagent while the author was away (no game launch, no push). Core: new file type **`css`** (`configmap/CssDoc`,
+`Format.CSS`) for EMI's `config/emi.css` and hotkey format **`emi`** (`KeyFormat.EMI`); `ConfigDoc.Repeated` (a key
+written more than once); `ConfigMap` refuses a css option key that isn't `section.key`. Tests: `CssDocTest` (doc, limits,
+map options, every bind text in the live files round-tripped), `EmiMapTest` (sync through `MapSettings`); core 226 tests
+pass, all ten jars build. Maps repo: `css` in schema/validator/draft_map, `maps/1.20.1/forge/emi.json5` + two samples,
+`data/recipe-viewers.md` (cross-viewer proposal, not built). Not run in game.
+
+**Format learned only from live files** (read-only): EMI 1.1.22 (Create 2 Mekanism: Sky Edition 2, MCSummer, two Star
+Technology copies), 1.1.24 (Star Technology CE, Star Technology(1)), 1.0.30 on 1.19.2 (Enigmatica 9 Expert; its
+`defaultconfigs/` copy not used). Each was rewritten by EMI during a logged game start (file time inside the session
+of `logs/latest.log`; E9E's live copy has keys its shipped `defaultconfigs/` copy lacks). CRLF, a tab before each
+declaration, a `/** */` comment above each; values bare (`true`, `256`, `12, 100`, `lookup-history 2`) or quoted
+(binds); `view-recipes` / `view-uses` written twice (key + mouse button).
+
+**Decisions (subagent; the author may overrule):**
+1. **Untyped like ini**: values are raw text; a quoted value reads without quotes and keeps its quotes when written; a
+   new key copies the section's quoting (binds quoted) and goes before the section's `}`.
+2. **Strict reader**: anything unknown (selector without `#`, nested `{`, missing `;`, unclosed comment/quote, `//`
+   comments, comments inside a declaration) makes the file unreadable, so CakeConfighub leaves it alone. Limits: 1 MiB,
+   10 000 declarations, names 128, values 4096 characters, no nesting.
+3. **A key written twice** reads as `ConfigDoc.Repeated`: for a key option in format `emi` it is a combo (kept, never
+   written; `set` refuses it), for every other option unreadable. So EMI's `view-recipes` (R + left click) stays each
+   instance's own until a player binds one key.
+4. **`emi` format**: `ctrl`, `shift` (order `ctrl shift`, one space) + Minecraft's key name; only text written back
+   exactly is a key (so `shift ctrl x`, double spaces = combo). `alt` isn't in a live file: combo, Alt values not
+   written (as REI's unconfirmed bits). Other words = not the format (BAD).
+5. **Map** (Forge 1.20.1 only, `>=1.1.22 <1.2`; no other target has a live file): preferences shared; batched renderer
+   and the recipe screen's pixel sizes device-only; not mapped: cheat mode + cheat binds + delete-cursor-stack (items),
+   hide-stack binds (index editing), `enabled` (toggled by a hotkey), `#dev`, list values, and every enum (value lists
+   not known from the files: same rule as REI's map). Details in the map's header.
+
+**Questions for the author:**
+- E1. Enums: map EMI's enums with only the values seen in live files (a value outside the list reads as unreadable),
+  or wait for a throwaway EMI run to read the full lists from its settings screen (recommended; same as REI)?
+- E2. Recipe-screen height/width/margin marked device-only (they follow the window); JEI's first-wave
+  `recipes.recipeGuiHeight` is shared. Keep EMI's device-only?
+- E3. EMI's craft-* binds move ingredients on a press (like JEI's transfer keys): mapped as preferences. OK?
+- E4. Cross-viewer sharing (JEI/REI/EMI, `cakeconfighub-maps/data/recipe-viewers.md`): build the hotkey part (needs a
+  neutral namespace, a `KeySettings` alias table for JEI's key bindings, and a rule for two viewers in one instance)?
+- E5. Fzzy Config `keybinds.toml` (K5): not built. Not trivial: each key is a TOML table with `ctrl`/`shift`/`alt` as
+  `"default"`/true/false (a "don't care" state the shared key value has no way to say), `type` keyboard/mouse and a
+  short key name (`page.up`); only its config screen's navigation keys. Recommended: leave out.
+
 ## Key type (2026-12-10, branch `cakeconfighub-keymap`)
 
 Author's idea (CLAUDE.md "Not built, idea: a `type: "key"` map field"), built by a subagent while the author was away
@@ -69,7 +114,7 @@ the next map round; CI's `CAKECONFIGHUB_REF` must name a commit with `KeyFormat`
   line in `KeyFormat.REI` `KNOWN_BITS`.
 - K4. Hub: a key option shows a text box with the canonical text (no key-capture widget; screens untouched on
   purpose). Every key option so far is in a `hub: false` map, so no player sees it. A capture button later?
-- K5. More formats seen on this PC, not built: EMI `config/emi.css` (`"ctrl key.keyboard.o"`, easy, but `.css` is no
+- K5. (EMI built 2026-12-10: section "EMI" above.) More formats seen on this PC, not built: EMI `config/emi.css` (`"ctrl key.keyboard.o"`, easy, but `.css` is no
   file type of CakeConfighub or the maps repo), Fzzy Config `keybinds.toml` (ctrl/shift/alt as "default"/true/false +
   type + key in a table). Maps not written yet although live files exist: Tweakeroo (1.20.1 Fabric), TweakerGE /
   Forgematica / MaFgLib (1.20.1 Forge, KumoOTagayasu).

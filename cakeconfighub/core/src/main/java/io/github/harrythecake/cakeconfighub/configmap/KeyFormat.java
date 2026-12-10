@@ -36,6 +36,11 @@ import java.util.TreeSet;
  * <li>{@code rei}: Roughly Enough Items' object {@code { keyCode: "<key name>", modifier: <bits> }}; the option's key is
  * the object. Bit 2 = control (live file: REI's Ctrl+O default). Alt and shift bits aren't confirmed by a live file
  * yet, so a file value with them is COMBO (kept) and a value with alt/shift isn't written.</li>
+ * <li>{@code emi}: EMI's text in {@code emi.css} ({@code "ctrl shift key.mouse.left"}): modifier words, one space each,
+ * then Minecraft's key name; {@code "key.keyboard.unknown"} = not bound. Live files (EMI 1.0.30, 1.1.22, 1.1.24) show
+ * {@code ctrl}, {@code shift} and the order {@code ctrl shift}; Alt isn't in one yet, so {@code alt ...} is COMBO (kept)
+ * and a value with Alt isn't written. A key EMI writes several times ({@link ConfigDoc.Repeated}: one line per bind) is
+ * COMBO too.</li>
  * </ul>
  */
 public enum KeyFormat {
@@ -158,6 +163,72 @@ public enum KeyFormat {
 			out.put(KEY_CODE, c.key());
 			out.put(MODIFIER, bits);
 			return new Fields(out);
+		}
+	},
+
+	EMI("emi") {
+		/** EMI's modifier words seen in live files ("ctrl shift key.mouse.left") → canonical modifiers. */
+		private static final Map<String, String> KNOWN_WORDS = Map.of("ctrl", "control", "shift", "shift");
+		/** The order EMI writes them in. */
+		private static final List<String> WRITE_ORDER = List.of("control", "shift");
+
+		@Override
+		public Parsed parse(Object raw) {
+			if (raw instanceof ConfigDoc.Repeated r) {
+				// several binds for one action (EMI's view-recipes: R and left click): a real hotkey, not one key
+				if (r.values().isEmpty()) {
+					return Parsed.BAD;
+				}
+				for (String v : r.values()) {
+					if (parse(v).status() == Status.BAD) {
+						return Parsed.BAD;
+					}
+				}
+				return new Parsed(Status.COMBO, null);
+			}
+			if (!(raw instanceof String s) || s.isBlank() || s.length() > MAX_TEXT) {
+				return Parsed.BAD;
+			}
+			String[] tokens = s.trim().split(" +");
+			String key = tokens[tokens.length - 1];
+			if (!knownKey(key)) {
+				return Parsed.BAD;
+			}
+			List<String> mods = new ArrayList<>();
+			boolean unconfirmed = false;
+			for (int i = 0; i < tokens.length - 1; i++) {
+				String m = KNOWN_WORDS.get(tokens[i]);
+				if (m == null && tokens[i].equals("alt")) {
+					m = "alt";
+					unconfirmed = true;  // EMI's word for Alt isn't in a live file yet: kept, never written
+				}
+				if (m == null) {
+					return Parsed.BAD;
+				}
+				if (mods.contains(m)) {
+					return new Parsed(Status.COMBO, null);
+				}
+				mods.add(m);
+			}
+			Combo c = unconfirmed ? null : Combo.of(key, mods);
+			// only what is written back exactly as it was counts (order "ctrl shift", one space each)
+			return c != null && s.equals(write(c)) ? new Parsed(Status.KEY, c) : new Parsed(Status.COMBO, null);
+		}
+
+		@Override
+		public Object write(Combo c) {
+			for (String m : c.modifiers()) {
+				if (!WRITE_ORDER.contains(m)) {
+					return null;
+				}
+			}
+			StringBuilder sb = new StringBuilder();
+			for (String m : WRITE_ORDER) {
+				if (c.modifiers().contains(m)) {
+					sb.append(m.equals("control") ? "ctrl" : m).append(' ');
+				}
+			}
+			return sb.append(c.key()).toString();
 		}
 	};
 

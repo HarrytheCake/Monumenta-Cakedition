@@ -56,7 +56,8 @@ class KeyFormatTest {
 		assertTrue(KeyFormat.knownKey("key.keyboard.keypad.multiply") && KeyFormat.knownKey("key.mouse.8") && KeyFormat.knownKey("key.keyboard.left.win"));
 		assertFalse(KeyFormat.knownKey("key.mouse.9"));
 		assertEquals(KeyFormat.MALILIB, KeyFormat.of("malilib"));
-		assertNull(KeyFormat.of("emi"));
+		assertEquals(KeyFormat.EMI, KeyFormat.of("emi"));
+		assertNull(KeyFormat.of("fzzy"));
 	}
 
 	@Test

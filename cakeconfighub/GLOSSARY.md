@@ -41,7 +41,7 @@ A config map with `hub: false` that exists only so a mod's options get setting i
 _Avoid_: Sync map, adapter
 
 **Hotkey format** (快捷键格式 / 快捷鍵格式):
-How a mod writes one of its own hotkeys in its config file (a config map option with `type: "key"` names it with `format`: `vanilla`, `malilib`, `rei`). Every hotkey format is read into the same shared key value as vanilla key bindings (Minecraft's key name + Ctrl/Shift/Alt); a hotkey the format or the shared value can't hold (MaLiLib's two-key "M,A") is a **combo** and stays each instance's own.
+How a mod writes one of its own hotkeys in its config file (a config map option with `type: "key"` names it with `format`: `vanilla`, `malilib`, `rei`, `emi`). Every hotkey format is read into the same shared key value as vanilla key bindings (Minecraft's key name + Ctrl/Shift/Alt); a hotkey the format or the shared value can't hold (MaLiLib's two-key "M,A", EMI's action bound to two keys) is a **combo** and stays each instance's own.
 _Avoid_: Key format (sounds like a key of the file), keybind type
 
 **Sync log** (同步日志 / 同步日誌):

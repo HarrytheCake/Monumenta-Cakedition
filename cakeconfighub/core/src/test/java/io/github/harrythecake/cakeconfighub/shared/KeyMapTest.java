@@ -261,7 +261,7 @@ class KeyMapTest {
 				{ mod: "bad", file: "config/bad.properties", type: "properties",
 				  options: [
 				    { key: "a", type: "key" },
-				    { key: "b", type: "key", format: "emi" },
+				    { key: "b", type: "key", format: "fzzy" },
 				    { key: "c", type: "bool", format: "malilib" },
 				    { key: "d", type: "key", format: "rei" },
 				    { key: "e", type: "key", format: "malilib", scale: 2 },
@@ -269,7 +269,7 @@ class KeyMapTest {
 				  ] }
 				""")));
 		String all = String.join("\n", l.problems());
-		assertTrue(all.contains("option a: a key needs \"format\": vanilla, malilib, rei"), all);
+		assertTrue(all.contains("option a: a key needs \"format\": vanilla, malilib, rei, emi"), all);
 		assertTrue(all.contains("option b: a key needs \"format\""), all);
 		assertTrue(all.contains("option c: \"format\" is for key options"), all);
 		assertTrue(all.contains("option d: format rei keeps a key in several fields of an object; a properties file has none"), all);

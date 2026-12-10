@@ -19,7 +19,7 @@ import java.util.regex.PatternSyntaxException;
  *   mod: "zoomify",              // mod id ("minecraft" for options.txt); a list when loaders use different ids
  *   versions: ">=2.13 &lt;3",      // mod versions it fits (VersionRange); others are skipped
  *   file: "config/zoomify.json", // relative to the game folder
- *   type: "json",                // json | json5 | toml | options | properties | ini
+ *   type: "json",                // json | json5 | toml | options | properties | ini | css (EMI's emi.css)
  *   reload: "auto",              // auto (the mod's reload hook, else after a restart) | restart
  *   hub: true,                   // false = pack defaults only, not on the hub page
  *   title: "Zoomify",            // text or a translation key
@@ -45,7 +45,7 @@ import java.util.regex.PatternSyntaxException;
  * Option types: bool, int, float (min, max, step), enum (values: scalars or {value, label}), string (optional
  * {@code pattern}: a Java regex the whole value must match; a map whose pattern doesn't compile is refused), colour
  * (colourAs: "string" = "#RRGGBB" / "#AARRGGBB" with alpha: true, or "int"), key (a mod's own hotkey; {@code format}:
- * vanilla | malilib | rei, see {@link KeyFormat}; shared like a vanilla key binding). Option keys are dotted paths
+ * vanilla | malilib | rei | emi, see {@link KeyFormat}; shared like a vanilla key binding). Option keys are dotted paths
  * ("overlay.overlayTextScale"; "\." for a dot inside a key) or a list of keys. {@code default} is the option's own
  * default for "Reset this mod" where the pack sets none.
  */
@@ -191,7 +191,7 @@ public final class ConfigMap {
 			file = null;
 		}
 		if (type == null) {
-			problems.add(o.where() + ": \"type\" must be one of json, json5, toml, options, properties, ini");
+			problems.add(o.where() + ": \"type\" must be one of json, json5, toml, options, properties, ini, css");
 		}
 		VersionRange versions = VersionRange.ANY;
 		if (str(o, "versions") != null) {
@@ -376,6 +376,10 @@ public final class ConfigMap {
 				path = format.flatKeys() ? List.of(key) : ConfigDoc.path(key);
 			} else {
 				problems.add(o.where() + ": missing \"key\"");
+				return null;
+			}
+			if (format == Format.CSS && path.size() != 2) {
+				problems.add(o.where() + ": option " + key + ": a css key is section.key (\"general.help-level\")");
 				return null;
 			}
 			Kind kind = str(o, "type") == null ? null : Kind.of(str(o, "type").toLowerCase(Locale.ROOT));
@@ -581,6 +585,9 @@ public final class ConfigMap {
 		public Object read(Object raw) {
 			if (raw == null || raw == ConfigDoc.OTHER) {
 				return null;
+			}
+			if (raw instanceof ConfigDoc.Repeated) {
+				return kind == Kind.KEY ? readKey(raw) : null;  // a key written several times: only a hotkey format reads it
 			}
 			try {
 				switch (kind) {
