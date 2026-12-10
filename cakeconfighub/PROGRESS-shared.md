@@ -99,8 +99,9 @@ Shared settings page has the Cloud tab too. Reference: AGENTS.md "Cloud" → "Cl
   targets: layout at small GUI sizes and in zh_cn/zh_tw (tab buttons 48 px wide, the hint wrapping), sign-in, pairing,
   Sync now, ticks, Replace, Web page (ConfirmLinkScreen back to the page), Sign out, Delete account, busy greying.
   No cloud self-test mode on these versions (1.20.4's `CloudSelfTest` drives 1.20.4's widgets).
-- **Questions for the author:** (Q-C7) OK that these versions get the Cloud tab in the old look rather than the
-  redesign? (Q-C8) The signed-in tick is a small button showing ✔ or nothing (no icon sprites on these versions); OK?
+- **Author's answers (2026-12-10, via Discord: "Both ok"):** (Q-C7) these versions keep the Cloud tab in the old
+  look rather than the redesign: OK. (Q-C8) the signed-in tick is a small button showing ✔ or nothing (no icon sprites
+  on these versions): OK.
 
 **Decisions made here (not in the brief)**
 - Pack switch = `config/cakeconfighub/cloud.json5` `{ enabled: false }`; missing file/key = on; unreadable or not
