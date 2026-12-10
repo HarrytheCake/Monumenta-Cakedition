@@ -183,6 +183,10 @@ class AccountKeyTest {
 		assertEquals("cakeconfighub.cloud.shared.added", added.key(), added.toString());
 		assertEquals("Main (shared)", added.args().get(0));
 		assertEquals(95.0, ((Number) f.value("Main (shared)", "minecraft:fov")).doubleValue());
+		assertEquals("Main (shared)", f.read("Main (shared)").get("name"), "the copy carries its own name");
+		assertEquals("cakeconfighub.cloud.shared.same", friend.updateShared("Main (shared)").key(), "nothing new right after adding");
+		assertEquals("Main (shared)", f.read("Main (shared)").get("name"), "an update keeps the copy's name");
+		assertFalse(added.toString().contains("SHARE-") || owner.key().toString().contains("CAKE-"), "logs never show a key or link");
 		assertEquals("Main (shared 2)", friend.addShared(link).args().get(0), "a second copy gets the next name");
 		Map<String, SharedLinks.Link> copies = friend.sharedCopies();
 		assertEquals(2, copies.size());

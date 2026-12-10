@@ -60,6 +60,8 @@ final class CloudSelfTest {
 	private static Path data;
 	private static String url;
 	private static String account;
+	private static String key;
+	private static String link;
 	private static final List<Component> chat = new ArrayList<>();
 
 	private CloudSelfTest() {
@@ -143,9 +145,11 @@ final class CloudSelfTest {
 			case 20 -> {
 				shot(mc, "1-signed-out");
 				check("Cloud tab shown", tabButton(page, Component.translatable("cakeconfighub.ui.tab.cloud").getString()) != null, "");
-				Button signIn = button(page, Component.translatable("cakeconfighub.cloud.screen.signin").getString());
-				check("Sign in with Minecraft offered, greyed without a server", signIn != null && !signIn.active, signIn == null ? "missing" : "active=" + signIn.active);
-				check("the pairing-code link", button(page, Component.translatable("cakeconfighub.cloud.screen.use_code").getString()) != null, "");
+				Button create = button(page, Component.translatable("cakeconfighub.cloud.ui.create").getString());
+				check("Make a new account offered first, greyed without a server", create != null && !create.active, create == null ? "missing" : "active=" + create.active);
+				check("the account key field + Use key", editBox(page, 1) != null && button(page, Component.translatable("cakeconfighub.cloud.ui.useKey").getString()) != null, "");
+				check("the self-hosted link", button(page, Component.translatable("cakeconfighub.cloud.ui.minecraft").getString()) != null, "");
+				check("the shared-profiles link, also signed out", button(page, Component.translatable("cakeconfighub.cloud.ui.sharedButton").getString()) != null, "");
 				EditBox box = editBox(page, 0);
 				check("the server address field", box != null, "");
 				box.setValue(url);
@@ -153,9 +157,14 @@ final class CloudSelfTest {
 			}
 			case 26 -> {
 				check("Save stored the server", url.equals(Cloud.service().config().server), Cloud.service().config().server);
+				Button create = button(page, Component.translatable("cakeconfighub.cloud.ui.create").getString());
+				check("Make a new account usable once a server is saved", create != null && create.active, "");
+				press(page, "cakeconfighub.cloud.ui.minecraft");
+			}
+			case 28 -> {
 				Button signIn = button(page, Component.translatable("cakeconfighub.cloud.screen.signin").getString());
-				check("Sign in with Minecraft usable once a server is saved", signIn != null && signIn.active, "");
-				press(page, "cakeconfighub.cloud.screen.use_code");
+				check("self-hosted: Sign in with Minecraft offered", signIn != null && signIn.active, "");
+				check("self-hosted: the way back to account keys", button(page, Component.translatable("cakeconfighub.cloud.ui.backToKey").getString()) != null, "");
 			}
 			case 30 -> {
 				EditBox code = editBox(page, 1);
@@ -266,9 +275,118 @@ final class CloudSelfTest {
 			}
 			case 70 -> {
 				shot(mc, "6-deleted");
-				check("signed out again: Sign in shown", button(page, Component.translatable("cakeconfighub.cloud.screen.signin").getString()) != null, "");
+				check("signed out again: account keys shown", button(page, Component.translatable("cakeconfighub.cloud.ui.create").getString()) != null, "");
 				check("nothing in the real cloud folder from this run", !Cloud.service().paths().cloudDir().startsWith(SharedDirs.defaultRoot(
 						System.getProperty("os.name", ""), System.getenv(), System.getProperty("user.home", "."))), Cloud.service().paths().cloudDir());
+				// account keys (author 2026-12-10): a new account from the tab
+				press(page, "cakeconfighub.cloud.ui.create");
+				awaitPress();
+			}
+			case 71 -> {
+				CloudService.Message m = Cloud.last();
+				check("Make a new account: signed in", m != null && m.ok() && m.key().endsWith("account.created") && Cloud.signedIn(), m);
+				key = Cloud.service().config().key;
+				account = Cloud.service().config().account;
+				check("this PC keeps a copy of the key", key != null && key.startsWith("CAKE-"), key == null ? "none" : "CAKE-…");
+				check("the key screen opened by itself", mc.screen instanceof CloudScreens.KeyScreen, mc.screen);
+			}
+			case 74 -> {
+				shot(mc, "7-key");
+				press(mc.screen, "cakeconfighub.cloud.keyscreen.copy");
+				check("Copy key: the key on the clipboard", key != null && key.equals(mc.keyboardHandler.getClipboard()), "");
+				press(mc.screen, "cakeconfighub.cloud.keyscreen.copyLink");
+				check("Copy key link", (url + "/#key=" + key).equals(mc.keyboardHandler.getClipboard()), "");
+				done(mc);
+			}
+			case 76 -> {
+				check("back on the page", mc.screen == page, mc.screen);
+				check("signed in: Account key…, Shared profiles…", button(page, Component.translatable("cakeconfighub.cloud.ui.keyButton").getString()) != null
+						&& button(page, Component.translatable("cakeconfighub.cloud.ui.sharedButton").getString()) != null, "");
+				SharedChatCommands.clearRecent();
+				List<Component> shown = run("cakeconfighub cloud key");
+				check("cloud key: never the key in chat text", shown.stream().noneMatch(c -> c.getString().contains(key)) && !shown.isEmpty(), shown.size());
+				check("cloud key: a [Copy key] button", hasButton(SharedChatCommands.recentLines(), key, ChatReply.Click.COPY), "");
+				mc.setScreen(page);
+				press(page, "cakeconfighub.cloud.screen.sync");
+				awaitPress();
+			}
+			case 77 -> {
+				check("synced with the key account", Cloud.service().overview().profiles().stream().anyMatch(p -> p.name().equals(MAIN) && p.slot() > 0),
+						Cloud.service().overview().profiles());
+			}
+			case 80 -> {
+				shot(mc, "8-key-account");
+				press(page, "cakeconfighub.cloud.ui.share");
+				awaitPress();
+			}
+			case 81 -> {
+				check("Share opens the share screen", mc.screen instanceof CloudScreens.ShareScreen, mc.screen);
+				CloudService.Message m = Cloud.last();
+				check("the server made a link", m != null && m.ok() && m.key().endsWith("share.made"), m);
+			}
+			case 84 -> {
+				shot(mc, "9-share");
+				press(mc.screen, "cakeconfighub.cloud.sharescreen.copy");
+				link = mc.keyboardHandler.getClipboard();
+				check("Copy link: a share link of this server", link.startsWith(url + "/#share=SHARE-"), "");
+				done(mc);
+			}
+			case 86 -> {
+				press(page, "cakeconfighub.cloud.screen.unpair");
+				awaitPress();
+			}
+			case 87 -> {
+				check("signed out", !Cloud.signedIn(), Cloud.last());
+				check("signing out shows the key once more", mc.screen instanceof CloudScreens.KeyScreen, mc.screen);
+				check("…and this PC forgot it", Cloud.service().config().key == null, "");
+			}
+			case 90 -> {
+				shot(mc, "10-signed-out-key");
+				press(mc.screen, "cakeconfighub.cloud.keyscreen.copy");
+				check("the forgotten key can still be copied", key.equals(mc.keyboardHandler.getClipboard()), "");
+				done(mc);
+			}
+			case 92 -> {
+				EditBox box = editBox(page, 1);
+				check("the account key field", box != null, "");
+				// typed any way: lower case, spaces for dashes
+				box.setValue(key.toLowerCase(java.util.Locale.ROOT).replace('-', ' '));
+				press(page, "cakeconfighub.cloud.ui.useKey");
+				awaitPress();
+			}
+			case 93 -> {
+				check("Use key: the same account again", Cloud.signedIn() && account.equals(Cloud.service().config().account), Cloud.last());
+				press(page, "cakeconfighub.cloud.ui.sharedButton");
+			}
+			case 95 -> {
+				check("Shared profiles… opens its screen", mc.screen instanceof CloudScreens.SharedScreen, mc.screen);
+				EditBox box = editBox(mc.screen, 0);
+				box.setValue(link);
+				press(mc.screen, "cakeconfighub.cloud.sharedscreen.add");
+				awaitPress();
+			}
+			case 96 -> {
+				CloudService.Message m = Cloud.last();
+				check("a friend's link: saved as a new profile", m != null && m.ok() && m.key().endsWith("shared.added")
+						&& SharedSettings.storage().read(MAIN + " (shared)") != null, m);
+			}
+			case 99 -> {
+				shot(mc, "11-shared");
+				press(mc.screen, "cakeconfighub.cloud.sharedscreen.update");
+				awaitPress();
+			}
+			case 100 -> {
+				CloudService.Message m = Cloud.last();
+				check("Update from the link", m != null && m.ok() && m.key().endsWith("shared.same"), m);
+				done(mc);
+			}
+			case 103 -> {
+				shot(mc, "12-shared-row");
+				check("the copy's row says where it came from", page.cloudSharedRowShown(MAIN + " (shared)"), "");
+				Path log = mc.gameDirectory.toPath().resolve("logs").resolve("latest.log");
+				String text = Files.isRegularFile(log) ? Files.readString(log, StandardCharsets.UTF_8) : "";
+				check("the key and the link never reached the game log", !text.isEmpty() && !text.contains(key) && !text.contains(link.substring(link.indexOf('#'))),
+						log);
 				SharedSettings.leave();
 				finish(mc);
 			}
@@ -361,6 +479,15 @@ final class CloudSelfTest {
 			}
 		}
 		return null;
+	}
+
+	/** Presses the screen's Done (the key/share screens go back to the page). */
+	private static void done(Minecraft mc) {
+		Button b = button(mc.screen, net.minecraft.network.chat.CommonComponents.GUI_DONE.getString());
+		if (b == null) {
+			throw new AssertionError("no Done on " + mc.screen);
+		}
+		b.onPress();
 	}
 
 	private static void press(Screen s, String key) {

@@ -46,6 +46,12 @@ public final class CloudService {
 		private static List<String> strings(Object[] args) {
 			return java.util.Arrays.stream(args).map(String::valueOf).toList();
 		}
+
+		/** For logs: never the key or link to copy (a log line is what players paste when they ask for help). */
+		@Override
+		public String toString() {
+			return "Message[ok=" + ok + ", key=" + key + ", args=" + args + (copy == null ? "" : ", copy=<hidden>") + "]";
+		}
 	}
 
 	/** Opens this PC's profiles (CakeConfighub's storage in the game; a scratch folder in tests). */
@@ -441,7 +447,9 @@ public final class CloudService {
 							return null;
 						}
 						made[0] = true;
-						return new LinkedHashMap<>(ProfileMerge.local(ProfileMerge.shared(there), null));
+						Map<String, Object> copy = new LinkedHashMap<>(ProfileMerge.local(ProfileMerge.shared(there), null));
+						copy.put("name", name);
+						return copy;
 					});
 				} catch (LocalProfiles.Raced r) {
 					continue;
@@ -499,8 +507,9 @@ public final class CloudService {
 					throw new CloudException(CloudException.Reason.NEWER_FORMAT, -1, profile + ": " + e.getMessage(), e);
 				}
 				pulled[0] = m.pulled();
-				Map<String, Object> next = ProfileMerge.local(m.shared(), here);
+				Map<String, Object> next = new LinkedHashMap<>(ProfileMerge.local(m.shared(), here));
 				// the copy keeps its own name: the owner's name is in the link record
+				next.put("name", here.containsKey("name") ? here.get("name") : profile);
 				if (Json.canonical(next).equals(Json.canonical(here))) {
 					return null;
 				}

@@ -81,7 +81,11 @@ public final class SharedSettingsScreen extends Screen {
 	// the Cloud tab (ADR 0025): what was typed survives a rebuild; presses run in the background (Cloud.run)
 	private String cloudServerText;
 	private String cloudCodeText = "";
+	/** Signed out: the self-hosted ways (Minecraft sign-in, pairing code) instead of account keys. */
 	private boolean cloudShowCode;
+	private String cloudKeyText = "";
+	/** The key a signing-out PC just forgot: a Copy key button stays until the page closes. */
+	private String cloudLastKey;
 	private boolean cloudSignedIn;
 	private CloudConfig cloudConfig;
 	private CloudService.Overview cloudOverview;
@@ -507,8 +511,13 @@ public final class SharedSettingsScreen extends Screen {
 		return font.split(Component.translatable("cakeconfighub.cloud.screen.hint", max), 310).size();
 	}
 
+	/** The note under the key box (account keys) or under Sign in with Minecraft (self-hosted). */
+	private Component cloudNote() {
+		return Component.translatable(cloudShowCode ? "cakeconfighub.cloud.ui.signinNote" : "cakeconfighub.cloud.ui.keyNote");
+	}
+
 	private int cloudNoteLineCount() {
-		return font.split(Component.translatable("cakeconfighub.cloud.ui.signinNote"), 310).size();
+		return font.split(cloudNote(), 310).size();
 	}
 
 	/** Where the signed-out column's parts sit (init and render agree). */
@@ -520,8 +529,14 @@ public final class SharedSettingsScreen extends Screen {
 		return cloudServerY() + 24 + (Api.OFFICIAL_SERVER.isEmpty() ? 14 : 24);
 	}
 
+	/** The key box (or the pairing code box), its label 11 above. */
 	private int cloudCodeY() {
-		return cloudSignInY() + 24 + cloudNoteLineCount() * 10 + 4;
+		return cloudSignInY() + 24 + 13;
+	}
+
+	/** The switch between account keys and the self-hosted ways, under the note. */
+	private int cloudSwitchY() {
+		return cloudCodeY() + 24 + cloudNoteLineCount() * 10 + 4;
 	}
 
 	/** Signed in: the profile rows between here and the button row. */
@@ -559,18 +574,32 @@ public final class SharedSettingsScreen extends Screen {
 				}).bounds(x + 210, y + 22, 100, 20).build());
 			}
 			boolean hasServer = Api.parseServer(cloudConfig.server) != null;
-			Button signIn = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.screen.signin"), b -> {
-				if (Cloud.signIn(this::cloudAnswer)) {
-					message = null;
-					rebuildWidgets();
-				}
-			}).bounds(x, cloudSignInY(), 310, 20).build());
-			if (!hasServer) {
-				signIn.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.cloud.error.no_server")));
-			}
-			signIn.active = free && hasServer;
 			int cy = cloudCodeY();
-			if (cloudShowCode) {
+			if (!cloudShowCode) {
+				// account keys (author 2026-12-10): a new account, or the key from another PC (a key link sets the server too)
+				Button create = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.ui.create"), b -> cloudPress(() -> Cloud.service().createAccount()))
+						.bounds(x, cloudSignInY(), 310, 20).tooltip(Tooltip.create(Component.translatable(hasServer ? "cakeconfighub.cloud.ui.create.tip"
+								: "cakeconfighub.cloud.error.no_server"))).build());
+				create.active = free && hasServer;
+				EditBox key = new EditBox(font, x, cy, 232, 20, Component.translatable("cakeconfighub.cloud.ui.keyLabel"));
+				key.setMaxLength(300);
+				key.setValue(cloudKeyText);
+				key.setHint(Component.translatable("cakeconfighub.cloud.ui.keyHint").withStyle(ChatFormatting.DARK_GRAY));
+				key.setResponder(v -> cloudKeyText = v);
+				addRenderableWidget(key);
+				addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.ui.useKey"), b -> cloudPress(() -> Cloud.service().signInWithKey(key.getValue())))
+						.bounds(x + 236, cy, 74, 20).build()).active = free;
+			} else {
+				Button signIn = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.screen.signin"), b -> {
+					if (Cloud.signIn(this::cloudAnswer)) {
+						message = null;
+						rebuildWidgets();
+					}
+				}).bounds(x, cloudSignInY(), 310, 20).build());
+				if (!hasServer) {
+					signIn.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.cloud.error.no_server")));
+				}
+				signIn.active = free && hasServer;
 				EditBox code = new EditBox(font, x, cy, 232, 20, Component.translatable("cakeconfighub.cloud.screen.code"));
 				code.setMaxLength(16);
 				code.setValue(cloudCodeText);
@@ -579,11 +608,16 @@ public final class SharedSettingsScreen extends Screen {
 				addRenderableWidget(code);
 				addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.screen.pair"), b -> cloudPress(() -> Cloud.service().pair(code.getValue())))
 						.bounds(x + 236, cy, 74, 20).build()).active = free && hasServer;
-			} else {
-				addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.screen.use_code"), b -> {
-					cloudShowCode = true;
-					rebuildWidgets();
-				}).bounds(x, cy, 310, 20).build());
+			}
+			int sy = cloudSwitchY();
+			int sw = cloudLastKey != null ? 206 : 310;
+			addRenderableWidget(Button.builder(Component.translatable(cloudShowCode ? "cakeconfighub.cloud.ui.backToKey" : "cakeconfighub.cloud.ui.minecraft"), b -> {
+				cloudShowCode = !cloudShowCode;
+				rebuildWidgets();
+			}).bounds(x, sy, sw, 20).build());
+			if (cloudLastKey != null) {
+				addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.keyscreen.copy"), b -> cloudCopy(cloudLastKey))
+						.bounds(x + 210, sy, 100, 20).build());
 			}
 			return;
 		}
@@ -611,16 +645,21 @@ public final class SharedSettingsScreen extends Screen {
 			}
 		}
 		int by = cloudButtonsY();
+		// Copy key (this PC's copy, no network; never shown in chat), Web page, Sign out, Delete account…
+		Button copyKey = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.keyscreen.copy"), b -> cloudCopy(cloudConfig.key))
+				.bounds(x, by, 74, 20).tooltip(Tooltip.create(Component.translatable(cloudConfig.key != null ? "cakeconfighub.cloud.ui.copyKey.tip"
+						: "cakeconfighub.cloud.key.none"))).build());
+		copyKey.active = cloudConfig.key != null;
 		addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.screen.web"), b -> {
 			if (Cloud.openWebPage(this::cloudAnswer)) {
 				message = null;
 				rebuildWidgets();
 			}
-		}).bounds(x, by, 100, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.cloud.ui.web.tip"))).build()).active = free;
+		}).bounds(x + 78, by, 74, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.cloud.ui.web.tip"))).build()).active = free;
 		addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.screen.unpair"), b -> cloudPress(() -> Cloud.service().unpair()))
-				.bounds(x + 104, by, 100, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.cloud.ui.signout.tip"))).build()).active = free;
+				.bounds(x + 156, by, 74, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.cloud.ui.signout.tip"))).build()).active = free;
 		addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.cloud.screen.delete").withStyle(ChatFormatting.RED), b -> cloudConfirmDelete())
-				.bounds(x + 208, by, 102, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.cloud.ui.delete.tip"))).build()).active = free;
+				.bounds(x + 234, by, 76, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.cloud.ui.delete.tip"))).build()).active = free;
 	}
 
 	/** Ticked but no slot after the last press because every slot was taken. */
@@ -652,12 +691,23 @@ public final class SharedSettingsScreen extends Screen {
 		}
 	}
 
+	/** Puts a key on the clipboard (a press; keys are never shown in chat, which goes into the game log). */
+	private void cloudCopy(String text) {
+		if (text != null) {
+			minecraft.keyboardHandler.setClipboard(text);
+			say(Component.translatable("cakeconfighub.cloud.copied"), 0xFF80FF80);
+		}
+	}
+
 	/** A press's answer: shown on the page, the page re-read (a sync may have brought newer profiles). */
 	private void cloudAnswer(CloudService.Message m) {
-		if (m.ok() && m.key().endsWith(".signin.done")) {
+		if (m.ok() && (m.key().endsWith(".signin.done") || m.key().endsWith(".account.created"))) {
 			cloudShowCode = false;
 			cloudCodeText = "";
+			cloudKeyText = "";
 		}
+		// the key a signing-out PC forgets: copyable once more (never in chat); a new account's key: Copy key when signed in
+		cloudLastKey = m.key().contains(".unpair.") ? m.copy() : null;
 		Component kept = CloudGlue.text(m);
 		refresh();
 		say(kept, m.ok() ? 0xFF80FF80 : 0xFFFF8080);
@@ -867,8 +917,10 @@ public final class SharedSettingsScreen extends Screen {
 			g.drawString(font, Component.translatable("cakeconfighub.cloud.screen.server"), x, sy - 11, 0xFFFFFFFF);
 			int hintRoom = Api.OFFICIAL_SERVER.isEmpty() ? 310 : 204;
 			g.drawString(font, font.plainSubstrByWidth(Component.translatable("cakeconfighub.cloud.ui.serverHint").getString(), hintRoom), x, sy + 26, 0xFF8A8A8A);
-			int ny = cloudSignInY() + 24;
-			for (var l : font.split(Component.translatable("cakeconfighub.cloud.ui.signinNote"), 310)) {
+			g.drawString(font, font.plainSubstrByWidth(Component.translatable(cloudShowCode ? "cakeconfighub.cloud.screen.code" : "cakeconfighub.cloud.ui.keyLabel").getString(), 310),
+					x, cloudCodeY() - 11, 0xFFFFFFFF);
+			int ny = cloudCodeY() + 24;
+			for (var l : font.split(cloudNote(), 310)) {
 				g.drawString(font, l, x, ny, 0xFFAAAAAA);
 				ny += 10;
 			}

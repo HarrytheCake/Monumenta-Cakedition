@@ -125,13 +125,18 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 	// the Cloud tab (ADR 0025): what was typed survives a rebuild; presses run in the background (Cloud.run)
 	private String cloudServerText;
 	private String cloudCodeText = "";
+	private String cloudKeyText = "";
+	/** Signed out: the self-hosted ways (Minecraft sign-in, pairing code) instead of account keys. */
 	private boolean cloudShowCode;
+	/** Local profiles that came from a share link (shown as such in the list). */
+	private java.util.Set<String> cloudSharedNames = java.util.Set.of();
 	private CloudConfig cloudConfig;
 	private CloudService.Overview cloudOverview;
 	private TintButton cloudSyncButton;
 	private TintButton cloudPairButton;
 	private TintButton cloudSignInButton;
 	private boolean cloudWasBusy;
+	private static final int CLOUD_SHARE_W = 60;
 
 	public SharedSettingsScreen(Screen parent) {
 		super(Component.translatable("cakeconfighub.shared.title"));
@@ -192,6 +197,9 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			// local files only (client.json, sync-state.json, the shared folder's names): no network
 			cloudConfig = Cloud.service().config();
 			cloudOverview = Cloud.service().overview();
+			java.util.Set<String> shared = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+			shared.addAll(Cloud.service().sharedCopies().keySet());
+			cloudSharedNames = shared;
 		}
 	}
 
@@ -1036,21 +1044,31 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 		return font.split(Component.translatable("cakeconfighub.cloud.screen.hint", max), cloudWidth());
 	}
 
-	private List<FormattedCharSequence> cloudSigninNoteLines() {
-		return font.split(Component.translatable("cakeconfighub.cloud.ui.signinNote"), cloudWidth());
-	}
-
 	/** Where the signed-out column's parts sit (init and render agree). */
 	private int cloudServerY() {
 		return 56 + cloudHintLines().size() * 10 + 6 + 11;
 	}
 
+	/** "Make a new account" (or, for self-hosted servers, "Sign in with Minecraft"). */
 	private int cloudSignInY() {
 		return cloudServerY() + 24 + 14;
 	}
 
-	private int cloudCodeY() {
-		return cloudSignInY() + 24 + cloudSigninNoteLines().size() * 10 + 6;
+	/** The account key box (or the pairing code box), its label 11 above. */
+	private int cloudKeyY() {
+		return cloudSignInY() + 24 + 13;
+	}
+
+	/** For the cloud self-test: the Cloud tab lists this profile as "from a share link". */
+	boolean cloudSharedRowShown(String name) {
+		return tab == Tab.CLOUD && cloudOverview != null && cloudSharedNames.contains(name)
+				&& cloudOverview.profiles().stream().anyMatch(p -> p.name().equalsIgnoreCase(name) && p.local() && !p.ticked());
+	}
+
+	/** Back from a key/share screen: re-read the local files (a shared copy may be a new profile now). */
+	private void cloudBack() {
+		refresh();
+		minecraft.setScreen(this);
 	}
 
 	/** The signed-in list: rows between here and the button row. */
@@ -1097,30 +1115,53 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 				addRenderableWidget(official);
 			}
 			boolean hasServer = Api.parseServer(cloudConfig.server) != null;
-			cloudSignInButton = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.signin"), b -> {
-				if (Cloud.signIn(this::cloudAnswer)) {
-					rebuildWidgets();
-				}
-			}, Tint.GREEN).at(cx, cloudSignInY(), cw, 20)
-					.tip(hasServer ? null : Component.translatable("cakeconfighub.cloud.error.no_server")));
-			cloudSignInButton.active = free && hasServer;
-			int cy = cloudCodeY();
-			if (cloudShowCode) {
-				EditBox code = new EditBox(font, cx, cy, cw - 78, 20, Component.translatable("cakeconfighub.cloud.screen.code"));
+			Component noServer = hasServer ? null : Component.translatable("cakeconfighub.cloud.error.no_server");
+			int ky = cloudKeyY();
+			if (!cloudShowCode) {
+				// account keys (author 2026-12-10): a new account, or the key from another PC (a key link sets the server too)
+				cloudSignInButton = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.ui.create"),
+						b -> cloudPress(() -> Cloud.service().createAccount()), Tint.GREEN).at(cx, cloudSignInY(), cw, 20)
+						.tip(hasServer ? Component.translatable("cakeconfighub.cloud.ui.create.tip") : noServer));
+				cloudSignInButton.active = free && hasServer;
+				EditBox key = new EditBox(font, cx, ky, cw - 78, 20, Component.translatable("cakeconfighub.cloud.ui.keyLabel"));
+				key.setMaxLength(300);
+				key.setValue(cloudKeyText);
+				key.setHint(Component.translatable("cakeconfighub.cloud.ui.keyHint").withStyle(ChatFormatting.DARK_GRAY));
+				key.setResponder(v -> cloudKeyText = v);
+				addRenderableWidget(key);
+				cloudPairButton = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.ui.useKey"),
+						b -> cloudPress(() -> Cloud.service().signInWithKey(key.getValue())), Tint.NONE).at(cx + cw - 74, ky, 74, 20)
+						.tip(Component.translatable("cakeconfighub.cloud.ui.keyNote")));
+				cloudPairButton.active = free;
+			} else {
+				// self-hosted servers: Sign in with Minecraft, or a pairing code
+				cloudSignInButton = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.signin"), b -> {
+					if (Cloud.signIn(this::cloudAnswer)) {
+						rebuildWidgets();
+					}
+				}, Tint.GREEN).at(cx, cloudSignInY(), cw, 20)
+						.tip(hasServer ? Component.translatable("cakeconfighub.cloud.ui.signinNote") : noServer));
+				cloudSignInButton.active = free && hasServer;
+				EditBox code = new EditBox(font, cx, ky, cw - 78, 20, Component.translatable("cakeconfighub.cloud.screen.code"));
 				code.setMaxLength(16);
 				code.setValue(cloudCodeText);
 				code.setHint(Component.translatable("cakeconfighub.cloud.screen.code").withStyle(ChatFormatting.DARK_GRAY));
 				code.setResponder(v -> cloudCodeText = v);
 				addRenderableWidget(code);
 				cloudPairButton = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.pair"),
-						b -> cloudPress(() -> Cloud.service().pair(code.getValue())), Tint.NONE).at(cx + cw - 74, cy, 74, 20));
+						b -> cloudPress(() -> Cloud.service().pair(code.getValue())), Tint.NONE).at(cx + cw - 74, ky, 74, 20));
 				cloudPairButton.active = free && hasServer;
-			} else {
-				addRenderableWidget(new LinkButton(cx, cy + 5, Component.translatable("cakeconfighub.cloud.screen.use_code"), b -> {
-					cloudShowCode = true;
-					rebuildWidgets();
-				}, font));
 			}
+			int ly = ky + 28;
+			addRenderableWidget(new LinkButton(cx, ly, Component.translatable("cakeconfighub.cloud.ui.sharedButton"),
+					b -> minecraft.setScreen(new CloudScreens.SharedScreen(this::cloudBack)), font))
+					.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("cakeconfighub.cloud.ui.sharedButton.tip")));
+			LinkButton other = new LinkButton(0, ly, Component.translatable(cloudShowCode ? "cakeconfighub.cloud.ui.backToKey" : "cakeconfighub.cloud.ui.minecraft"), b -> {
+				cloudShowCode = !cloudShowCode;
+				rebuildWidgets();
+			}, font);
+			other.setX(cx + cw - other.getWidth());
+			addRenderableWidget(other);
 			return;
 		}
 		int x = contentLeft(), w = contentWidth();
@@ -1151,19 +1192,32 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 					cloudAnswer(Cloud.service().setReplace(p.name(), next));
 				}, Tint.NONE).at(x + w - 4 - 150, y, 150, 20).tip(Component.translatable("cakeconfighub.cloud.screen.replace.tip")));
 				replace.active = free;
+			} else if (p.local() && p.ticked() && p.slot() > 0) {
+				// on the server: a read-only link for friends (author 2026-12-10)
+				addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.ui.share"),
+						b -> minecraft.setScreen(new CloudScreens.ShareScreen(p.name(), this::cloudBack)), Tint.AQUA)
+						.at(x + w - 10 - CLOUD_SHARE_W, y, CLOUD_SHARE_W, 20).tip(Component.translatable("cakeconfighub.cloud.ui.share.tip"))).active = free;
 			}
 		}
+		// the bottom row: Account key…, Shared profiles…, Web page, Sign out … Delete account…
 		int by = height - 50;
+		int bw = Math.min(120, (w - 4 * 4) / 5);
+		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.ui.keyButton"),
+				b -> minecraft.setScreen(new CloudScreens.KeyScreen(this::cloudBack, null)), Tint.NONE).at(x, by, bw, 20)
+				.tip(Component.translatable("cakeconfighub.cloud.ui.keyButton.tip")));
+		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.ui.sharedButton"),
+				b -> minecraft.setScreen(new CloudScreens.SharedScreen(this::cloudBack)), Tint.NONE).at(x + (bw + 4), by, bw, 20)
+				.tip(Component.translatable("cakeconfighub.cloud.ui.sharedButton.tip")));
 		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.web"), b -> {
 			if (Cloud.openWebPage(this::cloudAnswer)) {
 				rebuildWidgets();
 			}
-		}, Tint.AQUA).at(x, by, 120, 20).tip(Component.translatable("cakeconfighub.cloud.ui.web.tip"))).active = free;
+		}, Tint.AQUA).at(x + 2 * (bw + 4), by, bw, 20).tip(Component.translatable("cakeconfighub.cloud.ui.web.tip"))).active = free;
 		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.unpair"),
-				b -> cloudPress(() -> Cloud.service().unpair()), Tint.NONE).at(x + 124, by, 120, 20)
+				b -> cloudPress(() -> Cloud.service().unpair()), Tint.NONE).at(x + 3 * (bw + 4), by, bw, 20)
 				.tip(Component.translatable("cakeconfighub.cloud.ui.signout.tip"))).active = free;
 		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.cloud.screen.delete"), b -> cloudConfirmDelete(), Tint.RED)
-				.at(x + w - 150, by, 150, 20).tip(Component.translatable("cakeconfighub.cloud.ui.delete.tip"))).active = free;
+				.at(x + w - bw, by, bw, 20).tip(Component.translatable("cakeconfighub.cloud.ui.delete.tip"))).active = free;
 	}
 
 	/** Ticked but no slot after the last press because every slot was taken. */
@@ -1197,14 +1251,24 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 
 	/** A press's answer: shown on the page, the page re-read (a sync may have brought newer profiles). */
 	private void cloudAnswer(CloudService.Message m) {
-		if (m.ok() && (m.key().endsWith(".signin.done"))) {
+		if (m.ok() && (m.key().endsWith(".signin.done") || m.key().endsWith(".account.created"))) {
 			cloudShowCode = false;
 			cloudCodeText = "";
+			cloudKeyText = "";
 		}
 		Component kept = CloudGlue.text(m);
 		refresh();
 		say(kept, m.ok() ? 0x80FF80 : 0xFF8080);
 		if (minecraft != null && minecraft.screen == this) {
+			// a new account's key, or the key a signing-out PC forgets: shown at once to copy (never in chat)
+			if (m.copy() != null && (m.key().endsWith(".account.created") || m.key().endsWith(".unpair.done_key")
+					|| m.key().endsWith(".unpair.local_key"))) {
+				String fixed = m.key().endsWith(".account.created") ? null : m.copy();
+				CloudScreens.KeyScreen ks = new CloudScreens.KeyScreen(this::cloudBack, fixed);
+				ks.say(kept, m.ok() ? 0x80FF80 : 0xFFFF80);
+				minecraft.setScreen(ks);
+				return;
+			}
 			rebuildWidgets();
 		}
 	}
@@ -1547,11 +1611,8 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			int hintRoom = cw - (Api.OFFICIAL_SERVER.isEmpty() ? 0 : font.width(Component.translatable("cakeconfighub.cloud.ui.official")) + 8);
 			g.drawString(font, CakeWidgets.clip(font, Component.translatable("cakeconfighub.cloud.ui.serverHint").getString(), hintRoom),
 					cx, cloudServerY() + 25, 0x8A8A8A, false);
-			int ny = cloudSignInY() + 24;
-			for (FormattedCharSequence l : cloudSigninNoteLines()) {
-				g.drawCenteredString(font, l, width / 2, ny, 0xAAAAAA);
-				ny += 10;
-			}
+			g.drawString(font, CakeWidgets.clip(font, Component.translatable(cloudShowCode ? "cakeconfighub.cloud.screen.code"
+					: "cakeconfighub.cloud.ui.keyLabel").getString(), cw), cx, cloudKeyY() - 11, 0xFFFFFF, false);
 			if (Cloud.busy()) {
 				g.drawCenteredString(font, Component.translatable("cakeconfighub.cloud.working"), width / 2, height - 40, 0xFFFF55);
 			}
@@ -1601,7 +1662,8 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 				name += " ★";
 			}
 			boolean replace = cloudWaiting(p) && cloudOverview.max() > 0;
-			int stateEnd = replace ? x + w - 4 - 150 - 8 : x + w - 10;
+			boolean shareButton = !replace && p.local() && p.ticked() && p.slot() > 0;
+			int stateEnd = replace ? x + w - 4 - 150 - 8 : shareButton ? x + w - 10 - CLOUD_SHARE_W - 8 : x + w - 10;
 			String shownName = CakeWidgets.clip(font, name, Math.max(40, (stateEnd - nx) / 2));
 			g.drawString(font, shownName, nx, y + 6, p.local() ? 0xFFFFFF : 0xA0A0A0, false);
 			Component state;
@@ -1609,6 +1671,9 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			if (!p.local()) {
 				state = Component.translatable("cakeconfighub.cloud.ui.row.serverOnly", p.slot());
 				sc = 0x55FFFF;
+			} else if (!p.ticked() && cloudSharedNames.contains(p.name())) {
+				state = Component.translatable("cakeconfighub.cloud.ui.row.shared");
+				sc = 0x8A8A8A;
 			} else if (!p.ticked()) {
 				state = Component.translatable("cakeconfighub.cloud.ui.row.local");
 				sc = 0x8A8A8A;
