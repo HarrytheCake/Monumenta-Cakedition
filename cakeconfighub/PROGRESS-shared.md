@@ -40,20 +40,31 @@ in the main folder's CLAUDE.md bullet "CakeCloud client merged into CakeConfighu
    their folder" moves to its own line under the boxes when it doesn't fit (the unused `.short` key dropped).
    `CloudService.lastSync()` added. Compiles on all nine.
 
-Commits so far: `bbdd977` (core), `b410c29` (commands + glue + metadata), `8c6676e` (Cloud tab). Worktree clean
-after each; no self-test run yet for the cloud parts (only `:core:test` 202/202 with Go, all nine `compileJava`).
+4. Tests (2026-12-10). `./gradlew build` all nine targets OK (jars in `build/libs/` from `66a4629`, 12:54). Core 202
+   tests, 0 skipped with Go on PATH. New Fabric 1.20.4 self-test `cloud` (`CloudSelfTest`): starts the Go server itself
+   (`serve --pairing`, 127.0.0.1, data in the scratch folder), walks the Cloud tab and `/cakeconfighub cloud …` through
+   the real command tree; 47/47 PASS in en_us and zh_cn. Older modes all PASS: 1 (7), world (3), commands (54, two new
+   cloud checks), list, shared A 17 / B 29 / C 10, ui en 25 / zh_cn 25. Screenshots (en + zh_cn, signed out, pairing,
+   signed in, synced, Settings footer, deleted): `build/cloud-screenshots/`. Fixes from them: list panel drawn under
+   the row buttons (it dimmed the ticks), shots taken a few ticks after a change, times shown as "ago" and kept-until
+   as a day (`CloudService.shownTime/shownDay`), zh hint without spaces around the number (wraps cleanly).
+5. Docs: ADR 0025 + amended-by notes on 0018/0022/0023 (main folder `docs/adr/`, local), AGENTS.md "Cloud", README
+   (players + pack makers), GLOSSARY (Cloud, Pack switch, Signed in, Slot, Tick; Storage reworded), main-folder
+   `docs/ROADMAP.md` + `docs/cakeconfighub-ui-redesign.md` status lines. Modrinth "External system interactions" ON
+   for CakeConfighub (in ADR 0025 + AGENTS.md).
 
-**Next** (resume here)
-4. `./gradlew build` (all nine, with Go on PATH). Cloud self-test mode `cloud` on Fabric 1.20.4: new
-   `CloudSelfTest` (1.20.4 common), excluded from `SELF_TEST` in `CakeConfighub.java` like `commands`/`shared`;
-   starts a local Go server (`cakecloud-server serve --pairing`, binary from `core/build/go/`, path via
-   `-Dcakeconfighub.goServer`), refuses to run without `-Dcakeconfighub.sharedDir` (scratch) so the real
-   `%APPDATA%/.cake/cloud` is never touched; checks: Cloud tab signed out (fields/buttons), Save address, pairing code
-   → signed in, This PC column shows, ticks, Sync now (tab + Settings footer), `/cakeconfighub cloud` status/slots/
-   sync/signout/delete [Confirm]; screenshots signed out + signed in, en + zh_cn (look at them). Then rerun the old
-   modes: 1, world, commands, list, shared A/B/C, ui en + zh. Dev-client lock `F:/cake-worktrees/.devclient.lock`.
-5. Docs: ADR 0025 (main folder `docs/adr/`, not committed), AGENTS.md, GLOSSARY.md, README (worktree), main-folder
-   `docs/ROADMAP.md` + `docs/cakeconfighub-ui-redesign.md` status lines, Modrinth "External system interactions" ON.
+Commits: `bbdd977` core, `b410c29` commands/glue/metadata, `8c6676e` Cloud tab, `96df3f6` progress, `1ac5da4` cloud
+self-test + fixes, `66a4629` command self-test, then the docs commit.
+
+**Next (after the author)**
+- The author's look at the Cloud tab (screenshots) and answers to Q-C1..Q-C4.
+- A real "Sign in with Minecraft" needs a server address: type the temporary Worker address on the Cloud tab (the
+  self-test never contacts it), then `cakecloud-server check --token`. `OFFICIAL_SERVER` stays empty until the
+  custom domain + rate limiting.
+- Test instance / `1.20.4(1)`: not touched by this job; the coordinator swaps the Fabric 1.20.4 jar in if wanted.
+- Pack later: `cloud.json5` with `enabled: false` → `PACK_OWNED`; CakeConfighub changelog line.
+- Not done: no Cloud tab on the seven other targets (commands only there, by design); a standalone `cakecloud` jar
+  next to CakeConfighub is refused by Fabric/NeoForge metadata (not tried in game).
 
 **Decisions made here (not in the brief)**
 - Pack switch = `config/cakeconfighub/cloud.json5` `{ enabled: false }`; missing file/key = on; unreadable or not
@@ -79,6 +90,10 @@ after each; no self-test run yet for the cloud parts (only `:core:test` 202/202 
 - Q-C3 Pack switch file `config/cakeconfighub/cloud.json5` `{ enabled: false }` (pack-owned, ADR 0007): goes on
   `PACK_OWNED` in `tools/packwiz_sync.py` when CakeConfighub 0.2.0 ships. A file that can't be read = off. OK?
 - Q-C4 Bare `/cakeconfighub cloud` shows status + buttons in chat (doesn't open the tab), the same on every version.
+- Q-C5 Extra subcommands beyond the brief (`server`, `pair`, `tick`/`untick`, `replace`) so commands-only targets can
+  do everything the tab does. Keep them?
+- Q-C6 The cloud tab's tick/Replace/Save presses are local (no network) and run at once; only server presses go to the
+  background and grey the page. OK?
 
 ## UI redesign (2026-12-09)
 

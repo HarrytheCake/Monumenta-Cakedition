@@ -71,8 +71,25 @@ _Avoid_: Lock, exception
 A setting that depends on the PC (window, render distance, graphics quality, …); kept per device inside the profile and left out of exports.
 
 **Storage**:
-Where profiles are read and written: the shared folder now, CakeCloud later, behind one interface.
-_Avoid_: Backend (in player-facing text), cloud (only one kind of storage)
+Where profiles are read and written: the shared folder (or another mod's storage through the API), behind one interface. The cloud is **not** a storage: it copies the shared folder's profiles to and from a server on a press.
+_Avoid_: Backend (in player-facing text), cloud (that is the copy on a server, below)
+
+**Cloud** (云 / 雲端):
+The CakeCloud client inside CakeConfighub (ADR 0025): this PC's ticked profiles kept on a CakeCloud server so the player's other PCs can get them, only when the player presses (Sign in, Sync now, Web page, Sign out, Delete account). "CakeCloud" names the server program and the service.
+_Avoid_: Cloud storage, cloud sync (it never syncs by itself), CakeCloud mod (gone)
+
+**Pack switch** (cloud):
+`config/cakeconfighub/cloud.json5` with `enabled: false`: the pack removes the cloud entirely (no Cloud tab, no commands, no network). No file = the cloud is there.
+
+**Signed in** (已登录 / 已登入):
+This PC holds a token for a CakeCloud server (from "Sign in with Minecraft" or a pairing code), kept in this PC's own Cake folder (`.cake/cloud`), never in a picked one. Signing in also shows the This PC column.
+_Avoid_: Paired (the protocol's word; players see "signed in"), logged in
+
+**Slot** (cloud):
+One of the profiles a server keeps per account (3 on the official server). A ticked profile takes a free slot at the next Sync now; when all are taken it waits until the player unticks one or picks a slot to **replace**.
+
+**Tick** (cloud):
+On the Cloud tab: ticked = kept on the server; unticked = this PC only (removed from the server at the next Sync now). The favorite profile starts ticked. Not the same as the Settings tab's ticks (those say what travels with the profile).
 
 **Reload hook**:
 What a mod gives CakeConfighub so it can re-read its config right after the hub saved it: `CakeConfighubApi.registerConfigReload`, or a class named by the metadata key `cakeconfighub:reload` with `public static void cakeconfighubReloadConfig()`. Never a command.

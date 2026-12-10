@@ -19,7 +19,20 @@ The first screen lists every installed mod CakeConfighub knows. A greyed-out mod
 - **Reset** sets one option back to the pack's default (a gold ◆ marks options the pack manages) or else to the mod's default. **Reset this mod** drops every change on the page. A yellow * marks unsaved changes.
 - Every mod keeps its own settings screen and file. CakeConfighub never creates a missing file and leaves a file it can't read alone.
 
+### Cloud (from 0.2.0)
+
+The **Cloud** tab on the Shared settings page keeps up to a few of your profiles on a CakeCloud server, so your other PCs can get them. It only talks to the server when you press something: Sign in, Sync now, Web page, Sign out or Delete account. Nothing syncs on its own, at start or when you join a world.
+
+- **Sign in with Minecraft** works the way joining a server does: your Minecraft login goes to Mojang only, never to the CakeCloud server. A self-hosted server's owner can give you a **pairing code** instead.
+- Tick the profiles to keep on the server, then press **Sync now**. It is also on the Settings tab while you are signed in. When every slot is taken, pick which slot a profile replaces.
+- Your sign-in stays on this PC (`%APPDATA%/.cake/cloud`), even if you moved your Cake folder into a synced folder.
+- From chat: `/cakeconfighub cloud` (status), `cloud sync`, `cloud slots`, `cloud signin`, `cloud pair <code>`, `cloud signout`, `cloud delete` (asks first). `/cakeconfighub help` lists them all.
+
+The CakeCloud server is a separate program anyone may run ([CakeCloud](https://github.com/HarrytheCake/CakeCloud)). The old CakeCloud mod is no longer needed: remove its jar, since CakeConfighub refuses to load next to it.
+
 ## For pack makers
+
+**Turning the cloud off:** ship `config/cakeconfighub/cloud.json5` containing `{ enabled: false }`. The Cloud tab and the `/cakeconfighub cloud` commands are then gone, and CakeConfighub makes no network calls at all. Ship it as a file the pack replaces when it changes. A file CakeConfighub can't read also counts as off.
 
 **Pack defaults** (Fabric for now): put `config/cakeconfighub/pack-defaults.json5` in the pack. Per config map id, per option key: the value you want, and the values you shipped before in `history`:
 
