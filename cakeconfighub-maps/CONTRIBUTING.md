@@ -27,7 +27,9 @@ review, and a PR that loosens a rule needs a reason in its description.
    `resourcepacks/`, `shaderpacks/`, `mods/`, never a `.jar`, `.dat` or `.nbt`, never `..`.
 2. **No free text.** `type: "string"` (or `"text"`) isn't accepted. A text setting must be an `enum` with a `values`
    list, each value a short plain word (`[A-Za-z0-9_.+-]`, at most 64). If a setting really is free text, leave it out
-   (CakeConfighub has no `pattern` field yet).
+   (CakeConfighub has no `pattern` field yet). A mod's own hotkey is `type: "key"` with a `format` the sample proves
+   (see [`AGENTS.md`](AGENTS.md#hotkeys-type-key-cakeconfighub-020)); CakeConfighub accepts only Minecraft's key names
+   there, never free text.
 3. **Never map** a key that holds a URL or link, a command (chat or teleport formats), a file or folder path, a server
    address, host, IP or port, a player name, nickname or UUID, an account, token or password, a chat-link prompt, a
    resource-pack or shader-pack list or name, or an audio/input device name. The validator refuses keys whose name
@@ -79,6 +81,7 @@ mod's code or its writing. Keep it that way:
 - [ ] Every new or changed map has a real sample for each version range / file layout it covers, with `_sample.json5`.
 - [ ] `file` is under `config/` and holds preferences (no `-common`/`-server` file, or an `allowedFiles` entry with a
       reason); no `type: "string"`; no denied keys (or an `allowedKeys` entry with a reason).
+- [ ] Hotkeys: `type: "key"` + the `format` the sample shows; never a key binding from `options.txt`.
 - [ ] Gameplay values are `gameplay: true` or not mapped; every `gameplayKeyWords` warning is answered in the PR.
 - [ ] Video/performance/hardware options are device-only; debug, versions and instance state aren't mapped.
 - [ ] `hub: false` (ask in the PR if you think the mod belongs on the hub page).

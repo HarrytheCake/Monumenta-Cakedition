@@ -1,10 +1,13 @@
 // Roughly Enough Items (config/roughlyenoughitems/config.json5). 14.1 (1.20.4, Fabric).
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Look, layout, tooltips and search behaviour are preferences; async search, recipe registration on another thread
-// and the entry-rendering caches are device-only (CPU/GPU). Not mapped: favourites, history, category order and
-// filtering lists, key bindings (key names), the command templates, cheat mode (gives items), the overlay's on/off
-// state (a hotkey toggles it), debug switches, and every enum: only one value of each was seen in the files, so
-// their value lists need the settings screen (throwaway run).
+// and the entry-rendering caches are device-only (CPU/GPU). REI's own hotkeys (basics.keyBindings.*, an object
+// { keyCode, modifier } each) are type "key", format "rei" (CakeConfighub 0.2.0+): shared like vanilla key bindings;
+// with useNativeKeybinds REI uses vanilla key bindings instead, which CakeConfighub shares anyway. Only the Ctrl bit
+// (2) of "modifier" is confirmed by a live file, so a hotkey with Alt or Shift stays each instance's own until a
+// throwaway run confirms those bits. Not mapped: favourites, history, category order and filtering lists, the command
+// templates, cheat mode (gives items), the overlay's on/off state (a hotkey toggles it), debug switches, and every
+// enum: only one value of each was seen in the files, so their value lists need the settings screen (throwaway run).
 // Samples: samples/1.20.4-fabric-roughlyenoughitems-14.1.786
 {
   format: 1,
@@ -17,6 +20,17 @@
   options: [
     { key: "basics.favoritesEnabled", type: "bool" },
     { key: "basics.reduceMotion", type: "bool" },
+    { key: "basics.keyBindings.useNativeKeybinds", type: "bool" },
+    { key: "basics.keyBindings.recipeKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.usageKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.hideKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.previousPageKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.nextPageKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.focusSearchFieldKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.copyRecipeIdentifierKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.favoriteKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.exportImageKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.previousScreenKeybind", type: "key", format: "rei" },
     { key: "appearance.layout.showCraftableOnlyButton", type: "bool" },
     { key: "appearance.scrollingEntryListWidget", type: "bool" },
     { key: "appearance.hideEntryPanelIfIdle", type: "bool" },

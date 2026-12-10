@@ -4,6 +4,7 @@ package io.github.harrythecake.cakeconfighub.maps;
 import io.github.harrythecake.cakeconfighub.configmap.ConfigFile;
 import io.github.harrythecake.cakeconfighub.configmap.ConfigMap;
 import io.github.harrythecake.cakeconfighub.configmap.ConfigMaps;
+import io.github.harrythecake.cakeconfighub.configmap.KeyFormat;
 import io.github.harrythecake.cakeconfighub.json.JValue;
 import io.github.harrythecake.cakeconfighub.json.Json5;
 import io.github.harrythecake.cakeconfighub.json.Json5Exception;
@@ -44,7 +45,7 @@ public final class ValidateMaps {
 			"share", "shareAs", "group", "device", "gameplay", "keyAliases", "sections", "options");
 	private static final Set<String> SECTION_FIELDS = Set.of("title", "options");
 	private static final Set<String> OPTION_FIELDS = Set.of("key", "type", "label", "min", "max", "step", "values", "default",
-			"colourAs", "colorAs", "alpha", "shareId", "share", "device", "scale", "offset", "rename", "invert", "gameplay");
+			"colourAs", "colorAs", "alpha", "shareId", "share", "device", "scale", "offset", "rename", "invert", "gameplay", "format");
 	private static final Set<String> CHOICE_FIELDS = Set.of("value", "label");
 	/**
 	 * Files that hold gameplay or world settings, not a player's preferences (author 2026-12-09): Forge/NeoForge's
@@ -69,6 +70,8 @@ public final class ValidateMaps {
 	private int mapCount;
 	private int sampleCount;
 	private int optionReads;
+	/** Key options whose sample value is a real hotkey the shared form can't hold (MaLiLib's "M,A"): fine, counted. */
+	private int keyCombos;
 	/** Every mod id of a repo map → the setting namespaces its maps give (must be one, on every version and loader). */
 	private final Map<String, Map<String, Set<String>>> namespacesPerMod = new TreeMap<>();
 
@@ -97,6 +100,9 @@ public final class ValidateMaps {
 		v.run();
 		v.warnings.forEach(w -> System.out.println("WARN  " + w));
 		v.errors.forEach(e -> System.out.println("ERROR " + e));
+		if (v.keyCombos > 0) {
+			System.out.printf("%d hotkey value(s) in the samples are combos the shared form can't hold (kept per instance, fine)%n", v.keyCombos);
+		}
 		System.out.printf("%d map(s), %d sample(s), %d option reads; %d warning(s), %d error(s)%n", v.mapCount, v.sampleCount,
 				v.optionReads, v.warnings.size(), v.errors.size());
 		System.exit(v.errors.isEmpty() ? 0 : 1);
@@ -331,6 +337,25 @@ public final class ValidateMaps {
 		}
 	}
 
+	/**
+	 * A key option (type key) whose sample value is there but not one the shared form holds: a real hotkey of its format
+	 * (MaLiLib's "M,A") is fine and counted; anything else is an error here (wrong format for the file). False for other
+	 * options and for a missing value (the caller reports those).
+	 */
+	private boolean keyCombo(Sample s, String id, ConfigMap.Option o, ConfigFile f) {
+		KeyFormat.Status st = o.keyStatus(f.raw(o));
+		if (st == KeyFormat.Status.COMBO) {
+			keyCombos++;
+			return true;
+		}
+		if (st == KeyFormat.Status.BAD) {
+			errors.add(s.folder + ": " + id + " (" + o.key + ") isn't a hotkey in format " + o.keyFormat.id + " in the sample: \""
+					+ f.raw(o) + "\" (wrong format, or the mod writes its keys another way)");
+			return true;
+		}
+		return false;
+	}
+
 	private void collect(JValue v, List<JValue.JObject> out) {
 		if (v instanceof JValue.JArray a) {
 			for (JValue x : a.list) {
@@ -493,7 +518,7 @@ public final class ValidateMaps {
 					}
 					optionReads++;
 					String gid = e.getKey() + ":" + o.key;
-					if (!s.missing.contains(gid) && f.read(o) == null) {
+					if (!s.missing.contains(gid) && f.read(o) == null && !keyCombo(s, gid, o, f)) {
 						errors.add(s.folder + ": gameplay option " + gid + " has no value in the sample (wrong key, a value outside"
 								+ " \"values\", or the mod version lacks it: then add it to \"missing\" in _sample.json5)");
 					}
@@ -521,7 +546,9 @@ public final class ValidateMaps {
 				if (s.missing.contains(spec.id())) {
 					continue;
 				}
-				if (v == null) {
+				if (v == null && keyCombo(s, spec.id(), spec.option(), f)) {
+					// a hotkey CakeConfighub can't share: it stays the player's own (nothing to convert)
+				} else if (v == null) {
 					errors.add(s.folder + ": " + spec.id() + " (" + spec.mapId() + " / " + spec.option().key + ") has no value in the sample"
 							+ " (wrong key, a value outside \"values\", or the mod version lacks it: then add it to \"missing\" in _sample.json5)");
 				} else if (Convert.toShared(spec.option(), v) == null) {

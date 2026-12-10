@@ -45,6 +45,7 @@
     { id: "puzzle:resourcepackSplashScreen", why: "a bool: let resource packs style the loading screen; holds no pack name" },
     { id: "wynnmounts:showTrainingPath", why: "a bool: draw the mount training path; holds no path" },
     { id: "litematica:Visuals.ghostBlockAlpha", why: "a float: opacity of the schematic's ghost blocks ('host' inside 'ghost')" },
+    { id: "litematica:Hotkeys.invertGhostBlockRenderState.keys", why: "a hotkey (type key): flips ghost-block rendering ('host' inside 'ghost')" },
   ],
 
   // Files that look like gameplay/world settings (<mod>-common.*, <mod>-server.*, serverconfig/, defaultconfigs/) but

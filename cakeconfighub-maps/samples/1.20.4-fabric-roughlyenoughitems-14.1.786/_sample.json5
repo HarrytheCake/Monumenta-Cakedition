@@ -4,5 +4,5 @@
   loader: "fabric",
   mod: "roughlyenoughitems",
   version: "14.1.786",
-  source: "Written by the mod itself in the maintainer's Deepa Lite 1.2.1 install (the modpack plus extra mods; live config folder; 1.20.4 fabric); copied read-only, comments, lists and per-instance values stripped.",
+  source: "Written by the mod itself in the maintainer's Deepa Lite 1.2.1 install (the modpack plus extra mods; live config folder; 1.20.4 fabric); copied read-only, comments, lists and per-instance values stripped. basics.keyBindings added 2026-12-10 from the same live file (written by REI during a run on 2026-12-09).",
 }

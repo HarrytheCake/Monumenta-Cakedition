@@ -25,6 +25,8 @@ Per map (`maps/<mc>/<part>/<id>.json5`):
   namespace (setting ids end up in players' profiles and can't be renamed later).
 - **No free text**: `type: "string"`/`"text"` is refused; text values must be an `enum` with a `values` list, each value
   a short plain word (`[A-Za-z0-9_.+-]{1,64}`).
+- **Hotkeys** (`type: "key"`): `format` must be one CakeConfighub knows (its parser reports it otherwise); `format` on
+  another type is a problem.
 - **Denied keys**: a key or `shareId` matching `deniedKeyWords` (URL, command, path, server, player, UUID, token,
   chat prompt, resource/shader pack, device name...) is refused unless its setting id is in `allowedKeys` with a reason.
 - **Personal data**: map text (comments removed) and every sample file are searched for drive paths, home folders,
@@ -36,7 +38,9 @@ Per sample (`samples/<mc>-<loader>-<mod>-<version>/` with `_sample.json5`):
 - The folder name matches `_sample.json5` (`version` with `+build` cut and `-` turned into `_`); files only under
   `config/`, at most 256 KiB each.
 - The maps that apply (by Minecraft version, loader, mod id and version) give at least one setting; **every option
-  reads a value from the sample file and converts it** (or is listed in `missing`).
+  reads a value from the sample file and converts it** (or is listed in `missing`). A hotkey whose sample value is a
+  real hotkey of its format that the shared value can't hold (MaLiLib's `"M,A"`) is accepted and counted; one that
+  isn't the format at all is an error.
 - Setting ids follow `deviceOnly` / `notDeviceOnly` / `neverShared` in `rules.json5`.
 
 Across samples:
@@ -56,8 +60,9 @@ python tools/validator/run.py --core <CakeConfighub checkout> [--repo .]
 `PATH`) into `tools/validator/build/` (git-ignored) and runs the validator. `slf4j-api` 2.0.17 comes from `--slf4j`,
 the local Gradle cache, or Maven Central (sha256-checked). CI does the same against a pinned commit of
 `HarrytheCake/CakeConfighub` (`CAKECONFIGHUB_REF` in `.github/workflows/validate.yml`; empty = CI only warns, until
-CakeConfighub 0.2.0 is on the public repo). The checkout must have the shared-settings code (branch
-`cakeconfighub-shared` or 0.2.0+).
+CakeConfighub 0.2.0 is on the public repo). The checkout must have the shared-settings code and the hotkey type
+(`configmap/KeyFormat.java`: branch `cakeconfighub-keymap` from 2026-12-10, or 0.2.0+ once merged); an older checkout
+doesn't compile `ValidateMaps`.
 
 `--core` is a CakeConfighub checkout (or a copy with the same layout): the validator reads its bundled maps from
 `<mc>/<part>/src/main/resources/assets/cakeconfighub/configmaps/` (for the id-collision check) and its samples from

@@ -3,8 +3,10 @@
 // ids, but only mafglib exists on NeoForge, and the map is a NeoForge part, so it never applies to Fabric MaLiLib.
 // Share map (hub: false): only CakeConfighub's shared settings use it, the hub page doesn't list it.
 // Preferences: action-bar message time and switch, the config switcher, large barrel previews, in-game message time.
-// Not mapped: hotkeys (key lists in MaLiLib's own text format), the keyboard type and translation mode/language (their
-// value lists aren't in the file), the config write method, realmsCommonConfig, the Debug section.
+// Hotkeys (CakeConfighub 0.2.0+): the config menu's hotkey and each mapped toggle's are type "key", format "malilib"
+// (a two-plain-key hotkey such as the default "A,C" stays each instance's own).
+// Not mapped: ignoredKeys (a set of keys, not a hotkey), the keyboard type and translation mode/language (their value
+// lists aren't in the file), the config write method, realmsCommonConfig, the Debug section.
 // Samples: samples/26.1.2-neoforge-mafglib-0.5.5
 {
   format: 1,
@@ -21,5 +23,9 @@
     { key: "Generic.enableConfigSwitcher.enabled", type: "bool" },
     { key: "Generic.enableLargeBarrelPreview.enabled", type: "bool" },
     { key: "Generic.inGameMessageTimeout", type: "float" },
+    { key: "Generic.openGuiConfigs.keys", type: "key", format: "malilib" },
+    { key: "Generic.enableActionbarMessages.hotkey.keys", type: "key", format: "malilib" },
+    { key: "Generic.enableConfigSwitcher.hotkey.keys", type: "key", format: "malilib" },
+    { key: "Generic.enableLargeBarrelPreview.hotkey.keys", type: "key", format: "malilib" },
   ],
 }

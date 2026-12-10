@@ -80,8 +80,9 @@ Top-level fields: `format` (1, required), `mod` (required), `versions` (required
 and either `options` or `sections: [{ title, options }]`. Unknown fields are errors.
 
 Option fields: `key` (required; a string, or a list of parts when a part contains a dot), `type` (required: `bool`,
-`int`, `float`, `enum`, `colour`), `min`, `max`, `step`, `values` (enum: plain words, numbers, booleans, or
-`{ value, label }`), `default`, `label`, `colourAs` (`string` = `"#RRGGBB"`, or `int`), `alpha`, and the sharing
+`int`, `float`, `enum`, `colour`, `key`), `format` (key only, required there; see "Hotkeys" below), `min`, `max`,
+`step`, `values` (enum: plain words, numbers, booleans, or `{ value, label }`), `default`, `label`, `colourAs`
+(`string` = `"#RRGGBB"`, or `int`), `alpha`, and the sharing
 fields `shareId`, `share` (false = never shared), `device`, `scale`, `offset`, `rename`, `invert` (bool only: this
 file's switch means the opposite of the shared one; CakeConfighub 0.2.0+), `gameplay` (true = changes how the game
 or a modpack plays, never shared; also map-level; CakeConfighub 0.2.0+).
@@ -106,6 +107,27 @@ In `options`/`properties`/`ini` every value is text: the map's `type` says how t
 version as `<mc>-<x>` (No Chat Reports `1.20.1-v2.2.2`, Simple Voice Chat, Sound Physics Remastered, More Culling
 0.24) get `versions: "*"` inside their Minecraft folder, with a comment saying why. Make ranges stop where the file
 layout changes (`<25.3` / `>=25.3`) so two layouts never apply at once.
+
+## Hotkeys (`type: "key"`, CakeConfighub 0.2.0+)
+
+A hotkey a mod writes into **its own config file** is `type: "key"` with `format`. It is shared as Minecraft's key
+name plus Ctrl/Shift/Alt, the same value vanilla key bindings use. Key bindings in `options.txt` (`key_key.*` lines:
+JEI, AE2 and most mods) are shared by CakeConfighub already: never map them.
+
+| `format` | The file holds | Example | Map `key` points at |
+|---|---|---|---|
+| `vanilla` | Minecraft's key name, no modifiers | `"key.keyboard.left.shift"` | the text |
+| `malilib` | MaLiLib's list (MaLiLib, Litematica, Tweakeroo, their ports): GLFW key names, `BUTTON_1..8`, `""` = not bound | `"LEFT_CONTROL,M"` | the `keys` text (`Hotkeys.<name>.keys`, a toggle's `<name>.hotkey.keys`) |
+| `rei` | REI's `{ keyCode, modifier }` | `{ "keyCode": "key.keyboard.o", "modifier": 2 }` | the object (`basics.keyBindings.<name>`) |
+
+- Use a format only where a **live sample** shows the mod writing that format. Another way of writing keys = a new
+  format in CakeConfighub first (ask in an issue).
+- A hotkey the shared value can't hold (MaLiLib's two plain keys `"M,A"`, a right-hand modifier, REI's Alt/Shift bits
+  until a live file confirms them) stays each instance's own; the validator counts such sample values and accepts them.
+  A sample value that isn't the format at all is an error.
+- `default` (rarely needed) is Minecraft's key name with modifiers first: `"control+key.keyboard.g"`.
+- Hotkeys that switch on automation (easy place, auto-anything) follow the same rule as their settings: not mapped.
+- Not for `scale`/`offset`/`rename`/`invert`; `gameplay`, `device`, `share`, `shareId` work as for other options.
 
 ## Setting ids
 
