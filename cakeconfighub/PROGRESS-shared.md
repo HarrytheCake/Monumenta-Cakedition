@@ -10,6 +10,12 @@ The CakeCloud client (branch `cakecloud-real`, head `2d06c4f`, folder `cakecloud
 CakeCloud = the Go server only (stays in `cakecloud/server/` on its branch, not copied here). Author's decisions 1-11
 in the main folder's CLAUDE.md bullet "CakeCloud client merged into CakeConfighub".
 
+**Status 2026-12-10 (main session):** merge done and reviewed (screenshots looked at: en signed in, zh_cn signed out,
+no cut text). Fabric 1.20.4 jar from `66a4629` is in the author's test instance as `cakeconfighub-0.2.0.jar` (not in
+`1.20.4(1)`). Waiting for: the author's look at the Cloud tab, answers to Q-C1..Q-C6 below, then the real Mojang
+sign-in against the Worker (type its address into the field: `OFFICIAL_SERVER` is empty) and
+`cakecloud-server check --token`.
+
 **Done**
 1. Core (package `cloud`): Api, HttpCloud, Gzip, CloudException, CloudConfig, SyncState, Files2, ProfileMerge, Sync,
    LocalProfiles, StorageProfiles (was ConfighubProfiles), CloudService (keys `cakeconfighub.cloud.*`, old
