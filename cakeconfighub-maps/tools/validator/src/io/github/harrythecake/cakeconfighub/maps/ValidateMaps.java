@@ -9,6 +9,7 @@ import io.github.harrythecake.cakeconfighub.json.JValue;
 import io.github.harrythecake.cakeconfighub.json.Json5;
 import io.github.harrythecake.cakeconfighub.json.Json5Exception;
 import io.github.harrythecake.cakeconfighub.shared.Convert;
+import io.github.harrythecake.cakeconfighub.shared.CrossMod;
 import io.github.harrythecake.cakeconfighub.shared.MapSettings;
 import io.github.harrythecake.cakeconfighub.shared.Value;
 
@@ -80,6 +81,10 @@ public final class ValidateMaps {
 	private int keyLists;
 	/** Every mod id of a repo map → the setting namespaces its maps give (must be one, on every version and loader). */
 	private final Map<String, Map<String, Set<String>>> namespacesPerMod = new TreeMap<>();
+	/** Cross-mod ids (CakeConfighub's {@link CrossMod}) → how each member's map shares it ("int, shared" → where): members must agree. */
+	private final Map<String, Map<String, Set<String>>> crossShapes = new TreeMap<>();
+	/** Cross-mod namespaces a repo map gives an id in (their ids must meet like a mod's own). */
+	private final Set<String> crossNamespaces = new TreeSet<>();
 
 	private ValidateMaps(Path repo, Path core, Rules rules) {
 		this.repo = repo;
@@ -319,6 +324,16 @@ public final class ValidateMaps {
 			String type = opt.get("type") instanceof JValue.JString ts ? ts.value.toLowerCase(Locale.ROOT) : "";
 			String shareId = opt.get("shareId") instanceof JValue.JString si ? si.value : null;
 			String id = shareId != null && shareId.contains(":") ? shareId : ns + ":" + (shareId != null ? shareId : key);
+			if (map != null && shareId != null && shareId.contains(":") && !id.startsWith(ns + ":")) {
+				// a full id in another namespace: only a cross-mod group's id, and only from one of its members
+				CrossMod.Group cross = CrossMod.of(id);
+				if (cross == null || map.mods.stream().noneMatch(mod -> cross.rank(mod) != Integer.MAX_VALUE)) {
+					errors.add(opt.where() + ": shareId \"" + shareId + "\" is in another namespace; a map gives ids in its own (\"" + ns
+							+ "\") or, for a member mod, in a cross-mod group's (CakeConfighub's CrossMod: " + crossGroups() + ")");
+				} else {
+					crossNamespaces.add(cross.namespace());
+				}
+			}
 			boolean gameplay = mapGameplay || opt.get("gameplay") instanceof JValue.JBool og && og.value;
 			if (!gameplay && rules.gameplayKeys.pattern().length() > 0 && rules.gameplayKeys.matcher(key).find()) {
 				warnings.add(opt.where() + ": " + key + " may change how the game plays (not a preference): mark it \"gameplay: true\""
@@ -570,6 +585,15 @@ public final class ValidateMaps {
 				}
 				checkRules(s.folder, spec);
 			}
+			for (MapSettings.Spec spec : specs) {
+				if (CrossMod.isCrossMod(spec.id())) {
+					ConfigMap.Option o = spec.option();
+					String shape = o.kind.name().toLowerCase(Locale.ROOT) + (o.share.device() ? ", device-only" : ", shared")
+							+ (o.share.gameplay() ? ", gameplay" : "");
+					crossShapes.computeIfAbsent(spec.id(), k -> new TreeMap<>()).computeIfAbsent(shape, k -> new TreeSet<>())
+							.add(spec.modId() + " (" + spec.mapId() + ")");
+				}
+			}
 			recordIds(s, specs, idsPerNs, mcsPerNs);
 		}
 		for (MapFile m : repoMaps) {
@@ -586,6 +610,13 @@ public final class ValidateMaps {
 		Set<String> repoNamespaces = new TreeSet<>();
 		for (MapFile m : repoMaps) {
 			repoNamespaces.add(namespaceOf(m));
+		}
+		repoNamespaces.addAll(crossNamespaces);  // a cross-mod id meets across the group's members
+		for (Map.Entry<String, Map<String, Set<String>>> c : crossShapes.entrySet()) {
+			if (c.getValue().size() > 1) {
+				errors.add(c.getKey() + ": the member mods share it differently " + c.getValue()
+						+ "; a cross-mod id needs the same type and the same device-only/gameplay choice in every member's map");
+			}
 		}
 		for (Map.Entry<String, Map<String, Set<String>>> ns : idsPerNs.entrySet()) {
 			if (!repoNamespaces.contains(ns.getKey())) {
@@ -628,6 +659,14 @@ public final class ValidateMaps {
 			idsPerNs.computeIfAbsent(ns, k -> new TreeMap<>()).computeIfAbsent(s.folder, k -> new TreeSet<>()).add(spec.id());
 			mcsPerNs.computeIfAbsent(ns, k -> new TreeSet<>()).add(s.mc);
 		}
+	}
+
+	private static String crossGroups() {
+		List<String> out = new ArrayList<>();
+		for (CrossMod.Group g : CrossMod.GROUPS) {
+			out.add(g.namespace() + " = " + g.members());
+		}
+		return String.join("; ", out);
 	}
 
 	private void checkRules(String sample, MapSettings.Spec spec) {

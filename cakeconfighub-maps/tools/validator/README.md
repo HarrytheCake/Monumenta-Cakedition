@@ -23,6 +23,10 @@ Per map (`maps/<mc>/<part>/<id>.json5`):
   (on it or the map) is a warning. Gameplay options are read against the samples too (the hub shows them).
 - **Namespace**: `shareAs` (else the map id) must be one of the map's mod ids, and every map of a mod gives the same
   namespace (setting ids end up in players' profiles and can't be renamed later).
+- **Cross-mod ids**: a full-id `shareId` outside the map's namespace must be in a group of CakeConfighub's `CrossMod`
+  (`recipeviewer`) and the map's mod one of its members; every member's option on such an id has the same type and the
+  same device-only/gameplay choice (checked over the samples, CakeConfighub's bundled maps included); the ids meet
+  across the group's samples like a mod's own.
 - **No free text**: `type: "string"`/`"text"` is refused; text values must be an `enum` with a `values` list, each value
   a short plain word (`[A-Za-z0-9_.+-]{1,64}`).
 - **Hotkeys** (`type: "key"`): `format` must be one CakeConfighub knows (its parser reports it otherwise); `format` on
@@ -63,7 +67,7 @@ the local Gradle cache, or Maven Central (sha256-checked). CI does the same agai
 `HarrytheCake/CakeConfighub` (`CAKECONFIGHUB_REF` in `.github/workflows/validate.yml`; empty = CI only warns, until
 CakeConfighub 0.2.0 is on the public repo). The checkout must have the shared-settings code, the hotkey type and
 key lists (`configmap/KeyFormat.java` with `KeyList`, `shared/Value.java` with type `keys`: branch
-`cakeconfighub-shared` from 2026-12-10, or 0.2.0+ once merged); an older checkout doesn't compile `ValidateMaps`.
+`cakeconfighub-shared` from 2026-12-10, and `shared/CrossMod.java`: `aa5e763` or later, or 0.2.0+ once merged); an older checkout doesn't compile `ValidateMaps`.
 
 `--core` is a CakeConfighub checkout (or a copy with the same layout): the validator reads its bundled maps from
 `<mc>/<part>/src/main/resources/assets/cakeconfighub/configmaps/` (for the id-collision check) and its samples from

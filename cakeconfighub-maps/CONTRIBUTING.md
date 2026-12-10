@@ -86,7 +86,9 @@ mod's code or its writing. Keep it that way:
 - [ ] Video/performance/hardware options are device-only; debug, versions and instance state aren't mapped.
 - [ ] `hub: false` (ask in the PR if you think the mod belongs on the hub page).
 - [ ] Ids meet the same mod's other maps (`shareId` / `rename`), or new single ids are in `singleIds` with a reason.
-- [ ] The namespace is the mod's id (`shareAs`), the same in all of the mod's maps.
+- [ ] The namespace is the mod's id (`shareAs`), the same in all of the mod's maps. A cross-mod id
+      (`recipeviewer:...`, AGENTS.md "Cross-mod ids") only for a member mod, and the PR says it was checked in game
+      that both mods' settings do the same thing in the same unit.
 - [ ] Keys found only in config files and the settings screen; no text copied from the mod (labels, tooltips,
       comments); an all-rights-reserved mod's sample comes from an instance.
 - [ ] `python tools/schema_check.py` and `python tools/validator/run.py --core <CakeConfighub checkout>` pass with no

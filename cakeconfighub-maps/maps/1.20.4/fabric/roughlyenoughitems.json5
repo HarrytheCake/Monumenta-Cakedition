@@ -7,6 +7,9 @@
 // Cloth Config's Modifier (Alt 1, Ctrl 2, Shift 4; from REI's public source, the live Ctrl+O = 2 agrees). Not mapped: favourites, history, category order and filtering lists, the command
 // templates, cheat mode (gives items), the overlay's on/off state (a hotkey toggles it), debug switches, and every
 // enum: only one value of each was seen in the files, so their value lists need the settings screen (throwaway run).
+// Recipe-viewer ids (recipeviewer:*, CakeConfighub's CrossMod, author's answer E4 2026-12-10): the hotkeys that mean
+// the same in JEI/EMI, the entry panel's most columns/rows (JEI's ingredientList.maxColumns/maxRows; JEI's minimum is 2
+// columns, so a 1 stays REI's own there) and mod names on tooltips (EMI's ui.append-mod-id). EMI leads where both run.
 // Samples: samples/1.20.4-fabric-roughlyenoughitems-14.1.786
 {
   format: 1,
@@ -20,24 +23,24 @@
     { key: "basics.favoritesEnabled", type: "bool" },
     { key: "basics.reduceMotion", type: "bool" },
     { key: "basics.keyBindings.useNativeKeybinds", type: "bool" },
-    { key: "basics.keyBindings.recipeKeybind", type: "key", format: "rei" },
-    { key: "basics.keyBindings.usageKeybind", type: "key", format: "rei" },
-    { key: "basics.keyBindings.hideKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.recipeKeybind", type: "key", format: "rei", shareId: "recipeviewer:key.showRecipe" },
+    { key: "basics.keyBindings.usageKeybind", type: "key", format: "rei", shareId: "recipeviewer:key.showUses" },
+    { key: "basics.keyBindings.hideKeybind", type: "key", format: "rei", shareId: "recipeviewer:key.toggleOverlay" },
     { key: "basics.keyBindings.previousPageKeybind", type: "key", format: "rei" },
     { key: "basics.keyBindings.nextPageKeybind", type: "key", format: "rei" },
-    { key: "basics.keyBindings.focusSearchFieldKeybind", type: "key", format: "rei" },
-    { key: "basics.keyBindings.copyRecipeIdentifierKeybind", type: "key", format: "rei" },
-    { key: "basics.keyBindings.favoriteKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.focusSearchFieldKeybind", type: "key", format: "rei", shareId: "recipeviewer:key.focusSearch" },
+    { key: "basics.keyBindings.copyRecipeIdentifierKeybind", type: "key", format: "rei", shareId: "recipeviewer:key.copyRecipeId" },
+    { key: "basics.keyBindings.favoriteKeybind", type: "key", format: "rei", shareId: "recipeviewer:key.bookmark" },
     { key: "basics.keyBindings.exportImageKeybind", type: "key", format: "rei" },
-    { key: "basics.keyBindings.previousScreenKeybind", type: "key", format: "rei" },
+    { key: "basics.keyBindings.previousScreenKeybind", type: "key", format: "rei", shareId: "recipeviewer:key.back" },
     { key: "appearance.layout.showCraftableOnlyButton", type: "bool" },
     { key: "appearance.scrollingEntryListWidget", type: "bool" },
     { key: "appearance.hideEntryPanelIfIdle", type: "bool" },
     { key: "appearance.rainbow", type: "bool" },
     { key: "appearance.horizontalEntriesBoundaries", type: "float", min: 0, max: 1 },
     { key: "appearance.verticalEntriesBoundaries", type: "float", min: 0, max: 1 },
-    { key: "appearance.horizontalEntriesBoundariesColumns", type: "int", min: 1 },
-    { key: "appearance.verticalEntriesBoundariesRows", type: "int", min: 1 },
+    { key: "appearance.horizontalEntriesBoundariesColumns", type: "int", min: 1, shareId: "recipeviewer:ingredientList.maxColumns" },
+    { key: "appearance.verticalEntriesBoundariesRows", type: "int", min: 1, shareId: "recipeviewer:ingredientList.maxRows" },
     { key: "appearance.horizontalEntriesBoundariesAlignment", type: "float", min: 0, max: 1 },
     { key: "appearance.verticalEntriesBoundariesAlignment", type: "float", min: 0, max: 1 },
     { key: "appearance.favoritesHorizontalEntriesBoundaries", type: "float", min: 0, max: 1 },
@@ -49,7 +52,7 @@
     { key: "functionality.allowInventoryHighlighting", type: "bool" },
     { key: "functionality.inventoryHighlightingDarkenOpacity", type: "float", min: 0, max: 1 },
     { key: "functionality.inventoryHighlightingOpacity", type: "float", min: 0, max: 1 },
-    { key: "advanced.tooltips.appendModNames", type: "bool" },
+    { key: "advanced.tooltips.appendModNames", type: "bool", shareId: "recipeviewer:tooltips.appendModName" },
     { key: "advanced.tooltips.displayFavoritesTooltip", type: "bool" },
     { key: "advanced.tooltips.displayIMEHints", type: "bool" },
     { key: "advanced.layout.maxRecipesPerPage", type: "int", min: 1 },

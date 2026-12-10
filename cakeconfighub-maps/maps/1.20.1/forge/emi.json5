@@ -13,6 +13,9 @@
 // their value lists need the settings screen (throwaway run).
 // view-recipes and view-uses are bound twice in every live file (a key and a mouse button: EMI writes the key twice);
 // such a hotkey stays each instance's own. Alt in a hotkey isn't in a live file yet: kept, never written.
+// Recipe-viewer ids (recipeviewer:*, CakeConfighub's CrossMod, author's answer E4 2026-12-10): the hotkeys that mean
+// the same in JEI (its key bindings) and REI, and mod names on tooltips (REI's appendModNames). EMI leads where JEI
+// runs too (EMI draws the overlay): JEI's bindings then stay the instance's own.
 // Samples: samples/1.20.1-forge-emi-1.1.22, samples/1.20.1-forge-emi-1.1.24
 {
   format: 1,
@@ -27,7 +30,7 @@
     { key: "general.search-mod-name-by-default", type: "bool" },
     { key: "general.search-tags-by-default", type: "bool" },
     { key: "ui.show-hover-overlay", type: "bool" },
-    { key: "ui.append-mod-id", type: "bool" },
+    { key: "ui.append-mod-id", type: "bool", shareId: "recipeviewer:tooltips.appendModName" },
     { key: "ui.append-item-mod-id", type: "bool" },
     { key: "ui.miscraft-prevention", type: "bool" },
     { key: "ui.use-batched-renderer", type: "bool", device: true },
@@ -41,23 +44,23 @@
     { key: "ui.recipe-fill-button", type: "bool" },
     { key: "ui.recipe-screenshot-button", type: "bool" },
     { key: "ui.recipe-screenshot-scale", type: "int", min: 0 },
-    { key: "binds.toggle-visibility", type: "key", format: "emi" },
-    { key: "binds.focus-search", type: "key", format: "emi" },
-    { key: "binds.clear-search", type: "key", format: "emi" },
-    { key: "binds.view-recipes", type: "key", format: "emi" },
-    { key: "binds.view-uses", type: "key", format: "emi" },
-    { key: "binds.favorite", type: "key", format: "emi" },
+    { key: "binds.toggle-visibility", type: "key", format: "emi", shareId: "recipeviewer:key.toggleOverlay" },
+    { key: "binds.focus-search", type: "key", format: "emi", shareId: "recipeviewer:key.focusSearch" },
+    { key: "binds.clear-search", type: "key", format: "emi", shareId: "recipeviewer:key.clearSearch" },
+    { key: "binds.view-recipes", type: "key", format: "emi", shareId: "recipeviewer:key.showRecipe" },
+    { key: "binds.view-uses", type: "key", format: "emi", shareId: "recipeviewer:key.showUses" },
+    { key: "binds.favorite", type: "key", format: "emi", shareId: "recipeviewer:key.bookmark" },
     { key: "binds.default-stack", type: "key", format: "emi" },
     { key: "binds.view-stack-tree", type: "key", format: "emi" },
     { key: "binds.view-tree", type: "key", format: "emi" },
-    { key: "binds.back", type: "key", format: "emi" },
-    { key: "binds.forward", type: "key", format: "emi" },
+    { key: "binds.back", type: "key", format: "emi", shareId: "recipeviewer:key.back" },
+    { key: "binds.forward", type: "key", format: "emi", shareId: "recipeviewer:key.forward" },
     { key: "binds.craft-one", type: "key", format: "emi" },
     { key: "binds.craft-all", type: "key", format: "emi" },
     { key: "binds.craft-one-to-inventory", type: "key", format: "emi" },
     { key: "binds.craft-all-to-inventory", type: "key", format: "emi" },
     { key: "binds.craft-one-to-cursor", type: "key", format: "emi" },
     { key: "binds.show-craft", type: "key", format: "emi" },
-    { key: "binds.copy-recipe-id", type: "key", format: "emi" },
+    { key: "binds.copy-recipe-id", type: "key", format: "emi", shareId: "recipeviewer:key.copyRecipeId" },
   ],
 }

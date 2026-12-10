@@ -3,9 +3,22 @@
 Three separate mods do the same job. Each has its own namespace today (`jei:` in CakeConfighub's bundled first-wave
 maps and the repo's `jei-152`, `roughlyenoughitems:` 1.20.4, `emi:` 1.20.1 Forge), so a choice made in one never
 reaches another. This page lists which settings and hotkeys mean exactly the same thing and could share one setting id,
-and what would have to change for that. **A proposal only: nothing here is built.** Key names come from the live
+and what would have to change for that. Key names come from the live
 files on the maintainer's PC (`config/jei/client/default/jei-client.ini`, `options.txt` `key_key.jei.*` lines,
 `config/roughlyenoughitems/config.json5`, `config/emi.css`); no text from the mods.
+
+## Built (2026-12-10, author's answer E4)
+
+The hotkey part and the same-type settings below are built: CakeConfighub's `CrossMod` (namespace `recipeviewer`,
+members EMI → REI → JEI in priority order), a `KeySettings` alias table for JEI's nine key bindings, full-id `shareId`s
+in the REI and EMI maps here and in JEI's maps (the repo's `jei-152`, CakeConfighub's bundled ones), and validator
+checks (namespace only for members; members agree on type and device-only/gameplay; ids meet across the group).
+Ids: `key.toggleOverlay`, `key.focusSearch`, `key.clearSearch`, `key.showRecipe`, `key.showUses`, `key.bookmark`,
+`key.back`, `key.forward`, `key.copyRecipeId`, `ingredientList.maxColumns`, `ingredientList.maxRows` (JEI + REI),
+`tooltips.appendModName` (REI + EMI). Rule 3 below is option (a): the member first in the order leads, the others'
+copies stay the instance's own, no log line. Not built: the value tables (rule 5), the "likely the same" recipe-screen
+height, the enum search modes (REI's third value unknown). **Not checked in game yet** (no instance has two viewers'
+hotkeys changed and synced); JEI's `showRecipe2` / `showUses2` stay plain key bindings.
 
 ## EMI maps in this repo
 

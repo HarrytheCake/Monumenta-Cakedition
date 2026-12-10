@@ -23,7 +23,8 @@ Licence: CC0-1.0 for everything. Don't copy text from a mod's source beyond key 
   (unless `allowedFiles` lists it); a file on `gameplayFiles` (Mekanism's balance files...) needs map-level
   `gameplay: true`; a gameplay value in a preference file gets `gameplay: true` or is left out.
 - **Namespace = the mod's id**: `shareAs: "<modid>"` unless the map id already is the mod id; one mod gives one
-  namespace in every version's and loader's map (the validator checks both).
+  namespace in every version's and loader's map (the validator checks both). The one exception: a **cross-mod id**
+  (below, "Cross-mod ids"), only in a member mod's map.
 - **Licences:** find keys only in config files and the mod's settings screen; never decompile, open or search a mod's
   jar. Copy no text the mod's author wrote (labels, tooltips, translation strings, comments). An all-rights-reserved or
   custom-licence mod's sample comes from an instance, never from its published default config.
@@ -149,6 +150,22 @@ JEI, AE2 and most mods) are shared by CakeConfighub already: never map them.
 - Enum values renamed between versions → `rename: { "<value in this file>": "<shared value>" }` in the older map.
 - An id must appear in at least two samples of its namespace, else it's probably a typo. A setting only one mod
   version has goes into `singleIds` in `rules.json5` with a reason.
+
+### Cross-mod ids
+
+Mods that do the same job may share one neutral namespace for the settings and hotkeys that mean **exactly** the same
+thing in each (CakeConfighub 0.2.0+, its `CrossMod` class; the validator reads the groups from there). The only group:
+**`recipeviewer`** = EMI, REI (`roughlyenoughitems`), JEI, in that order of priority. A member's option gives such an id
+with a full-id `shareId: "recipeviewer:<name>"`; no other mod's map may. Ids in use (see `data/recipe-viewers.md`):
+`key.toggleOverlay`, `key.focusSearch`, `key.clearSearch`, `key.showRecipe`, `key.showUses`, `key.bookmark`,
+`key.back`, `key.forward`, `key.copyRecipeId`, `ingredientList.maxColumns`, `ingredientList.maxRows`,
+`tooltips.appendModName`. JEI's hotkeys are vanilla key bindings: CakeConfighub itself lists them under these ids.
+- Same meaning, unit and type, or leave it in the mod's own namespace. Every member's option on an id needs the same
+  type and the same device-only/gameplay choice (the validator checks); ranges may differ (a value outside one mod's
+  range stays that instance's own).
+- Never pair cheat, give or delete modes or hotkeys.
+- Two members in one instance: the one first in the order leads; the others' copies stay the instance's own.
+- A new group or member is a CakeConfighub change (a maintainer's), not a map change.
 
 ## Device-only and never shared
 
