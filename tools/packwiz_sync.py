@@ -32,7 +32,11 @@ YOSBR_EXCLUDE = ("config/mid", "config/spark/activity.json", "config/monumenta/p
                  "config/cakeconfighub/pack-defaults-applied.json5",  # CakeConfighub: what it wrote for this player
                  # CakeCosmetic: the player's unlocks; config.json5 (mode, dev mode) is written by the mod. choices.json
                  # ships as the new player's start (main menu = anniversary; author, 2026-12-06), only when missing.
-                 "config/cakecosmetic/unlocked.json", "config/cakecosmetic/config.json5")
+                 "config/cakecosmetic/unlocked.json", "config/cakecosmetic/config.json5",
+                 # CakeSound: the player's own playlists and sound replacements (2.9.0)
+                 "config/cakesound/playlists.json", "config/cakesound/replacements.json",
+                 # CakeMonu: the player's placed ability icons and tracked quest (2.9.0)
+                 "config/cakemonu/ability-icons.json", "config/cakemonu/quest-tracker.json")
 # Pack-owned configs (ADR 0007): background settings (performance, compatibility, libraries) the pack replaces on
 # every update, so changes reach existing players. Edited like the rest in .minecraft/config/yosbr, but shipped to
 # pack/<path> instead of pack/config/yosbr/<path>. Player preferences (keys, HUD, look) stay yosbr defaults. Taking

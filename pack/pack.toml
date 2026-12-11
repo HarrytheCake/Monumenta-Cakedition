@@ -1,12 +1,12 @@
 name = "Monumenta Cakedition"
 author = "Harry_BC"
-version = "2.8.1"
+version = "2.9.0"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "fc9ca29a7f4bc319707639244c0c55d5c6d0449c6e7be2b779bb64c18efe084c"
+hash = "07d20cc561ce4dd64909b2a47db7e25f5ab644a34f107517cff429e34af92567"
 
 [versions]
 fabric = "0.18.6"

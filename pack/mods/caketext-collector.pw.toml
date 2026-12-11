@@ -1,11 +1,11 @@
 name = "CakeText Collector"
-filename = "caketext-collector-0.3.1.jar"
+filename = "caketext-collector-0.4.0.jar"
 side = "client"
 
 [download]
-url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeText/packages/generic/caketext/0.3.1/caketext-collector-0.3.1.jar"
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeText/packages/generic/caketext/0.4.0/caketext-collector-0.4.0.jar"
 hash-format = "sha512"
-hash = "3a300de83c03f6432f86ac337280e2aff50da3b70fe16fa13c478bd6ee181fbeaa8f70cf03f9c0169f6bf7ff0d7353eb9c7216e762ea4ea5a3ceb4710bee2de4"
+hash = "87b37cd5aededc72158e14bf41fc9ca19d48c5558d06e342d1bc6bfdaa7e47b9ddfef069d90459b37916e26ca61027b0171d4aca67a181bf7c34edabc2578d0d"
 
 [option]
 optional = true

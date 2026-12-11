@@ -1,0 +1,8 @@
+name = "CakeSound"
+filename = "cakesound-0.1.2.jar"
+side = "client"
+
+[download]
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeSound/packages/generic/cakesound/0.1.2/cakesound-0.1.2.jar"
+hash-format = "sha512"
+hash = "4a5d291b0df82a20489a77c575e971a30c5d4243a936cdcbc954d492bd6942e1dddda9580162d688235570ed52f88c2958f00d4768db57c560a8528b49400eda"

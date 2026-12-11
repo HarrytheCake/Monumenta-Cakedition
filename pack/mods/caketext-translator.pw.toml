@@ -1,11 +1,11 @@
 name = "CakeText Translator"
-filename = "caketext-translator-0.3.1.jar"
+filename = "caketext-translator-0.4.0.jar"
 side = "client"
 
 [download]
-url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeText/packages/generic/caketext/0.3.1/caketext-translator-0.3.1.jar"
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeText/packages/generic/caketext/0.4.0/caketext-translator-0.4.0.jar"
 hash-format = "sha512"
-hash = "5f2a528ffd693749c85d28ab33f7fb77ea545c1dbe8261e1b74130b640a1c8f40f84aeda963b5e67fc8b94efe5f585a2314e7d4208e9005f960e58dec9efb2a5"
+hash = "9d1d088a74bb2cc68f2977b754eccfdcb6b9f4a742e9686ccb2b2fdada99cee4d4704558ead4fe054cfc72076e31cd35085c00801bbb6aaf9da52ae620b66429"
 
 [option]
 optional = true

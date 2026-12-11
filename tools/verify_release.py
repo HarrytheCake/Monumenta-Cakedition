@@ -8,7 +8,7 @@ A  published = local: github/packwiz and gitlab/packwiz have this checkout's pac
    players' pre-launch command reads (GitHub, then GitLab) is this pack.toml (raw.githubusercontent.com caches for a
    few minutes: waits up to ~10).
 B  local = dev instance: `packwiz_sync from-instance` would change nothing (mods, yosbr, pack-owned configs), the
-   guide book in pack/cakebook equals the dev instance's, and every resource/shader pack in the pack is the dev
+   guide book in pack/cakeseries/cakebook equals the dev instance's, and every resource/shader pack in the pack is the dev
    instance's file. Needs a clean pack/ (it runs from-instance, then puts pack/ back as it was).
 C  our mods: every Cake metafile's GitLab file = its GitHub release file = the metafile hash (the .mrpack falls back
    to GitHub, so both must match), plus the source version next to the shipped one (info only).
@@ -151,12 +151,12 @@ def check_dev_instance():
     git("checkout", "--", "pack")
     git("clean", "-fdq", "--", "pack")
 
-    book_dev = files_under(MC / "cakebook" / "books" / "cakedition")
-    book_pack = files_under(PACK / "cakebook" / "books" / "cakedition")
+    book_dev = files_under(MC / "cakeseries" / "cakebook" / "books" / "cakedition")  # CakeBook 0.2.1+ (ADR 0026)
+    book_pack = files_under(PACK / "cakeseries" / "cakebook" / "books" / "cakedition")
     diff = sorted(set(book_dev) ^ set(book_pack)) + \
         sorted(r for r in set(book_dev) & set(book_pack) if book_dev[r].read_bytes() != book_pack[r].read_bytes())
     if diff:
-        fail(f"guide book differs between the dev instance and pack/cakebook: {', '.join(diff[:8])}")
+        fail(f"guide book differs between the dev instance and pack/cakeseries/cakebook: {', '.join(diff[:8])}")
     else:
         ok(f"guide book: {len(book_pack)} files, same as the dev instance")
 

@@ -1,0 +1,8 @@
+name = "CakeMonu"
+filename = "cakemonu-0.2.3.jar"
+side = "client"
+
+[download]
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeMonu/packages/generic/cakemonu/0.2.3/cakemonu-0.2.3.jar"
+hash-format = "sha512"
+hash = "23dcf5461d76809237d44fc4ae00778226dbb0791609d191ead15efb7bfbbb36c9b63f65f7ddc304cdede7b9ecfb8ee2d6c550ba5ddd4ed774a13e01a35674ba"

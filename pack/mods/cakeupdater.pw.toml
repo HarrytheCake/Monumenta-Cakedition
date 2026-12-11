@@ -1,8 +1,8 @@
 name = "Cakedition Updater"
-filename = "cakeupdater-1.8.0.jar"
+filename = "cakeupdater-1.9.1.jar"
 side = "client"
 
 [download]
-url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeUpdater/packages/generic/cakeupdater/1.8.0/cakeupdater-1.8.0.jar"
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeUpdater/packages/generic/cakeupdater/1.9.1/cakeupdater-1.9.1.jar"
 hash-format = "sha512"
-hash = "58ea1b5f4cbaa6ab325861836ca34fa88d0de42a44f7f6c68b61236bd75842a86dddcdb0af63c6defe79e49eb5e972ed41664a6808d984c2c69086c6371f0334"
+hash = "99abdfcece6f70ed0db86c2dc4f91466227a3e3b699fe639b0c7622b87a103ca64f17091c69603cd9104ec6abd878fef6b0ca7d701e049f5ef9734df1d66d6df"
