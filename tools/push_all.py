@@ -20,12 +20,17 @@ A copy that doesn't have the branch yet gets its first push here, scanned from w
 
 The update channel is one channel at two addresses (docs/adr/0003): GitHub and GitLab always get the
 same packwiz branch in the same run, so they never drift apart.
+
+Fetches, folder splits, the personal-data scan and the dry runs run WORKERS at a time; output and checks keep
+the TARGETS order. The real pushes stay one after another (the pack first).
 """
 import getpass
 import pathlib
 import re
 import subprocess
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import packwiz_sync
 
@@ -89,6 +94,7 @@ TARGETS = [
     #     ("cakeprobe", "https://github.com/HarrytheCake/CakeProbe.git"),
     #     ("gitlab-cakeprobe", f"{GITLAB}/CakeProbe.git")]),
 ]
+WORKERS = 6  # git jobs at once: splits are CPU-bound (each walks main's history), fetches and dry runs network-bound
 NOREPLY = re.compile(r"@(users\.noreply\.github\.com|anthropic\.com)$")
 
 
@@ -97,6 +103,12 @@ def git(*args, check=True):
     if check and r.returncode:
         sys.exit(f"git {' '.join(args)} failed:\n{r.stderr.decode(errors='replace')}")
     return r.stdout.decode("utf-8", errors="replace").strip()
+
+
+def parallel(fn, items):
+    """fn over items, WORKERS at a time; results in the items' order. A failure (sys.exit) in one is raised here."""
+    with ThreadPoolExecutor(WORKERS) as pool:
+        return list(pool.map(fn, items))
 
 
 def fail(msg):
@@ -163,14 +175,26 @@ def main():
     if git("status", "--porcelain", "--", "pack"):
         fail("pack/index.toml was out of date. `refresh` has fixed it; review and commit, then run this again.")
 
-    print("Fetching remotes...")
+    started = time.monotonic()
+    names = [name for *_, rs in TARGETS for name, _ in rs]
+    print(f"Fetching {len(names)} remotes...")
+    # No FETCH_HEAD (parallel fetches would overwrite each other's) and no auto gc/maintenance mid-run.
+    # A missing branch (first push to a new copy) is handled below.
+    parallel(lambda n: git("-c", "gc.auto=0", "-c", "maintenance.auto=false", "fetch", "-q", "--no-write-fetch-head", n),
+             names)
+
+    def split(prefix):
+        t0 = time.monotonic()
+        sha = git("subtree", "split", f"--prefix={prefix}")  # its cache is per process: safe side by side
+        print(f"  split {prefix}/ ({time.monotonic() - t0:.0f} s)", flush=True)
+        return sha
+    prefixes = [prefix for _, prefix, _, _ in TARGETS if prefix]
+    print(f"Splitting {len(prefixes)} folders, {WORKERS} at a time...")
+    splits = dict(zip(prefixes, parallel(split, prefixes)))
+
     outgoing = []  # (label, local commit, remote, branch, scan base, log)
     for label, prefix, branch, rs in TARGETS:
-        for name, _ in rs:
-            git("fetch", "-q", name)  # a missing branch (first push to a new copy) is handled below
-        if prefix:
-            print(f"Splitting {prefix}/...")
-        local = git("subtree", "split", f"--prefix={prefix}") if prefix else "main"
+        local = splits[prefix] if prefix else "main"
         # A copy's first push gets the same commits the GitHub repo already has public, so scan from there.
         primary = f"{rs[0][0]}/{branch}"
         for name, _ in rs:
@@ -201,7 +225,7 @@ def main():
 
     print("Scanning outgoing commits for personal data...")
     pats = personal_patterns()
-    hits = [h for _, local, _, _, base, _ in outgoing for h in scan(base, local, pats)]
+    hits = [h for found in parallel(lambda o: scan(o[4], o[1], pats), outgoing) for h in found]
     if hits:
         fail("possible personal data in outgoing commits:\n  " + "\n  ".join(dict.fromkeys(hits)))
 
@@ -211,11 +235,12 @@ def main():
         print(f"\n{label}:\n  " + log.replace("\n", "\n  "))
 
     print("\nChecking every remote accepts the push (dry run)...")
-    for label, local, remote, branch, *_ in outgoing:
-        r = subprocess.run(["git", "push", "--dry-run", remote, f"{local}:refs/heads/{branch}"], cwd=ROOT,
-                           capture_output=True)
+    dry = parallel(lambda o: subprocess.run(["git", "push", "--dry-run", o[2], f"{o[1]}:refs/heads/{o[3]}"], cwd=ROOT,
+                                            capture_output=True), outgoing)
+    for (label, local, remote, *_), r in zip(outgoing, dry):
         if r.returncode:
             fail(f"{remote} refused a dry-run push:\n{r.stderr.decode(errors='replace')}")
+    print(f"Checks took {time.monotonic() - started:.0f} s.")
 
     if check_only:
         print("\nAll checks passed (--check: nothing pushed).")
