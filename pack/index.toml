@@ -22,7 +22,7 @@ hash = "474aa5c423d3c44ee1ceb0a156316f6210126a36707c9baa7b1cbefe01215006"
 
 [[files]]
 file = "cakeseries/cakebook/books/cakedition/en_us/cake/cosmetic.md"
-hash = "5c9024b6c626c0d068f649889fa94bb2f40ce5c3ad4b3ff339eb582565eded35"
+hash = "41d9aec6a0860d588a539cec8d934f93395ccb593eb4c4551996bd1ccb40f376"
 
 [[files]]
 file = "cakeseries/cakebook/books/cakedition/en_us/cake/fixes.md"
@@ -130,7 +130,7 @@ hash = "99e4ad10260dc36a832fcb77eb1c40d25b6c3d6db7b1ceeb47252d3015443fbc"
 
 [[files]]
 file = "cakeseries/cakebook/books/cakedition/zh_cn/cake/cosmetic.md"
-hash = "0f883b9d87a78cd4580f17f16a8f94e10baa85c97d0f4c4d7c001954ad7672e4"
+hash = "c61174ddd1e9d4bf8c58ae5d463864ab0cd0513f61e670238bac84beda58a0b9"
 
 [[files]]
 file = "cakeseries/cakebook/books/cakedition/zh_cn/cake/fixes.md"
@@ -238,7 +238,7 @@ hash = "8c8406cb9e5d7032efefd34a15635a5143bab3116c68e52d569ed2ac4115bb61"
 
 [[files]]
 file = "cakeseries/cakebook/books/cakedition/zh_tw/cake/cosmetic.md"
-hash = "de00de7c71ddcd103936b7839e26760a87872ca37ea33a691576abe1292e89f0"
+hash = "a57a302d140f1879a817ef9d9e70d400737f75e1361a0f0b942a66c993c63c35"
 
 [[files]]
 file = "cakeseries/cakebook/books/cakedition/zh_tw/cake/fixes.md"
@@ -978,7 +978,7 @@ metafile = true
 
 [[files]]
 file = "mods/cakecosmetic.pw.toml"
-hash = "6e966899dd33c84f7cb4360b3c8347de494854686058c9ad27c6d21d3b3ed804"
+hash = "459e6637779f61fd5ec8ab9064464af1d4168194e68ace267b89c98fc0192e87"
 metafile = true
 
 [[files]]
