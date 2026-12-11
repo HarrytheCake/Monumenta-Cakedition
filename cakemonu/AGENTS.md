@@ -2,6 +2,8 @@
 
 Client-only mod (`cakemonu`, package `io.github.harrythecake.cakemonu`), started 2026-11-23. Home for Monumenta helpers that **bridge other mods**. Built on the Cake multiloader kit (`tools/multiloader/README.md` in the Cakedition repo) but **only Fabric 1.20.4 exists for now** (user, 2026-11-23: "keep the road for future multiloader/version, but for now just do fabric 1.20.4"): `core/` + `1.20.4/common` + `1.20.4/fabric`. Another version or NeoForge = add the folder (`apply_kit.py cakemonu <mc>`). **License GPL-3.0-or-later** (it hooks into UMM, GPL-3.0); the other Cake mods stay MIT, so never move CakeMonu code into them or theirs into it without that in mind (CakeMonu reaches CakeBook / CakeMap / CakeWiki only by reflection or their client commands). Exception: `assets/cakemonu/quests/quests.json` is **CC BY-SA 4.0** (the Monumenta Wiki's content). Not in the pack yet; public repo `HarrytheCake/CakeMonu` (remote `cakemonu`, released v0.1.0; 0.2.0 = the quest helper, not pushed).
 
+**In pack 2.9.0** (2026-12-12, as 0.2.3, on by default): `ability-icons.json` + `quest-tracker.json` in `YOSBR_EXCLUDE`, guide page `cake/monu.md`; Monumenta told about the UMM display change (2026-12-12).
+
 ## Feature 1: UMM ability icons on their own
 
 Decisions (user, 2026-11-23): separate bridge mod (not inside CakeUI, not a UMM fork); name CakeMonu; picking = per-ability "Own place" switches in CakeMonu's screen + CakeUI's HUD editor to move/resize (UMM's bar stays one CakeUI movable); saved **per ability** (UMM's `AbilityInfo.getOrderId()` = `class/name` lower case, so each class has its own layout); **CakeUI optional**.

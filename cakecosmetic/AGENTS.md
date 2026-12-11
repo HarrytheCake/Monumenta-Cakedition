@@ -88,6 +88,7 @@ Jars in `build/libs/`: `cakecosmetic-fabric-1.20.4-<v>.jar`, `cakecosmetic-fabri
 - **Multiloader port** (2026-11-11, agent, branch `cakecosmetic-port`): see "Multiloader status".
 - **0.2.0** (2026-11-24, for pack 2.8.0; user's choice: ship main, not v0.1.0): the multiloader port (Fabric 1.20.4 + Fabric/NeoForge 26.1.2) and the hidden config map; dev runs now use CakeUI 0.4.0 (`cakeui_run_version`, what the pack ships). Fabric 1.20.4 `=world` self-test PASS with CakeUI 0.4.0 (7 backgrounds, image3 unlocked by its rule, image5/image7 locked; gallery + main menu shots checked).
 - **Next M6**: the real Paperbox version (user confirms titles/artists), pack changes (remove Loading Backgrounds, `rules.json5` in `PACK_OWNED`, `unlocked.json` + `choices.json` in `YOSBR_EXCLUDE`, `config.json5` not shipped), guide-book page, release with CakeUI 0.2.0.
+- **0.2.1 in pack 2.9.0** (2026-12-12): unlocked pictures keep showing what earned them, secret rules too; Apache-2.0 from the next version.
 
 ## Multiloader status
 
