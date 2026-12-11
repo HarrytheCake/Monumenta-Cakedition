@@ -135,7 +135,12 @@ public final class CakeWiki {
 	 * its main page), or where the player left off on a site offered here (else the default site's main page).
 	 */
 	public static void open(String page) {
-		WikiScreen screen = new WikiScreen(reader, () -> Minecraft.getInstance().setScreen(null));
+		open(page, () -> Minecraft.getInstance().setScreen(null));
+	}
+
+	/** {@link #open(String)}, with what happens when the reader closes (the inventory button goes back to the inventory). */
+	public static void open(String page, Runnable onClose) {
+		WikiScreen screen = new WikiScreen(reader, onClose);
 		Minecraft.getInstance().setScreen(screen);
 		if (page != null) {
 			Target t = target(page);

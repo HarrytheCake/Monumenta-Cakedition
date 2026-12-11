@@ -50,5 +50,7 @@
 	"cakewiki.command.help.site_page": "sites.json 裡另一個 Wiki 的頁面（只寫 <site>: 開啟它的首頁）",
 	"cakewiki.command.help.reload": "重新讀取 config/cakewiki/sites.json",
 	"cakewiki.command.help.help": "顯示這個列表",
-	"cakewiki.command.reloaded": "CakeWiki：從 sites.json 讀取了 %s 個站點，%s 個問題（詳情見日誌）。"
+	"cakewiki.command.reloaded": "CakeWiki：從 sites.json 讀取了 %s 個站點，%s 個問題（詳情見日誌）。",
+	"cakewiki.button.name": "CakeWiki",
+	"cakewiki.button.hover": "CakeWiki\n提示：滑鼠停在物品上按 %s 也能開啟它的 wiki 頁面。"
 }

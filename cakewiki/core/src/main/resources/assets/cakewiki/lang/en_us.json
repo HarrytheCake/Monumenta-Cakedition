@@ -50,5 +50,7 @@
 	"cakewiki.command.help.site_page": "a page of another wiki in sites.json (<site>: alone opens its main page)",
 	"cakewiki.command.help.reload": "read config/cakewiki/sites.json again",
 	"cakewiki.command.help.help": "this list",
-	"cakewiki.command.reloaded": "CakeWiki: %s site(s) read from sites.json, %s problem(s) (details in the log)."
+	"cakewiki.command.reloaded": "CakeWiki: %s site(s) read from sites.json, %s problem(s) (details in the log).",
+	"cakewiki.button.name": "CakeWiki",
+	"cakewiki.button.hover": "CakeWiki\nTip: hover over an item and press %s to open its wiki page."
 }
