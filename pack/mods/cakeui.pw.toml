@@ -1,8 +1,8 @@
 name = "CakeUI"
-filename = "cakeui-0.4.0.jar"
+filename = "cakeui-0.5.1.jar"
 side = "client"
 
 [download]
-url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeUI/packages/generic/cakeui/0.4.0/cakeui-0.4.0.jar"
+url = "https://gitlab.com/api/v4/projects/HarrytheCake%2FCakeUI/packages/generic/cakeui/0.5.1/cakeui-0.5.1.jar"
 hash-format = "sha512"
-hash = "102472a47bd2d6f07c647b42bcb2d8af3ce80667fb7032ad287424a73822529e332565130ba384d65c59370a4b96eece2f116fe3fb546e52f7a8912ea6d847d9"
+hash = "c1e8a82c209d564d7f1e025233a0ea94eb644a853f86a3b5437f2af526c988b3edcfb419a9e1d28de81cf05de1000d1d53c82b2c0c465f21171e9ae7dbda7161"

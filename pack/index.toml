@@ -974,7 +974,7 @@ metafile = true
 
 [[files]]
 file = "mods/cakeui.pw.toml"
-hash = "e46186a6a463ef6b86cd29791896f01fd8401c1c81404af8e1d8b28d67ac8cb4"
+hash = "fdb2bb597ff7dfa690a0acc068a7d339af3d61da512534f1562d41b50eeaea91"
 metafile = true
 
 [[files]]
@@ -984,7 +984,7 @@ metafile = true
 
 [[files]]
 file = "mods/cakewiki.pw.toml"
-hash = "6063768e53be7de9001cd9ffe5468e75f9c344bdb91de0c11db8601700be15d8"
+hash = "dfa6c4ac861eb3fcaf79579b1d9dc8e3389af1d69200c6aff60c3e096dc31d3c"
 metafile = true
 
 [[files]]
