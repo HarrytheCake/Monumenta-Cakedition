@@ -153,6 +153,46 @@ final class UmmAbilities implements Movable {
 		return true; // the size is UMM's icon size
 	}
 
+	/**
+	 * A right-click on the bar: CakeMonu's ability settings at the icon under the mouse, when CakeMonu (0.2.3+) is
+	 * installed (by reflection: CakeUI doesn't depend on it; its {@code CakeMonuPlugin.barSettings(Screen, double,
+	 * double)}). Without CakeMonu the bar has no settings.
+	 */
+	@Override
+	@Nullable
+	public java.util.function.Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> settingsAt(double x, double y) {
+		Method m = cakeMonuBarSettings();
+		if (m == null) {
+			return null;
+		}
+		return editor -> {
+			try {
+				return (net.minecraft.client.gui.screens.Screen) m.invoke(null, editor, x, y);
+			} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+				CakeUI.LOGGER.error("CakeUI: CakeMonu's ability settings failed to open", e);
+				return null;
+			}
+		};
+	}
+
+	private static boolean cakeMonuLooked;
+	@Nullable
+	private static Method cakeMonuBarSettings;
+
+	@Nullable
+	private static Method cakeMonuBarSettings() {
+		if (!cakeMonuLooked) {
+			cakeMonuLooked = true;
+			try {
+				Class<?> plugin = Class.forName("io.github.harrythecake.cakemonu.CakeMonuPlugin", false, UmmAbilities.class.getClassLoader());
+				cakeMonuBarSettings = plugin.getMethod("barSettings", net.minecraft.client.gui.screens.Screen.class, double.class, double.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				cakeMonuBarSettings = null; // no CakeMonu, or one older than 0.2.3
+			}
+		}
+		return cakeMonuBarSettings;
+	}
+
 	@Override
 	public void save() {
 		try {

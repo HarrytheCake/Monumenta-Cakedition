@@ -205,5 +205,7 @@
 	"cakeui.command.effects.fakeClear": "CakeUI：已移除 %s 个假效果。",
 	"cakeui.command.effects.unknown": "CakeUI：没有名为“%s”的原版效果。",
 	"cakeui.command.effects.note": "隐藏的效果在 CakeUI 绘制效果的地方都不显示（图标、名字、两者样式）；原版自己的图标不受影响。",
-	"cakeui.command.reloaded": "CakeUI：已重新读取设置和布局（%s 个问题）。"
+	"cakeui.command.reloaded": "CakeUI：已重新读取设置和布局（%s 个问题）。",
+	"cakeui.button.name": "编辑 HUD",
+	"cakeui.button.hover": "编辑 HUD\n移动和缩放 HUD（CakeUI）。"
 }

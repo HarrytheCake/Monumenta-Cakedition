@@ -47,6 +47,8 @@ public final class CakeUIFabric implements ClientModInitializer {
 		HudRenderCallback.EVENT.register((context, delta) -> CakeUIClient.afterHud(context));
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			CakeUIClient.afterScreenInit(screen);
+			Runnable placeButton = io.github.harrythecake.cakeui.InventoryButton.afterInit(screen, net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen)::add);
+			if (placeButton != null) ScreenEvents.beforeRender(screen).register((s, context, mouseX, mouseY, delta) -> placeButton.run());
 			ScreenEvents.beforeRender(screen).register((s, context, mouseX, mouseY, delta) -> CakeUIClient.beforeScreenRender(s, context, mouseX, mouseY));
 			ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, delta) -> CakeUIClient.afterScreenRender(s, context, mouseX, mouseY));
 			ScreenKeyboardEvents.afterKeyPress(screen).register((s, key, scancode, modifiers) -> CakeUIClient.screenKeyPressed(key, scancode));

@@ -330,9 +330,23 @@ public final class ScreenPorts {
 			Node o = port == null ? null : override(port.buttons, w, i);
 			if (o == null) {
 				if (edited) {
-					int[] orig = ORIGINAL.computeIfAbsent(w, k -> new int[] {k.getX(), k.getY(), k.getWidth(), k.getHeight()});
-					LAYOUT_BOX.put(w, orig);
-					applyEdit(screen, w, orig[0], orig[1], orig[2], orig[3], true);
+					if (edit(buttonKey(screen, w)) != null) {
+						int[] orig = ORIGINAL.computeIfAbsent(w, k -> new int[] {k.getX(), k.getY(), k.getWidth(), k.getHeight()});
+						LAYOUT_BOX.put(w, orig);
+						applyEdit(screen, w, orig[0], orig[1], orig[2], orig[3], true);
+					} else if (LAYOUT_BOX.remove(w) != null) {
+						// its edit is gone (reset in the editor): back where it was, once
+						int[] orig = ORIGINAL.get(w);
+						if (orig != null) {
+							w.setPosition(orig[0], orig[1]);
+							w.setSize(orig[2], orig[3]);
+						}
+						w.visible = true;
+					} else {
+						// a button nobody edited stays its own: it may move itself (the recipe book, the Cake
+						// inventory column), so its place before any edit follows it until the player edits it
+						ORIGINAL.put(w, new int[] {w.getX(), w.getY(), w.getWidth(), w.getHeight()});
+					}
 				}
 				continue;
 			}

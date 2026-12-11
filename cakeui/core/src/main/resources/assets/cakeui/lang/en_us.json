@@ -205,5 +205,7 @@
 	"cakeui.command.effects.fakeClear": "CakeUI: %s made-up effects removed.",
 	"cakeui.command.effects.unknown": "CakeUI: there is no vanilla effect \"%s\".",
 	"cakeui.command.effects.note": "Hidden effects are left out wherever CakeUI draws the effects (styles icons, names, both); vanilla's own icons stay as they are.",
-	"cakeui.command.reloaded": "CakeUI: settings and layout read again (%s problem(s))."
+	"cakeui.command.reloaded": "CakeUI: settings and layout read again (%s problem(s)).",
+	"cakeui.button.name": "Edit HUD",
+	"cakeui.button.hover": "Edit HUD\nMove and resize the HUD (CakeUI)."
 }

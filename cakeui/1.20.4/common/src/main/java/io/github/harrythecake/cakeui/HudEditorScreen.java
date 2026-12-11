@@ -192,6 +192,11 @@ public final class HudEditorScreen extends Screen {
 	@Override
 	protected void init() {
 		childOpen = false;
+		// back from a mod's own settings (Movable.settings): it may have taken that movable away
+		if (selected != null && isMovable(selected) && HudMovables.get(selected) == null) {
+			selected = null;
+		}
+		dragging = null;
 		if (target != null) {
 			target.init(minecraft, width, height); // the screen being edited, laid out at this size (its buttons are its own)
 		}
@@ -701,7 +706,9 @@ public final class HudEditorScreen extends Screen {
 
 	private void openMenu(String name, double mx, double my) {
 		if (isMovable(name)) {
-			return; // a mod's own piece: drag it (and its corner handle); nothing else here
+			// a mod's own piece: drag it (and its corner handle); a right-click opens its own settings, if it has any
+			openMovableSettings(name, mx, my);
+			return;
 		}
 		if (name.equals("crosshair")) {
 			openCrosshairMenu(mx, my);
@@ -713,6 +720,21 @@ public final class HudEditorScreen extends Screen {
 			return;
 		}
 		openPieceMenu(name, mx, my);
+	}
+
+	/** A mod's movable with its own settings screen (Movable.settings): opened over the editor, which stays open. */
+	private void openMovableSettings(String name, double mx, double my) {
+		var m = HudMovables.get(name);
+		try {
+			var settings = m == null ? null : m.settingsAt(mx, my);
+			Screen screen = settings == null ? null : settings.apply(this);
+			if (screen != null) {
+				childOpen = true;
+				minecraft.setScreen(screen);
+			}
+		} catch (RuntimeException | LinkageError ex) {
+			CakeUI.LOGGER.error("CakeUI: the settings of movable {} failed", name, ex);
+		}
 	}
 
 	/** The crosshair: the usual items plus "Style: …" (vanilla, dot, cross, circle, image) and Edit… for a style. */
