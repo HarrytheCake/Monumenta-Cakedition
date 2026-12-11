@@ -677,6 +677,18 @@ file = "config/cakeupdater/changelog/2.8.1/zh_tw.md"
 hash = "59f9817831ca5420befa522a68355628478f1f68e73a4a66a4edf5762f5d98b5"
 
 [[files]]
+file = "config/cakeupdater/changelog/2.9.0/en_us.md"
+hash = "5d833b449cf21cb897d80b3351b9f6f53d0c2c067ae9a8e837e732904bcc34a0"
+
+[[files]]
+file = "config/cakeupdater/changelog/2.9.0/zh_cn.md"
+hash = "953c6b7e88be84ceec232ef8a6e79dd51d7b74278dd2725b06d3ead590643e17"
+
+[[files]]
+file = "config/cakeupdater/changelog/2.9.0/zh_tw.md"
+hash = "f0a97686cc68229b41431ad78cd1ae55b41eff3d829858bfd8ca5c1426ff08f3"
+
+[[files]]
 file = "config/cakeupdater/pack-version.txt"
 hash = "8113ce620372292c25fda221ad5e8adf77dbe71c92c2042f8ca1ec3dfe9c50a1"
 
