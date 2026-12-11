@@ -944,7 +944,7 @@ metafile = true
 
 [[files]]
 file = "mods/cakechat.pw.toml"
-hash = "125ffff6196e85903a4fdbf195dc73fac6f6f968d6a6b00ffb129a09d812814e"
+hash = "a77d93a48b82c31cb73b35cd09c5b82ef0816c903cb06147daf0190e0a2d096f"
 metafile = true
 
 [[files]]
