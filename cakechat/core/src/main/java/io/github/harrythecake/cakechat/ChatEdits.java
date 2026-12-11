@@ -138,6 +138,66 @@ public final class ChatEdits {
 		return to;
 	}
 
+	/**
+	 * Moves a tab to a slot (dragging it in the tab bar): {@code slot} = the position it goes in front of, 0..size
+	 * (size = the end). The selected tab stays the same tab. Returns its new index, or -1 when it doesn't move.
+	 */
+	public static int moveTabTo(ChatConfig.Window w, int from, int slot) {
+		if (from < 0 || from >= w.tabs.size() || slot < 0 || slot > w.tabs.size()) {
+			return -1;
+		}
+		int to = slot > from ? slot - 1 : slot;
+		if (to == from) {
+			return -1;
+		}
+		ChatConfig.Tab selected = w.tabs.get(Math.max(0, Math.min(w.selectedTab, w.tabs.size() - 1)));
+		w.tabs.add(to, w.tabs.remove(from));
+		w.selectedTab = indexOf(w.tabs, selected);
+		return to;
+	}
+
+	/** Longest channel name the "+" tab takes. */
+	public static final int MAX_CHANNEL = 32;
+
+	/** Whether a channel name can be used: one word (it goes into "/join name" and matches "&lt;name&gt; "), no angle brackets. */
+	public static boolean validChannel(String name) {
+		String n = name.strip();
+		return !n.isEmpty() && n.length() <= MAX_CHANNEL && n.chars().noneMatch(c -> Character.isWhitespace(c) || c == '<' || c == '>');
+	}
+
+	/**
+	 * A tab for one server channel (the "+" tab): named after it, shows lines starting with "&lt;channel&gt; " (how
+	 * Monumenta marks a channel's lines), and joins the channel when selected if {@code join}. {@code server} is its
+	 * server pattern ("" = every server).
+	 */
+	public static ChatConfig.Tab channelTab(String channel, boolean join, String server) {
+		String c = channel.strip();
+		ChatConfig.Tab t = ChatConfig.Tab.named(c, "^<" + regexLiteral(c) + "> ");
+		t.channel = join ? c : "";
+		t.server = server;
+		return t;
+	}
+
+	/** Whether a window already has a tab for this channel (by its /join channel or the pattern channelTab makes). */
+	public static boolean hasChannelTab(ChatConfig.Window w, String channel) {
+		String c = channel.strip();
+		String pattern = "^<" + regexLiteral(c) + "> ";
+		return w.tabs.stream().anyMatch(t -> t.channel.equalsIgnoreCase(c) || t.pattern.equals(pattern));
+	}
+
+	/** The text as a regex that matches it literally; plain names stay readable in the settings (no \\Q…\\E). */
+	static String regexLiteral(String text) {
+		StringBuilder out = new StringBuilder(text.length());
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if ("\\.[]{}()*+?^$|".indexOf(c) >= 0) {
+				out.append('\\');
+			}
+			out.append(c);
+		}
+		return out.toString();
+	}
+
 	/** Position by identity (the config's classes have no equals), so a confirm after other edits finds the same thing. */
 	public static <T> int indexOf(List<T> list, T item) {
 		for (int i = 0; i < list.size(); i++) {

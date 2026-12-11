@@ -156,7 +156,65 @@ public final class ChatView {
 
 	boolean inTabBar(double x, double y) {
 		int top = boxBottom() + 1;
-		return y >= top && y < top + TAB_BAR_HEIGHT && x >= boxX() && x < boxX() + Math.max(boxWidth(), tabsWidth());
+		return y >= top && y < top + TAB_BAR_HEIGHT && x >= boxX() && x < boxX() + Math.max(boxWidth(), barContentWidth());
+	}
+
+	/** The "+" tab (add a channel tab): {x, width} right after the last shown tab, or null when it's turned off. */
+	@Nullable
+	int[] addTabButton() {
+		if (!CakeChat.config().addTabButton) {
+			return null;
+		}
+		return new int[] {boxX() + tabsWidth(), client.font.width("+") + 8};
+	}
+
+	boolean inAddTabButton(double x, double y) {
+		int[] b = addTabButton();
+		int top = boxBottom() + 1;
+		return b != null && x >= b[0] && x < b[0] + b[1] && y >= top && y < top + TAB_BAR_HEIGHT;
+	}
+
+	/** Tabs and the "+" tab, in GUI pixels from the box's left edge. */
+	private int barContentWidth() {
+		int[] b = addTabButton();
+		return tabsWidth() + (b == null ? 0 : b[1] + 1);
+	}
+
+	/**
+	 * Where a dragged tab would go for a mouse at x: the position (in the window's tab list) of the shown tab it goes
+	 * in front of, or one past the last shown tab. Hidden and other-server tabs keep their places around it.
+	 */
+	int dropSlot(double x) {
+		int left = boxX();
+		int last = -1;
+		List<ChatConfig.Tab> tabs = window().tabs;
+		for (int t = 0; t < tabs.size(); t++) {
+			if (!tabShown(t)) {
+				continue;
+			}
+			int w = tabWidth(t);
+			if (x < left + w / 2.0) {
+				return t;
+			}
+			left += w + 1;
+			last = t;
+		}
+		return last + 1;
+	}
+
+	/** The x of the gap in front of a slot (see {@link #dropSlot}). */
+	private int slotX(int slot) {
+		int left = boxX();
+		for (int t = 0; t < window().tabs.size(); t++) {
+			if (!tabShown(t)) {
+				continue;
+			}
+			if (t >= slot) {
+				return left - 1;
+			}
+			left += tabWidth(t) + 1;
+		}
+		return left - 1;
 	}
 
 	/** The tab under the point, or -1. */
@@ -477,13 +535,14 @@ public final class ChatView {
 		context.pose().pushPose();
 		context.pose().translate(0.0F, 0.0F, 100.0F);
 		int selectedTab = selected();
+		int dragged = windows.reorderTab(this);
 		for (int t = 0; t < tabs.size(); t++) {
 			if (!tabShown(t)) {
 				continue;
 			}
 			int w = tabWidth(t);
 			boolean selected = t == selectedTab;
-			int alpha = Math.min(255, background + (selected ? 96 : t == hovered ? 48 : 0));
+			int alpha = Math.min(255, background + (selected ? 96 : t == hovered || t == dragged ? 48 : 0));
 			context.fill(left, top, left + w, top + TAB_BAR_HEIGHT, alpha << 24);
 			if (selected) {
 				context.fill(left, top + TAB_BAR_HEIGHT - 1, left + w, top + TAB_BAR_HEIGHT, 0xFFFFFFFF);
@@ -495,6 +554,17 @@ public final class ChatView {
 			context.drawString(client.font, name, textX, top + 2, color);
 			drawUnread(context, t, textX + client.font.width(name) + 3, top);
 			left += w + 1;
+		}
+		int[] plus = addTabButton();
+		if (plus != null) {
+			boolean hot = inAddTabButton(mouseX, mouseY);
+			context.fill(plus[0], top, plus[0] + plus[1], top + TAB_BAR_HEIGHT, Math.min(255, background + (hot ? 48 : 0)) << 24);
+			context.drawString(client.font, "+", plus[0] + 4, top + 2, hot ? 0xFFFFFF : 0xAAAAAA);
+		}
+		if (dragged >= 0) {
+			// where the dragged tab lands: a white bar in the gap
+			int x = slotX(windows.reorderSlot(this));
+			context.fill(x, top - 1, x + 1, top + TAB_BAR_HEIGHT + 1, 0xFFFFFFFF);
 		}
 		int[] b = editHudButton();
 		if (b != null) {
@@ -514,7 +584,7 @@ public final class ChatView {
 			return null;
 		}
 		int w = client.font.width(Component.translatable("cakechat.editHud").getString()) + 6;
-		int x = Math.max(boxX() + tabsWidth() + 2, boxX() + boxWidth() - w);
+		int x = Math.max(boxX() + barContentWidth() + 2, boxX() + boxWidth() - w);
 		return new int[] {x, boxBottom() + 1, w};
 	}
 

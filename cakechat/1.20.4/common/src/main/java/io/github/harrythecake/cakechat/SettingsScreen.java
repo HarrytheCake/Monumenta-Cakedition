@@ -61,6 +61,7 @@ public final class SettingsScreen {
 						.name(Component.translatable("cakechat.config.general"))
 						.option(bool("windowEditing", d.windowEditing, () -> c.windowEditing, v -> c.windowEditing = v))
 						.option(bool("editHudButton", d.editHudButton, () -> c.editHudButton, v -> c.editHudButton = v))
+						.option(bool("addTabButton", d.addTabButton, () -> c.addTabButton, v -> c.addTabButton = v))
 						.option(Option.<ChatConfig.UnreadMark>createBuilder()
 								.name(Component.translatable("cakechat.config.unreadMark"))
 								.description(desc("unreadMark"))

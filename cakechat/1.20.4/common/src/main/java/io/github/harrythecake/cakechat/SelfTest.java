@@ -229,8 +229,65 @@ final class SelfTest {
 						page, want.equals(page) ? "PASS" : "FAIL");
 				shot(client, "tabedit");
 			}
-			case 200 -> {
-				CakeChat.config().windows.get(0).tabs.removeIf(t -> markTabs.stream().anyMatch(m -> m == t) || "Quiet".equals(t.name));
+			case 200 -> client.setScreen(new ChatScreen(""));
+			case 202 -> {
+				// the "+" tab: its screen refuses two words and a channel the window has, takes a new one
+				ChatView view = CakeChat.windows().views().get(0);
+				int[] plus = view.addTabButton();
+				CakeChat.windows().mouseClicked(plus[0] + 2, view.boxBottom() + 4, 0);
+				boolean open = client.screen instanceof AddTabScreen;
+				boolean ok = open;
+				if (open) {
+					AddTabScreen add = (AddTabScreen) client.screen;
+					add.fill("two words", false);
+					boolean twoWords = add.canAdd();
+					add.fill("tr", false);
+					boolean exists = add.canAdd();
+					// /join off: the self-test sends nothing to the server
+					add.fill("party", false);
+					ok = !twoWords && !exists && add.canAdd();
+				}
+				CakeChat.LOGGER.info("cakechat self-test: add tab screen open={} {}", open, ok ? "PASS" : "FAIL");
+			}
+			case 205 -> shot(client, "addtab");
+			case 208 -> {
+				if (client.screen instanceof AddTabScreen add) {
+					add.confirm();
+				}
+				ChatConfig.Window w = CakeChat.config().windows.get(0);
+				ChatConfig.Tab party = w.tabs.get(w.tabs.size() - 1);
+				boolean ok = "party".equals(party.name) && "^<party> ".equals(party.pattern) && party.channel.isEmpty()
+						&& w.selectedTab == w.tabs.size() - 1 && client.screen instanceof ChatScreen;
+				CakeChat.LOGGER.info("cakechat self-test: add tab name={} pattern={} channel='{}' selected={} {}", party.name, party.pattern,
+						party.channel, w.selectedTab == w.tabs.size() - 1, ok ? "PASS" : "FAIL");
+			}
+			case 212 -> {
+				// drag the new tab in front of Quiet (window moving is off: a drag reorders at once)
+				ChatView view = CakeChat.windows().views().get(0);
+				java.util.List<ChatConfig.Tab> tabs = view.window().tabs;
+				double y = view.boxBottom() + 4;
+				double from = tabX(view, tabs.size() - 1);
+				double to = tabX(view, tabs.indexOf(markTabs.get(0)) - 1);
+				CakeChat.windows().mouseClicked(from, y, 0);
+				CakeChat.windows().mouseDragged(from - 10, y, 0);
+				CakeChat.windows().mouseDragged(to, y, 0);
+				dropAt = to;
+			}
+			case 214 -> shot(client, "reorder");
+			case 218 -> {
+				ChatView view = CakeChat.windows().views().get(0);
+				java.util.List<ChatConfig.Tab> tabs = view.window().tabs;
+				int quietBefore = tabs.indexOf(markTabs.get(0)) - 1;
+				CakeChat.windows().mouseReleased(dropAt, view.boxBottom() + 4, 0);
+				int party = indexOfName(tabs, "party");
+				int quiet = indexOfName(tabs, "Quiet");
+				boolean ok = party == quietBefore && quiet == quietBefore + 1 && view.window().selectedTab == party;
+				CakeChat.LOGGER.info("cakechat self-test: drag reorder party={} quiet={} (Quiet was {}), still selected={} {}",
+						party, quiet, quietBefore, view.window().selectedTab == party, ok ? "PASS" : "FAIL");
+			}
+			case 230 -> {
+				CakeChat.config().windows.get(0).tabs.removeIf(t -> markTabs.stream().anyMatch(m -> m == t)
+						|| "Quiet".equals(t.name) || "party".equals(t.name));
 				CakeChat.config().windows.get(0).selectedTab = 0;
 				CakeChat.saveConfig();
 				client.setScreen(null);
@@ -239,6 +296,28 @@ final class SelfTest {
 			default -> {
 			}
 		}
+	}
+
+	private static double dropAt;
+
+	/** A point on the left part of a shown tab (scanning the tab bar), for drags. */
+	private static double tabX(ChatView view, int tab) {
+		double y = view.boxBottom() + 4;
+		for (int x = view.boxX(); x < view.boxX() + 2000; x++) {
+			if (view.tabAt(x, y) == tab) {
+				return x + 1;
+			}
+		}
+		return -1;
+	}
+
+	private static int indexOfName(java.util.List<ChatConfig.Tab> tabs, String name) {
+		for (int i = 0; i < tabs.size(); i++) {
+			if (name.equals(tabs.get(i).name)) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	/** Right-clicks a main-window tab in the open chat (found by scanning its tab bar); true when the tab menu opened. */

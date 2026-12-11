@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
@@ -66,6 +67,52 @@ class ChatEditsTest {
 		assertTrue(ChatEdits.removeWindow(c, extra));
 		assertEquals(1, c.windows.size());
 		assertFalse(ChatEdits.removeWindow(c, extra), "already gone");
+	}
+
+	@Test
+	void moveTabToSlotKeepsTheSelection() {
+		ChatConfig.Window w = ChatConfig.Window.main();
+		ChatConfig.Tab all = w.tabs.get(0);
+		ChatConfig.Tab trade = w.tabs.get(3);
+		w.selectedTab = 0;
+		assertEquals(0, ChatEdits.moveTabTo(w, 3, 0), "Trade in front of All");
+		assertSame(trade, w.tabs.get(0));
+		assertSame(all, w.tabs.get(w.selectedTab), "All stays selected");
+		assertEquals(-1, ChatEdits.moveTabTo(w, 0, 0), "its own slot: no move");
+		assertEquals(-1, ChatEdits.moveTabTo(w, 0, 1), "the slot right after it: no move");
+		int last = w.tabs.size() - 1;
+		assertEquals(last, ChatEdits.moveTabTo(w, 0, w.tabs.size()), "to the end");
+		assertSame(trade, w.tabs.get(last));
+		assertEquals(-1, ChatEdits.moveTabTo(w, 0, w.tabs.size() + 1));
+	}
+
+	@Test
+	void channelTabs() {
+		assertTrue(ChatEdits.validChannel(" party "));
+		assertFalse(ChatEdits.validChannel(""));
+		assertFalse(ChatEdits.validChannel("two words"));
+		assertFalse(ChatEdits.validChannel("<g>"));
+		assertFalse(ChatEdits.validChannel("x".repeat(ChatEdits.MAX_CHANNEL + 1)));
+		ChatConfig.Tab party = ChatEdits.channelTab(" party ", true, "");
+		assertEquals("party", party.name);
+		assertEquals("^<party> ", party.pattern);
+		assertEquals("party", party.channel);
+		TabRules rules = TabRules.of(List.of(windowOf(party)));
+		assertTrue(rules.route("<party> [ABC] qwertfox » hi").get(0));
+		assertFalse(rules.route("<g> [ABC] qwertfox » party").get(0));
+		ChatConfig.Tab quiet = ChatEdits.channelTab("a.b+", false, "x");
+		assertEquals("^<a\\.b\\+> ", quiet.pattern, "regex characters are escaped");
+		assertEquals("", quiet.channel, "no /join");
+		assertEquals("x", quiet.server);
+		ChatConfig.Window main = ChatConfig.Window.main();
+		assertTrue(ChatEdits.hasChannelTab(main, "TR"), "Trade already joins tr");
+		assertFalse(ChatEdits.hasChannelTab(main, "party"));
+	}
+
+	private static ChatConfig.Window windowOf(ChatConfig.Tab... tabs) {
+		ChatConfig.Window w = new ChatConfig.Window();
+		w.tabs = new java.util.ArrayList<>(List.of(tabs));
+		return w;
 	}
 
 	@Test

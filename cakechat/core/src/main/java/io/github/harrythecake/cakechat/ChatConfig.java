@@ -42,6 +42,8 @@ public final class ChatConfig {
 	public boolean windowEditing = false;
 	/** With CakeUI (3+) installed: an "Edit HUD" button at the right end of the main window's tab row while chat is open. */
 	public boolean editHudButton = true;
+	/** A "+" after the last tab in the open chat: adds a tab for a server channel (name, /join on or off). */
+	public boolean addTabButton = true;
 	/**
 	 * How strongly a window's background picture shows (0-100 %), on top of the picture's own transparency. Only while
 	 * the chat is open; see {@link Window#background}.

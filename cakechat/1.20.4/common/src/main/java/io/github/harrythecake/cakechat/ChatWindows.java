@@ -15,6 +15,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
+import net.minecraft.Util;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -35,10 +36,12 @@ import net.minecraft.network.chat.Style;
  * Settings changes keep what's unread (counted again under the new rules).
  */
 public final class ChatWindows {
-	private enum Drag { NONE, TAB, MOVE, RESIZE }
+	private enum Drag { NONE, TAB, MOVE, RESIZE, REORDER }
 
-	/** A press on a tab turns into a move once the mouse travels this far. */
+	/** A press on a tab turns into a drag once the mouse travels this far. */
 	private static final int DRAG_THRESHOLD = 3;
+	/** With window moving on, a tab held this long before it moves is dragged to a new place instead of moving the window. */
+	private static final long HOLD_TO_REORDER_MILLIS = 400;
 	/** A tab picked with the previous/next keys joins its channel once it stays selected this long (a held key repeats). */
 	private static final long KEY_JOIN_DELAY_MILLIS = 400;
 
@@ -70,6 +73,9 @@ public final class ChatWindows {
 	private int dragTab;
 	private double pressX;
 	private double pressY;
+	private long pressMillis;
+	/** The mouse's x while a tab is dragged to a new place. */
+	private double reorderX;
 	private int startX;
 	private int startBottom;
 	private int startWidth;
@@ -229,7 +235,7 @@ public final class ChatWindows {
 	public void render(GuiGraphics context, int currentTick, int mouseX, int mouseY) {
 		rules();
 		for (ChatView view : views) {
-			view.render(context, currentTick, mouseX, mouseY, drag != Drag.NONE && drag != Drag.TAB && view == dragView);
+			view.render(context, currentTick, mouseX, mouseY, (drag == Drag.MOVE || drag == Drag.RESIZE) && view == dragView);
 		}
 	}
 
@@ -325,6 +331,11 @@ public final class ChatWindows {
 				startDrag(Drag.RESIZE, view, x, y);
 				return true;
 			}
+			if (view.inAddTabButton(x, y)) {
+				active = i;
+				client.setScreen(new AddTabScreen(new ChatScreen(""), i));
+				return true;
+			}
 			int tab = view.tabAt(x, y);
 			if (tab >= 0) {
 				startDrag(Drag.TAB, view, x, y);
@@ -353,12 +364,14 @@ public final class ChatWindows {
 		}
 		int dx = (int) Math.round(x - pressX);
 		int dy = (int) Math.round(y - pressY);
-		// locked windows: a tab press stays a tab click however far the mouse goes
-		if (drag == Drag.TAB && CakeChat.config().windowEditing
-				&& (Math.abs(dx) >= DRAG_THRESHOLD || Math.abs(dy) >= DRAG_THRESHOLD)) {
-			drag = Drag.MOVE;
+		if (drag == Drag.TAB && (Math.abs(dx) >= DRAG_THRESHOLD || Math.abs(dy) >= DRAG_THRESHOLD)) {
+			// a dragged tab moves to a new place; with window moving on, only after it's held a moment (else the window moves)
+			boolean held = Util.getMillis() - pressMillis >= HOLD_TO_REORDER_MILLIS;
+			drag = CakeChat.config().windowEditing && !held ? Drag.MOVE : Drag.REORDER;
 		}
-		if (drag == Drag.MOVE) {
+		if (drag == Drag.REORDER) {
+			reorderX = x;
+		} else if (drag == Drag.MOVE) {
 			dragView.move(startX + dx, startBottom - dy);
 		} else if (drag == Drag.RESIZE) {
 			dragView.resize(startWidth + dx, startHeight - dy);
@@ -372,6 +385,13 @@ public final class ChatWindows {
 		}
 		if (drag == Drag.TAB) {
 			select(dragView, dragTab);
+		} else if (drag == Drag.REORDER) {
+			drag = Drag.NONE;
+			if (ChatEdits.moveTabTo(dragView.window(), dragTab, dragView.dropSlot(x)) >= 0) {
+				// the order decides between equal priorities: new rules (keeps what's unread)
+				CakeChat.saveConfig();
+				return true;
+			}
 		}
 		drag = Drag.NONE;
 		CakeChat.saveConfigFile();
@@ -439,6 +459,31 @@ public final class ChatWindows {
 		}
 	}
 
+	/** The tab being dragged to a new place in this window, or -1. */
+	int reorderTab(ChatView view) {
+		return drag == Drag.REORDER && view == dragView ? dragTab : -1;
+	}
+
+	/** Where that tab would land now (see {@link ChatView#dropSlot}). */
+	int reorderSlot(ChatView view) {
+		return view.dropSlot(reorderX);
+	}
+
+	/** Selects a tab as a click does (the "+" tab's new tab: joins its channel when it has one). */
+	void selectTab(int window, int tab) {
+		rules();
+		if (window < views.size() && tab < views.get(window).window().tabs.size()) {
+			active = window;
+			select(views.get(window), tab);
+			CakeChat.saveConfigFile();
+		}
+	}
+
+	/** The server pattern a "+" tab gets: Monumenta's when we're on Monumenta (like the shipped tabs), else every server. */
+	String newTabServer() {
+		return onServer(ChatConfig.Tab.MONUMENTA) ? ChatConfig.Tab.MONUMENTA : "";
+	}
+
 	/** {@code /cakechat edit}: window moving and resizing on or off (saved); returns the new state. */
 	boolean toggleWindowEditing() {
 		ChatConfig config = CakeChat.config();
@@ -457,6 +502,8 @@ public final class ChatWindows {
 		active = view.index;
 		pressX = x;
 		pressY = y;
+		pressMillis = Util.getMillis();
+		reorderX = x;
 		startX = view.boxX();
 		startBottom = view.window().bottom;
 		startWidth = view.boxWidth();
