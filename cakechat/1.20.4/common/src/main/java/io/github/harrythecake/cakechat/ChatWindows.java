@@ -19,6 +19,7 @@ import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -26,10 +27,12 @@ import net.minecraft.network.chat.Style;
 /**
  * All chat windows: one {@link ChatView} per configured window, the tab rules, unread counts per tab, and the mouse
  * (which window a hover, click or scroll is for; moving, resizing and tab clicks while the chat is open), the find bar,
- * the copy menu (right-click a message), the previous/next tab keys, and the peek and hide keys.
+ * the copy menu (right-click a message), the tab menu (right-click a tab: mute, hide, edit), the previous/next tab
+ * keys, and the peek and hide keys.
  *
  * <p>Unread: a message is read once any window's selected tab shows it (on arrival, or when a tab that has it is
  * selected). Until then it counts once in every tab that has it; reading it in one tab takes it off all the others.
+ * Settings changes keep what's unread (counted again under the new rules).
  */
 public final class ChatWindows {
 	private enum Drag { NONE, TAB, MOVE, RESIZE }
@@ -44,6 +47,7 @@ public final class ChatWindows {
 	private final Channels channels = new Channels();
 	private final FindBar findBar;
 	private final CopyMenu copyMenu;
+	private final TabMenu tabMenu;
 	/** The peek key is held (set every frame by CakeChat). */
 	private boolean peeking;
 	/** The hide key turned the chat off (memory only: a restart shows it again). */
@@ -75,6 +79,7 @@ public final class ChatWindows {
 		this.client = client;
 		this.findBar = new FindBar(client, this);
 		this.copyMenu = new CopyMenu(client);
+		this.tabMenu = new TabMenu(client);
 	}
 
 	/** The windows' views, main window first (for the self-test). */
@@ -89,6 +94,10 @@ public final class ChatWindows {
 
 	public CopyMenu copyMenu() {
 		return copyMenu;
+	}
+
+	public TabMenu tabMenu() {
+		return tabMenu;
 	}
 
 	boolean peeking() {
@@ -109,10 +118,11 @@ public final class ChatWindows {
 		client.gui.setOverlayMessage(hidden ? Component.translatable("cakechat.hide.on", key) : Component.translatable("cakechat.hide.off"), false);
 	}
 
-	/** The chat screen closed: the search and the copy menu end. */
+	/** The chat screen closed: the search and the menus end. */
 	public void chatClosed() {
 		findBar.chatClosed();
 		copyMenu.close();
+		tabMenu.close();
 	}
 
 	/** The windows or tabs in the config changed: new views and rules, every message sorted into tabs again. */
@@ -128,11 +138,14 @@ public final class ChatWindows {
 		rules = TabRules.of(config);
 		serverPatterns.clear();
 		unread = new int[rules.size()];
-		unseen.clear();
 		pendingJoinWindow = -1;
 		active = Math.min(active, views.size() - 1);
 		drag = Drag.NONE;
+		tabMenu.close();
 		CakeChat.store().reroute();
+		// what was unread stays unread under the new rules (hiding a tab mustn't clear every mark), unless now in view
+		unseen.removeIf(this::inSelectedTab);
+		unseen.forEach(entry -> countUnread(entry, 1));
 	}
 
 	TabRules rules() {
@@ -155,12 +168,8 @@ public final class ChatWindows {
 
 	void added(ChatEntry entry) {
 		findBar.added(entry);
-		boolean seen = false;
-		for (ChatView view : views) {
-			view.added(entry);
-			seen |= entry.tabs.get(rules.index(view.index, view.selected()));
-		}
-		if (!seen) {
+		views.forEach(view -> view.added(entry));
+		if (!inSelectedTab(entry)) {
 			unseen.add(entry);
 			countUnread(entry, 1);
 		}
@@ -173,6 +182,16 @@ public final class ChatWindows {
 		if (unseen.remove(entry)) {
 			countUnread(entry, -1);
 		}
+	}
+
+	/** Whether a window's selected tab shows the message (it's read). */
+	private boolean inSelectedTab(ChatEntry entry) {
+		for (ChatView view : views) {
+			if (entry.tabs.get(rules.index(view.index, view.selected()))) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Adds {@code delta} to the unread count of every tab that has the message. */
@@ -245,12 +264,24 @@ public final class ChatWindows {
 	// ---- mouse in the open chat (ChatScreen) ----
 
 	/**
-	 * True when CakeChat used the click (copy menu, tab, tab bar, grip, delayed-message bar, right-click on a message).
+	 * True when CakeChat used the click (copy menu, tab menu, tab, tab bar, grip, delayed-message bar, right-click on a
+	 * message or a tab).
 	 * With {@link ChatConfig#windowEditing} off there is no grip and the tab bar doesn't move the window: a tab press
 	 * still selects the tab on release, and a press on the bar's empty part isn't claimed.
 	 */
 	public boolean mouseClicked(double x, double y, int button) {
 		rules();
+		if (tabMenu.isOpen()) {
+			// any click closes the menu; one on an item does it first
+			TabMenu.Item item = tabMenu.itemAt(x, y);
+			int window = tabMenu.window();
+			ChatConfig.Tab tab = tabMenu.tab();
+			tabMenu.close();
+			if (item != null && tab != null) {
+				tabAction(window, tab, item);
+				return true;
+			}
+		}
 		if (copyMenu.isOpen()) {
 			// any click closes the menu; one on an item copies first
 			boolean used = copyMenu.click(x, y);
@@ -260,6 +291,14 @@ public final class ChatWindows {
 			}
 		}
 		if (button == 1) {
+			for (int i = views.size() - 1; i >= 0; i--) {
+				ChatView tabView = views.get(i);
+				int tab = tabView.tabAt(x, y);
+				if (tab >= 0) {
+					tabMenu.open(i, tabView.window().tabs.get(tab), otherTabShown(tabView, tab), x, y);
+					return true;
+				}
+			}
 			ChatView view = viewAt(x, y);
 			ChatEntry entry = view == null ? null : view.entryAt(x, y);
 			if (entry != null) {
@@ -337,6 +376,67 @@ public final class ChatWindows {
 		drag = Drag.NONE;
 		CakeChat.saveConfigFile();
 		return true;
+	}
+
+	/** Whether the window shows a tab besides this one (Hide never leaves a window without a tab). */
+	private static boolean otherTabShown(ChatView view, int tab) {
+		for (int t = 0; t < view.window().tabs.size(); t++) {
+			if (t != tab && view.tabShown(t)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** A tab menu item: the tab is found again by identity, so a reload in between can't hit another tab. */
+	private void tabAction(int window, ChatConfig.Tab tab, TabMenu.Item item) {
+		if (window >= views.size()) {
+			return;
+		}
+		ChatView view = views.get(window);
+		int t = -1;
+		for (int i = 0; i < view.window().tabs.size(); i++) {
+			if (view.window().tabs.get(i) == tab) {
+				t = i;
+			}
+		}
+		if (t < 0) {
+			return;
+		}
+		switch (item) {
+			case MUTE -> {
+				// drawing reads it each frame; routing doesn't change, so no rebuild
+				tab.muted = !tab.muted;
+				CakeChat.saveConfigFile();
+			}
+			case HIDE -> hide(view, t);
+			case EDIT -> client.setScreen(SettingsScreen.tabScreen(new ChatScreen(""), view.window(), tab));
+		}
+	}
+
+	/** Hides a tab (kept in the config, see {@link ChatConfig.Tab#hidden}); a selected one hands over to its neighbour. */
+	private void hide(ChatView view, int tab) {
+		if (!otherTabShown(view, tab)) {
+			return;
+		}
+		int window = view.index;
+		boolean wasSelected = view.selected() == tab;
+		view.window().tabs.get(tab).hidden = true;
+		// the tab stops taking messages: new rules (keeps what's unread)
+		CakeChat.saveConfig();
+		if (wasSelected) {
+			ChatView fresh = views.get(window);
+			int count = fresh.window().tabs.size();
+			for (int i = 1; i < count; i++) {
+				// the next shown tab to the right, wrapping round
+				int next = (tab + i) % count;
+				if (fresh.tabShown(next)) {
+					select(fresh, next);
+					CakeChat.saveConfigFile();
+					return;
+				}
+			}
+		}
 	}
 
 	/** {@code /cakechat edit}: window moving and resizing on or off (saved); returns the new state. */

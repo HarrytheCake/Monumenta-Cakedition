@@ -181,6 +181,55 @@ final class SelfTest {
 				}
 			}
 			case 170 -> {
+				// on Quiet (shows none of the lines), so the unread counts below aren't read by All being in view
+				java.util.List<ChatConfig.Tab> tabs = CakeChat.config().windows.get(0).tabs;
+				CakeChat.config().windows.get(0).selectedTab = tabs.indexOf(markTabs.get(0)) - 1;
+				CakeChat.windows().views().get(0).invalidate();
+				client.setScreen(new ChatScreen(""));
+			}
+			case 172 -> {
+				// tab menu: right-click the Count tab, Mute
+				boolean open = rightClickTab(markTabs.get(1));
+				CakeChat.LOGGER.info("cakechat self-test: tab menu open on right-click={}", open);
+			}
+			case 175 -> shot(client, "tabmenu");
+			case 180 -> {
+				clickItem(TabMenu.Item.MUTE);
+				ChatConfig.Tab count = markTabs.get(1);
+				boolean ok = count.muted && CakeChat.config().unreadMark(count) == ChatConfig.UnreadMark.OFF
+						&& !CakeChat.windows().tabMenu().isOpen();
+				CakeChat.LOGGER.info("cakechat self-test: tab menu mute muted={} mark={} {}", count.muted, CakeChat.config().unreadMark(count), ok ? "PASS" : "FAIL");
+			}
+			case 182 -> {
+				// Hide: out of the tab bar and out of routing; the other tabs keep their unread counts through the rebuild
+				java.util.List<ChatConfig.Tab> tabs = CakeChat.config().windows.get(0).tabs;
+				int none = tabs.indexOf(markTabs.get(2));
+				int noneBefore = CakeChat.windows().unread(0, none);
+				rightClickTab(markTabs.get(1));
+				clickItem(TabMenu.Item.HIDE);
+				int count = tabs.indexOf(markTabs.get(1));
+				ChatView view = CakeChat.windows().views().get(0);
+				boolean routed = CakeChat.windows().rules().route("compacted").get(CakeChat.windows().rules().index(0, count));
+				int noneAfter = CakeChat.windows().unread(0, none);
+				boolean ok = markTabs.get(1).hidden && !view.tabShown(count) && !routed && noneBefore > 0 && noneAfter == noneBefore;
+				CakeChat.LOGGER.info("cakechat self-test: tab menu hide hidden={} shown={} routed={} None unread {} -> {} {}",
+						markTabs.get(1).hidden, view.tabShown(count), routed, noneBefore, noneAfter, ok ? "PASS" : "FAIL");
+			}
+			case 184 -> shot(client, "tabhidden");
+			case 186 -> {
+				// Edit: the Dot tab's settings on a screen of their own
+				rightClickTab(markTabs.get(0));
+				clickItem(TabMenu.Item.EDIT);
+			}
+			case 196 -> {
+				String page = client.screen instanceof dev.isxander.yacl3.gui.YACLScreen yacl && yacl.tabManager.getCurrentTab() != null
+						? yacl.tabManager.getCurrentTab().getTabTitle().getString() : null;
+				String want = Component.translatable("cakechat.config.tab", "Dot").getString();
+				CakeChat.LOGGER.info("cakechat self-test: tab menu edit screen={} page={} {}", client.screen == null ? null : client.screen.getClass().getSimpleName(),
+						page, want.equals(page) ? "PASS" : "FAIL");
+				shot(client, "tabedit");
+			}
+			case 200 -> {
 				CakeChat.config().windows.get(0).tabs.removeIf(t -> markTabs.stream().anyMatch(m -> m == t) || "Quiet".equals(t.name));
 				CakeChat.config().windows.get(0).selectedTab = 0;
 				CakeChat.saveConfig();
@@ -190,6 +239,24 @@ final class SelfTest {
 			default -> {
 			}
 		}
+	}
+
+	/** Right-clicks a main-window tab in the open chat (found by scanning its tab bar); true when the tab menu opened. */
+	private static boolean rightClickTab(ChatConfig.Tab tab) {
+		ChatView view = CakeChat.windows().views().get(0);
+		int t = view.window().tabs.indexOf(tab);
+		double y = view.boxBottom() + 4;
+		for (int x = view.boxX(); x < view.boxX() + 2000; x++) {
+			if (view.tabAt(x, y) == t) {
+				return CakeChat.windows().mouseClicked(x, y, 1) && CakeChat.windows().tabMenu().isOpen();
+			}
+		}
+		return false;
+	}
+
+	private static void clickItem(TabMenu.Item item) {
+		double[] p = CakeChat.windows().tabMenu().itemPoint(item);
+		CakeChat.windows().mouseClicked(p[0], p[1], 0);
 	}
 
 	/** Whether a press on the main window's resize corner would be taken as the grip. */

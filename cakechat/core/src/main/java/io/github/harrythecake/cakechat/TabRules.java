@@ -15,7 +15,7 @@ import java.util.regex.PatternSyntaxException;
  * <p>Every tab of every window gets one index (window by window, tab by tab). Within one window, tabs are tried by
  * priority (higher first, then their order); a tab takes a message when its pattern is found in the text. After a
  * taking tab with {@code skipOthers}, only tabs with {@code alwaysAdd} still take it. Windows don't affect each other.
- * A pattern that isn't a valid regex matches nothing.
+ * A pattern that isn't a valid regex matches nothing, and so does a hidden tab (it keeps its index).
  */
 public final class TabRules {
 	private record Rule(int index, @Nullable Pattern pattern, boolean valid, int priority, boolean skipOthers, boolean alwaysAdd) {
@@ -46,7 +46,7 @@ public final class TabRules {
 						valid = false;
 					}
 				}
-				rules.add(new Rule(index++, pattern, valid, tab.priority, tab.skipOthers, tab.alwaysAdd));
+				rules.add(new Rule(index++, pattern, valid && !tab.hidden, tab.priority, tab.skipOthers, tab.alwaysAdd));
 			}
 			// stable: equal priorities keep the tab order
 			rules.sort(Comparator.comparingInt(Rule::priority).reversed());

@@ -111,7 +111,11 @@ class ChatEditsTest {
 		assertTrue(t.skipOthers);
 		assertTrue(ConfigPaths.set(t, ChatEdits.TAB, "unreadMark", "off").ok());
 		assertEquals(ChatConfig.TabMark.OFF, t.unreadMark);
-		assertEquals(9, ConfigPaths.paths(t, ChatEdits.TAB).size());
+		// muted and hidden (the tab menu's Mute and Hide) can be set by command too
+		assertTrue(ConfigPaths.set(t, ChatEdits.TAB, "muted", "on").ok());
+		assertTrue(ConfigPaths.set(t, ChatEdits.TAB, "hidden", "true").ok());
+		assertTrue(t.muted && t.hidden);
+		assertEquals(11, ConfigPaths.paths(t, ChatEdits.TAB).size());
 	}
 
 	@Test

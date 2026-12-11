@@ -199,8 +199,11 @@ public final class ChatConfig {
 	/** A tab's own unread mark: DEFAULT = the general {@link ChatConfig#unreadMark}. */
 	public enum TabMark { DEFAULT, NUMBER, DOT, OFF }
 
-	/** The unread mark this tab shows: its own choice, or the general one. */
+	/** The unread mark this tab shows: none while muted, else its own choice, or the general one. */
 	public UnreadMark unreadMark(Tab tab) {
+		if (tab.muted) {
+			return UnreadMark.OFF;
+		}
 		TabMark own = tab.unreadMark == null ? TabMark.DEFAULT : tab.unreadMark;
 		return switch (own) {
 			case DEFAULT -> unreadMark == null ? UnreadMark.DOT : unreadMark;
@@ -246,6 +249,13 @@ public final class ChatConfig {
 		public String server = "";
 		/** The mark after this tab's name while it has new messages; DEFAULT = the general setting. */
 		public TabMark unreadMark = TabMark.DEFAULT;
+		/** Muted: drawn grey and never shows an unread mark; otherwise works as usual (takes messages, can be selected). */
+		public boolean muted = false;
+		/**
+		 * Hidden: kept in the config but out of use, as if removed: not in the tab bar, can't be selected, takes no
+		 * messages (so its skipOthers doesn't hold any back). Turned back on in the settings.
+		 */
+		public boolean hidden = false;
 
 		/** A name starting with this is a translation key (the default tabs), shown in the game's language. */
 		public static final String KEY_PREFIX = "cakechat.tab.";
@@ -291,6 +301,8 @@ public final class ChatConfig {
 			t.channel = channel;
 			t.server = server;
 			t.unreadMark = unreadMark;
+			t.muted = muted;
+			t.hidden = hidden;
 			return t;
 		}
 

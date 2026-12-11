@@ -41,6 +41,16 @@ class TabRulesTest {
 	}
 
 	@Test
+	void hiddenTabTakesNothingAndHoldsNothingBack() {
+		ChatConfig.Tab global = tab("^<g> ", 10, true, false);
+		global.hidden = true;
+		TabRules rules = TabRules.of(List.of(window(tab("", 0, false, false), global, tab("lfg", 0, false, false))));
+		assertEquals(3, rules.size(), "a hidden tab keeps its index");
+		assertEquals("100", bits(rules.route("<g> qwertfox » hi"), 3));
+		assertEquals("101", bits(rules.route("<g> qwertfox » lfg?"), 3));
+	}
+
+	@Test
 	void skipOthersStopsLowerTabsButNotAlwaysAdd() {
 		// tab order: All (0), Global (priority 10, skip), Spy (always add)
 		TabRules rules = TabRules.of(List.of(window(

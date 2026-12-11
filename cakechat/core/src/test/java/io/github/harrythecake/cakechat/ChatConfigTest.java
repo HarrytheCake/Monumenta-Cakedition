@@ -304,6 +304,25 @@ class ChatConfigTest {
 		assertEquals(ChatConfig.UnreadMark.OFF, config.unreadMark(tabs.get(0)), "DEFAULT follows the general setting");
 		assertEquals(ChatConfig.UnreadMark.NUMBER, config.unreadMark(tabs.get(1)), "a tab's own choice wins");
 		assertEquals(ChatConfig.TabMark.NUMBER, tabs.get(1).copy().unreadMark, "copies keep it");
+		tabs.get(1).muted = true;
+		assertEquals(ChatConfig.UnreadMark.OFF, config.unreadMark(tabs.get(1)), "a muted tab shows no mark");
+	}
+
+	@Test
+	void mutedAndHiddenDefaultOffAndSurviveCopyAndSave() throws IOException {
+		Path file = dir.resolve("config.json");
+		Files.writeString(file, "{\"windows\": [{\"tabs\": [{\"name\": \"A\"}, {\"name\": \"B\", \"muted\": true, \"hidden\": true}]}]}",
+				StandardCharsets.UTF_8);
+		ChatConfig config = ChatConfig.load(file);
+		List<ChatConfig.Tab> tabs = config.windows.get(0).tabs;
+		assertFalse(tabs.get(0).muted, "missing field = not muted");
+		assertFalse(tabs.get(0).hidden, "missing field = not hidden");
+		assertTrue(tabs.get(1).copy().muted);
+		assertTrue(tabs.get(1).copy().hidden);
+		config.save(file);
+		ChatConfig again = ChatConfig.load(file);
+		assertTrue(again.windows.get(0).tabs.get(1).muted);
+		assertTrue(again.windows.get(0).tabs.get(1).hidden);
 	}
 
 	@Test

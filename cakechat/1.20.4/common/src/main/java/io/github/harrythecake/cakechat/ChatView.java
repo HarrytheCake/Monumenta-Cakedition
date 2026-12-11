@@ -78,9 +78,10 @@ public final class ChatView {
 		return !findBar.searching() || findBar.find().matches(entry.content.getString());
 	}
 
-	/** Whether the tab shows on this server (its {@code server} pattern). */
+	/** Whether the tab shows: not hidden, and on this server (its {@code server} pattern). */
 	boolean tabShown(int tab) {
-		return windows.onServer(window().tabs.get(tab).server);
+		ChatConfig.Tab t = window().tabs.get(tab);
+		return !t.hidden && windows.onServer(t.server);
 	}
 
 	/** The selected tab, or the first shown one when it's hidden on this server. */
@@ -489,7 +490,9 @@ public final class ChatView {
 			}
 			int textX = left + 4;
 			String name = CakeChat.tabName(tabs.get(t));
-			context.drawString(client.font, name, textX, top + 2, selected ? 0xFFFFFF : 0xAAAAAA);
+			// muted: greyed out (its unread mark is off too, see ChatConfig.unreadMark)
+			int color = tabs.get(t).muted ? (selected ? 0x9A9A9A : 0x5E5E5E) : (selected ? 0xFFFFFF : 0xAAAAAA);
+			context.drawString(client.font, name, textX, top + 2, color);
 			drawUnread(context, t, textX + client.font.width(name) + 3, top);
 			left += w + 1;
 		}

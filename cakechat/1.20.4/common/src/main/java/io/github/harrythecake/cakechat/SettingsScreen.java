@@ -11,6 +11,8 @@ import dev.isxander.yacl3.api.controller.IntegerFieldControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.StringControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -24,6 +26,26 @@ import net.minecraft.network.chat.Component;
 /** The YACL settings screen (Mod Menu or {@code /cakechat}). Every label is {@code cakechat.config.<key>}, every tooltip {@code <key>.desc}. */
 public final class SettingsScreen {
 	private SettingsScreen() {
+	}
+
+	/**
+	 * One tab's settings on a screen of their own (the tab menu's Edit): the same options as its group in the full
+	 * settings, and Remove unless it's the window's last tab. Done saves (as the full settings do) and goes back to
+	 * {@code parent}; so does a confirmed Remove.
+	 */
+	static Screen tabScreen(Screen parent, ChatConfig.Window window, ChatConfig.Tab tab) {
+		Component title = Component.translatable("cakechat.config.tab", CakeChat.tabName(tab));
+		ConfigCategory.Builder category = ConfigCategory.createBuilder().name(title).options(tabOptions(tab));
+		if (window.tabs.size() > 1) {
+			category.option(confirmedButton(() -> parent, "tab.remove", Component.translatable("cakechat.config.tab.remove.confirm", CakeChat.tabName(tab)),
+					() -> window.tabs.removeIf(t -> t == tab), true));
+		}
+		return YetAnotherConfigLib.createBuilder()
+				.title(title)
+				.category(category.build())
+				.save(CakeChat::saveConfig)
+				.build()
+				.generateScreen(parent);
 	}
 
 	public static Screen create(Screen parent) {
@@ -146,66 +168,14 @@ public final class SettingsScreen {
 				.tooltip(Component.translatable("cakechat.config.window.desc"));
 		for (int t = 0; t < window.tabs.size(); t++) {
 			ChatConfig.Tab tab = window.tabs.get(t);
-			// reset = this tab's shipped default (or the tab as it is now, if the player added it), never a blank "All" tab
-			ChatConfig.Tab defaults = tab.resetTarget();
 			int tabIndex = t;
 			OptionGroup.Builder group = OptionGroup.createBuilder()
-					.name(Component.translatable("cakechat.config.tab", CakeChat.tabName(tab)))
+					.name(Component.translatable(tab.hidden ? "cakechat.config.tab.hiddenGroup" : "cakechat.config.tab", CakeChat.tabName(tab)))
 					.collapsed(window.tabs.size() > 3)
-					.option(Option.<String>createBuilder()
-							.name(Component.translatable("cakechat.config.tab.name"))
-							.description(desc("tab.name"))
-							// the default tabs keep their translation key until renamed
-							.binding(CakeChat.tabName(defaults), () -> CakeChat.tabName(tab),
-									// a reset to a default tab's shown name gives back its translation key (it follows the language again)
-									v -> tab.name = v.isBlank() || v.equals(CakeChat.tabName(tab)) ? tab.name
-											: v.equals(CakeChat.tabName(defaults)) ? defaults.name : v)
-							.controller(StringControllerBuilder::create)
-							.build())
-					.option(Option.<String>createBuilder()
-							.name(Component.translatable("cakechat.config.tab.pattern"))
-							.description(patternDesc(tab.pattern))
-							// an invalid regex is refused, so a tab never silently shows nothing
-							.binding(defaults.pattern, () -> tab.pattern, v -> tab.pattern = TabRules.patternError(v) == null ? v : tab.pattern)
-							.controller(StringControllerBuilder::create)
-							.build())
-					.option(Option.<Integer>createBuilder()
-							.name(Component.translatable("cakechat.config.tab.priority"))
-							.description(desc("tab.priority"))
-							.binding(defaults.priority, () -> tab.priority, v -> tab.priority = v)
-							.controller(o -> IntegerFieldControllerBuilder.create(o).range(-1000, 1000))
-							.build())
-					.option(bool("tab.skipOthers", defaults.skipOthers, () -> tab.skipOthers, v -> tab.skipOthers = v))
-					.option(bool("tab.alwaysAdd", defaults.alwaysAdd, () -> tab.alwaysAdd, v -> tab.alwaysAdd = v))
-					.option(Option.<String>createBuilder()
-							.name(Component.translatable("cakechat.config.tab.prefix"))
-							.description(desc("tab.prefix"))
-							.binding(defaults.prefix, () -> tab.prefix, v -> tab.prefix = v)
-							.controller(StringControllerBuilder::create)
-							.build())
-					.option(Option.<String>createBuilder()
-							.name(Component.translatable("cakechat.config.tab.channel"))
-							.description(desc("tab.channel"))
-							.binding(defaults.channel, () -> tab.channel, v -> tab.channel = v.strip())
-							.controller(StringControllerBuilder::create)
-							.build())
-					.option(Option.<String>createBuilder()
-							.name(Component.translatable("cakechat.config.tab.server"))
-							.description(desc("tab.server"))
-							.binding(defaults.server, () -> tab.server, v -> tab.server = TabRules.patternError(v) == null ? v : tab.server)
-							.controller(StringControllerBuilder::create)
-							.build())
-					.option(Option.<ChatConfig.TabMark>createBuilder()
-							.name(Component.translatable("cakechat.config.tab.unreadMark"))
-							.description(desc("tab.unreadMark"))
-							.binding(defaults.unreadMark, () -> tab.unreadMark, v -> tab.unreadMark = v)
-							.controller(o -> EnumControllerBuilder.create(o).enumClass(ChatConfig.TabMark.class)
-									.formatValue(v -> v == ChatConfig.TabMark.DEFAULT
-											? Component.translatable("cakechat.config.tab.unreadMark.default")
-											: Component.translatable("cakechat.config.unreadMark." + v.name().toLowerCase(Locale.ROOT))))
-							.build());
+					.options(tabOptions(tab));
+
 			if (window.tabs.size() > 1) {
-				group.option(confirmedButton(parent, "tab.remove", Component.translatable("cakechat.config.tab.remove.confirm", CakeChat.tabName(tab)),
+				group.option(confirmedButton(() -> create(parent), "tab.remove", Component.translatable("cakechat.config.tab.remove.confirm", CakeChat.tabName(tab)),
 						() -> window.tabs.remove(tabIndex), true));
 			}
 			category.group(group.build());
@@ -244,10 +214,73 @@ public final class SettingsScreen {
 		}));
 		category.option(button(parent, "window.add", () -> c.windows.add(ChatConfig.Window.extra(c.windows.size()))));
 		if (w > 0) {
-			category.option(confirmedButton(parent, "window.remove", Component.translatable("cakechat.config.window.remove.confirm", w + 1),
+			category.option(confirmedButton(() -> create(parent), "window.remove", Component.translatable("cakechat.config.window.remove.confirm", w + 1),
 					() -> c.windows.remove(w), true));
 		}
 		return category.build();
+	}
+
+	/** A tab's settings, for its group in the window page and for its own screen (the tab menu's Edit). */
+	private static List<Option<?>> tabOptions(ChatConfig.Tab tab) {
+		// reset = this tab's shipped default (or the tab as it is now, if the player added it), never a blank "All" tab
+		ChatConfig.Tab defaults = tab.resetTarget();
+		List<Option<?>> options = new ArrayList<>();
+		options.add(Option.<String>createBuilder()
+				.name(Component.translatable("cakechat.config.tab.name"))
+				.description(desc("tab.name"))
+				// the default tabs keep their translation key until renamed
+				.binding(CakeChat.tabName(defaults), () -> CakeChat.tabName(tab),
+						// a reset to a default tab's shown name gives back its translation key (it follows the language again)
+						v -> tab.name = v.isBlank() || v.equals(CakeChat.tabName(tab)) ? tab.name
+								: v.equals(CakeChat.tabName(defaults)) ? defaults.name : v)
+				.controller(StringControllerBuilder::create)
+				.build());
+		options.add(Option.<String>createBuilder()
+				.name(Component.translatable("cakechat.config.tab.pattern"))
+				.description(patternDesc(tab.pattern))
+				// an invalid regex is refused, so a tab never silently shows nothing
+				.binding(defaults.pattern, () -> tab.pattern, v -> tab.pattern = TabRules.patternError(v) == null ? v : tab.pattern)
+				.controller(StringControllerBuilder::create)
+				.build());
+		options.add(Option.<Integer>createBuilder()
+				.name(Component.translatable("cakechat.config.tab.priority"))
+				.description(desc("tab.priority"))
+				.binding(defaults.priority, () -> tab.priority, v -> tab.priority = v)
+				.controller(o -> IntegerFieldControllerBuilder.create(o).range(-1000, 1000))
+				.build());
+		options.add(bool("tab.skipOthers", defaults.skipOthers, () -> tab.skipOthers, v -> tab.skipOthers = v));
+		options.add(bool("tab.alwaysAdd", defaults.alwaysAdd, () -> tab.alwaysAdd, v -> tab.alwaysAdd = v));
+		options.add(Option.<String>createBuilder()
+				.name(Component.translatable("cakechat.config.tab.prefix"))
+				.description(desc("tab.prefix"))
+				.binding(defaults.prefix, () -> tab.prefix, v -> tab.prefix = v)
+				.controller(StringControllerBuilder::create)
+				.build());
+		options.add(Option.<String>createBuilder()
+				.name(Component.translatable("cakechat.config.tab.channel"))
+				.description(desc("tab.channel"))
+				.binding(defaults.channel, () -> tab.channel, v -> tab.channel = v.strip())
+				.controller(StringControllerBuilder::create)
+				.build());
+		options.add(Option.<String>createBuilder()
+				.name(Component.translatable("cakechat.config.tab.server"))
+				.description(desc("tab.server"))
+				.binding(defaults.server, () -> tab.server, v -> tab.server = TabRules.patternError(v) == null ? v : tab.server)
+				.controller(StringControllerBuilder::create)
+				.build());
+		options.add(Option.<ChatConfig.TabMark>createBuilder()
+				.name(Component.translatable("cakechat.config.tab.unreadMark"))
+				.description(desc("tab.unreadMark"))
+				.binding(defaults.unreadMark, () -> tab.unreadMark, v -> tab.unreadMark = v)
+				.controller(o -> EnumControllerBuilder.create(o).enumClass(ChatConfig.TabMark.class)
+						.formatValue(v -> v == ChatConfig.TabMark.DEFAULT
+								? Component.translatable("cakechat.config.tab.unreadMark.default")
+								: Component.translatable("cakechat.config.unreadMark." + v.name().toLowerCase(Locale.ROOT))))
+				.build());
+		// reset = shown and not muted, also for a tab the player added (its reset target is itself)
+		options.add(bool("tab.muted", false, () -> tab.muted, v -> tab.muted = v));
+		options.add(bool("tab.hidden", false, () -> tab.hidden, v -> tab.hidden = v));
+		return options;
 	}
 
 	/**
@@ -271,9 +304,9 @@ public final class SettingsScreen {
 
 	/**
 	 * Like {@link #button}, for removing or replacing things: Minecraft's confirm screen first. Cancel goes back to the
-	 * same settings screen as it was; confirming makes the change and rebuilds it.
+	 * same settings screen as it was; confirming makes the change and opens {@code after} (the settings rebuilt).
 	 */
-	private static ButtonOption confirmedButton(Screen parent, String key, Component question, Runnable change, boolean available) {
+	private static ButtonOption confirmedButton(Supplier<Screen> after, String key, Component question, Runnable change, boolean available) {
 		return ButtonOption.createBuilder()
 				.name(Component.translatable("cakechat.config." + key).withStyle(available ? ChatFormatting.RED : ChatFormatting.GRAY))
 				.description(desc(key))
@@ -290,7 +323,7 @@ public final class SettingsScreen {
 						}
 						change.run();
 						CakeChat.saveConfig();
-						client.setScreen(create(parent));
+						client.setScreen(after.get());
 					}, question, Component.translatable("cakechat.config." + key + ".confirm.message"),
 							Component.translatable("cakechat.config." + key).withStyle(ChatFormatting.RED), CommonComponents.GUI_CANCEL));
 				})
