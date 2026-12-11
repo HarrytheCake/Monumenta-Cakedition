@@ -20,7 +20,9 @@ import net.minecraft.client.Screenshot;
  * {@code 1.20.4/fabric/run/mods}): in a world, adds three made-up abilities (single player sends none), gives
  * one its own place, checks UMM's bar shrank and the icon is drawn on its own, moves and resizes it like
  * CakeUI's HUD editor would, checks the saved file, shoots {@code cakemonu-selftest-*.png}, opens the settings
- * screen, then puts everything back. Ends with the log line "cakemonu self-test done: PASS|FAIL".
+ * screen; with CakeUI, right-clicks the moved icon in CakeUI's HUD editor (CakeMonu's settings open over it and
+ * close back to it), then checks the Cake button column left of the inventory ({@link InventoryColumnCheck}); then
+ * puts everything back. Ends with the log line "cakemonu self-test done: PASS|FAIL".
  */
 final class SelfTest {
 	static final boolean ENABLED = "world".equals(System.getProperty("cakemonu.selftest"));
@@ -32,6 +34,8 @@ final class SelfTest {
 	private static final List<String> failures = new ArrayList<>();
 	private static double[] barBefore;
 	private static boolean ummBarWasOn;
+	private static net.minecraft.client.gui.screens.Screen editor;
+	private static List<InventoryColumnCheck.Pressable> column = List.of();
 
 	private SelfTest() {
 	}
@@ -138,7 +142,113 @@ final class SelfTest {
 				check(mc.screen instanceof SettingsScreen, "settings screen open");
 				check(UmmAbilities.drawnLastFrame == 3, "three icons drawn (" + UmmAbilities.drawnLastFrame + ")");
 				mc.setScreen(null);
-				finish(mc);
+				if (!CakeUIBridge.editorAvailable()) {
+					CakeMonu.LOG.info("cakemonu self-test: CakeUI not in run/mods, HUD editor right-click and inventory column skipped");
+					finish(mc);
+					return;
+				}
+				check(CakeUIBridge.openEditor(null), "HUD editor opened");
+				next();
+			}
+			case 5 -> {
+				if (ticks < 20) {
+					return;
+				}
+				// a right-click on the moved icon, through the editor's own mouse handler
+				editor = mc.screen;
+				double[] box = CakeMonu.layout().get(PLACED).box(sw, sh, src.iconSize());
+				// near its top-left corner: the icon sits at the screen's centre, where the editor's crosshair piece is
+				editor.mouseClicked(box[0] + 4, box[1] + 4, 1);
+				check(mc.screen instanceof SettingsScreen, "right-click on the icon in the HUD editor opened CakeMonu's settings ("
+						+ (mc.screen == null ? "nothing" : mc.screen.getClass().getSimpleName()) + ")");
+				check(mc.screen instanceof SettingsScreen st && PLACED.equals(st.focus()), "settings opened at that ability");
+				next();
+			}
+			case 6 -> {
+				if (ticks == 20) {
+					Screenshot.grab(mc.gameDirectory, "cakemonu-selftest-editor-settings.png", mc.getMainRenderTarget(), m -> {
+					});
+				}
+				if (ticks < 30) {
+					return;
+				}
+				if (mc.screen != null) {
+					mc.screen.onClose();
+				}
+				check(mc.screen == editor && editor != null, "closing the settings went back to the HUD editor");
+				// two abilities back into UMM's bar (self-test 0 and 2): a right-click on the bar's second icon
+				CakeMonu.setPlaced(CLASS + "/self-test 0", false, sw, sh);
+				CakeMonu.setPlaced(CLASS + "/self-test 2", false, sw, sh);
+				next();
+			}
+			case 7 -> {
+				if (ticks < 20) {
+					return;
+				}
+				double[] bar = src.barBox(sw, sh);
+				check(bar != null, "UMM's bar is back with two icons");
+				if (bar != null) {
+					// the middle of the second half of the bar = the second icon, whatever the gap
+					double x = src.horizontal() ? bar[0] + bar[2] * 0.75 : bar[0] + bar[2] / 2;
+					double y = src.horizontal() ? bar[1] + bar[3] / 2 : bar[1] + bar[3] * 0.75;
+					editor.mouseClicked(x, y, 1);
+					check(mc.screen instanceof SettingsScreen st && (CLASS + "/self-test 2").equals(st.focus()),
+							"right-click on UMM's bar in the HUD editor opened the settings at the icon under the mouse ("
+									+ (mc.screen instanceof SettingsScreen st2 ? st2.focus() : mc.screen == null ? "nothing" : mc.screen.getClass().getSimpleName()) + ")");
+				}
+				next();
+			}
+			case 8 -> {
+				if (ticks == 20) {
+					Screenshot.grab(mc.gameDirectory, "cakemonu-selftest-bar-settings.png", mc.getMainRenderTarget(), m -> {
+					});
+				}
+				if (ticks < 30) {
+					return;
+				}
+				if (mc.screen instanceof SettingsScreen) {
+					mc.screen.onClose();
+				}
+				check(mc.screen == editor, "and closed back to the HUD editor");
+				mc.setScreen(null);
+				mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+				next();
+			}
+			case 9 -> {
+				if (ticks == 20) {
+					Screenshot.grab(mc.gameDirectory, "cakemonu-selftest-inventory-column.png", mc.getMainRenderTarget(), m -> {
+					});
+				}
+				if (ticks < 30) {
+					return;
+				}
+				column = InventoryColumnCheck.check(mc, SelfTest::check);
+				next();
+			}
+			case 10 -> {
+				// each of the column's buttons (but CakeBook's) opens its screen and the inventory comes back
+				int i = (ticks - 1) / 20;
+				int phase = (ticks - 1) % 20;
+				if (i >= column.size()) {
+					mc.setScreen(null);
+					finish(mc);
+					return;
+				}
+				var b = column.get(i);
+				if (phase == 0) {
+					if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)) {
+						mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+					}
+					check(InventoryColumnCheck.press(mc, b), b.label() + " button found in the open inventory");
+				} else if (phase == 10) {
+					String name = mc.screen == null ? "nothing" : mc.screen.getClass().getName();
+					check(name.startsWith(b.expected()), b.label() + " button opened " + name);
+					if (mc.screen != null) {
+						mc.screen.onClose();
+					}
+					check(mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen,
+							b.label() + " screen closed back to the inventory");
+				}
 			}
 			default -> {
 			}

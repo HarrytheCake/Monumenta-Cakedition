@@ -69,6 +69,34 @@ public final class CakeMonuPlugin implements CakeUIPlugin {
 		return list;
 	}
 
+	/**
+	 * A right-click on CakeUI's "UMM ability bar" piece in its HUD editor (CakeUI 0.5.1+ calls this by reflection, by
+	 * this name and signature: keep both): CakeMonu's settings over the editor, at the ability under the click (there
+	 * "Own place" frees it from the bar), or at the top between icons. Null when CakeMonu has no abilities to show.
+	 */
+	public static net.minecraft.client.gui.screens.Screen barSettings(net.minecraft.client.gui.screens.Screen editor, double x, double y) {
+		AbilitySource src = CakeMonu.source();
+		if (src.state() != AbilitySource.State.READY) {
+			return null;
+		}
+		return SettingsScreen.fromEditor(editor, barAbilityAt(x, y));
+	}
+
+	/** The id of the ability in UMM's bar at (x, y) (GUI px), or null. */
+	public static String barAbilityAt(double x, double y) {
+		AbilitySource src = CakeMonu.source();
+		var window = net.minecraft.client.Minecraft.getInstance().getWindow();
+		List<String> inBar = new ArrayList<>();
+		for (AbilitySource.Ability a : src.current()) {
+			if (!CakeMonu.layout().has(a.id())) {
+				inBar.add(a.id());
+			}
+		}
+		int i = BarHit.index(src.barBox(window.getGuiScaledWidth(), window.getGuiScaledHeight()), inBar.size(),
+				src.iconSize(), src.iconGap(), src.horizontal(), x, y);
+		return i < 0 ? null : inBar.get(i);
+	}
+
 	/** Self-test: moves and resizes a placed icon through its movable, as CakeUI's HUD editor does, then Done. */
 	public static boolean testMove(String abilityId, double x, double y, double size, int screenWidth, int screenHeight) {
 		for (Movable m : movables()) {
@@ -167,6 +195,15 @@ public final class CakeMonuPlugin implements CakeUIPlugin {
 		@Override
 		public void cancel() {
 			CakeMonu.load();
+		}
+
+		/**
+		 * CakeUI's {@code Movable.settings()} (newer than the CakeUI this builds against, so no {@code @Override}: an
+		 * older CakeUI never calls it): a right-click on the icon in the HUD editor opens CakeMonu's ability settings
+		 * at this ability.
+		 */
+		public java.util.function.Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> settings() {
+			return editor -> SettingsScreen.fromEditor(editor, abilityId);
 		}
 	}
 }

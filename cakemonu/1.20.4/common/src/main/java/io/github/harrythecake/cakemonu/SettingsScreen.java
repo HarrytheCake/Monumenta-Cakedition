@@ -21,6 +21,8 @@ import org.jetbrains.annotations.Nullable;
  * CakeMonu's settings (Mod Menu, {@code /cakemonu}): one row per ability with an "Own place" switch. A switched-on
  * icon leaves UMM's bar and sits next to it; "Edit HUD…" opens CakeUI's HUD editor to move and resize it.
  * Abilities of another class that still have a place are listed too, so they can go back into the bar.
+ * Opened from CakeUI's HUD editor (right-click a placed icon, {@link #fromEditor}): scrolled to that ability, its row
+ * highlighted, and without "Edit HUD…" (the editor is still open behind it; Done goes back there).
  */
 public final class SettingsScreen extends Screen {
 	private static final int ROW = 24;
@@ -35,9 +37,32 @@ public final class SettingsScreen extends Screen {
 	private record Row(String id, Component label, boolean current) {
 	}
 
+	/** The ability whose row is highlighted (and scrolled to on the first layout), or null. */
+	@Nullable
+	private final String focus;
+	/** Opened over CakeUI's HUD editor: no "Edit HUD…" (it would open a second editor). */
+	private final boolean overEditor;
+	private boolean focusScrolled;
+
 	public SettingsScreen(@Nullable Screen parent) {
+		this(parent, null, false);
+	}
+
+	private SettingsScreen(@Nullable Screen parent, @Nullable String focus, boolean overEditor) {
 		super(Component.translatable("cakemonu.settings.title"));
 		this.parent = parent;
+		this.focus = focus;
+		this.overEditor = overEditor;
+	}
+
+	/** From CakeUI's HUD editor: a right-click on a placed ability icon (the editor is {@code editor}, underneath). */
+	static SettingsScreen fromEditor(Screen editor, @Nullable String abilityId) {
+		return new SettingsScreen(editor, abilityId, true);
+	}
+
+	/** The ability this screen was opened at (a right-click in the HUD editor), or null. */
+	public @Nullable String focus() {
+		return focus;
 	}
 
 	@Override
@@ -46,6 +71,14 @@ public final class SettingsScreen extends Screen {
 		collectRows();
 		help = font.split(message(), Math.min(width - 40, 360));
 		int visible = visibleRows();
+		if (focus != null && !focusScrolled) {
+			focusScrolled = true;
+			for (int i = 0; i < rows.size(); i++) {
+				if (rows.get(i).id.equals(focus) && (i < scroll || i >= scroll + visible)) {
+					scroll = i;
+				}
+			}
+		}
 		scroll = Math.max(0, Math.min(scroll, rows.size() - visible));
 		boolean ready = CakeMonu.source().state() == AbilitySource.State.READY;
 		int buttonX = width / 2 + 40;
@@ -65,7 +98,9 @@ public final class SettingsScreen extends Screen {
 		edit.active = ready && CakeUIBridge.editor && !CakeMonu.layout().isEmpty() && Minecraft.getInstance().level != null;
 		edit.setTooltip(Tooltip.create(Component.translatable(!CakeUIBridge.editor ? "cakemonu.settings.editHud.noCakeUI"
 				: Minecraft.getInstance().level == null ? "cakemonu.settings.editHud.noWorld" : "cakemonu.settings.editHud.tip")));
-		addRenderableWidget(edit);
+		if (!overEditor) {
+			addRenderableWidget(edit);
+		}
 		Button back = Button.builder(Component.translatable("cakemonu.settings.allBack"), btn -> {
 			CakeMonu.clearAll();
 			init();
@@ -129,7 +164,14 @@ public final class SettingsScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
-		g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
+		// centred, unless that runs into the Stop all tracking + Quests buttons top right (small windows): then on the left
+		int titleWidth = font.width(title);
+		int buttonsLeft = width - 86 - 4 - 110;
+		if (width / 2 + titleWidth / 2 + 4 > buttonsLeft) {
+			g.drawString(font, title, 8, 12, 0xFFFFFF);
+		} else {
+			g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
+		}
 		int y = 28;
 		for (FormattedCharSequence line : help) {
 			g.drawCenteredString(font, line, width / 2, y, 0xFFFFFF);
@@ -143,6 +185,10 @@ public final class SettingsScreen extends Screen {
 			int maxW = width / 2 + 40 - 8 - x; // up to the switch
 			FormattedCharSequence label = font.width(row.label) <= maxW ? row.label.getVisualOrderText()
 					: Language.getInstance().getVisualOrder(font.substrByWidth(row.label, maxW - font.width("…")));
+			if (row.id.equals(focus)) {
+				// the icon right-clicked in the HUD editor
+				g.fill(x - 4, ry - 6, width / 2 + 40 + 114, ry - 6 + ROW - 2, 0x40FFFFFF);
+			}
 			g.drawString(font, label, x, ry, row.current ? 0xFFFFFF : 0xA0A0A0);
 		}
 		if (rows.size() > visible) {
