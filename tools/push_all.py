@@ -69,9 +69,11 @@ TARGETS = [
     ("CakeConfighub source", "cakeconfighub", "main", [
         ("cakeconfighub", "https://github.com/HarrytheCake/CakeConfighub.git"),
         ("gitlab-cakeconfighub", f"{GITLAB}/CakeConfighub.git")]),
-    ("CakeCloud source", "cakecloud", "main", [
-        ("cakecloud", "https://github.com/HarrytheCake/CakeCloud.git"),
-        ("gitlab-cakecloud", f"{GITLAB}/CakeCloud.git")]),
+    # CakeCloud: off until its first mirror push (`cakecloud/main` doesn't exist yet, so --check stopped here
+    # before the personal-data scan). Enable again for that first push.
+    # ("CakeCloud source", "cakecloud", "main", [
+    #     ("cakecloud", "https://github.com/HarrytheCake/CakeCloud.git"),
+    #     ("gitlab-cakecloud", f"{GITLAB}/CakeCloud.git")]),
     ("CakeSound source", "cakesound", "main", [
         ("cakesound", "https://github.com/HarrytheCake/CakeSound.git"),
         ("gitlab-cakesound", f"{GITLAB}/CakeSound.git")]),
