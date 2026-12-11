@@ -128,5 +128,7 @@
 	"cakesound.config.panelScale": "面板大小",
 	"cakesound.config.panelX": "面板水平位置（0 = 左，1 = 右）",
 	"cakesound.config.panelY": "面板垂直位置（0 = 上，1 = 下）",
-	"cakesound.config.cueWaitSeconds": "切換世界後等待伺服器音樂（秒）"
+	"cakesound.config.cueWaitSeconds": "切換世界後等待伺服器音樂（秒）",
+	"cakesound.button.name": "CakeSound",
+	"cakesound.button.hover": "CakeSound\n音樂、播放清單和聲音替換。"
 }

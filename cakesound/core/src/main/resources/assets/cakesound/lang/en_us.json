@@ -128,5 +128,7 @@
 	"cakesound.config.panelScale": "Panel size",
 	"cakesound.config.panelX": "Panel across (0 = left, 1 = right)",
 	"cakesound.config.panelY": "Panel up/down (0 = top, 1 = bottom)",
-	"cakesound.config.cueWaitSeconds": "Wait for the server's music after a world change (s)"
+	"cakesound.config.cueWaitSeconds": "Wait for the server's music after a world change (s)",
+	"cakesound.button.name": "CakeSound",
+	"cakesound.button.hover": "CakeSound\nMusic, playlists and sound replacements."
 }

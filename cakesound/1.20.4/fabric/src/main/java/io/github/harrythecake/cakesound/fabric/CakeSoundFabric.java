@@ -7,6 +7,7 @@ import io.github.harrythecake.cakesound.CakeSoundScreen;
 import io.github.harrythecake.cakesound.CommandHelp;
 import io.github.harrythecake.cakesound.ConfigReload;
 import io.github.harrythecake.cakesound.HelpLines;
+import io.github.harrythecake.cakesound.InventoryButton;
 import io.github.harrythecake.cakesound.NowPlaying;
 import io.github.harrythecake.cakesound.SelfTest;
 import java.util.List;
@@ -17,6 +18,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.KeyMapping;
@@ -52,6 +55,10 @@ public final class CakeSoundFabric implements ClientModInitializer {
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> CakeSound.onJoin(mc));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> mc.execute(CakeSound::onLeave));
 		HudRenderCallback.EVENT.register((g, delta) -> NowPlaying.render(g));
+		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+			Runnable beforeRender = InventoryButton.afterInit(screen, Screens.getButtons(screen)::add);
+			if (beforeRender != null) ScreenEvents.beforeRender(screen).register((s, c, mx, my, d) -> beforeRender.run());
+		});
 		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
 			@Override
 			public ResourceLocation getFabricId() {

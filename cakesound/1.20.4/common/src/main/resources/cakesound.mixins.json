@@ -5,6 +5,7 @@
 	"compatibilityLevel": "JAVA_17",
 	"client": [
 		"ClientPacketListenerMixin",
+		"InventoryPosAccessor",
 		"MusicManagerMixin",
 		"SoundBufferLibraryMixin",
 		"SoundEngineAccessor",
