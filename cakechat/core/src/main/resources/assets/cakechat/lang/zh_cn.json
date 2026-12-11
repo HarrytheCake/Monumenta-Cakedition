@@ -102,6 +102,8 @@
 	"key.category.cakechat.main": "CakeChat",
 	"key.cakechat.peek": "查看聊天（按住）",
 	"key.cakechat.hide": "隐藏/显示聊天",
+	"key.cakechat.previousTab": "上一个聊天标签页",
+	"key.cakechat.nextTab": "下一个聊天标签页",
 	"cakechat.editHud": "编辑 HUD",
 	"cakechat.movable.main": "聊天（主窗口）",
 	"cakechat.movable.window": "聊天窗口 %s",

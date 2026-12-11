@@ -6,6 +6,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Development only, off unless the JVM runs with {@code -Dcakechat.selftest=true} (smoke.py passes it with
@@ -22,7 +23,10 @@ final class SelfTest {
 	private static boolean editingAtStart;
 	private static boolean gripBefore;
 	private static boolean gripOn;
-	/** Three made-up tabs for the unread marks (the Monumenta tabs don't show off Monumenta); removed at the end. */
+	/**
+	 * Made-up tabs for the unread marks and the tab keys (the Monumenta tabs don't show off Monumenta): Quiet (matches
+	 * nothing, selected while the lines arrive so they stay unread), Dot, Count, None; removed at the end.
+	 */
 	private static final java.util.List<ChatConfig.Tab> markTabs = new java.util.ArrayList<>();
 
 	private SelfTest() {
@@ -40,10 +44,13 @@ final class SelfTest {
 				count.unreadMark = ChatConfig.TabMark.NUMBER;
 				ChatConfig.Tab none = ChatConfig.Tab.named("None", "wrapping");
 				none.unreadMark = ChatConfig.TabMark.OFF;
+				ChatConfig.Tab quiet = ChatConfig.Tab.named("Quiet", "^cakechat-selftest-nothing$");
 				markTabs.addAll(java.util.List.of(dot, count, none));
-				CakeChat.config().windows.get(0).tabs.addAll(markTabs);
-				CakeChat.config().windows.get(0).selectedTab = 0;
+				java.util.List<ChatConfig.Tab> tabs = CakeChat.config().windows.get(0).tabs;
+				tabs.add(quiet);
+				tabs.addAll(markTabs);
 				CakeChat.saveConfig();
+				CakeChat.config().windows.get(0).selectedTab = tabs.indexOf(quiet);
 			}
 			case 40 -> {
 				for (int i = 1; i <= 12; i++) {
@@ -52,6 +59,8 @@ final class SelfTest {
 				for (int i = 0; i < 3; i++) {
 					client.gui.getChat().addMessage(Component.literal("<lfg> [XY] qwertfox » same line (compacted)"));
 				}
+				// in both Dot and Count: reading it in Dot takes it off Count too
+				client.gui.getChat().addMessage(Component.literal("<g> [ABC] Mock_Pl4yer » test line, not compacted"));
 				client.gui.getChat().addMessage(Component.literal("<tr> a long line to see the wrapping in a narrow box: "
 						+ "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore"));
 				client.gui.getChat().addMessage(Component.literal("click me").withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/cakechat"))));
@@ -70,6 +79,32 @@ final class SelfTest {
 					marks.append(markTabs.get(i).name).append('=').append(unread).append('/').append(mark).append(' ');
 				}
 				CakeChat.LOGGER.info("cakechat self-test: unread marks {}(general {}) {}", marks, CakeChat.config().unreadMark, ok ? "PASS" : "FAIL");
+				client.setScreen(new ChatScreen(""));
+			}
+			case 62 -> {
+				// tab keys through the chat screen (empty input line): Right from Quiet = Dot, which reads its lines everywhere
+				java.util.List<ChatConfig.Tab> tabs = CakeChat.config().windows.get(0).tabs;
+				int dot = tabs.indexOf(markTabs.get(0));
+				int count = tabs.indexOf(markTabs.get(1));
+				int quiet = dot - 1;
+				int countBefore = CakeChat.windows().unread(0, count);
+				client.screen.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
+				int afterRight = CakeChat.config().windows.get(0).selectedTab;
+				int dotUnread = CakeChat.windows().unread(0, dot);
+				int countAfter = CakeChat.windows().unread(0, count);
+				client.screen.keyPressed(GLFW.GLFW_KEY_LEFT, 0, 0);
+				int afterLeft = CakeChat.config().windows.get(0).selectedTab;
+				// with text in the input line the arrows move the cursor, not the tab
+				client.setScreen(new ChatScreen("abc"));
+				client.screen.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
+				int withText = CakeChat.config().windows.get(0).selectedTab;
+				boolean ok = afterRight == dot && dotUnread == 0 && countBefore == 2 && countAfter == 1
+						&& afterLeft == quiet && withText == quiet;
+				CakeChat.LOGGER.info("cakechat self-test: tab keys right={} left={} withText={} (quiet {}, dot {}), Count unread {} -> {} after reading Dot {}",
+						afterRight, afterLeft, withText, quiet, dot, countBefore, countAfter, ok ? "PASS" : "FAIL");
+				// back to All for the shots and clicks below, without reading anything (the marks stay drawn)
+				CakeChat.config().windows.get(0).selectedTab = 0;
+				CakeChat.windows().views().get(0).invalidate();
 				client.setScreen(new ChatScreen(""));
 			}
 			case 80 -> shot(client, "open");
@@ -146,7 +181,7 @@ final class SelfTest {
 				}
 			}
 			case 170 -> {
-				CakeChat.config().windows.get(0).tabs.removeIf(t -> markTabs.stream().anyMatch(m -> m == t));
+				CakeChat.config().windows.get(0).tabs.removeIf(t -> markTabs.stream().anyMatch(m -> m == t) || "Quiet".equals(t.name));
 				CakeChat.config().windows.get(0).selectedTab = 0;
 				CakeChat.saveConfig();
 				client.setScreen(null);

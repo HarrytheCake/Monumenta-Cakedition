@@ -22,8 +22,8 @@ import java.util.function.Function;
 
 /**
  * The mod, shared by both loaders: loads the config, the {@code /cakechat} (settings) and {@code /cakechat tablist}
- * commands, the peek key (Left Alt) and the hide key (unbound). The loader parts register the keys and the command and
- * call {@link #clientTick} and {@link #joined}. A ChatPlus setup is imported by Cakedition Updater (1.7.0+), not here.
+ * commands, the peek key (Left Alt), the hide key (unbound) and the previous/next tab keys (Left/Right arrow, in the
+ * open chat). The loader parts register the keys and the command and call {@link #clientTick} and {@link #joined}. A ChatPlus setup is imported by Cakedition Updater (1.7.0+), not here.
  */
 public final class CakeChat {
 	public static final String MOD_ID = "cakechat";
@@ -31,6 +31,9 @@ public final class CakeChat {
 
 	public static final KeyMapping PEEK = new KeyMapping("key.cakechat.peek", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.cakechat");
 	public static final KeyMapping HIDE = new KeyMapping("key.cakechat.hide", InputConstants.UNKNOWN.getValue(), "key.categories.cakechat");
+	/** Only read in the open chat ({@code ChatScreenMixin}), while the input line is empty or Alt is held. */
+	public static final KeyMapping PREVIOUS_TAB = new KeyMapping("key.cakechat.previousTab", GLFW.GLFW_KEY_LEFT, "key.categories.cakechat");
+	public static final KeyMapping NEXT_TAB = new KeyMapping("key.cakechat.nextTab", GLFW.GLFW_KEY_RIGHT, "key.categories.cakechat");
 
 	private static Path configFile;
 	private static ChatConfig config = new ChatConfig();
@@ -56,6 +59,7 @@ public final class CakeChat {
 		while (HIDE.consumeClick()) {
 			windows().toggleHidden(HIDE.getTranslatedKeyMessage());
 		}
+		windows().tick();
 		if (SelfTest.ON) {
 			SelfTest.tick(client);
 		}

@@ -16,6 +16,8 @@ public final class CakeChatFabric implements ClientModInitializer {
 		CakeChat.init();
 		KeyBindingHelper.registerKeyBinding(CakeChat.PEEK);
 		KeyBindingHelper.registerKeyBinding(CakeChat.HIDE);
+		KeyBindingHelper.registerKeyBinding(CakeChat.PREVIOUS_TAB);
+		KeyBindingHelper.registerKeyBinding(CakeChat.NEXT_TAB);
 		ClientTickEvents.END_CLIENT_TICK.register(CakeChat::clientTick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> CakeChat.joined(client));
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(

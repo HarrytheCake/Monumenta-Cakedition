@@ -23,7 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * The open chat: mouse-wheel speed and direction, clicks/drags on tabs, tab bars and resize grips, and the selected
- * tab's prefix in front of a sent chat message, the find bar (Ctrl+F) and the copy menu (right-click a message).
+ * tab's prefix in front of a sent chat message, the find bar (Ctrl+F), the copy menu (right-click a message) and the
+ * previous/next tab keys (Left/Right arrow while the input line is empty, or with Alt at any time).
  * Drags and releases are in {@link MouseMixin}.
  */
 @Mixin(ChatScreen.class)
@@ -66,6 +67,15 @@ public abstract class ChatScreenMixin extends Screen {
 			CakeChat.windows().copyMenu().close();
 			cir.setReturnValue(true);
 			return;
+		}
+		// tab keys: only from the input line, and only while it has nothing to move the cursor through (or with Alt)
+		if (getFocused() == input && (input.getValue().isEmpty() || hasAltDown())) {
+			int step = CakeChat.NEXT_TAB.matches(keyCode, scanCode) ? 1 : CakeChat.PREVIOUS_TAB.matches(keyCode, scanCode) ? -1 : 0;
+			if (step != 0) {
+				CakeChat.windows().cycleTab(step);
+				cir.setReturnValue(true);
+				return;
+			}
 		}
 		if (!CakeChat.windows().findBar().fieldFocused(this)) {
 			return;

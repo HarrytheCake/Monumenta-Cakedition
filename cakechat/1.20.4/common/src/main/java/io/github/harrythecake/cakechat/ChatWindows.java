@@ -5,11 +5,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import net.minecraft.client.GuiMessageTag;
@@ -23,13 +26,18 @@ import net.minecraft.network.chat.Style;
 /**
  * All chat windows: one {@link ChatView} per configured window, the tab rules, unread counts per tab, and the mouse
  * (which window a hover, click or scroll is for; moving, resizing and tab clicks while the chat is open), the find bar,
- * the copy menu (right-click a message), and the peek and hide keys.
+ * the copy menu (right-click a message), the previous/next tab keys, and the peek and hide keys.
+ *
+ * <p>Unread: a message is read once any window's selected tab shows it (on arrival, or when a tab that has it is
+ * selected). Until then it counts once in every tab that has it; reading it in one tab takes it off all the others.
  */
 public final class ChatWindows {
 	private enum Drag { NONE, TAB, MOVE, RESIZE }
 
 	/** A press on a tab turns into a move once the mouse travels this far. */
 	private static final int DRAG_THRESHOLD = 3;
+	/** A tab picked with the previous/next keys joins its channel once it stays selected this long (a held key repeats). */
+	private static final long KEY_JOIN_DELAY_MILLIS = 400;
 
 	private final Minecraft client;
 	private final List<ChatView> views = new ArrayList<>();
@@ -45,6 +53,11 @@ public final class ChatWindows {
 	private final Map<String, Pattern> serverPatterns = new HashMap<>();
 	private TabRules rules;
 	private int[] unread;
+	/** Messages no selected tab has shown yet; each one is counted in {@link #unread} for every tab that has it. */
+	private final Set<ChatEntry> unseen = Collections.newSetFromMap(new IdentityHashMap<>());
+	/** A tab picked by key whose channel is joined at {@link #pendingJoinAt} (see {@link #tick}); -1 = none. */
+	private int pendingJoinWindow = -1;
+	private long pendingJoinAt;
 	/** The window last clicked; its selected tab's prefix goes in front of what you send. */
 	private int active;
 
@@ -115,6 +128,8 @@ public final class ChatWindows {
 		rules = TabRules.of(config);
 		serverPatterns.clear();
 		unread = new int[rules.size()];
+		unseen.clear();
+		pendingJoinWindow = -1;
 		active = Math.min(active, views.size() - 1);
 		drag = Drag.NONE;
 		CakeChat.store().reroute();
@@ -140,17 +155,14 @@ public final class ChatWindows {
 
 	void added(ChatEntry entry) {
 		findBar.added(entry);
-		List<ChatConfig.Window> config = CakeChat.config().windows;
-		for (int w = 0; w < views.size(); w++) {
-			ChatView view = views.get(w);
+		boolean seen = false;
+		for (ChatView view : views) {
 			view.added(entry);
-			int selected = view.selected();
-			for (int t = 0; t < config.get(w).tabs.size(); t++) {
-				int i = rules.index(w, t);
-				if (t != selected && entry.tabs.get(i)) {
-					unread[i]++;
-				}
-			}
+			seen |= entry.tabs.get(rules.index(view.index, view.selected()));
+		}
+		if (!seen) {
+			unseen.add(entry);
+			countUnread(entry, 1);
 		}
 	}
 
@@ -158,6 +170,28 @@ public final class ChatWindows {
 		findBar.removed(entry);
 		copyMenu.removed(entry);
 		views.forEach(v -> v.removed(entry));
+		if (unseen.remove(entry)) {
+			countUnread(entry, -1);
+		}
+	}
+
+	/** Adds {@code delta} to the unread count of every tab that has the message. */
+	private void countUnread(ChatEntry entry, int delta) {
+		for (int i = entry.tabs.nextSetBit(0); i >= 0 && i < unread.length; i = entry.tabs.nextSetBit(i + 1)) {
+			unread[i] += delta;
+		}
+	}
+
+	/** A tab got selected: its messages are read, in every tab that has them. */
+	private void markRead(int tabIndex) {
+		unseen.removeIf(entry -> {
+			if (!entry.tabs.get(tabIndex)) {
+				return false;
+			}
+			countUnread(entry, -1);
+			return true;
+		});
+		unread[tabIndex] = 0;
 	}
 
 	void changed(ChatEntry entry) {
@@ -167,6 +201,7 @@ public final class ChatWindows {
 	void cleared() {
 		copyMenu.close();
 		views.forEach(ChatView::cleared);
+		unseen.clear();
 		Arrays.fill(unread, 0);
 	}
 
@@ -329,23 +364,70 @@ public final class ChatWindows {
 	}
 
 	private void select(ChatView view, int tab) {
-		ChatConfig.Window window = view.window();
-		window.selectedTab = tab;
-		unread[rules.index(view.index, tab)] = 0;
+		selectTab(view, tab);
+		joinChannel(view.window().tabs.get(tab));
+	}
+
+	/** Shows the tab in its window and marks its messages read; doesn't touch the server's channel. */
+	private void selectTab(ChatView view, int tab) {
+		view.window().selectedTab = tab;
+		markRead(rules.index(view.index, tab));
 		view.resetScroll();
 		view.invalidate();
-		if (client.player != null) {
-			String channel = window.tabs.get(tab).channel;
-			if (GuildTag.isPlaceholder(channel)) {
-				channel = guildChannel();
-				if (channel == null) {
-					client.gui.setOverlayMessage(Component.translatable("cakechat.guild.unknown"), false);
-					return;
-				}
+	}
+
+	/** Joins the tab's server channel (or the player's own one back), as a tab click does. */
+	private void joinChannel(ChatConfig.Tab tab) {
+		pendingJoinWindow = -1;
+		if (client.player == null) {
+			return;
+		}
+		String channel = tab.channel;
+		if (GuildTag.isPlaceholder(channel)) {
+			channel = guildChannel();
+			if (channel == null) {
+				client.gui.setOverlayMessage(Component.translatable("cakechat.guild.unknown"), false);
+				return;
 			}
-			for (String command : channels.select(channel, System.currentTimeMillis())) {
-				client.player.connection.sendCommand(command);
+		}
+		for (String command : channels.select(channel, System.currentTimeMillis())) {
+			client.player.connection.sendCommand(command);
+		}
+	}
+
+	/**
+	 * The previous/next tab key in the open chat ({@code step} -1 or 1): the window under the mouse, else the one last
+	 * clicked, moves to the neighbouring tab shown on this server, wrapping round at the ends. Its channel is joined
+	 * once the key rests ({@link #KEY_JOIN_DELAY_MILLIS}), so running through the tabs sends one {@code /join}, not one
+	 * per tab.
+	 */
+	public void cycleTab(int step) {
+		ChatView view = target();
+		int count = view.window().tabs.size();
+		int tab = view.selected();
+		for (int i = 1; i < count; i++) {
+			int next = Math.floorMod(tab + step * i, count);
+			if (view.tabShown(next)) {
+				active = view.index;
+				selectTab(view, next);
+				pendingJoinWindow = view.index;
+				pendingJoinAt = System.currentTimeMillis() + KEY_JOIN_DELAY_MILLIS;
+				CakeChat.saveConfigFile();
+				return;
 			}
+		}
+	}
+
+	/** Every client tick: a tab picked by key joins its channel once it has stayed selected long enough. */
+	void tick() {
+		if (pendingJoinWindow < 0 || System.currentTimeMillis() < pendingJoinAt) {
+			return;
+		}
+		int w = pendingJoinWindow;
+		pendingJoinWindow = -1;
+		if (w < views.size()) {
+			ChatView view = views.get(w);
+			joinChannel(view.window().tabs.get(view.selected()));
 		}
 	}
 

@@ -35,6 +35,8 @@ public final class CakeChatNeoForge {
 		modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
 			event.register(CakeChat.PEEK);
 			event.register(CakeChat.HIDE);
+			event.register(CakeChat.PREVIOUS_TAB);
+			event.register(CakeChat.NEXT_TAB);
 		});
 		NeoForge.EVENT_BUS.addListener(TickEvent.ClientTickEvent.class, event -> {
 			if (event.phase == TickEvent.Phase.END) {

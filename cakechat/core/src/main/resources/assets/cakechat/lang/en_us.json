@@ -102,6 +102,8 @@
 	"key.category.cakechat.main": "CakeChat",
 	"key.cakechat.peek": "Peek at chat (hold)",
 	"key.cakechat.hide": "Hide/show chat",
+	"key.cakechat.previousTab": "Previous chat tab",
+	"key.cakechat.nextTab": "Next chat tab",
 	"cakechat.editHud": "Edit HUD",
 	"cakechat.movable.main": "Chat (main window)",
 	"cakechat.movable.window": "Chat window %s",
