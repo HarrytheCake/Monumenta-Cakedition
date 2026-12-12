@@ -15,6 +15,12 @@ File mc = project.property('mc_dir') as File
 sourceSets.main.java.srcDir(new File(mc, 'common/src/main/java'))
 sourceSets.main.resources.srcDir(new File(mc, 'common/src/main/resources'))
 
+// icon of the "Cake series" group in Mod Menu (fabric.mod.json custom.modmenu.parent.icon = "cake-series.png");
+// Mod Menu reads it from whichever Cake mod it meets first, so every Fabric jar carries the same file
+tasks.named('processResources', ProcessResources) {
+	from(rootProject.file('buildSrc/cake-series/icon.png')) { rename { 'cake-series.png' } }
+}
+
 project.ext.set('modDep', { notation, Closure cfg = null ->
 	def d = dependencies.add(obf ? 'modImplementation' : 'implementation', notation)
 	if (cfg != null) { cfg.delegate = d; cfg() }

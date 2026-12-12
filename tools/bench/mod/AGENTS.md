@@ -3,6 +3,11 @@
 Client-lag benchmark mod used by `tools/bench/bench.py` (see the docstring there and `docs/benchmarks/`).
 **Never shipped in the pack.** Mod id `cakebench`, version in `gradle.properties` (`mod_version`).
 
+Licence Apache-2.0 (`LICENSE`, `NOTICE`; was MIT before it went public, never released). Mirror: this folder is
+`HarrytheCake/CakeBench` on GitHub (`git subtree`, `TARGETS` in `tools/push_all.py`, first push 2026-12-12; no GitLab
+copy yet). CI (`.github/workflows/build.yml`) builds and tests all six jars and keeps them as a 30-day artifact: no
+releases. Never commit in the standalone repo.
+
 ## What it does
 
 - **Plan runs** (`config/cakebench/plan.json`, written by `bench.py`): joins `plan.server` from the title screen,

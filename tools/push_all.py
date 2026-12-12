@@ -85,6 +85,10 @@ TARGETS = [
     ("CakeConfighub-Maps source", "cakeconfighub-maps", "main", [
         ("cakeconfighub-maps", "https://github.com/HarrytheCake/CakeConfighub-Maps.git"),
         ("gitlab-cakeconfighub-maps", f"{GITLAB}/CakeConfighub-Maps.git")]),
+    # CakeBench (dev-only, never in the pack, CI without releases). Its GitLab copy doesn't exist yet: once the
+    # author has created it and `git remote add gitlab-cakebench …` exists, add ("gitlab-cakebench", f"{GITLAB}/CakeBench.git").
+    ("CakeBench source", "tools/bench/mod", "main", [
+        ("cakebench", "https://github.com/HarrytheCake/CakeBench.git")]),
     # CakeDisplay: enable once the user has created HarrytheCake/CakeDisplay and `git remote add cakedisplay` exists
     # ("CakeDisplay source", "cakedisplay", "main", [
     #     ("cakedisplay", "https://github.com/HarrytheCake/CakeDisplay.git")]),
