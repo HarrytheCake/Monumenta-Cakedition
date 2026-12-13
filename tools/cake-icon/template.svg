@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <!-- Cake series mod icon template (author, 2026-12-13). Coordinates are percent of the icon size.
+       Change only BASE colours and the symbol. render.py draws the PNG from the same numbers. -->
+  <defs>
+    <!-- top right lighter, bottom left darker: same hue, lightness +0.069 / -0.064, saturation x0.9 / x1.09 (render.py stops()).
+         Example = CakeConfighub (base #2EAD77). -->
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="100" y1="0" x2="0" y2="100">
+      <stop offset="0" stop-color="#3DC189"/>
+      <stop offset="1" stop-color="#229866"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" fill="url(#bg)"/>
+
+  <!-- SYMBOL: one simple white shape (book, gear, letter ...), centred on 50,50,
+       inside the 20..80 box and clear of the badge (nothing where x > 75 and y > 75).
+       Holes in the symbol are real holes (fill-rule evenodd), so the gradient shows through. -->
+  <g id="symbol" fill="#FFFFFF">
+  </g>
+
+  <!-- BADGE: fixed, never moved or resized. -->
+  <rect x="77.34375" y="77.34375" width="15.625" height="15.625" rx="3.90625" fill="#FFFFFF"/>
+  <path d="M87.85 82.89 A3.515625 3.515625 0 1 0 87.85 87.42" fill="none"
+        stroke="url(#bg)" stroke-width="1.7578125" stroke-linecap="butt"/>
+</svg>
