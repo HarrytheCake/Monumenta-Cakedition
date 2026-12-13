@@ -1,7 +1,7 @@
 # Cake series mod icons
 
 Every Cake series mod's icon (`<mod>/core/src/main/resources/assets/<modid>/icon.png`) uses one simple design
-(author, 2026-12-13). First icon in this style: CakeConfighub (`cakeconfighub/art/`).
+(author, 2026-12-13). **Colour = category, symbol = mod.** All icons are in this style since 2026-12-13.
 
 ![CakeConfighub](../../cakeconfighub/core/src/main/resources/assets/cakeconfighub/icon.png)
 
@@ -17,18 +17,27 @@ Every Cake series mod's icon (`<mod>/core/src/main/resources/assets/<modid>/icon
   The "C" is cut out of the badge in the background's gradient. Never move, resize or recolour it.
 - No outlines, shadows or text other than the "C".
 
-## Making an icon
+## Categories (colour bands)
 
-1. Copy `template.svg` to `<mod>/art/icon.svg`, set the gradient stops (print them with `render.py`) and draw the
-   symbol in the `symbol` group. Coordinates are percent of the icon size (viewBox 0–100).
-2. Export the symbol alone, white on transparent, on the full square canvas (1024 px is plenty) to
-   `<mod>/art/symbol.png`.
-3. Render the jar icon (128 px):
+| Category | Band (hue) | Mods |
+|---|---|---|
+| Monumenta / pack-specific | red → orange, 0–24° | CakeMonu, CakeSound, CakeSnapshot, CakeText Translator + Collector |
+| Library | green → teal, 134–168° | CakeUI, CakeLua, CakeConfighub, CakeCloud |
+| General QoL | sky → blue, 196–238° | CakeChat, CakeWiki, CakeMap, CakeDisplay, CakeUpdater, CakeBook, CakeFixes |
+| Content | violet → magenta, 282–298° (room to ~320°) | CakeCosmetic, CakeCinematic |
+| Dev tools | near-grey | CakeProbe, CakeBench |
+| Mod Menu "Cake series" group | strawberry 345°, between bands | the badge itself, enlarged |
 
-   ```
-   python tools/cake-icon/render.py --base "#RRGGBB" --symbol <mod>/art/symbol.png --out <mod>/core/src/main/resources/assets/<modid>/icon.png
-   ```
+Yellow/lime is left out: white reads badly on it. The exact colours and symbols are in `symbols.py` (`SET`).
 
-4. Check it at 32 px (Mod Menu's size): the symbol must still read.
+## Making or changing an icon
 
-`render.py` and `template.svg` hold the same numbers: change both together, and re-render every icon if you do.
+1. In `symbols.py`: write the symbol as a function (percent coordinates, inside 20–80 %, nothing where x and y are
+   both over 75 %) and add a `SET` line with the mod's icon path and a free shade inside its category's band.
+2. Run `python tools/cake-icon/symbols.py --sheet <some>.png`. It rewrites every mod's `icon.png` and every
+   `buildSrc/cake-series/icon.png` (the group icon, one copy per mod plus the kit), and draws a preview sheet.
+3. Check the sheet at 32 px (Mod Menu's size): the symbol must still read.
+
+`render.py` draws one icon from a base colour and a symbol PNG; `template.svg` shows the same numbers for hand
+drawing (CakeConfighub's gear came from `cakeconfighub/art/icon.svg`). `render.py` and `template.svg` hold the same
+numbers: change both together, then rerun `symbols.py`.
