@@ -2,6 +2,8 @@ package io.github.harrythecake.cakeconfighub.shared;
 
 import io.github.harrythecake.cakeconfighub.CommandHelp;
 
+import java.util.List;
+
 /**
  * The welcome offer (first-profile import M8, author 2026-12-16): on a PC where CakeConfighub has no profiles yet, a
  * local chat line on the first world/server join of a game start offers to set shared settings up: find the settings
@@ -33,7 +35,9 @@ public final class Welcome {
 	/**
 	 * What the welcome would do now (also {@code CakeConfighubApi.welcomeOffer()}): whether it would show, how many
 	 * profiles the storage lists, this PC's stored state ({@link #DONE}, {@link #OFF}, null), whether this instance
-	 * joined a profile, whether it was held or put off this start, and why the storage couldn't be read (null = it could).
+	 * joined a profile <b>that its storage still lists</b> (a copied instance or a moved shared folder can name one that
+	 * isn't there: that counts as not joined, so the welcome still shows and isn't marked done), whether it was held or
+	 * put off this start, and why the storage couldn't be read (null = it could).
 	 */
 	public record Info(boolean wouldShow, int profileCount, String state, boolean instanceJoined, boolean held, boolean later,
 			String problem) {
@@ -74,16 +78,34 @@ public final class Welcome {
 	 * file. Never throws: a storage that can't be read means it doesn't show (the problem is in {@link Info#problem}).
 	 */
 	public static Info info(InstanceState s, JoinOffer.StorageSource storage, DeviceFile device) {
-		boolean joined = JoinOffer.instanceJoined(s);
 		String state = device.welcome();
 		boolean held = JoinOffer.held();
 		boolean isLater = later;
-		int count;
+		List<String> names;
 		try {
-			count = storage.open().list().size();
+			names = storage.open().list();
 		} catch (ProfileException | RuntimeException | StackOverflowError | OutOfMemoryError e) {
-			return new Info(false, 0, state, joined, held, isLater, Limits.errorText(e));
+			return new Info(false, 0, state, JoinOffer.instanceJoined(s), held, isLater, Limits.errorText(e));
 		}
+		boolean joined = joinedHere(s, names);
+		int count = names.size();
 		return new Info(shows(JoinOffer.available(), joined, count, state, held, isLater, true), count, state, joined, held, isLater, null);
+	}
+
+	/**
+	 * Whether this instance joined a profile that {@code names} (its storage's list) still has, case ignored. A joined
+	 * state naming a missing profile (the instance was copied from another PC or from another shared folder) doesn't
+	 * count: the player has nothing to share with here yet.
+	 */
+	static boolean joinedHere(InstanceState s, List<String> names) {
+		if (!JoinOffer.instanceJoined(s) || s.profile == null || s.profile.isBlank()) {
+			return false;
+		}
+		for (String n : names) {
+			if (n.equalsIgnoreCase(s.profile)) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

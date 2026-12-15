@@ -250,6 +250,7 @@
 	"cakeconfighub.shared.favorite.auto": "首選：%s（最近變更的）",
 	"cakeconfighub.shared.favorite.none": "首選：無",
 	"cakeconfighub.shared.favorite.make": "★ 設為首選",
+	"cakeconfighub.shared.favorite.is": "★ 首選",
 	"cakeconfighub.shared.favorite.tip": "首選設定檔案是聊天提示在這台電腦上尚未加入設定檔案的實例中推薦的檔案。加入某個設定檔案也會把它設為首選。",
 	"cakeconfighub.shared.favorite.made": "%s 現在是這台電腦上的首選設定檔案。",
 	"cakeconfighub.log.favorite": "這台電腦上的首選設定檔案：%s",

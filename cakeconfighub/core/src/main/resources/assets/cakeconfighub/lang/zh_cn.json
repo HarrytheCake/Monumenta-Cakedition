@@ -250,6 +250,7 @@
 	"cakeconfighub.shared.favorite.auto": "首选：%s（最近更改的）",
 	"cakeconfighub.shared.favorite.none": "首选：无",
 	"cakeconfighub.shared.favorite.make": "★ 设为首选",
+	"cakeconfighub.shared.favorite.is": "★ 首选",
 	"cakeconfighub.shared.favorite.tip": "首选配置档案是聊天提示在这台电脑上尚未加入配置档案的实例中推荐的档案。加入某个配置档案也会把它设为首选。",
 	"cakeconfighub.shared.favorite.made": "%s 现在是这台电脑上的首选配置档案。",
 	"cakeconfighub.log.favorite": "这台电脑上的首选配置档案：%s",

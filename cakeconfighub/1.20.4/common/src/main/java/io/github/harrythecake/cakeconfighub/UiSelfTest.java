@@ -34,6 +34,8 @@ final class UiSelfTest {
 	private static final String MAIN = "Main";
 	private static final String TECH = "Tech packs";
 	private static final String OTHER_PC = "0123456789abcdef-other-pc";
+	/** A long profile name, as a Prism copy gets ("Monumenta Cakedition 2.0.0Test(1)"): the Profiles tab must not overlap. */
+	private static final String LONG = "Monumenta Cakedition 2.0.0Test(1) 长名字";
 	private static boolean started;
 	private static boolean finished;
 	private static int waited;
@@ -222,6 +224,34 @@ final class UiSelfTest {
 			case 180 -> {
 				shot(mc, "9-join-after-leaving");
 				check("Backups open again after a join", tabButton(page, Component.translatable("cakeconfighub.shared.tab.backups").getString()) instanceof CakeWidgets.PageTabButton b && b.active, "");
+				// the Profiles tab with a long favorite profile (the 2026-12-16 real-instance overlap)
+				SharedSettings.createProfile(LONG);
+				SharedSettings.setFavorite(LONG);
+				page = new SharedSettingsScreen(new TitleScreen());
+				mc.setScreen(page);
+				page.showTab(SharedSettingsScreen.Tab.PROFILES);
+			}
+			case 200 -> {
+				shot(mc, "10-profiles-long");
+				Button is = button(page, Component.translatable("cakeconfighub.shared.favorite.is").getString());
+				check("the long favorite is picked and its button says so (greyed)", is != null && !is.active, "");
+				Button from = button(page, Component.translatable("cakeconfighub.import.button").getString());
+				check("From another instance… beside it, not overlapping", is != null && from != null && is.getX() + is.getWidth() <= from.getX(),
+						is == null || from == null ? "missing" : is.getX() + "+" + is.getWidth() + " / " + from.getX());
+				boolean overlap = false;
+				List<net.minecraft.client.gui.components.AbstractWidget> ws = page.children().stream()
+						.filter(l -> l instanceof net.minecraft.client.gui.components.AbstractWidget w && w.visible)
+						.map(l -> (net.minecraft.client.gui.components.AbstractWidget) l).toList();
+				for (int i = 0; i < ws.size(); i++) {
+					for (int j = i + 1; j < ws.size(); j++) {
+						var a = ws.get(i); var b = ws.get(j);
+						if (a.getX() < b.getX() + b.getWidth() && b.getX() < a.getX() + a.getWidth() && a.getY() < b.getY() + b.getHeight() && b.getY() < a.getY() + a.getHeight()) {
+							overlap = true;
+							CakeConfighub.LOGGER.info("CakeConfighub ui self-test: overlap {} / {}", ws.get(i).getMessage().getString(), ws.get(j).getMessage().getString());
+						}
+					}
+				}
+				check("no two widgets on the Profiles tab overlap", !overlap, ws.size() + " widgets");
 				finish(mc);
 			}
 			default -> {

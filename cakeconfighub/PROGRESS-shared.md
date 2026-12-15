@@ -606,7 +606,10 @@ Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dca
 
 Round A (Cakedition copy: welcome, picker, review, imports) and Round B (Forge 1.20.1 / Fabric 1.20.4 / NeoForge 1.21.1 through one profile, old page layout off 1.20.4) passed. **Round C (CakeCloud account-key sign-in) put off** by the author: the cloud ships **off** in 0.2.0 (`Cloud.DEFAULT_ON = false`); run Round C with `-Dcakeconfighub.cloud=true` before turning it back on.
 
-## Fix after the author's real-instance test (found 2026-12-16; the author: fix once rounds A-C are done)
+## Fix after the author's real-instance test (found 2026-12-16; **done 2026-12-16**, the author retests in the copies)
+
+Done: (1) `Welcome.joinedHere` (+2 `WelcomeTest` cases); (2) the favorite line moved into the Make favorite button ("★ Favorite" greyed + tooltip), the instance-name hint clipped, the profile button's scrolling is vanilla (left); UI self-test step 10 checks no overlap with a long name (en_us + zh_cn 29/29), shared A 18/18 + B 30/30, welcome 25/25; (3) the author chose the **folder name** (works in every launcher): no change.
+
 
 1. **Welcome marks itself done for a missing profile.** An instance whose `shared.json5` names a profile that isn't in the current storage (copied instance, moved shared folder) counts as `instanceJoined`, so the welcome stays quiet and `shouldMarkDone` writes `welcome: "done"` to `device.json5` for good. Fix: joined-but-profile-missing = not joined (`Welcome.info` / `JoinOffer.instanceJoined` with the storage's names), never mark done then; test in `WelcomeTest`.
 2. **Profiles tab, 1.20.4, Round A screenshot (en_us, GUI scale 2, long profile name "Monumenta Cakedition 2.0.0Test(1)"):**

@@ -250,6 +250,7 @@
 	"cakeconfighub.shared.favorite.auto": "Favorite: %s (newest; none picked)",
 	"cakeconfighub.shared.favorite.none": "Favorite: none",
 	"cakeconfighub.shared.favorite.make": "★ Make favorite",
+	"cakeconfighub.shared.favorite.is": "★ Favorite",
 	"cakeconfighub.shared.favorite.tip": "The favorite profile is the one the chat offer suggests in instances on this PC that haven't joined a profile. Joining a profile makes it the favorite too.",
 	"cakeconfighub.shared.favorite.made": "%s is now the favorite profile on this PC.",
 	"cakeconfighub.log.favorite": "favorite profile on this PC: %s",

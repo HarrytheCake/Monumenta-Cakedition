@@ -90,13 +90,50 @@ class WelcomeTest {
 	}
 
 	@Test
-	void aJoinedInstanceMarksItDoneToo() {
+	void aJoinedInstanceMarksItDoneToo() throws Exception {
+		storage.create(new Profile("Main"));
 		InstanceState s = new InstanceState();
-		s.joinedAs = "Main";
+		s.profile = "main";
+		s.joinedAs = "use";
+		s.enabled = true;
 		Welcome.Info i = info(s);
 		assertFalse(i.wouldShow());
-		assertTrue(i.instanceJoined());
+		assertTrue(i.instanceJoined(), "the profile is there (case ignored)");
 		assertTrue(Welcome.shouldMarkDone(i));
+	}
+
+	@Test
+	void anInstanceJoinedToAMissingProfileStillGetsTheWelcome() {
+		// a copied instance (or a moved shared folder): its state names "Main", the storage has no profile at all
+		InstanceState s = new InstanceState();
+		s.profile = "Main";
+		s.joinedAs = "use";
+		s.enabled = true;
+		Welcome.Info i = info(s);
+		assertFalse(i.instanceJoined(), "a missing profile isn't a join here");
+		assertTrue(i.wouldShow(), "the welcome shows");
+		assertFalse(Welcome.shouldMarkDone(i), "and is never marked done for it");
+		assertFalse(Files.exists(dir.resolve("pc")), "nothing written");
+
+		InstanceState turnedOff = new InstanceState();
+		turnedOff.profile = "Main";
+		turnedOff.joinedAs = "use";
+		assertTrue(info(turnedOff).wouldShow(), "also after Turn off (joinedAs kept)");
+
+		InstanceState noName = new InstanceState();
+		noName.joinedAs = "use";
+		assertTrue(info(noName).wouldShow(), "a joined state without a profile name");
+	}
+
+	@Test
+	void aMissingProfileBesideOthersIsTheJoinOffersTurn() throws Exception {
+		storage.create(new Profile("Tech packs"));
+		InstanceState s = new InstanceState();
+		s.profile = "Main";
+		s.joinedAs = "use";
+		Welcome.Info i = info(s);
+		assertFalse(i.wouldShow(), "profiles exist: no welcome");
+		assertTrue(Welcome.shouldMarkDone(i), "profiles on this PC: done, as before");
 	}
 
 	@Test

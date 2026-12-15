@@ -175,7 +175,10 @@ final class SharedSelfTest {
 			page.showTab(SharedSettingsScreen.Tab.PROFILES);
 		} else if (ticks == 30) {
 			shot(mc, "profiles");
-			check("Profiles tab has Make favorite", button(page, Component.translatable("cakeconfighub.shared.favorite.make").getString()) != null, "");
+			// the stored favorite was deleted above, so the joined profile is the favorite only as the fallback: the
+			// button still offers to make it the favorite (it reads "★ Favorite", greyed, once one is stored)
+			Button favorite = button(page, Component.translatable("cakeconfighub.shared.favorite.make").getString());
+			check("Profiles tab offers Make favorite for a fallback favorite", favorite != null && favorite.active, "");
 			page.showTab(SharedSettingsScreen.Tab.BACKUPS);
 		} else if (ticks == 40) {
 			shot(mc, "backups");

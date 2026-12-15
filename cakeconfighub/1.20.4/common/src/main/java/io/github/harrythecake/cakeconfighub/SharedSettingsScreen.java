@@ -900,7 +900,8 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 		EditBox label = new EditBox(font, x + 156, t + 36, 154, 20, Component.translatable("cakeconfighub.shared.label"));
 		label.setMaxLength(48);
 		label.setValue(s.label);
-		label.setHint(Component.literal(SharedSettings.label()).withStyle(ChatFormatting.DARK_GRAY));
+		// the hint (the instance folder's name) isn't clipped by the box itself: cut it to the box's inside
+		label.setHint(Component.literal(CakeWidgets.clip(font, SharedSettings.label(), label.getInnerWidth())).withStyle(ChatFormatting.DARK_GRAY));
 		label.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.label.tip")));
 		label.setResponder(v -> {
 			s.label = v.strip();
@@ -973,7 +974,10 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 				.bounds(x + 208, t + 112, 100, 20).build());
 		imp.active = ok && !picking;
 		imp.setTooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.profiles.hint")));
-		Button fav = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.shared.favorite.make"), b -> {
+		// the favorite lives in this button (its line had no room beside From another instance…): "★ Favorite", greyed,
+		// once the picked profile is the stored favorite; the tooltip says which profile is the favorite and why
+		boolean isFavorite = has && favoriteStored != null && favoriteStored.equalsIgnoreCase(picked);
+		Button fav = addRenderableWidget(Button.builder(Component.translatable(isFavorite ? "cakeconfighub.shared.favorite.is" : "cakeconfighub.shared.favorite.make"), b -> {
 			String which = picked;
 			try {
 				SharedSettings.setFavorite(which);
@@ -983,8 +987,9 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			}
 			refresh();
 			rebuildWidgets();
-		}).bounds(x, t + 136, 100, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.favorite.tip"))).build());
-		fav.active = ok && has && (favoriteStored == null || !favoriteStored.equalsIgnoreCase(picked));
+		}).bounds(x, t + 136, 100, 20).tooltip(Tooltip.create(Component.empty().append(favoriteLine().copy().withStyle(ChatFormatting.GOLD))
+				.append("\n").append(Component.translatable("cakeconfighub.shared.favorite.tip")))).build());
+		fav.active = ok && has && !isFavorite;
 		// first-profile import (M7; M8 adds the first-install offer): pick another instance, review, make a profile
 		Button fromInstance = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.import.button"),
 				b -> minecraft.setScreen(new ImportScreens.PickScreen(this)))
@@ -1016,7 +1021,7 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 		return p.equals(favorite) ? Component.literal("★ ").withStyle(ChatFormatting.GOLD).append(n.copy().withStyle(ChatFormatting.WHITE)) : n;
 	}
 
-	/** The favorite line on the Profiles tab: stored, the fallback, or none. */
+	/** The favorite line (the Make favorite button's tooltip on the Profiles tab): stored, the fallback, or none. */
 	private Component favoriteLine() {
 		if (favorite == null) {
 			return Component.translatable("cakeconfighub.shared.favorite.none");
@@ -1545,7 +1550,6 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 				String shown = font.width(folder) <= 310 ? folder : "…" + font.plainSubstrByWidth(folder, 300, true);
 				g.drawString(font, shown, x, t + 24, 0xA0A0A0);
 				g.drawString(font, font.plainSubstrByWidth(Component.translatable("cakeconfighub.shared.label").getString(), 152), x, t + 42, 0xFFFFFF);
-				g.drawString(font, font.plainSubstrByWidth(favoriteLine().getString(), 206), x + 104, t + 142, 0xFFD060);
 				if (SharedSettings.enabled() && profile != null) {
 					g.drawString(font, CakeWidgets.clip(font, Component.translatable("cakeconfighub.ui.groups", SafeText.display(SharedSettings.state().profile)).getString(), 310),
 							x, t + 164, 0xFFFFFF);
