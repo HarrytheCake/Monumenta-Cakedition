@@ -485,7 +485,8 @@ final class ImportScreens {
 		private void ready(FirstImport.Preview p) {
 			preview = p;
 			items = p.byId();
-			chosen.addAll(items.keySet());
+			// a value this version can't use (M9: e.g. a newer version's GUI scale) starts unticked
+			items.values().stream().filter(i -> i.misfit() == null).forEach(i -> chosen.add(i.id()));
 			List<SettingTree.Item> treeItems = new ArrayList<>();
 			for (FirstImport.Item i : p.items()) {
 				treeItems.add(new SettingTree.Item(i.id(), i.folders()));
@@ -613,6 +614,10 @@ final class ImportScreens {
 			if (!r.mapProblems().isEmpty()) {
 				parts.add(Component.translatable("cakeconfighub.import.warn.files", r.mapProblems().size()));
 			}
+			long misfits = preview.items().stream().filter(i -> i.misfit() != null).count();
+			if (misfits > 0) {
+				parts.add(Component.translatable("cakeconfighub.import.warn.misfits", misfits));
+			}
 			if (parts.isEmpty()) {
 				return null;
 			}
@@ -722,6 +727,9 @@ final class ImportScreens {
 				return null;
 			}
 			Component v = Component.literal(SafeText.display(i.local().value().display()));
+			if (i.misfit() != null) {
+				return v.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.STRIKETHROUGH);
+			}
 			return i.here() ? v : v.copy().withStyle(ChatFormatting.GRAY);
 		}
 
@@ -735,6 +743,9 @@ final class ImportScreens {
 			tip.add(SharedSettingsScreen.text(i.local().label()));
 			tip.add(Component.literal(id).withStyle(ChatFormatting.DARK_GRAY));
 			tip.add(Component.translatable("cakeconfighub.import.row.value", SafeText.display(i.local().value().display())));
+			if (i.misfit() != null) {
+				tip.add(Component.translatable("cakeconfighub.import.row.misfit", SafeText.display(i.misfit())).withStyle(ChatFormatting.GOLD));
+			}
 			if (!i.here()) {
 				tip.add(Component.translatable("cakeconfighub.import.row.notHere").withStyle(ChatFormatting.GRAY));
 			}

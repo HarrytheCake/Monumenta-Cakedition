@@ -689,5 +689,7 @@
 	"cakeconfighub.import.pick.browse.tip": "Not in the list? Pick the folder of a launcher, a folder of instances, or one game folder (the one with options.txt). It is only read.",
 	"cakeconfighub.import.pick.browsing": "Pick a folder in the window that opened…",
 	"cakeconfighub.import.pick.browsed": "%s found in %s",
-	"cakeconfighub.import.pick.browsedNone": "No Minecraft game folder found in %s. Pick the folder that holds options.txt, or a launcher's folder."
+	"cakeconfighub.import.pick.browsedNone": "No Minecraft game folder found in %s. Pick the folder that holds options.txt, or a launcher's folder.",
+	"cakeconfighub.import.row.misfit": "This version can't use this value: %s. Left unticked; tick it to keep it in the profile for instances that can.",
+	"cakeconfighub.import.warn.misfits": "%s value(s) this version can't use, left unticked"
 }

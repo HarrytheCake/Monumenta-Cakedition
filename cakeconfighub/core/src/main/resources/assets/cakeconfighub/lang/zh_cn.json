@@ -689,5 +689,7 @@
 	"cakeconfighub.import.pick.browse.tip": "列表里没有？选择启动器的文件夹、存放实例的文件夹，或单个游戏文件夹（有 options.txt 的那个）。只会读取。",
 	"cakeconfighub.import.pick.browsing": "请在打开的窗口中选择文件夹…",
 	"cakeconfighub.import.pick.browsed": "在 %2$s 中找到 %1$s 个",
-	"cakeconfighub.import.pick.browsedNone": "在 %s 中没有找到 Minecraft 游戏文件夹。请选择有 options.txt 的文件夹，或启动器的文件夹。"
+	"cakeconfighub.import.pick.browsedNone": "在 %s 中没有找到 Minecraft 游戏文件夹。请选择有 options.txt 的文件夹，或启动器的文件夹。",
+	"cakeconfighub.import.row.misfit": "这个版本用不了这个值：%s。默认不勾选；勾选后会保留在配置档案里，给能用它的实例。",
+	"cakeconfighub.import.warn.misfits": "%s 个值这个版本用不了，默认不勾选"
 }

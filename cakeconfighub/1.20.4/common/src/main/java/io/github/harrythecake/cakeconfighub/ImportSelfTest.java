@@ -144,7 +144,9 @@ final class ImportSelfTest {
 				check("othermod's binding, not here", items.containsKey("minecraft:key.othermod.boost") && !items.get("minecraft:key.othermod.boost").here(), "");
 				check("gameplay value never read", !items.containsKey("othermod:power"), "");
 				check("last server never read", items.keySet().stream().noneMatch(id -> id.toLowerCase(java.util.Locale.ROOT).contains("server")), "");
-				check("everything ticked at first", review.chosen().size() == p.count(), review.chosen().size() + " of " + p.count());
+				check("GUI scale 9 is a misfit here (M9), unticked", items.containsKey("minecraft:guiScale") && items.get("minecraft:guiScale").misfit() != null
+						&& !review.chosen().contains("minecraft:guiScale"), items.get("minecraft:guiScale"));
+				check("everything else ticked at first", review.chosen().size() == p.count() - 1, review.chosen().size() + " of " + p.count());
 				check("the tree lists Minecraft and Mods", review.tree() != null && review.tree().row(SettingTree.MINECRAFT) != null
 						&& review.tree().row(SettingTree.MODS) != null, "");
 				check("suggested name = the source's", nameOf(review).equals(SOURCE), nameOf(review));
@@ -173,6 +175,7 @@ final class ImportSelfTest {
 					check("FOV in it", made.settings.containsKey("minecraft:fov") && made.settings.get("minecraft:fov").value().same(Value.number(90)), "");
 					check("othermod's setting kept for instances that have it", made.settings.containsKey("othermod:glow"), "");
 					check("unticked auto-jump left out", !made.settings.containsKey("minecraft:autoJump"), "");
+					check("the misfit left out (unticked)", !made.settings.containsKey("minecraft:guiScale"), "");
 					check("entries say where they came from", SOURCE.concat(" (Fabric)").equals(made.settings.get("minecraft:fov").by()), "");
 				}
 				check("Not now: sharing stays off here", !SharedSettings.enabled(), "");
@@ -302,7 +305,7 @@ final class ImportSelfTest {
 		Files.createDirectories(g.resolve("mods"));
 		Files.createDirectories(g.resolve("config"));
 		Files.writeString(instance.resolve("instance.cfg"), "InstanceType=OneSix\nname=" + SOURCE + "\n", StandardCharsets.UTF_8);
-		Files.writeString(g.resolve("options.txt"), "version:3700\nfov:0.5\nautoJump:false\nlastServer:play.example.net\n"
+		Files.writeString(g.resolve("options.txt"), "version:3700\nfov:0.5\nautoJump:false\nguiScale:9\nlastServer:play.example.net\n"
 				+ "key_key.jump:key.keyboard.j\nkey_key.othermod.boost:key.keyboard.b\n", StandardCharsets.UTF_8);
 		Files.writeString(g.resolve("config/othermod.json"), "{ \"glow\": true, \"power\": 7 }", StandardCharsets.UTF_8);
 		try (OutputStream out = Files.newOutputStream(g.resolve("mods/othermod-1.0.0.jar")); ZipOutputStream zip = new ZipOutputStream(out)) {

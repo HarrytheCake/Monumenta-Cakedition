@@ -35,8 +35,17 @@ import java.util.function.Function;
  * writes to the source folder; using the profile here is the join, a separate step with its backup.
  */
 public final class FirstImport {
-	/** One setting the import can bring, where it sits in the tree, and whether this instance lists it too. */
-	public record Item(LocalSettings.Local local, List<String> folders, boolean here) {
+	/**
+	 * One setting the import can bring, where it sits in the tree, whether this instance lists it too, and why this
+	 * version can't use its value ({@code misfit}, null = it can: e.g. a GUI scale over this version's range, from a newer
+	 * Minecraft). A misfit still goes into the profile when ticked (another instance may take it); the review leaves it
+	 * unticked at first.
+	 */
+	public record Item(LocalSettings.Local local, List<String> folders, boolean here, String misfit) {
+		public Item(LocalSettings.Local local, List<String> folders, boolean here) {
+			this(local, folders, here, null);
+		}
+
 		public String id() {
 			return local.id();
 		}
@@ -91,7 +100,7 @@ public final class FirstImport {
 			if (l.group() == Group.KEYS && !CrossMod.isCrossMod(l.id())) {
 				folders = SettingTree.keyFolders(keyCategory.apply(l.label()));
 			}
-			items.add(new Item(l, folders, hereIds.contains(l.id())));
+			items.add(new Item(l, folders, hereIds.contains(l.id()), read.misfits().get(l.id())));
 		}
 		return new Preview(read, source, by(source, read.mods()), List.copyOf(items));
 	}

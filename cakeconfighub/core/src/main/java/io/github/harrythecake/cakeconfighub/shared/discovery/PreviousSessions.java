@@ -43,7 +43,13 @@ public final class PreviousSessions {
 	private final Instant start;
 	private final ZoneId zone;
 	private final LauncherTimes launcher = new LauncherTimes();
-	private int remainingLogs = 4096;
+	/**
+	 * Log folder entries listed per folder and in all (names only; a time is read only for an archive's name). Minecraft
+	 * never deletes old archives: a pack played daily for two years holds 700+ (M9, 2026-12-16: three local instances
+	 * had 553–694, and the old 512 per folder made every ranking from them INCOMPLETE, so it never recommended).
+	 */
+	static final int LOGS_PER_FOLDER = 4096, LOGS_IN_ALL = 32768;
+	private int remainingLogs = LOGS_IN_ALL;
 	private boolean incomplete;
 
 	private PreviousSessions(Instant start, ZoneId zone) {
@@ -117,7 +123,7 @@ public final class PreviousSessions {
 		LocalDate today = start.atZone(zone).toLocalDate();
 		Instant midnight = today.plusDays(1).atStartOfDay(zone).toInstant();
 		LocalDate[] last = {null};
-		if (!InstanceDiscovery.visit(logs, Math.min(512, remainingLogs), file -> {
+		if (!InstanceDiscovery.visit(logs, Math.min(LOGS_PER_FOLDER, remainingLogs), file -> {
 			remainingLogs--;
 			var match = ARCHIVE.matcher(file.getFileName().toString());
 			if (!match.matches()) return;

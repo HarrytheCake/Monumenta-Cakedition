@@ -4,12 +4,14 @@ import io.github.harrythecake.cakeconfighub.configmap.ConfigHub;
 import io.github.harrythecake.cakeconfighub.configmap.ConfigMap;
 import io.github.harrythecake.cakeconfighub.configmap.ConfigMaps;
 import io.github.harrythecake.cakeconfighub.platform.Services;
+import io.github.harrythecake.cakeconfighub.shared.Convert;
 import io.github.harrythecake.cakeconfighub.shared.CrossMod;
 import io.github.harrythecake.cakeconfighub.shared.Group;
 import io.github.harrythecake.cakeconfighub.shared.KeySettings;
 import io.github.harrythecake.cakeconfighub.shared.Limits;
 import io.github.harrythecake.cakeconfighub.shared.LocalSettings;
 import io.github.harrythecake.cakeconfighub.shared.MapSettings;
+import io.github.harrythecake.cakeconfighub.shared.Value;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -71,7 +73,8 @@ public final class OfflineSettings {
 	 */
 	public record Read(Path game, Problem problem, List<LocalSettings.Local> settings, int dataVersion, Instant optionsTime,
 			Modifiers modifiers, List<Skipped> skippedKeys, OfflineMods.Scan mods, List<String> modsWithSettings,
-			boolean amecsIgnored, List<String> mapProblems, Map<String, List<String>> folders, Map<String, String> titles) {
+			boolean amecsIgnored, List<String> mapProblems, Map<String, List<String>> folders, Map<String, String> titles,
+			Map<String, String> misfits) {
 		public long count(Group group) {
 			return settings.stream().filter(l -> l.group() == group).count();
 		}
@@ -81,7 +84,7 @@ public final class OfflineSettings {
 		}
 
 		static Read failed(Path game, Problem problem) {
-			return new Read(game, problem, List.of(), -1, null, Modifiers.NONE, List.of(), null, List.of(), false, List.of(), Map.of(), Map.of());
+			return new Read(game, problem, List.of(), -1, null, Modifiers.NONE, List.of(), null, List.of(), false, List.of(), Map.of(), Map.of(), Map.of());
 		}
 	}
 
@@ -175,11 +178,20 @@ public final class OfflineSettings {
 				titles.putIfAbsent(sp.modId(), sp.map().title);
 			}
 		}
-		for (LocalSettings.Local l : files.list()) {
-			if (l.value() != null) {
+		Map<String, String> misfits = new HashMap<>();
+		for (LocalSettings.Local read : files.list()) {
+			if (read.value() != null) {
+				// another version's spelling in this version's form (M9), then whether this version can take it at all
+				Value v = CrossVersion.normalize(read.id(), read.value());
+				LocalSettings.Local l = v == read.value() ? read : new LocalSettings.Local(read.id(), read.group(), v, read.changedAt(), read.device(), read.label());
 				out.add(l);
 				folders.put(l.id(), files.folders(l.id()));
-				String mod = files.specs().get(l.id()).modId();
+				MapSettings.Spec spec = files.specs().get(l.id());
+				Convert.Fit fit = spec.option() == null ? null : Convert.fromShared(spec.option(), v);
+				if (fit != null && fit.why() != null) {
+					misfits.put(l.id(), fit.why());
+				}
+				String mod = spec.modId();
 				if (!mod.equals("minecraft")) {
 					withSettings.add(mod);
 				}
@@ -212,7 +224,7 @@ public final class OfflineSettings {
 			}
 		}
 		return new Read(game, problem, List.copyOf(out), dataVersion(text), time, keys.modifiers(), keys.skipped(), scan,
-				List.copyOf(withSettings), amecsIgnored, List.copyOf(problems), Map.copyOf(folders), Map.copyOf(titles));
+				List.copyOf(withSettings), amecsIgnored, List.copyOf(problems), Map.copyOf(folders), Map.copyOf(titles), Map.copyOf(misfits));
 	}
 
 	/**

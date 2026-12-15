@@ -178,4 +178,18 @@ class PreviousSessionsTest {
 		file("A/logs/latest.log", "activity", LAST);
 		winner(rank("New", game("A", ATLAUNCHER)), "A", GAME_LOG, LAST);
 	}
+
+	@Test void aLongPlayedInstanceWithHundredsOfLogArchivesStillGetsARecommendation() throws IOException {
+		// M9: Minecraft keeps every archive; the author's busiest instances hold 553-694 (the old cap of 512 made them INCOMPLETE)
+		Instant day = Instant.parse("2023-01-01T12:00:00Z");
+		for (int i = 0; i < 700; i++) {
+			Instant d = day.plusSeconds(86_400L * (i / 3));
+			String date = d.toString().substring(0, 10);
+			file("Busy/logs/" + date + "-" + (i % 3 + 1) + ".log.gz", "old", d);
+		}
+		file("Other/logs/latest.log", "previous", LAST);
+		var result = rank("Busy", game("Busy", PRISM), game("Other", PRISM));
+		winner(result, "Other", GAME_LOG, LAST);
+		assertTrue(700 < PreviousSessions.LOGS_PER_FOLDER);
+	}
 }
