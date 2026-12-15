@@ -313,8 +313,8 @@ Shared settings page has the Cloud tab too. Reference: AGENTS.md "Cloud" → "Cl
   on these versions): OK.
 
 **Decisions made here (not in the brief)**
-- Pack switch = `config/cakeconfighub/cloud.json5` `{ enabled: false }`; missing file/key = on; unreadable or not
-  true/false = off; `-Dcakeconfighub.cloud=true|false` overrides; read once per game.
+- Pack switch = `config/cakeconfighub/cloud.json5` `{ enabled: false }`; missing file/key = on (**off since 2026-12-16**,
+  `Cloud.DEFAULT_ON`, until the author's cloud test); unreadable or not true/false = off; `-Dcakeconfighub.cloud=true|false` overrides; read once per game.
 - Cloud files in `<deviceRoot>/cloud` (= `%APPDATA%/.cake/cloud`, where standalone CakeCloud kept them since
   2026-12-08, so a sign-in carries over; in dev runs with `-Dcakeconfighub.sharedDir` the scratch folder's `cloud/`);
   `-Dcakeconfighub.cloudDir` moves them (tests); the old `-Dcakecloud.dir` is gone. One-time move from
@@ -601,6 +601,10 @@ Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dca
 - S5's author parts: the real-instance test (checklist below), then the release (merge order `cakeupdater-setup` -> `cakeui-mixing` -> `cakeconfighub-shared`; before merging, `git checkout -- cakeconfighub/GLOSSARY.md` in the main folder). Agents put no jar into any real instance and released nothing.
 - Strings still English: `ProfileException` messages from `FolderStorage`/`Storages` (file and lock errors, shown after the translated "problem:"), the backup reason inside the "restored" line (`join SelfTest`).
 - CakeCloud gaps 5 (profile deletions/renames don't travel: needs tombstones) and 6a (no "profiles changed" event, so the Shared settings page shows synced values only after a tab change): recorded, not built (see the table above).
+
+## Real-instance test 2026-12-16
+
+Round A (Cakedition copy: welcome, picker, review, imports) and Round B (Forge 1.20.1 / Fabric 1.20.4 / NeoForge 1.21.1 through one profile, old page layout off 1.20.4) passed. **Round C (CakeCloud account-key sign-in) put off** by the author: the cloud ships **off** in 0.2.0 (`Cloud.DEFAULT_ON = false`); run Round C with `-Dcakeconfighub.cloud=true` before turning it back on.
 
 ## Fix after the author's real-instance test (found 2026-12-16; the author: fix once rounds A-C are done)
 

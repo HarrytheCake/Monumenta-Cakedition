@@ -124,7 +124,7 @@ final class CloudSelfTest {
 		switch (ticks) {
 			case 1 -> {
 				Path scratch = SharedSettings.cakeFolder().root();
-				check("the pack switch: the cloud is on in a plain install", Cloud.enabled(), "");
+				check("the pack switch: the cloud is on (run with -D" + Cloud.PROPERTY + "=true: off by default since 2026-12-16)", Cloud.enabled(), "");
 				Path cloudDir = scratch.resolve("cloud");
 				check("the cloud's files stay in the scratch folder", Cloud.service().paths().cloudDir().equals(cloudDir.toAbsolutePath().normalize()),
 						Cloud.service().paths().cloudDir());

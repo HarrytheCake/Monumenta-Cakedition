@@ -28,10 +28,11 @@ import java.util.function.Supplier;
  * player presses</b> (ADR 0023, permanent): sign in, Sync now, Web page, sign out, delete. Nothing runs at start, on
  * join or on exit; opening the Cloud tab calls no server.
  * <ul>
- * <li><b>Pack switch</b> ({@link #enabled}): {@code config/cakeconfighub/cloud.json5} with {@code enabled: false}
- * removes the cloud entirely: no Cloud tab, no {@code /cakeconfighub cloud}, no network. A plain install (no file) has
- * it. A file that can't be read counts as off (a pack that turned it off must not get it back by a typo).
- * {@code -Dcakeconfighub.cloud=true|false} overrides the file (tests).</li>
+ * <li><b>Pack switch</b> ({@link #enabled}): {@code config/cakeconfighub/cloud.json5} with {@code enabled: true}
+ * turns the cloud on; anything else leaves it out entirely: no Cloud tab, no {@code /cakeconfighub cloud}, no network.
+ * A plain install (no file, or no {@code enabled} key) is {@link #DEFAULT_ON}. A file that can't be read counts as off
+ * (a pack that turned it off must not get it back by a typo). {@code -Dcakeconfighub.cloud=true|false} overrides the
+ * file (tests, the author's cloud test).</li>
  * <li><b>Presses</b> run one at a time on a background thread ({@link #run}); the answer comes back on the game
  * thread through {@link Game#execute}, so the game never waits for a server.</li>
  * <li>The profiles are the <b>shared folder's</b> in this instance's Cake folder (whatever storage the instance
@@ -42,8 +43,14 @@ import java.util.function.Supplier;
 public final class Cloud {
 	/** The pack switch, in {@code config/cakeconfighub/}. */
 	public static final String SWITCH_FILE = "cloud.json5";
-	/** Overrides the pack switch (tests): {@code -Dcakeconfighub.cloud=false}. */
+	/** Overrides the pack switch (tests): {@code -Dcakeconfighub.cloud=true|false}. */
 	public static final String PROPERTY = "cakeconfighub.cloud";
+	/**
+	 * A plain install's cloud (no switch file, or no {@code enabled} key): <b>off</b> until the author's real-instance
+	 * cloud test has passed (author 2026-12-16: the published 0.2.0 ships without the cloud). Turn it on with the switch
+	 * file or {@link #PROPERTY}.
+	 */
+	public static final boolean DEFAULT_ON = false;
 
 	/** The game's side of a press: its thread, the player's Minecraft session, the browser. */
 	public interface Game {
@@ -100,22 +107,22 @@ public final class Cloud {
 			enabled = e = readSwitch(file, System.getProperty(PROPERTY));
 			if (!e) {
 				CakeConfighub.LOGGER.info("CakeConfighub cloud: off in this game ({}): no Cloud tab, no commands, no network",
-						System.getProperty(PROPERTY) != null ? "-D" + PROPERTY : "config/cakeconfighub/" + SWITCH_FILE);
+						System.getProperty(PROPERTY) != null ? "-D" + PROPERTY : "config/cakeconfighub/" + SWITCH_FILE + " or the default");
 			}
 		}
 		return e;
 	}
 
 	/**
-	 * The switch: {@code property} ("true"/"false") wins; else the file's {@code enabled} (missing file = on, missing
-	 * key = on, unreadable file or a value that isn't true/false = off).
+	 * The switch: {@code property} ("true"/"false") wins; else the file's {@code enabled} (missing file or key =
+	 * {@link #DEFAULT_ON}, unreadable file or a value that isn't true/false = off).
 	 */
 	static boolean readSwitch(Path file, String property) {
 		if (property != null && !property.isBlank()) {
 			return !property.strip().equalsIgnoreCase("false");
 		}
 		if (file == null || !Files.isRegularFile(file)) {
-			return true;
+			return DEFAULT_ON;
 		}
 		try {
 			JValue v = Json5.parse(Limits.read(file, 64 * 1024), file.getFileName().toString());
@@ -124,7 +131,7 @@ public final class Cloud {
 			}
 			JValue on = o.get("enabled");
 			if (on == null) {
-				return true;
+				return DEFAULT_ON;
 			}
 			if (on instanceof JValue.JBool b) {
 				return b.value;

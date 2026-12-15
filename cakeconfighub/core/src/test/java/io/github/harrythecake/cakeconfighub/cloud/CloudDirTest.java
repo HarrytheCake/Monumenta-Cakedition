@@ -135,14 +135,15 @@ class CloudDirTest {
 	@Test
 	void thePackSwitch() throws Exception {
 		Path f = dir.resolve("config/cakeconfighub").resolve(Cloud.SWITCH_FILE);
-		assertTrue(Cloud.readSwitch(f, null), "no file: a plain install has the cloud");
-		assertTrue(Cloud.readSwitch(null, null));
+		assertFalse(Cloud.DEFAULT_ON, "0.2.0 ships without the cloud until the author's cloud test (2026-12-16)");
+		assertEquals(Cloud.DEFAULT_ON, Cloud.readSwitch(f, null), "no file: a plain install gets the default");
+		assertEquals(Cloud.DEFAULT_ON, Cloud.readSwitch(null, null));
 		write(f, "{ format: 1, enabled: false }");
 		assertFalse(Cloud.readSwitch(f, null), "the pack turned it off");
 		write(f, "// the pack's\n{ enabled: true }");
 		assertTrue(Cloud.readSwitch(f, null));
 		write(f, "{ format: 1 }");
-		assertTrue(Cloud.readSwitch(f, null), "no enabled key = on");
+		assertEquals(Cloud.DEFAULT_ON, Cloud.readSwitch(f, null), "no enabled key = the default");
 		write(f, "{ enabled: \"no\" }");
 		assertFalse(Cloud.readSwitch(f, null), "a value that isn't true/false: off");
 		write(f, "{ enabled: false");
@@ -150,6 +151,7 @@ class CloudDirTest {
 		write(f, "[]");
 		assertFalse(Cloud.readSwitch(f, null), "not an object: off");
 		assertTrue(Cloud.readSwitch(f, "true"), "-Dcakeconfighub.cloud wins");
+		assertTrue(Cloud.readSwitch(null, "true"), "-Dcakeconfighub.cloud=true turns a plain install's cloud on");
 		write(f, "{ enabled: true }");
 		assertFalse(Cloud.readSwitch(f, "false"));
 	}
