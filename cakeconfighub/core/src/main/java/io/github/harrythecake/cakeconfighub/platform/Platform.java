@@ -37,6 +37,14 @@ public interface Platform {
 		return null;
 	}
 
+	/**
+	 * A loaded mod's icon as its metadata names it (Fabric: fabric.mod.json's `icon`, the size nearest {@code size}), as
+	 * PNG bytes, or null (no icon, not found, or not done on this loader: the hub then draws a letter tile).
+	 */
+	default byte[] modIcon(String modId, int size) {
+		return null;
+	}
+
 	/** A mod's `assets/<modid>/<sub>/` folder (a path inside its jar). */
 	record ModAssetFolder(String modId, Path folder) {
 	}

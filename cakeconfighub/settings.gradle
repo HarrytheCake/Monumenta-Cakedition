@@ -1,5 +1,5 @@
 // Cake multiloader kit. Finds the Minecraft version folders (<mc>/version.properties) and their
-// common / fabric / neoforge parts. Build only some versions: ./gradlew build -Pcake.versions=1.21.1,26.1.2
+// common / fabric / neoforge / forge parts. Build only some versions: ./gradlew build -Pcake.versions=1.21.1,26.1.2
 // Several mods in one build: gradle.properties cake_mods=a,b,c; each folder a/, b/, c/ is laid out like a
 // one-mod build (core/ + <mc>/<part>) and has its own gradle.properties (mod_id, mod_name, …).
 pluginManagement {
@@ -33,7 +33,7 @@ modDirs.each { File modDir ->
 				if (only && !only.contains(dir.name)) {
 					return
 				}
-				['common', 'fabric', 'neoforge'].each { part ->
+				['common', 'fabric', 'neoforge', 'forge'].each { part ->
 					if (new File(dir, part).isDirectory()) {
 						include "${prefix}:${dir.name}:${part}"
 					}

@@ -1,13 +1,20 @@
 package io.github.harrythecake.cakeconfighub;
 
+import io.github.harrythecake.cakeconfighub.CakeWidgets.Icon;
+import io.github.harrythecake.cakeconfighub.CakeWidgets.Tint;
+import io.github.harrythecake.cakeconfighub.CakeWidgets.TintButton;
 import io.github.harrythecake.cakeconfighub.configmap.ConfigDoc;
 import io.github.harrythecake.cakeconfighub.configmap.ConfigMap;
 import io.github.harrythecake.cakeconfighub.configmap.ConfigReloads;
 import io.github.harrythecake.cakeconfighub.configmap.HubModel;
+import io.github.harrythecake.cakeconfighub.shared.ProfileException;
+import io.github.harrythecake.cakeconfighub.shared.SafeText;
+import io.github.harrythecake.cakeconfighub.shared.SettingTree;
+import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -15,22 +22,38 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
- * One mod's options on the config hub: a control per option (toggle, choice, slider, text, colour), a reset button
- * beside each, a gold mark on options the pack sets, and Reset this mod / Save / Cancel. Save writes the mod's file
- * (value by value) and asks the mod to reload it; without a reload hook it says the change applies after a restart.
+ * One mod's options on the config hub (redesigned 2026-12-09): the same tree as the Shared settings page, its sections
+ * as folders with a check box (what travels with the profile; hidden while shared settings are off here, with one quiet
+ * line saying joining a profile lets you choose), each option with its real control (toggle, choice, slider, text,
+ * colour), Reset only on rows that differ from the reset value, a gold ◆ on options the pack sets, Reset this mod /
+ * Cancel / Save. Save writes the mod's file (value by value), asks the mod to reload it (else "after a restart") and
+ * stores the boxes and This PC marks changed here (Cancel drops them with the unsaved values).
  */
-public final class ConfigHubModScreen extends Screen {
-	private static final int ROW = 24;
+public final class ConfigHubModScreen extends Screen implements SettingTreeList.Host {
+	private static final int CONTROL_W = 150;
 	private final Screen parent;
 	private final HubModel model;
 	private final HubModel.Mod mod;
-	/** Section titles (String) and options, in order. */
-	private final List<Object> rows = new ArrayList<>();
-	private int scroll;
+	private final SettingTree.Node root;
+	private final Map<String, ConfigMap.Option> options = new LinkedHashMap<>();
+	private final Map<String, AbstractWidget> controls = new HashMap<>();
+	private final Map<String, TintButton> resets = new HashMap<>();
+	private final Set<String> closed = new HashSet<>();
+	/** Boxes and This PC marks changed on this page (setting id → ticked / device-only), stored by Save. */
+	private final Map<String, Boolean> tickEdits = new LinkedHashMap<>();
+	private final Map<String, Boolean> deviceEdits = new LinkedHashMap<>();
+	private SharedSettings.Marks marks = SharedSettings.Marks.OFF;
+	private SettingTreeList list;
 	private Component message;
 	private int messageColor = 0xA0A0A0;
 
@@ -39,88 +62,250 @@ public final class ConfigHubModScreen extends Screen {
 		this.parent = parent;
 		this.model = model;
 		this.mod = mod;
+		List<SettingTree.Item> items = new ArrayList<>();
 		for (ConfigMap.Section s : mod.map.sections) {
-			if (!s.title().isEmpty()) {
-				rows.add(s.title());
+			for (ConfigMap.Option o : s.options()) {
+				options.put(o.key, o);
+				items.add(new SettingTree.Item(o.key, s.title() == null || s.title().isBlank() ? List.of() : List.of(s.title())));
 			}
-			rows.addAll(s.options());
 		}
+		this.root = SettingTree.build(items);
 	}
 
-	private int visibleRows() {
-		return Math.max(1, (height - 36 - 52) / ROW);
-	}
-
-	private int left() {
-		return width / 2 - 160;
+	private int contentLeft() {
+		return Math.max(8, (width - 620) / 2);
 	}
 
 	@Override
 	protected void init() {
-		scroll = Math.max(0, Math.min(scroll, rows.size() - visibleRows()));
-		int controlX = left() + 166;
-		for (int i = scroll; i < Math.min(rows.size(), scroll + visibleRows()); i++) {
-			if (!(rows.get(i) instanceof ConfigMap.Option o)) {
-				continue;
+		marks = SharedSettings.marks();
+		int x = contentLeft(), w = width - 2 * x;
+		int bottom = height - 56;
+		if (list == null) {
+			list = new SettingTreeList(minecraft, this, x, 32, w, Math.max(24, bottom - 32));
+		} else {
+			list.setRectangle(w, Math.max(24, bottom - 32), x, 32);
+			list.refill();
+		}
+		addRenderableWidget(list);
+		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.hub.resetMod"), b -> {
+			model.resetMod(mod);
+			refreshControls();
+		}, Tint.NONE).at(x, height - 26, 150, 20));
+		addRenderableWidget(TintButton.of(CommonComponents.GUI_CANCEL, b -> onClose(), Tint.NONE).at(x + w - 150 - 4 - 98, height - 26, 98, 20));
+		addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.hub.save"), b -> save(), Tint.GREEN).at(x + w - 150, height - 26, 150, 20));
+	}
+
+	// ---- the tree (SettingTreeList.Host) ----
+
+	private String shareId(String key) {
+		ConfigMap.Option o = options.get(key);
+		return o == null ? null : ConfigHubScreen.shareId(mod, o);
+	}
+
+	@Override
+	public SettingTree.Node root() {
+		return root;
+	}
+
+	@Override
+	public boolean open(SettingTree.Node folder) {
+		return !closed.contains(folder.id);
+	}
+
+	@Override
+	public void setOpen(SettingTree.Node folder, boolean open) {
+		if (open) {
+			closed.remove(folder.id);
+		} else {
+			closed.add(folder.id);
+		}
+	}
+
+	@Override
+	public boolean shown(SettingTree.Node n) {
+		return true;
+	}
+
+	@Override
+	public boolean checks() {
+		return marks.on();
+	}
+
+	@Override
+	public boolean hasCheck(String key) {
+		return shareId(key) != null;
+	}
+
+	@Override
+	public boolean ticked(String key) {
+		String id = shareId(key);
+		return id != null && tickEdits.getOrDefault(id, marks.ticked(id));
+	}
+
+	@Override
+	public void setTicked(List<String> keys, boolean ticked) {
+		for (String key : keys) {
+			String id = shareId(key);
+			if (id != null) {
+				tickEdits.put(id, ticked);
 			}
-			int y = 36 + (i - scroll) * ROW;
-			addRenderableWidget(control(o, controlX, y, 110));
-			Object reset = model.resetValue(mod, o);
-			Button r = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.hub.reset"), b -> {
+		}
+		message = null;
+	}
+
+	@Override
+	public boolean deviceColumn() {
+		return marks.showThisPc();
+	}
+
+	@Override
+	public boolean deviceOnly(String key) {
+		String id = shareId(key);
+		return id != null && deviceEdits.getOrDefault(id, marks.deviceOnly(id, options.get(key).share.device()));
+	}
+
+	@Override
+	public void setDeviceOnly(List<String> keys, boolean on) {
+		for (String key : keys) {
+			String id = shareId(key);
+			if (id != null) {
+				deviceEdits.put(id, on);
+			}
+		}
+		message = null;
+	}
+
+	@Override
+	public Component folderName(SettingTree.Node folder) {
+		return ConfigHubScreen.text(folder.name);
+	}
+
+	@Override
+	public Component folderNote(SettingTree.Node folder, int travel, int total) {
+		return travel < 0 ? null : Component.translatable("cakeconfighub.ui.folder.noteNoFile", travel, total);
+	}
+
+	@Override
+	public Component leafName(String key) {
+		ConfigMap.Option o = options.get(key);
+		Component label = ConfigHubScreen.text(o.label);
+		if (model.packDefault(mod, o) != null) {
+			label = label.copy().append(Component.literal(" ◆").withStyle(ChatFormatting.GOLD));
+		}
+		if (o.share.gameplay()) {
+			label = label.copy().append(Component.literal(" ⚔").withStyle(ChatFormatting.AQUA));
+		}
+		if (unsaved(o)) {
+			label = Component.literal("* ").withStyle(ChatFormatting.YELLOW).append(label);
+		}
+		return label;
+	}
+
+	private boolean unsaved(ConfigMap.Option o) {
+		return mod.dirty() && model.value(mod, o) != null && !ConfigDoc.same(model.value(mod, o), mod.file.read(o));
+	}
+
+	@Override
+	public List<Component> leafTooltip(String key) {
+		ConfigMap.Option o = options.get(key);
+		List<Component> tip = new ArrayList<>();
+		tip.add(ConfigHubScreen.text(o.label));
+		Object pack = model.packDefault(mod, o);
+		if (pack != null) {
+			tip.add(Component.translatable("cakeconfighub.hub.packDefault", display(o, pack)).withStyle(ChatFormatting.GOLD));
+		}
+		if (o.share.gameplay()) {
+			tip.add(Component.translatable("cakeconfighub.hub.gameplay").withStyle(ChatFormatting.AQUA));
+		}
+		return tip;
+	}
+
+	@Override
+	public AbstractWidget control(String key) {
+		return controls.computeIfAbsent(key, k -> makeControl(options.get(k)));
+	}
+
+	@Override
+	public AbstractWidget reset(String key) {
+		return resets.computeIfAbsent(key, k -> {
+			ConfigMap.Option o = options.get(k);
+			TintButton r = TintButton.of(Component.translatable("cakeconfighub.hub.reset"), b -> {
 				model.reset(mod, o);
-				rebuildWidgets();
-			}).bounds(controlX + 114, y, 40, 20).build());
-			r.active = reset != null && !ConfigDoc.same(reset, model.value(mod, o));
+				refreshControls();
+			}, Tint.NONE).at(0, 0, 50, 20);
+			Object reset = model.resetValue(mod, o);
 			if (reset != null) {
 				r.setTooltip(Tooltip.create(Component.translatable(model.packDefault(mod, o) != null
 						? "cakeconfighub.hub.resetPack" : "cakeconfighub.hub.resetDefault", display(o, reset))));
 			}
-		}
-		int bw = 100, bx = width / 2 - 154;
-		addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.hub.resetMod"), b -> {
-			model.resetMod(mod);
-			rebuildWidgets();
-		}).bounds(bx, height - 27, bw, 20).build());
-		addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.hub.save"), b -> save()).bounds(bx + bw + 4, height - 27, bw, 20).build());
-		addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(bx + 2 * (bw + 4), height - 27, bw, 20).build());
+			return r;
+		});
 	}
 
+	/** Whether an option's value differs from what Reset would set (only then its Reset shows). */
+	private boolean differs(ConfigMap.Option o) {
+		Object reset = model.resetValue(mod, o);
+		return reset != null && !ConfigDoc.same(reset, model.value(mod, o));
+	}
+
+	/** The controls show the model's values again (after Reset / Reset this mod). */
+	private void refreshControls() {
+		controls.clear();
+		message = null;
+		list.refill();
+	}
+
+	// ---- controls ----
+
 	/** The control for one option, showing the current (or unsaved) value. */
-	private net.minecraft.client.gui.components.AbstractWidget control(ConfigMap.Option o, int x, int y, int w) {
+	private AbstractWidget makeControl(ConfigMap.Option o) {
 		Object v = model.value(mod, o);
+		int w = CONTROL_W;
 		switch (o.kind) {
 			case BOOL:
 				return CycleButton.onOffBuilder(Boolean.TRUE.equals(v)).displayOnlyValue()
-						.create(x, y, w, 20, ConfigHubScreen.text(o.label), (b, value) -> changed(o, value));
+						.create(0, 0, w, 20, ConfigHubScreen.text(o.label), (b, value) -> changed(o, value));
 			case ENUM: {
 				List<Object> values = new ArrayList<>();
 				o.choices.forEach(c -> values.add(c.value()));
 				Object initial = values.stream().filter(c -> ConfigDoc.same(c, v)).findFirst().orElse(values.get(0));
 				return CycleButton.<Object>builder(c -> ConfigHubScreen.text(choiceLabel(o, c))).withValues(values)
 						.withInitialValue(initial).displayOnlyValue()
-						.create(x, y, w, 20, ConfigHubScreen.text(o.label), (b, value) -> changed(o, value));
+						.create(0, 0, w, 20, ConfigHubScreen.text(o.label), (b, value) -> changed(o, value));
 			}
 			case INT:
 			case FLOAT:
 				if (o.min != null && o.max != null && o.max > o.min) {
-					return new Slider(o, x, y, w, v instanceof Number n ? n.doubleValue() : o.min);
+					return new Slider(o, w, v instanceof Number n ? n.doubleValue() : o.min);
 				}
-				return textBox(o, x, y, w, v == null ? "" : display(o, v).getString());
+				return textBox(o, w, v == null ? "" : display(o, v).getString());
 			case COLOUR:
-				return textBox(o, x, y, w, v == null ? "" : display(o, v).getString());
+				return textBox(o, w, v == null ? "" : display(o, v).getString());
 			default:
-				return textBox(o, x, y, w, v == null ? "" : v.toString());
+				return textBox(o, w, v == null ? "" : v.toString());
 		}
 	}
 
-	private EditBox textBox(ConfigMap.Option o, int x, int y, int w, String text) {
-		EditBox box = new EditBox(font, x + 1, y + 1, w - 2, 18, ConfigHubScreen.text(o.label));
+	private EditBox textBox(ConfigMap.Option o, int w, String text) {
+		EditBox box = new EditBox(font, 0, 0, w, 20, ConfigHubScreen.text(o.label)) {
+			@Override
+			public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
+				super.renderWidget(g, mouseX, mouseY, delta);
+				if (o.kind == ConfigMap.Kind.COLOUR && model.value(mod, o) instanceof Number c) {
+					int sx = getX() + getWidth() - 18;
+					g.fill(sx, getY() + 3, sx + 14, getY() + 17, 0xFF000000);
+					g.fill(sx + 1, getY() + 4, sx + 13, getY() + 16, 0xFF000000 | (int) (c.longValue() & 0xFFFFFF));
+				}
+			}
+		};
 		box.setMaxLength(256);
 		box.setValue(text);
 		box.setResponder(s -> {
 			Object typed = parse(o, s);
 			boolean ok = typed != null && model.set(mod, o, typed);
 			box.setTextColor(ok || s.isEmpty() ? 0xE0E0E0 : 0xFF6060);
+			message = null;
 		});
 		return box;
 	}
@@ -166,11 +351,14 @@ public final class ConfigHubModScreen extends Screen {
 		return s.replaceAll("0+$", "").replaceAll("\\.$", "");
 	}
 
+	// ---- save ----
+
 	void save() {
+		boolean marked = saveMarks();
 		List<HubModel.Saved> results = model.save();
 		if (results.isEmpty()) {
-			message = Component.translatable("cakeconfighub.hub.nothing");
-			messageColor = 0xA0A0A0;
+			message = marked ? Component.translatable("cakeconfighub.ui.mod.savedSharing") : Component.translatable("cakeconfighub.hub.nothing");
+			messageColor = marked ? 0x80FF80 : 0xA0A0A0;
 			return;
 		}
 		HubModel.Saved r = results.stream().filter(s -> s.mod() == mod).findFirst().orElse(results.get(0));
@@ -183,7 +371,35 @@ public final class ConfigHubModScreen extends Screen {
 		message = reloaded ? Component.translatable("cakeconfighub.hub.reloaded", ConfigHubScreen.text(mod.map.title))
 				: Component.translatable("cakeconfighub.hub.restart");
 		messageColor = reloaded ? 0x80FF80 : 0xFFD060;
-		rebuildWidgets();
+		controls.clear();
+		list.refill();
+	}
+
+	/** Stores the boxes (pins) and This PC marks changed here; true when anything changed. */
+	private boolean saveMarks() {
+		if (!marks.on() || (tickEdits.isEmpty() && deviceEdits.isEmpty())) {
+			tickEdits.clear();
+			deviceEdits.clear();
+			return false;
+		}
+		List<String> pin = new ArrayList<>(), unpin = new ArrayList<>();
+		tickEdits.forEach((id, t) -> (t ? unpin : pin).add(id));
+		SharedSettings.setPinned(pin, true);
+		SharedSettings.setPinned(unpin, false);
+		Map<String, Boolean> device = new LinkedHashMap<>();
+		deviceEdits.forEach((id, on) -> {
+			ConfigMap.Option o = options.values().stream().filter(op -> id.equals(ConfigHubScreen.shareId(mod, op))).findFirst().orElse(null);
+			device.put(id, o != null && on == o.share.device() ? null : on);
+		});
+		try {
+			SharedSettings.setDeviceOnly(device);
+		} catch (ProfileException e) {
+			message = Component.translatable("cakeconfighub.shared.problem", SafeText.display(String.valueOf(e.getMessage())));
+		}
+		tickEdits.clear();
+		deviceEdits.clear();
+		marks = SharedSettings.marks();
+		return true;
 	}
 
 	/** The last save's result, for the self-test. */
@@ -195,70 +411,65 @@ public final class ConfigHubModScreen extends Screen {
 		return mod;
 	}
 
+	/** For the self-test: the tree list. */
+	SettingTreeList list() {
+		return list;
+	}
+
+	// ---- drawing ----
+
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		int max = Math.max(0, rows.size() - visibleRows());
-		int next = Math.max(0, Math.min(max, scroll - (int) Math.signum(scrollY)));
-		if (next != scroll) {
-			scroll = next;
-			rebuildWidgets();
-		}
-		return true;
+		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY) || list.mouseScrolled(list.getX() + 1, list.getY() + 1, scrollX, scrollY);
 	}
 
 	@Override
-	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-		super.render(context, mouseX, mouseY, delta);
-		context.drawCenteredString(font, title, width / 2, 15, 0xFFFFFF);
-		int x = left();
-		for (int i = scroll; i < Math.min(rows.size(), scroll + visibleRows()); i++) {
-			int y = 36 + (i - scroll) * ROW;
-			if (rows.get(i) instanceof String section) {
-				context.drawString(font, ConfigHubScreen.text(section).copy().withStyle(ChatFormatting.UNDERLINE), x, y + 6, 0xFFFFFF);
-				continue;
-			}
-			ConfigMap.Option o = (ConfigMap.Option) rows.get(i);
-			Object pack = model.packDefault(mod, o);
-			Component label = ConfigHubScreen.text(o.label);
-			if (pack != null) {
-				label = label.copy().append(Component.literal(" ◆").withStyle(ChatFormatting.GOLD));
-			}
-			if (mod.dirty() && model.value(mod, o) != null && !ConfigDoc.same(model.value(mod, o), mod.file.read(o))) {
-				label = Component.literal("* ").withStyle(ChatFormatting.YELLOW).append(label);
-			}
-			context.drawString(font, font.plainSubstrByWidth(label.getString(), 160).equals(label.getString()) ? label
-					: Component.literal(font.plainSubstrByWidth(label.getString(), 154) + "…"), x, y + 6, 0xE0E0E0);
-			if (o.kind == ConfigMap.Kind.COLOUR && model.value(mod, o) instanceof Number c) {
-				int sx = x + 166 + 110 - 20;
-				context.fill(sx, y + 2, sx + 16, y + 18, 0xFF000000);
-				context.fill(sx + 1, y + 3, sx + 15, y + 17, 0xFF000000 | (int) (c.longValue() & 0xFFFFFF));
-			}
-			if (mouseX >= x && mouseX < x + 160 && mouseY >= y && mouseY < y + 20) {
-				List<Component> tip = new ArrayList<>();
-				tip.add(ConfigHubScreen.text(o.label));
-				if (pack != null) {
-					tip.add(Component.translatable("cakeconfighub.hub.packDefault", display(o, pack)).withStyle(ChatFormatting.GOLD));
-				}
-				setTooltipForNextRenderPass(tip.stream().map(Component::getVisualOrderText).toList());
-			}
+	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+		resets.forEach((key, b) -> b.visible = differs(options.get(key)));
+		super.render(g, mouseX, mouseY, delta);
+		int x = contentLeft(), w = width - 2 * x;
+		g.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+		String file = Path.of(mod.map.file).getFileName().toString();
+		Component sub;
+		if (marks.on()) {
+			List<String> ids = options.keySet().stream().filter(this::hasCheck).toList();
+			long travel = ids.stream().filter(this::ticked).count();
+			sub = Component.translatable("cakeconfighub.ui.mod.sub.on", file, travel, ids.size(), SafeText.display(SharedSettings.state().profile));
+		} else {
+			sub = Component.translatable("cakeconfighub.ui.mod.sub.off", file);
 		}
-		scrollbar(context, x + 166 + 154 + 4, 36, visibleRows() * ROW - 4, scroll, visibleRows(), rows.size());
+		g.drawCenteredString(font, CakeWidgets.clip(font, sub.getString(), w), width / 2, 20, 0xAAAAAA);
+		// legend
+		int ly = height - 50;
+		int lx = x + 2;
+		if (marks.on()) {
+			lx = legendBox(g, lx, ly, Tint.GREEN, Icon.TICK, Component.translatable("cakeconfighub.ui.legend.travels"));
+			lx = legendBox(g, lx, ly, Tint.NONE, null, Component.translatable("cakeconfighub.ui.legend.stays"));
+		}
+		g.drawString(font, "◆", lx, ly + 2, 0xFFAA00, false);
+		lx += font.width("◆") + 4;
+		Component pack = Component.translatable("cakeconfighub.ui.legend.pack");
+		g.drawString(font, pack, lx, ly + 2, 0xC8C8C8, false);
+		lx += font.width(pack) + 14;
+		Component note = marks.on() ? Component.translatable("cakeconfighub.ui.legend.reset") : Component.translatable("cakeconfighub.ui.mod.offLine");
+		g.drawString(font, CakeWidgets.clip(font, note.getString(), x + w - lx), lx, ly + 2, 0x8A8A8A, false);
+		// the save result or unsaved changes
 		if (message != null) {
-			context.drawCenteredString(font, message, width / 2, height - 42, messageColor);
-		} else if (mod.dirty()) {
-			context.drawCenteredString(font, Component.translatable("cakeconfighub.hub.unsaved"), width / 2, height - 42, 0xFFD060);
+			g.drawCenteredString(font, CakeWidgets.clip(font, message.getString(), w), width / 2, height - 38, messageColor);
+		} else if (mod.dirty() || !tickEdits.isEmpty() || !deviceEdits.isEmpty()) {
+			g.drawCenteredString(font, Component.translatable("cakeconfighub.hub.unsaved"), width / 2, height - 38, 0xFFD060);
 		}
 	}
 
-	/** A thin scrollbar when there are more rows than fit (track and thumb). */
-	static void scrollbar(GuiGraphics context, int x, int y, int h, int scroll, int visible, int total) {
-		if (total <= visible) {
-			return;
+	/** One legend entry: a small button face (with its icon) and the text; returns the x after it. */
+	static int legendBox(GuiGraphics g, int x, int y, Tint tint, Icon icon, Component text) {
+		var font = net.minecraft.client.Minecraft.getInstance().font;
+		CakeWidgets.face(g, x, y, 12, 12, tint, false);
+		if (icon != null) {
+			icon.draw(g, x, y, 12, 12, 1);
 		}
-		context.fill(x, y, x + 3, y + h, 0x60000000);
-		int thumb = Math.max(8, h * visible / total);
-		int top = y + (h - thumb) * scroll / Math.max(1, total - visible);
-		context.fill(x, top, x + 3, top + thumb, 0xFFC0C0C0);
+		g.drawString(font, text, x + 16, y + 2, 0xC8C8C8, false);
+		return x + 16 + font.width(text) + 14;
 	}
 
 	@Override
@@ -271,8 +482,8 @@ public final class ConfigHubModScreen extends Screen {
 	private final class Slider extends AbstractSliderButton {
 		private final ConfigMap.Option o;
 
-		Slider(ConfigMap.Option o, int x, int y, int w, double current) {
-			super(x, y, w, 20, Component.empty(), (Math.max(o.min, Math.min(o.max, current)) - o.min) / (o.max - o.min));
+		Slider(ConfigMap.Option o, int w, double current) {
+			super(0, 0, w, 20, Component.empty(), (Math.max(o.min, Math.min(o.max, current)) - o.min) / (o.max - o.min));
 			this.o = o;
 			updateMessage();
 		}

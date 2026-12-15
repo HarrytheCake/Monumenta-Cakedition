@@ -1,5 +1,6 @@
 // CakeConfighub's config map for Entity Texture Features, checked against entity_texture_features_1.20.4-fabric-7.0.13. Only in CakeConfighub's 1.20.4 jars.
 // hub: false = for the pack's pack defaults only (client-lag phase 2), not shown on the hub page.
+// Shared settings (ADR 0018, S4): emissive block entities are device-only (frame rate); blinking is shared.
 {
   "format": 1,
   "mod": "entity_texture_features",
@@ -13,7 +14,8 @@
       "key": "enableEmissiveBlockEntities",
       "type": "bool",
       "label": "enableEmissiveBlockEntities",
-      "default": false
+      "default": false,
+      "device": true
     },
     {
       "key": "enableBlinking",

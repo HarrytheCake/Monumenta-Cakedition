@@ -1,5 +1,5 @@
 // Cake multiloader kit. Each part's build.gradle applies its convention plugin (buildSrc: cake-core,
-// cake-common, cake-fabric, cake-neoforge). This collects the shipped jars into build/libs/:
+// cake-common, cake-fabric, cake-neoforge, cake-forge). This collects the shipped jars into build/libs/:
 //   build/libs/<mod_id>-<loader>-<mc>-<mod_version>.jar   every loader x Minecraft version
 //   build/libs/<mod_id>-<mod_version>.jar                 copy of the Fabric 1.20.4 jar (what the
 //                                                         Cakedition pack and the old release CI use)
@@ -7,13 +7,13 @@
 // inside the others) is left out.
 evaluationDependsOnChildren()
 
-def shipped = subprojects.findAll { it.name in ['fabric', 'neoforge'] && (it.findProperty('cake_ship') ?: 'true').toString() == 'true' }
+def shipped = subprojects.findAll { it.name in ['fabric', 'neoforge', 'forge'] && (it.findProperty('cake_ship') ?: 'true').toString() == 'true' }
 
 def collect = tasks.register('collectJars') {
 	group = 'build'
 	description = 'Copies every loader jar into build/libs.'
 	def outDir = layout.buildDirectory.dir('libs')
-	def jars = shipped.collect { p -> p.tasks.findByName('remapJar') ?: p.tasks.named('jar').get() }
+	def jars = shipped.collect { p -> p.tasks.findByName('remapJar') ?: p.tasks.findByName('reobfJar') ?: p.tasks.named('jar').get() }
 	dependsOn jars
 	// the jars are the inputs (without them Gradle would call this task up to date and skip it)
 	inputs.files(jars.collect { it.archiveFile })

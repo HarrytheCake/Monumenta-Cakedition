@@ -1,0 +1,38 @@
+// CakeConfighub's share map for Zoomify 2.15+ on 1.20.4 (checked against 2.15.2): every option; the hub map zoomify.json5
+// stays as it is (both maps name the same keys, which is one setting each).
+// Share map (ADR 0018, design Q12): hub: false = not on the hub page, only shared settings use it.
+// Setting ids zoomify:<key> on every version; enums list Zoomify's own values (checked in 2.11-2.15 jars).
+{
+  format: 1,
+  mod: "zoomify",
+  versions: ">=2.15 <3",
+  file: "config/zoomify.json",
+  type: "json",
+  hub: false,
+  title: "Zoomify",
+  shareAs: "zoomify",
+  options: [
+    { key: "initialZoom", type: "int", min: 1 },
+    { key: "zoomInTime", type: "float", min: 0 },
+    { key: "zoomOutTime", type: "float", min: 0 },
+    { key: "zoomInTransition", type: "enum", values: ["instant", "linear", "ease_in_sine", "ease_out_sine", "ease_in_out_sine", "ease_in_quad", "ease_out_quad", "ease_in_out_quad", "ease_in_cubic", "ease_out_cubic", "ease_in_out_cubic", "ease_in_exp", "ease_out_exp", "ease_in_out_exp"] },
+    { key: "zoomOutTransition", type: "enum", values: ["instant", "linear", "ease_in_sine", "ease_out_sine", "ease_in_out_sine", "ease_in_quad", "ease_out_quad", "ease_in_out_quad", "ease_in_cubic", "ease_out_cubic", "ease_in_out_cubic", "ease_in_exp", "ease_out_exp", "ease_in_out_exp"] },
+    { key: "affectHandFov", type: "bool" },
+    { key: "retainZoomSteps", type: "bool" },
+    { key: "scrollZoom", type: "bool" },
+    { key: "scrollStepCount", type: "int", min: 1 },
+    { key: "zoomPerStep", type: "int", min: 1 },
+    { key: "scrollZoomSmoothness", type: "int", min: 0 },
+    { key: "zoomKeyBehaviour", type: "enum", values: ["hold", "toggle"] },
+    { key: "relativeSensitivity", type: "int", min: 0 },
+    { key: "relativeViewBobbing", type: "bool" },
+    { key: "cinematicCamera", type: "int", min: 0 },
+    { key: "spyglassBehaviour", type: "enum", values: ["combine", "override", "only_zoom_while_holding", "only_zoom_while_carrying"] },
+    { key: "spyglassOverlayVisibility", type: "enum", values: ["never", "holding", "carrying", "always"] },
+    { key: "spyglassSoundBehaviour", type: "enum", values: ["never", "always", "only_spyglass", "with_overlay"] },
+    { key: "secondaryZoomAmount", type: "int", min: 1 },
+    { key: "secondaryZoomInTime", type: "float", min: 0 },
+    { key: "secondaryZoomOutTime", type: "float", min: 0 },
+    { key: "secondaryHideHUDOnZoom", type: "bool" },
+  ],
+}

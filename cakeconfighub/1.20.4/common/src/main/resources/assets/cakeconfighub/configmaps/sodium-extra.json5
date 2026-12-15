@@ -1,5 +1,7 @@
 // CakeConfighub's config map for Sodium Extra, checked against sodium-extra-0.5.4+mc1.20.4-build.116. Only in CakeConfighub's 1.20.4 jars.
 // hub: false = for the pack's pack defaults only (client-lag phase 2), not shown on the hub page.
+// Shared settings (ADR 0018, S4): shared like vanilla's particles and clouds; cloud distance, adaptive sync and the Mac
+// resolution switch are device-only. The options from detail_settings.sun_moon on are for sharing (no pack default uses them).
 {
   "format": 1,
   "mod": "sodium-extra",
@@ -172,7 +174,8 @@
       "default": 100,
       "min": 0,
       "max": 300,
-      "step": 10
+      "step": 10,
+      "device": true
     },
     {
       "key": "extra_settings.toasts",
@@ -185,6 +188,76 @@
       "type": "bool",
       "label": "instant_sneak",
       "default": false
+    },
+    {
+      "key": "extra_settings.overlay_corner",
+      "type": "enum",
+      "values": ["TOP_LEFT", "TOP_RIGHT", "BOTTOM_LEFT", "BOTTOM_RIGHT"],
+      "label": "overlay_corner"
+    },
+    {
+      "key": "extra_settings.text_contrast",
+      "type": "enum",
+      "values": ["NONE", "BACKGROUND", "SHADOW"],
+      "label": "text_contrast"
+    },
+    {
+      "key": "extra_settings.show_fps",
+      "type": "bool",
+      "label": "show_fps"
+    },
+    {
+      "key": "extra_settings.show_f_p_s_extended",
+      "type": "bool",
+      "label": "show_f_p_s_extended"
+    },
+    {
+      "key": "extra_settings.show_coords",
+      "type": "bool",
+      "label": "show_coords"
+    },
+    {
+      "key": "extra_settings.reduce_resolution_on_mac",
+      "type": "bool",
+      "label": "reduce_resolution_on_mac",
+      "device": true
+    },
+    {
+      "key": "extra_settings.use_adaptive_sync",
+      "type": "bool",
+      "label": "use_adaptive_sync",
+      "device": true
+    },
+    {
+      "key": "extra_settings.advancement_toast",
+      "type": "bool",
+      "label": "advancement_toast"
+    },
+    {
+      "key": "extra_settings.recipe_toast",
+      "type": "bool",
+      "label": "recipe_toast"
+    },
+    {
+      "key": "extra_settings.system_toast",
+      "type": "bool",
+      "label": "system_toast"
+    },
+    {
+      "key": "extra_settings.tutorial_toast",
+      "type": "bool",
+      "label": "tutorial_toast"
+    },
+    {
+      "key": "extra_settings.steady_debug_hud",
+      "type": "bool",
+      "label": "steady_debug_hud"
+    },
+    {
+      "key": "extra_settings.steady_debug_hud_refresh_interval",
+      "type": "int",
+      "label": "steady_debug_hud_refresh_interval",
+      "min": 1
     }
   ]
 }

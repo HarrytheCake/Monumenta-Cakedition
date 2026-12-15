@@ -1,0 +1,30 @@
+// CakeConfighub's share map for Sodium 0.8 (checked against sodium-fabric 0.8.14+mc1.21.11).
+// Share map (ADR 0018, design Q12): hub: false = not on the hub page, only shared settings use it.
+// Every option is device-only (device: true): Sodium's video and performance settings depend on the PC.
+// Setting ids sodium:<key> on every version and loader (Embeddium: shareAs sodium).
+{
+  format: 1,
+  mod: "sodium",
+  versions: ">=0.8 <0.9",
+  file: "config/sodium-options.json",
+  type: "json",
+  hub: false,
+  title: "Sodium",
+  device: true,
+  options: [
+    { key: "quality.hidden_fluid_culling", type: "bool" },
+    { key: "quality.improved_fluid_shaping", type: "bool" },
+    { key: "quality.pixel_filtering_mode", type: "enum", values: ["NEAREST", "LINEAR"] },
+    { key: "quality.use_closest_point_entity_sort", type: "bool" },
+    { key: "advanced.cpu_render_ahead_limit", type: "int", min: 0, max: 9 },
+    { key: "advanced.use_advanced_staging_buffers", type: "bool" },
+    { key: "performance.chunk_builder_threads", type: "int", min: 0, max: 32 },
+    { key: "performance.chunk_build_defer_mode", type: "enum", values: ["ALWAYS", "ONE_FRAME", "ZERO_FRAMES"] },
+    { key: "performance.animate_only_visible_textures", type: "bool" },
+    { key: "performance.use_entity_culling", type: "bool" },
+    { key: "performance.use_fog_occlusion", type: "bool" },
+    { key: "performance.use_block_face_culling", type: "bool" },
+    { key: "performance.use_no_error_g_l_context", type: "bool" },
+    { key: "performance.quad_splitting_mode", type: "enum", values: ["OFF", "SAFE", "UNLIMITED"] },
+  ],
+}

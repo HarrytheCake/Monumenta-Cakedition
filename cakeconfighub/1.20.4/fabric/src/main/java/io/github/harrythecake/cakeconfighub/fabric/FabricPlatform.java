@@ -49,6 +49,27 @@ public final class FabricPlatform implements Platform {
 	}
 
 	@Override
+	public byte[] modIcon(String modId, int size) {
+		try {
+			ModContainer c = FabricLoader.getInstance().getModContainer(modId).orElse(null);
+			if (c == null) {
+				return null;
+			}
+			String icon = c.getMetadata().getIconPath(size).orElse(null);
+			if (icon == null) {
+				return null;
+			}
+			Path p = c.findPath(icon.startsWith("/") ? icon.substring(1) : icon).orElse(null);
+			if (p == null || !Files.isRegularFile(p) || Files.size(p) > 1024 * 1024) {
+				return null;
+			}
+			return Files.readAllBytes(p);
+		} catch (java.io.IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	@Override
 	public String modMetadata(String modId, String key) {
 		return FabricLoader.getInstance().getModContainer(modId)
 				.map(c -> c.getMetadata().getCustomValue(key))

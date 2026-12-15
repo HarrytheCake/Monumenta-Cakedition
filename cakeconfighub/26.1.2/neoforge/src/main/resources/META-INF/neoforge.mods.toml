@@ -10,7 +10,10 @@ displayName = "${mod_name}"
 logoFile = "assets/cakeconfighub/icon.png"
 authors = "HarrytheCake"
 displayURL = "https://github.com/HarrytheCake/CakeConfighub"
-description = '''One screen for the UI and HUD options of many mods, written straight into each mod's own config file (comments and other settings kept). Modpacks can ship their own default values (applied at startup on Fabric only, for now).'''
+description = '''One screen for the UI and HUD options of many mods, written straight into each mod's own config file (comments and other settings kept). Modpacks can ship their own default values (applied at startup).'''
+
+[[mixins]]
+config = "cakeconfighub.mixins.json"
 
 [[dependencies.cakeconfighub]]
 modId = "neoforge"
@@ -23,5 +26,14 @@ side = "CLIENT"
 modId = "minecraft"
 type = "required"
 versionRange = "${neoforge_mc_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+# the cloud client moved into CakeConfighub (ADR 0025): the old standalone CakeCloud mod must go
+[[dependencies.cakeconfighub]]
+modId = "cakecloud"
+type = "incompatible"
+reason = "CakeCloud's client is part of CakeConfighub now: remove the CakeCloud jar."
+versionRange = "*"
 ordering = "NONE"
 side = "CLIENT"

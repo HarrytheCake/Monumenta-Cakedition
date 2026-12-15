@@ -1,5 +1,6 @@
 // CakeConfighub's config map for LambDynamicLights, checked against lambdynamiclights-2.3.4+1.20.4. Only in CakeConfighub's 1.20.4 jars.
 // hub: false = for the pack's pack defaults only (client-lag phase 2), not shown on the hub page.
+// Shared settings (ADR 0018, S4): device-only (device: true), the pack picked these for frame rate on weak PCs.
 {
   "format": 1,
   "mod": "lambdynlights",
@@ -7,6 +8,7 @@
   "file": "config/lambdynlights.toml",
   "type": "toml",
   "hub": false,
+  "device": true,
   "title": "LambDynamicLights",
   "options": [
     {

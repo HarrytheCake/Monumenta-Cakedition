@@ -27,7 +27,28 @@ class CommandHelpTest {
 		String root = "/" + CommandHelp.ROOT;
 		assertEquals(root, CommandHelp.LINES.get(0).usage());
 		assertTrue(CommandHelp.LINES.stream().anyMatch(l -> l.usage().equals(root + " help")));
-		for (CommandHelp.Line l : CommandHelp.LINES) {
+		assertEquals(root + " help", CommandHelp.withShared().get(CommandHelp.withShared().size() - 1).usage());
+		assertEquals(CommandHelp.LINES.size() + CommandHelp.SHARED_LINES.size(), CommandHelp.withShared().size());
+		assertEquals(root + " help", CommandHelp.withOffer().get(CommandHelp.withOffer().size() - 1).usage());
+		assertEquals(CommandHelp.withShared().size() + CommandHelp.OFFER_LINES.size(), CommandHelp.withOffer().size());
+		assertTrue(CommandHelp.withOffer().containsAll(CommandHelp.withShared()));
+		// shared settings from chat (2026-12-09): on every version with shared settings
+		for (String sub : new String[] {"sync", "status", "use", "put", "off", "favorite", "profile new|delete", "restore", "shared"}) {
+			assertTrue(CommandHelp.withShared().stream().anyMatch(l -> l.usage().startsWith(root + " " + sub)), sub);
+		}
+		assertTrue(CommandHelp.OFFER_LINES.stream().allMatch(l -> l.usage().startsWith(root + " offer") || l.usage().startsWith(root + " welcome")));
+		assertFalse(CommandHelp.withShared().stream().anyMatch(l -> l.usage().startsWith(root + " offer")), "offer only where the offer is built");
+		assertFalse(CommandHelp.withOffer().stream().anyMatch(l -> l.usage().contains(" confirm")), "the [Confirm] buttons' command isn't listed");
+		// the cloud (ADR 0025): only while it is on; before help
+		List<CommandHelp.Line> cloud = CommandHelp.withCloud(CommandHelp.withOffer());
+		assertEquals(CommandHelp.withOffer().size() + CommandHelp.CLOUD_LINES.size(), cloud.size());
+		assertEquals(root + " help", cloud.get(cloud.size() - 1).usage());
+		assertTrue(CommandHelp.CLOUD_LINES.stream().allMatch(l -> l.usage().startsWith(root + " cloud")));
+		assertFalse(CommandHelp.withOffer().stream().anyMatch(l -> l.usage().startsWith(root + " cloud")), "cloud lines only while it is on");
+		for (String sub : new String[] {"server", "signin", "pair", "sync", "slots", "tick", "untick", "replace", "web", "signout", "delete"}) {
+			assertTrue(CommandHelp.CLOUD_LINES.stream().anyMatch(l -> l.usage().contains(sub)), sub);
+		}
+		for (CommandHelp.Line l : cloud) {
 			assertTrue(l.usage().equals(root) || l.usage().startsWith(root + " "), l.usage());
 			for (String old : CommandHelp.OLD_ROOTS) {
 				assertFalse(l.usage().equals("/" + old) || l.usage().startsWith("/" + old + " "), l.usage());
@@ -39,7 +60,7 @@ class CommandHelpTest {
 	void everyTextTranslated() throws Exception {
 		List<String> keys = new ArrayList<>();
 		keys.add(CommandHelp.TITLE);
-		CommandHelp.LINES.forEach(l -> keys.add(l.key()));
+		CommandHelp.withCloud(CommandHelp.withOffer()).forEach(l -> keys.add(l.key()));
 		JsonObject en = lang("en_us");
 		for (String code : new String[] {"en_us", "zh_cn", "zh_tw"}) {
 			JsonObject lang = lang(code);

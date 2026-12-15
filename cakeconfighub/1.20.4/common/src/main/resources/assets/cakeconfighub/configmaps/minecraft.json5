@@ -1,4 +1,4 @@
-// CakeConfighub's config map for Minecraft's options.txt (UI options), checked against Minecraft 1.20.4. Only in CakeConfighub's 1.20.4 jars.
+// CakeConfighub's config map for Minecraft's options.txt (UI options), checked against Minecraft 1.20.4.
 // The game reads options.txt only at start: changes apply after a restart (vanilla's own Options screen applies at once).
 {
   "format": 1,

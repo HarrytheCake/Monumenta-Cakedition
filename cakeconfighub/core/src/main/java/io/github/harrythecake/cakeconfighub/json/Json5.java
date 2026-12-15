@@ -11,10 +11,18 @@ import java.util.Map;
  * leading/trailing dots, + signs, Infinity and NaN.
  */
 public final class Json5 {
+	/**
+	 * How deep objects and lists may nest. Deeper input is refused with a normal {@link Json5Exception}: the reader is
+	 * recursive, and files may come from another PC or a cloud (shared-settings profiles), so a file of thousands of
+	 * {@code [} must not overflow the stack.
+	 */
+	public static final int MAX_DEPTH = 64;
+
 	private final String text;
 	private final String file;
 	private int pos;
 	private int line = 1;
+	private int depth;
 
 	private Json5(String text, String file) {
 		this.text = text;
@@ -45,9 +53,16 @@ public final class Json5 {
 		int at = line;
 		switch (c) {
 			case '{':
-				return object();
 			case '[':
-				return array();
+				if (depth >= MAX_DEPTH) {
+					throw error("nested deeper than " + MAX_DEPTH + " levels");
+				}
+				depth++;
+				try {
+					return c == '{' ? object() : array();
+				} finally {
+					depth--;
+				}
 			case '"':
 			case '\'':
 				return new JValue.JString(string(), file, at);
@@ -220,8 +235,12 @@ public final class Json5 {
 			if (digits == pos) {
 				throw error("bad hex number");
 			}
-			double v = Long.parseLong(text.substring(digits, pos), 16);
-			return negative ? -v : v;
+			try {
+				double v = Long.parseLong(text.substring(digits, pos), 16);
+				return negative ? -v : v;
+			} catch (NumberFormatException e) {
+				throw error("bad hex number");  // more digits than a long holds
+			}
 		}
 		while (pos < text.length()) {
 			char c = text.charAt(pos);

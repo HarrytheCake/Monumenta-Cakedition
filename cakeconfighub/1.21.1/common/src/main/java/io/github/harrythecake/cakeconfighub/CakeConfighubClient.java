@@ -20,6 +20,15 @@ public final class CakeConfighubClient {
 	public static final KeyMapping OPEN_KEY = new KeyMapping("key.cakeconfighub.open", InputConstants.Type.KEYSYM,
 			GLFW.GLFW_KEY_UNKNOWN, "key.categories.cakeconfighub");
 	private static boolean openNextTick;
+	private static boolean openSharedNextTick;
+	private static int reloads;
+	/** Work the shared-settings commands leave for the next tick ({@link #later}). */
+	private static final java.util.Queue<Runnable> LATER = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+	static {
+		// the cloud's answers come back on the render thread (ADR 0025); loaded at client start, before any press
+		CloudGlue.install();
+	}
 
 	private CakeConfighubClient() {
 	}
@@ -34,22 +43,54 @@ public final class CakeConfighubClient {
 		openNextTick = true;
 	}
 
+	/** {@code /cakeconfighub shared}: the Shared settings page on the next tick (the chat screen is still open now). */
+	public static void openSharedNextTick() {
+		openSharedNextTick = true;
+	}
+
+	/**
+	 * Runs {@code r} at the start of the next client tick: a command that joins or restores runs while the chat screen
+	 * is still handling it, so the live reloads wait (the page's own buttons run them from a screen event).
+	 */
+	public static void later(Runnable r) {
+		LATER.add(r);
+	}
+
 	/** {@code /cakeconfighub reload}: reads the config maps again (pack defaults stay a startup thing). */
 	public static Component reloadMaps() {
 		ConfigMaps.Loaded maps = ConfigHub.reloadMaps();
+		reloads++;
 		return Component.translatable("cakeconfighub.command.reloaded", maps.maps().size(), maps.problems().size());
 	}
 
+	/** How many times {@code /cakeconfighub reload} ran (the self-test checks it). */
+	static int reloads() {
+		return reloads;
+	}
+
 	public static void endClientTick(Minecraft client) {
+		for (Runnable r; (r = LATER.poll()) != null; ) {
+			try {
+				r.run();
+			} catch (RuntimeException e) {
+				CakeConfighub.LOGGER.error("CakeConfighub: a chat command's work failed", e);
+			}
+		}
 		if (openNextTick) {
 			openNextTick = false;
 			client.setScreen(hubScreen(client.screen));
+		}
+		if (openSharedNextTick) {
+			openSharedNextTick = false;
+			client.setScreen(new SharedSettingsScreen(client.screen instanceof net.minecraft.client.gui.screens.ChatScreen ? null : client.screen));
 		}
 		while (OPEN_KEY.consumeClick()) {
 			if (client.screen == null) {
 				client.setScreen(hubScreen(null));
 			}
 		}
+		SharedSettingsClient.tick(client);
 		ConfigHubSelfTest.tick(client);
+		SharedSelfTest.tick(client);
 	}
 }
