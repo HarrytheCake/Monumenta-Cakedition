@@ -46,11 +46,13 @@ public final class CommandHelp {
 			new Line("/cakeconfighub shared", "cakeconfighub.command.help.shared"));
 
 	/**
-	 * The join offer's own subcommand (0.2.0, author 2026-12-08): {@code offer off|on|test}. Only where the join offer is
+	 * The join offer's own subcommand (0.2.0, author 2026-12-08): {@code offer off|on|test}, and the welcome offer's
+	 * {@code welcome [off|on|test]} (M8, 2026-12-16). Only where the join offer is
 	 * built (Fabric 1.20.4), like CakeChat's {@code EDIT_LINES} (ADR 0015).
 	 */
 	public static final List<Line> OFFER_LINES = List.of(
-			new Line("/cakeconfighub offer off|on|test", "cakeconfighub.command.help.offer"));
+			new Line("/cakeconfighub offer off|on|test", "cakeconfighub.command.help.offer"),
+			new Line("/cakeconfighub welcome [off|on|test]", "cakeconfighub.command.help.welcome"));
 
 	/**
 	 * The cloud's subcommands (ADR 0025: the CakeCloud client lives in CakeConfighub), on every version with client

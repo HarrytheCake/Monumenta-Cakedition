@@ -14,9 +14,10 @@ public final class CakeConfighubApi {
 	/**
 	 * 1: {@link #registerConfigReload}. 2 (CakeConfighub 0.2.0, shared settings): {@link #registerStorage},
 	 * {@link #addSharedSettingsAction}, {@link #requestPull}, {@link #cakeFolder}, {@link #folderStorage}, {@link #profileStorage}; {@code Profile.replaceWith}.
-	 * 3 (0.2.0, the join offer): {@link #joinOffer}, {@link #holdJoinOffer}.
+	 * 3 (0.2.0, the join offer): {@link #joinOffer}, {@link #holdJoinOffer}. 4 (0.2.0, the welcome offer):
+	 * {@link #welcomeOffer}; {@link #holdJoinOffer} holds it too.
 	 */
-	public static final int API_VERSION = 3;
+	public static final int API_VERSION = 4;
 
 	private CakeConfighubApi() {
 	}
@@ -94,9 +95,20 @@ public final class CakeConfighubApi {
 	}
 
 	/**
-	 * Holds the chat join offer for this game start (another mod offers shared settings its own way, e.g. a setup
-	 * screen). Nothing is saved: it shows again at the next start while its conditions hold. Has no effect once the
-	 * line was shown.
+	 * The welcome offer as it would be now (the chat line on a PC with no profiles yet, offering to bring settings from
+	 * another instance; glossary "Welcome offer"): whether it would show, how many profiles this instance's storage
+	 * lists, this PC's stored state ({@code "done"}, {@code "off"}, null), whether this instance joined a profile,
+	 * whether it is held or put off this start, and a storage problem (null = none). Reads the files each call; never
+	 * throws. At most one of it and {@link #joinOffer} would show.
+	 */
+	public static io.github.harrythecake.cakeconfighub.shared.Welcome.Info welcomeOffer() {
+		return SharedSettings.welcome();
+	}
+
+	/**
+	 * Holds the chat join offer and the welcome offer for this game start (another mod offers shared settings its own
+	 * way, e.g. a setup screen). Nothing is saved: they show again at the next start while their conditions hold. Has no
+	 * effect once a line was shown.
 	 */
 	public static void holdJoinOffer() {
 		JoinOffer.hold();

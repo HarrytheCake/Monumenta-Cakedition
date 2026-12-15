@@ -36,7 +36,7 @@ class CommandHelpTest {
 		for (String sub : new String[] {"sync", "status", "use", "put", "off", "favorite", "profile new|delete", "restore", "shared"}) {
 			assertTrue(CommandHelp.withShared().stream().anyMatch(l -> l.usage().startsWith(root + " " + sub)), sub);
 		}
-		assertTrue(CommandHelp.OFFER_LINES.stream().allMatch(l -> l.usage().startsWith(root + " offer")));
+		assertTrue(CommandHelp.OFFER_LINES.stream().allMatch(l -> l.usage().startsWith(root + " offer") || l.usage().startsWith(root + " welcome")));
 		assertFalse(CommandHelp.withShared().stream().anyMatch(l -> l.usage().startsWith(root + " offer")), "offer only where the offer is built");
 		assertFalse(CommandHelp.withOffer().stream().anyMatch(l -> l.usage().contains(" confirm")), "the [Confirm] buttons' command isn't listed");
 		// the cloud (ADR 0025): only while it is on; before help

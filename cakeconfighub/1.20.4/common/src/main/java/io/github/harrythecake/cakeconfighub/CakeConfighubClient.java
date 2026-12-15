@@ -21,6 +21,7 @@ public final class CakeConfighubClient {
 			GLFW.GLFW_KEY_UNKNOWN, "key.categories.cakeconfighub");
 	private static boolean openNextTick;
 	private static boolean openSharedNextTick;
+	private static boolean openWelcomeNextTick;
 	private static int reloads;
 	/** Work the shared-settings commands leave for the next tick ({@link #later}). */
 	private static final java.util.Queue<Runnable> LATER = new java.util.concurrent.ConcurrentLinkedQueue<>();
@@ -49,6 +50,11 @@ public final class CakeConfighubClient {
 	 */
 	public static void openSharedNextTick() {
 		openSharedNextTick = true;
+	}
+
+	/** {@code /cakeconfighub welcome} (the welcome offer's [Set up…]): the Welcome screen on the next tick. */
+	public static void openWelcomeNextTick() {
+		openWelcomeNextTick = true;
 	}
 
 	/**
@@ -87,6 +93,10 @@ public final class CakeConfighubClient {
 			openSharedNextTick = false;
 			client.setScreen(SharedSettingsScreen.forJoining(client.screen instanceof net.minecraft.client.gui.screens.ChatScreen ? null : client.screen));
 		}
+		if (openWelcomeNextTick) {
+			openWelcomeNextTick = false;
+			client.setScreen(new WelcomeScreen(client.screen instanceof net.minecraft.client.gui.screens.ChatScreen ? null : client.screen));
+		}
 		while (OPEN_KEY.consumeClick()) {
 			if (client.screen == null) {
 				client.setScreen(hubScreen(null));
@@ -94,6 +104,7 @@ public final class CakeConfighubClient {
 		}
 		SharedSettingsClient.tick(client);
 		JoinOfferClient.tick(client);
+		WelcomeClient.tick(client);
 		ConfigHubSelfTest.tick(client);
 		SharedSelfTest.tick(client);
 		UiSelfTest.tick(client);

@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
  * defaults stay a startup thing), {@code status}, the shared-settings subcommands of {@link SharedChatCommands}
  * ({@code sync}, {@code use}, {@code put}, {@code off}, {@code favorite}, {@code profile new|delete},
  * {@code restore}, {@code confirm}, {@code shared}; ADR 0018), the join offer's {@code offer off|on|test}
- * ({@code test} = the line now, for testing) and {@code help} (core {@link CommandHelp#withOffer()}).
+ * ({@code test} = the line now, for testing), the welcome offer's {@code welcome [off|on|test]} (bare = its screen) and {@code help} (core {@link CommandHelp#withOffer()}).
  * {@code feedback} shows a line in the player's own chat. Every literal with children also runs bare, so a half-typed
  * command never reaches the server; a mistyped subcommand is answered by Fabric API on Fabric, here elsewhere.
  */
@@ -52,6 +52,14 @@ public final class CakeConfighubCommand {
 						.then(LiteralArgumentBuilder.<S>literal("off").executes(ctx -> JoinOfferClient.setOffer(false, line -> feedback.accept(ctx.getSource(), line))))
 						.then(LiteralArgumentBuilder.<S>literal("on").executes(ctx -> JoinOfferClient.setOffer(true, line -> feedback.accept(ctx.getSource(), line))))
 						.then(LiteralArgumentBuilder.<S>literal("test").executes(ctx -> JoinOfferClient.test(line -> feedback.accept(ctx.getSource(), line)))))
+				.then(LiteralArgumentBuilder.<S>literal("welcome")
+						.executes(ctx -> {
+							CakeConfighubClient.openWelcomeNextTick();
+							return 1;
+						})
+						.then(LiteralArgumentBuilder.<S>literal("off").executes(ctx -> WelcomeClient.set(false, line -> feedback.accept(ctx.getSource(), line))))
+						.then(LiteralArgumentBuilder.<S>literal("on").executes(ctx -> WelcomeClient.set(true, line -> feedback.accept(ctx.getSource(), line))))
+						.then(LiteralArgumentBuilder.<S>literal("test").executes(ctx -> WelcomeClient.test(line -> feedback.accept(ctx.getSource(), line)))))
 				.then(LiteralArgumentBuilder.<S>literal("help")
 						.executes(ctx -> {
 							List<Component> lines = HelpLines.get();

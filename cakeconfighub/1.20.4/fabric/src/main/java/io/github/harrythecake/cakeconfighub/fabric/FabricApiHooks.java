@@ -41,6 +41,7 @@ final class FabricApiHooks {
 		// the chat commands' buttons too (Fabric API keeps clicked client commands on the client)
 		SharedChat.setButtons(() -> registered() ? ChatReply.Buttons.RUN : ChatReply.Buttons.NONE);
 		CommandSelfTest.registerIfAsked();
+		WelcomeSelfTest.registerIfAsked();
 	}
 
 	/** Whether /cakeconfighub is in Fabric API's client dispatcher right now (it exists only in a world). */

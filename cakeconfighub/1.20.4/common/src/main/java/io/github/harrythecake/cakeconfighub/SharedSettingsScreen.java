@@ -1324,6 +1324,7 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 	/**
 	 * Back from the import review: the profile was made ({@code joined}: and is used here now); the page reads the
 	 * storage again and says what happened, on the Settings tab after a join, else on the Profiles tab with it picked.
+	 * The page may never have been shown (the Welcome screen makes it): then its first {@code init} reads the storage.
 	 */
 	void afterImport(String profileName, Component text, boolean ok, boolean joined) {
 		tab = joined ? Tab.SETTINGS : Tab.PROFILES;
@@ -1331,8 +1332,13 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 		tree = null;
 		openedTop = false;
 		scroll = 0;
-		refresh();
 		say(text, ok ? 0x80FF80 : 0xFF8080);
+		if (minecraft == null) {
+			// never shown yet (the Welcome screen's page): its first init reads everything
+			Minecraft.getInstance().setScreen(this);
+			return;
+		}
+		refresh();
 		minecraft.setScreen(this);
 	}
 

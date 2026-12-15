@@ -561,6 +561,7 @@ public final class SharedSettings {
 		if (device().favorite() == null) {
 			setFavoriteQuietly(made.name());
 		}
+		markWelcomeDone();
 		return made;
 	}
 
@@ -613,6 +614,33 @@ public final class SharedSettings {
 		state().joinOffer = on;
 		saveState();
 		log(SharedText.tr(on ? "cakeconfighub.log.offer.on" : "cakeconfighub.log.offer.off"));
+	}
+
+	/** The welcome offer as it would be now (Welcome.info; API {@code welcomeOffer()}). Never throws. */
+	public static synchronized Welcome.Info welcome() {
+		return Welcome.info(state(), SharedSettings::storage, device());
+	}
+
+	/**
+	 * The welcome offer on this PC: {@code off} = "Don't show again" ({@link Welcome#OFF}), {@code on} = may show again
+	 * (the stored state removed; {@code /cakeconfighub welcome on}).
+	 */
+	public static synchronized void setWelcome(boolean on) throws ProfileException {
+		device().setWelcome(on ? null : Welcome.OFF);
+		log(SharedText.tr(on ? "cakeconfighub.log.welcome.on" : "cakeconfighub.log.welcome.off"));
+	}
+
+	/** Marks this PC's welcome done (a profile exists or was made here) unless it is already done or off. Never throws. */
+	public static synchronized void markWelcomeDone() {
+		DeviceFile d = device();
+		if (d.welcome() != null) {
+			return;
+		}
+		try {
+			d.setWelcome(Welcome.DONE);
+		} catch (ProfileException | RuntimeException e) {
+			log(SharedText.tr("cakeconfighub.log.problem", e.getMessage()));
+		}
 	}
 
 	/** The storage's spelling of a typed profile name (case ignored), or null when there is none. */

@@ -105,24 +105,94 @@ final class ImportScreens {
 
 	// ---- the picker ----
 
-	/** Lists the game folders M1–M4 find, the one played last first (recommended when it is clear). */
+	/**
+	 * Opens the system's folder window on its own thread (the game keeps drawing; fullscreen is left while it is open, so
+	 * it can't hide behind the game) and hands the chosen folder to {@code then} on the game thread (null = cancelled).
+	 */
+	static void pickFolder(Minecraft mc, Component title, String start, java.util.function.Consumer<java.nio.file.Path> then) {
+		boolean wasFullscreen = mc.getWindow().isFullscreen();
+		if (wasFullscreen) {
+			mc.getWindow().toggleFullScreen();
+		}
+		Thread t = new Thread(() -> {
+			String chosen = null;
+			try {
+				chosen = org.lwjgl.util.tinyfd.TinyFileDialogs.tinyfd_selectFolderDialog(title.getString(), start);
+			} catch (Throwable e) {
+				CakeConfighub.LOGGER.warn("CakeConfighub: the folder window failed", e);
+			}
+			String result = chosen;
+			mc.execute(() -> {
+				if (wasFullscreen && !mc.getWindow().isFullscreen()) {
+					mc.getWindow().toggleFullScreen();
+				}
+				java.nio.file.Path p = null;
+				if (result != null && !result.isBlank()) {
+					try {
+						p = java.nio.file.Path.of(result);
+					} catch (RuntimeException e) {
+						p = null;
+					}
+				}
+				then.accept(p);
+			});
+		}, "CakeConfighub folder window");
+		t.setDaemon(true);
+		t.start();
+	}
+
+	/**
+	 * Lists the game folders M1–M4 find, the one played last first (recommended when it is clear); Browse for another
+	 * folder… looks in a folder the player picks instead (a launcher's folder, an instances folder or one game folder).
+	 */
 	static final class PickScreen extends Screen {
 		private static final int ROW = 24;
 		private final SharedSettingsScreen page;
+		private final Screen back;
 		private volatile Object result;
 		private boolean asked;
 		private PreviousSessions.Ranking ranking;
 		private String failure;
 		private int scroll;
+		/** The folder Browse… looked in (null = the automatic search). */
+		private java.nio.file.Path browsed;
+		private boolean browsing;
 
 		PickScreen(SharedSettingsScreen page) {
+			this(page, page);
+		}
+
+		/** {@code back} = where Back goes (the page, or the Welcome screen). */
+		PickScreen(SharedSettingsScreen page, Screen back) {
 			super(Component.translatable("cakeconfighub.import.pick.title"));
 			this.page = page;
+			this.back = back;
 		}
 
 		/** For the self-test: the folders found (null while looking). */
 		PreviousSessions.Ranking ranking() {
 			return ranking;
+		}
+
+		/** For the self-test: what Browse… does once a folder is picked. */
+		void browse(java.nio.file.Path folder) {
+			browsed = folder;
+			ranking = null;
+			failure = null;
+			result = null;
+			scroll = 0;
+			background("import browse", () -> PreviousSessions.rank(LauncherDiscovery.browse(folder)), r -> result = r);
+			rebuildWidgets();
+		}
+
+		/** A picked folder's own name for a one-line note (the whole path is in the tooltip of each row found). */
+		private static Component folderName(java.nio.file.Path p) {
+			return Component.literal(SafeText.display(p.getFileName() == null ? p.toString() : p.getFileName().toString()));
+		}
+
+		/** For the self-test: the folder Browse… looked in, or null. */
+		java.nio.file.Path browsed() {
+			return browsed;
 		}
 
 		private int columnWidth() {
@@ -144,7 +214,22 @@ final class ImportScreens {
 				background("import search", () -> PreviousSessions.rank(LauncherDiscovery.discover()), r -> result = r);
 			}
 			int cw = columnWidth(), cx = width / 2 - cw / 2;
-			addRenderableWidget(TintButton.of(CommonComponents.GUI_BACK, b -> onClose(), Tint.NONE).at(width / 2 - 100, height - 28, 200, 20));
+			int bw = Math.min(200, (cw - 4) / 2);
+			addRenderableWidget(TintButton.of(CommonComponents.GUI_BACK, b -> onClose(), Tint.NONE).at(width / 2 - 2 - bw, height - 28, bw, 20));
+			TintButton browse = addRenderableWidget(TintButton.of(Component.translatable("cakeconfighub.import.pick.browse"), b -> {
+				browsing = true;
+				rebuildWidgets();
+				String start = (browsed != null ? browsed : java.nio.file.Path.of(System.getProperty("user.home"))).toAbsolutePath() + java.io.File.separator;
+				pickFolder(minecraft, Component.translatable("cakeconfighub.import.pick.browse.title"), start, p -> {
+					browsing = false;
+					if (p != null) {
+						browse(p);
+					} else {
+						rebuildWidgets();
+					}
+				});
+			}, Tint.NONE).at(width / 2 + 2, height - 28, bw, 20).tip(Component.translatable("cakeconfighub.import.pick.browse.tip")));
+			browse.active = !browsing && (ranking != null || failure != null);
 			if (ranking == null) {
 				return;
 			}
@@ -191,6 +276,14 @@ final class ImportScreens {
 			if (r != null && ranking == null && failure == null) {
 				if (r instanceof PreviousSessions.Ranking k) {
 					ranking = k;
+					List<PreviousSessions.Entry> usable = k.entries().stream().filter(e -> e.candidate().game().hasOptions()).toList();
+					if (browsed != null && usable.size() == 1) {
+						// the picked folder is one game folder: straight to its review (Back there comes here)
+						LauncherDiscovery.Candidate c = usable.get(0).candidate();
+						rebuildWidgets();
+						minecraft.setScreen(new ReviewScreen(page, this, c, name(c)));
+						return;
+					}
 				} else {
 					failure = SafeText.display(String.valueOf(r));
 				}
@@ -214,7 +307,7 @@ final class ImportScreens {
 
 		@Override
 		public void onClose() {
-			minecraft.setScreen(page);
+			minecraft.setScreen(back);
 		}
 
 		@Override
@@ -232,17 +325,23 @@ final class ImportScreens {
 			if (failure != null) {
 				note = Component.translatable("cakeconfighub.import.pick.failed", failure);
 				color = 0xFF8080;
+			} else if (browsing) {
+				note = Component.translatable("cakeconfighub.import.pick.browsing");
+				color = 0xFFFF80;
 			} else if (ranking == null) {
 				note = Component.translatable("cakeconfighub.import.pick.looking");
 				color = 0xFFFF80;
 			} else if (ranking.entries().isEmpty()) {
-				note = Component.translatable("cakeconfighub.import.pick.none");
+				note = browsed != null ? Component.translatable("cakeconfighub.import.pick.browsedNone", folderName(browsed))
+						: Component.translatable("cakeconfighub.import.pick.none");
+			} else if (browsed != null) {
+				note = Component.translatable("cakeconfighub.import.pick.browsed", ranking.entries().size(), folderName(browsed));
 			} else if (ranking.decision() == PreviousSessions.Decision.INCOMPLETE) {
 				note = Component.translatable("cakeconfighub.import.pick.incomplete");
 			} else if (ranking.decision() != PreviousSessions.Decision.RECOMMENDED) {
 				note = Component.translatable("cakeconfighub.import.pick.unsure");
 			} else {
-				note = Component.translatable("cakeconfighub.import.pick.recommended");
+				note = Component.translatable("cakeconfighub.import.pick.recommended", ranking.entries().size());
 			}
 			g.drawCenteredString(font, CakeWidgets.clip(font, note.getString(), width - 20), width / 2, y, color);
 			if (ranking != null) {

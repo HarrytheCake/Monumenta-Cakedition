@@ -35,7 +35,8 @@ import java.util.zip.ZipOutputStream;
  * "othermod" carrying its own config map, and its config with a gameplay value), then drives the real screens: the
  * review (counts, the tree, what isn't here, gameplay and instance state never read), unticks a setting, makes a
  * profile and answers Not now; makes a second one under the suggested name and answers Use it here (joined, FOV and
- * Jump arrived live); the picker lists this instance; Back stops a read. The made-up instance is byte-identical at the
+ * Jump arrived live); the picker lists this instance; Browse… (M8) of the made-up launcher folder opens its one
+ * instance's review straight away, and of an empty folder lists nothing; Back stops a read. The made-up instance is byte-identical at the
  * end. Screenshots {@code screenshots/cakeconfighub-import-<language>-<step>.png}; ends with "CakeConfighub import
  * self-test done".
  */
@@ -177,6 +178,8 @@ final class ImportSelfTest {
 				check("Not now: sharing stays off here", !SharedSettings.enabled(), "");
 				check("back on the page", mc.screen == page, mc.screen);
 				check("the first profile is this PC's favorite", FIRST.equals(SharedSettings.device().favorite()), SharedSettings.device().favorite());
+				check("making it marked the welcome done on this PC", io.github.harrythecake.cakeconfighub.shared.Welcome.DONE.equals(SharedSettings.device().welcome()),
+						SharedSettings.device().welcome());
 				review = ImportScreens.review(page, game);
 				mc.setScreen(review);
 				next();
@@ -214,7 +217,7 @@ final class ImportSelfTest {
 					return;
 				}
 				check("the picker lists this instance", r.entries().stream().anyMatch(e -> e.candidate().current()), r.entries().size() + " folder(s)");
-				long rows = picker.children().stream().filter(c -> c instanceof Button).count() - 1;
+				long rows = picker.children().stream().filter(c -> c instanceof Button).count() - 2;  // less Back and Browse…
 				check("a row per folder (as many as fit)", rows > 0, rows);
 				next();
 			}
@@ -223,6 +226,44 @@ final class ImportSelfTest {
 					return;
 				}
 				shot(mc, "4-picker");
+				// Browse for another folder…: the made-up launcher folder holds one instance, so its review opens
+				picker.browse(game.getParent().getParent().getParent());
+				next();
+			}
+			case 8 -> {
+				if (!(mc.screen instanceof ImportScreens.ReviewScreen r)) {
+					if (ticksInPhase > 600) {
+						check("Browse… opened the one instance's review", false, mc.screen);
+						throw new AssertionError("no review");
+					}
+					return;
+				}
+				check("Browse… found the one instance and opened its review", picker.ranking() != null && picker.ranking().entries().size() == 1,
+						picker.ranking() == null ? "-" : picker.ranking().entries().size());
+				r.onClose();
+				check("its Back comes back to the picker", mc.screen == picker, mc.screen);
+				Path empty = SharedSettings.cakeFolder().root().resolve("import-empty");
+				Files.createDirectories(empty);
+				picker.browse(empty);
+				next();
+			}
+			case 9 -> {
+				if (picker.ranking() == null) {
+					if (ticksInPhase > 600) {
+						check("Browse… of an empty folder finished", false, "");
+						throw new AssertionError("no ranking");
+					}
+					return;
+				}
+				if (ticksInPhase < 10) {
+					return;
+				}
+				check("Browse… of a folder without a game lists nothing", picker.ranking().entries().isEmpty() && mc.screen == picker,
+						picker.ranking().entries().size());
+				shot(mc, "5-browse-none");
+				next();
+			}
+			case 10 -> {
 				review = ImportScreens.review(page, game);
 				mc.setScreen(review);
 				review.onClose();

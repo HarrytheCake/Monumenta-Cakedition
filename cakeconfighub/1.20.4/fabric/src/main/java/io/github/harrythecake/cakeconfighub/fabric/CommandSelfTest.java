@@ -127,6 +127,8 @@ final class CommandSelfTest {
 			check(JoinOffer.available(), "join offer: /cakeconfighub is a client command now (the offer's own check)");
 			check(JoinOfferClient.checked() && line != null && cmds.equals(List.of(JoinOffer.useCommand(OFFER_PROFILE), JoinOffer.CHOOSE_COMMAND,
 					JoinOffer.OFF_COMMAND)), "join offer: line shown at the first join with Use \"" + OFFER_PROFILE + "\" / Choose / Don't show again " + cmds);
+			check(io.github.harrythecake.cakeconfighub.WelcomeClient.checked() && io.github.harrythecake.cakeconfighub.WelcomeClient.lastShown() == null,
+					"welcome offer: not shown beside the join offer (a profile exists)");
 			mc.setScreen(new ChatScreen(""));
 		} else if (ticks == 64) {
 			shot(mc, "offer");

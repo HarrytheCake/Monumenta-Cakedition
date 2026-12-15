@@ -20,8 +20,11 @@ import java.util.UUID;
  * chat offer suggests in an instance that hasn't joined one (glossary "Favorite profile").
  *
  * <pre>
- * { format: 1, id: "&lt;random&gt;", favorite: "Main" }
+ * { format: 1, id: "&lt;random&gt;", favorite: "Main", welcome: "done" }
  * </pre>
+ *
+ * {@code welcome} (0.2.0, first-profile import M8): the welcome offer on this PC is {@code "done"} (a profile existed or
+ * was made here) or {@code "off"} (the player pressed "Don't show again"); missing = it may still show ({@link Welcome}).
  *
  * A file without {@code favorite} (every file before the join offer) still reads; fields this version doesn't know are
  * kept when the favorite is written. The id is never changed: a file that can't be read is never written over.
@@ -29,7 +32,8 @@ import java.util.UUID;
 public final class DeviceFile {
 	public static final String NAME = "device.json5";
 	private static final String HEADER = "// This PC's device id for Cake mods' shared data (random, made once). Device-only shared settings are\n"
-			+ "// kept under it inside each profile. favorite = the profile CakeConfighub's join offer suggests.\n";
+			+ "// kept under it inside each profile. favorite = the profile CakeConfighub's join offer suggests;\n"
+			+ "// welcome = done/off: CakeConfighub's first-install offer won't show on this PC again.\n";
 
 	private final Path file;
 
@@ -188,6 +192,43 @@ public final class DeviceFile {
 		}
 		try {
 			J5.writeAtomically(file, text(id, fav, d.extra()));
+		} catch (IOException e) {
+			throw new ProfileException("can't write " + file + ": " + e.getMessage(), e);
+		}
+	}
+
+	/** The welcome offer's state on this PC: {@link Welcome#DONE}, {@link Welcome#OFF} or null (none, or unreadable). Never writes. */
+	public String welcome() {
+		try {
+			Data d = read();
+			return d != null && d.extra().get(Welcome.FIELD) instanceof JValue.JString w ? w.value : null;
+		} catch (ProfileException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * Stores the welcome offer's state ({@code null} = none: it may show again). Makes the file (with a new id) when
+	 * there is none; keeps the id, the favorite and every other field; writes only when it changes.
+	 */
+	public void setWelcome(String state) throws ProfileException {
+		String id = id();
+		Data d = read();
+		if (d == null || !id.equals(d.id())) {
+			throw new ProfileException(file + " changed while writing; try again");
+		}
+		Map<String, JValue> extra = new LinkedHashMap<>(d.extra());
+		JValue now = extra.get(Welcome.FIELD);
+		if (state == null ? now == null : now instanceof JValue.JString w && w.value.equals(state)) {
+			return;
+		}
+		if (state == null) {
+			extra.remove(Welcome.FIELD);
+		} else {
+			extra.put(Welcome.FIELD, new JValue.JString(state, NAME, 0));
+		}
+		try {
+			J5.writeAtomically(file, text(id, d.favorite(), extra));
 		} catch (IOException e) {
 			throw new ProfileException("can't write " + file + ": " + e.getMessage(), e);
 		}

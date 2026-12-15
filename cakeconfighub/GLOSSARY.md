@@ -60,6 +60,10 @@ _Avoid_: Link, subscribe
 The local chat line on the first world/server join of a game start that offers shared settings to an instance that has never joined a profile while profiles exist: [Use favorite profile X] (join X with "use the profile's settings here"), [Choose a profile…] (the Shared settings page), [Don't show again] (off for this instance). Never sent to the server; another mod can hold it for one start.
 _Avoid_: Popup, notification (it is one chat line), prompt
 
+**Welcome offer** (欢迎提示 / 歡迎提示):
+The local chat line on the first world/server join of a game start on a PC with no profiles yet: [Set up…] opens the Welcome screen (find another instance's settings, make a profile from this instance's settings, or, signed in to a cloud, get one from CakeCloud), [Don't show again] (off for this PC). Never shows together with the join offer; done for good on this PC once a profile exists or was made here. Nothing is searched before a press.
+_Avoid_: Onboarding (sounds like a tour), first-run wizard, popup
+
 **Favorite profile** (首选配置档案 / 首選設定檔案):
 The profile the join offer suggests on this PC, stored by name in this PC's `device.json5` (the system's Cake folder, never a picked one): the last profile joined in any instance, or one marked "★ Make favorite"; when that name is gone, the most recently changed profile.
 _Avoid_: Default profile (sounds like something the pack ships), main profile ("Main" is a usual profile name)
