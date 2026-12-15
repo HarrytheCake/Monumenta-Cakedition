@@ -1,11 +1,15 @@
 package io.github.harrythecake.cakeconfighub.shared.discovery;
 
+import io.github.harrythecake.cakeconfighub.configmap.ConfigHub;
+import io.github.harrythecake.cakeconfighub.configmap.ConfigMap;
+import io.github.harrythecake.cakeconfighub.configmap.ConfigMaps;
+import io.github.harrythecake.cakeconfighub.platform.Services;
+import io.github.harrythecake.cakeconfighub.shared.CrossMod;
 import io.github.harrythecake.cakeconfighub.shared.Group;
 import io.github.harrythecake.cakeconfighub.shared.KeySettings;
 import io.github.harrythecake.cakeconfighub.shared.Limits;
 import io.github.harrythecake.cakeconfighub.shared.LocalSettings;
 import io.github.harrythecake.cakeconfighub.shared.MapSettings;
-import io.github.harrythecake.cakeconfighub.shared.SharedSettings;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,22 +18,35 @@ import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
- * First-profile import, M5: the vanilla options and key bindings of a game folder that isn't running, as the same
- * {@link LocalSettings.Local} entries (ids, groups, values, device-only marks) a live sync of that folder would list.
- * Vanilla options go through this version's built-in {@code minecraft} maps, key bindings through {@link KeySettings}.
+ * First-profile import, M5–M6: the shared settings of a game folder that isn't running, as the same
+ * {@link LocalSettings.Local} entries (ids, groups, values, device-only marks) a live sync of that folder would list:
+ * vanilla options and mods' files through config maps ({@link MapSettings}), key bindings through {@link KeySettings}.
  *
- * <p>Reads only: options.txt and Amecs's modifier file, each capped, no link followed; nothing is written, no value is
- * logged. Instance state the maps never share (last server, resource packs, window size) is never read into a setting.
- * Mods' own files come in M6. Run on the discovery worker, never the render thread.
+ * <p>Maps: this game's (CakeConfighub's bundled ones for this Minecraft, other mods', this pack's), then the ones the
+ * folder carries ({@link OfflineMods}: mods' own, its pack's), later ids replacing earlier as in a running game. A map
+ * counts when the folder has its mod in a version the map fits ({@link OfflineMods#scan}); the {@code minecraft} maps
+ * are this game's (their ids are the same in every version). Gameplay settings are never shared, so never read.
+ *
+ * <p>Reads only: every file capped, no link followed; nothing is written, no value is logged. Instance state the maps
+ * never share (last server, resource packs, window size) is never read into a setting. Run on the discovery worker.
  */
 public final class OfflineSettings {
 	/** options.txt is about 10 KiB; a bigger file than this isn't a game's. */
 	static final long CAP = 1024 * 1024;
+	/** A mod's config file: a bigger one is left out (with a problem). */
+	static final long FILE_CAP = Limits.STATE_BYTES;
+	/** Amecs's mod ids (the bundle, its API, the modifiers module). */
+	static final String[] AMECS_IDS = {"amecs", "amecsapi", "amecs_key_modifiers"};
 
 	/** Where key modifiers came from: none set, the loader's (Forge/NeoForge), Amecs's file. */
 	public enum Modifiers { NONE, LOADER, AMECS }
@@ -46,9 +63,12 @@ public final class OfflineSettings {
 	 * What one folder holds. {@code settings}: only entries with a value. {@code dataVersion}: options.txt's
 	 * {@code version:} (the game's data version, -1 = none), for the preview to say "from another Minecraft version".
 	 * {@code skippedKeys}: bindings left out (a key name this Minecraft doesn't know, a modifier it can't hold).
+	 * {@code mods}: the folder's mods (null = not looked at). {@code modsWithSettings}: mod ids whose maps gave a setting.
+	 * {@code amecsIgnored}: an Amecs file without Amecs installed (the game wouldn't use it either).
 	 */
 	public record Read(Path game, Problem problem, List<LocalSettings.Local> settings, int dataVersion, Instant optionsTime,
-			Modifiers modifiers, List<Skipped> skippedKeys, List<String> mapProblems) {
+			Modifiers modifiers, List<Skipped> skippedKeys, OfflineMods.Scan mods, List<String> modsWithSettings,
+			boolean amecsIgnored, List<String> mapProblems) {
 		public long count(Group group) {
 			return settings.stream().filter(l -> l.group() == group).count();
 		}
@@ -58,22 +78,57 @@ public final class OfflineSettings {
 		}
 
 		static Read failed(Path game, Problem problem) {
-			return new Read(game, problem, List.of(), -1, null, Modifiers.NONE, List.of(), List.of());
+			return new Read(game, problem, List.of(), -1, null, Modifiers.NONE, List.of(), null, List.of(), false, List.of());
 		}
 	}
 
 	private OfflineSettings() {
 	}
 
-	/** With this game's maps and key aliases. JEI's bindings are read under their cross-mod ids (M6 sees EMI/REI). */
+	/** With this game's maps and Minecraft version. */
 	public static Read read(Path game) {
-		return read(game, SharedSettings.specs(), SharedSettings.keyAliases());
+		return read(game, ConfigHub.loadMaps().maps(), Services.PLATFORM.modVersion("minecraft"));
 	}
 
+	/** {@code maps}: this game's maps; {@code minecraft}: this game's Minecraft version (for the minecraft maps). */
+	static Read read(Path game, Map<String, ConfigMap> maps, String minecraft) {
+		if (!LauncherDiscovery.safeDirectory(game) || !GameDirectory.directory(game)) {
+			return Read.failed(game, Problem.NO_FOLDER);
+		}
+		OfflineMods.Scan scan = OfflineMods.scan(game);
+		List<String> problems = new ArrayList<>(scan.problems());
+		Map<String, ConfigMap> all = new LinkedHashMap<>(maps);
+		ConfigMaps.Loaded theirs = ConfigMaps.load(scan.maps());
+		problems.addAll(theirs.problems());
+		theirs.maps().forEach((id, map) -> {
+			all.remove(id);  // keep the order of the last source, as ConfigMaps.load does
+			all.put(id, map);
+		});
+		Predicate<String> loaded = id -> id.equals("minecraft") || scan.mods().containsKey(id);
+		Function<String, String> versionOf = id -> id.equals("minecraft") ? minecraft : scan.mods().get(id);
+		List<MapSettings.Spec> specs = MapSettings.specs(all, loaded, versionOf, problems);
+		Map<String, String> aliases = new HashMap<>();
+		for (ConfigMap m : all.values()) {
+			String mod = m.loadedId(loaded);
+			if (mod != null && m.versions.contains(versionOf.apply(mod))) {
+				aliases.putAll(m.keyAliases);
+			}
+		}
+		Set<String> ledByMaps = CrossMod.keysLedByMaps(MapSettings.modsOf(specs));
+		boolean amecs = !scan.found() || scan.incomplete() || scan.has(AMECS_IDS);
+		return read(game, specs, aliases, ledByMaps, scan, amecs, problems);
+	}
+
+	/** With the specs given (tests): Amecs's file is used whenever it is there. */
 	static Read read(Path game, List<MapSettings.Spec> specs, Map<String, String> keyAliases) {
 		if (!LauncherDiscovery.safeDirectory(game) || !GameDirectory.directory(game)) {
 			return Read.failed(game, Problem.NO_FOLDER);
 		}
+		return read(game, specs, keyAliases, Set.of(), null, true, new ArrayList<>());
+	}
+
+	private static Read read(Path game, List<MapSettings.Spec> specs, Map<String, String> keyAliases, Set<String> ledByMaps,
+			OfflineMods.Scan scan, boolean useAmecs, List<String> problems) {
 		Path options = game.resolve("options.txt");
 		String text;
 		Instant time;
@@ -91,40 +146,80 @@ public final class OfflineSettings {
 		} catch (IOException | SecurityException e) {
 			return Read.failed(game, Problem.UNREADABLE);
 		}
-		if (text.startsWith("﻿")) {
+		if (text.startsWith("\uFEFF")) {
 			text = text.substring(1);
 		}
 
 		List<LocalSettings.Local> out = new ArrayList<>();
-		List<MapSettings.Spec> vanilla = specs.stream()
-				.filter(s -> "minecraft".equals(s.modId()) && "options.txt".equals(s.map().file)).toList();
-		MapSettings files = MapSettings.open(vanilla, game, null);
+		MapSettings files = MapSettings.open(readable(game, specs, problems), game, null);
+		problems.addAll(files.problems);
+		Set<String> withSettings = new TreeSet<>();
 		for (LocalSettings.Local l : files.list()) {
 			if (l.value() != null) {
 				out.add(l);
+				String mod = files.specs().get(l.id()).modId();
+				if (!mod.equals("minecraft")) {
+					withSettings.add(mod);
+				}
 			}
 		}
 
 		Problem problem = Problem.NONE;
 		String amecs = null;
+		boolean amecsIgnored = false;
 		try {
 			amecs = amecs(game);
+			if (amecs != null && !useAmecs) {
+				amecs = null;  // Amecs isn't installed there: the game reads no modifiers either
+				amecsIgnored = true;
+			}
 		} catch (Limits.TooBig big) {
 			problem = Problem.TOO_BIG;
 		} catch (IOException | SecurityException e) {
 			problem = Problem.UNREADABLE;
 		}
 		OfflineKeys keys = new OfflineKeys(text, amecs);
-		if (problem == Problem.NONE) {
-			// without the modifier file, Shift+G would come in as G: no key binding then
-			for (LocalSettings.Local l : new KeySettings(keys, keyAliases, time, Set.of()).list()) {
+		if (problem == Problem.NONE || amecsIgnored) {
+			// without a modifier file Amecs would use, Shift+G would come in as G: no key binding then
+			for (LocalSettings.Local l : new KeySettings(keys, keyAliases, time, ledByMaps).list()) {
 				if (l.value() != null) {
 					out.add(l);
 				}
 			}
 		}
-		return new Read(game, problem, List.copyOf(out), dataVersion(text), time, keys.modifiers(), keys.skipped(),
-				List.copyOf(files.problems));
+		return new Read(game, problem, List.copyOf(out), dataVersion(text), time, keys.modifiers(), keys.skipped(), scan,
+				List.copyOf(withSettings), amecsIgnored, List.copyOf(problems));
+	}
+
+	/**
+	 * The specs whose file can be read: missing is fine (nothing listed), a link, a folder or a file over
+	 * {@link #FILE_CAP} is left out with a problem (options.txt was checked already).
+	 */
+	private static List<MapSettings.Spec> readable(Path game, List<MapSettings.Spec> specs, List<String> problems) {
+		Map<String, Boolean> ok = new HashMap<>();
+		List<MapSettings.Spec> out = new ArrayList<>();
+		for (MapSettings.Spec s : specs) {
+			boolean use = ok.computeIfAbsent(s.map().file, file -> {
+				Path p = game.resolve(file).normalize();
+				try {
+					BasicFileAttributes a = Files.readAttributes(p, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+					if (a.isRegularFile() && a.size() <= FILE_CAP) {
+						return true;
+					}
+					problems.add(file + ": not read (" + (a.isRegularFile() ? "over " + Limits.size(FILE_CAP) : "not a plain file") + ")");
+					return false;
+				} catch (java.nio.file.NoSuchFileException missing) {
+					return true;
+				} catch (IOException | SecurityException e) {
+					problems.add(file + ": not read");
+					return false;
+				}
+			});
+			if (use) {
+				out.add(s);
+			}
+		}
+		return out;
 	}
 
 	/** Amecs reads its old file first when it exists. Null = neither file. */

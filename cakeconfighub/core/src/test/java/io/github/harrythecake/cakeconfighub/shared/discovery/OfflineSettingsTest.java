@@ -79,7 +79,7 @@ class OfflineSettingsTest {
 		assertTrue(ids.get("minecraft:renderDistance").device(), "the map's device-only mark comes along");
 		assertEquals(Group.VANILLA, ids.get("minecraft:autoJump").group());
 		assertFalse(ids.containsKey("minecraft:lastServer"), "never shared, so never imported");
-		assertFalse(ids.containsKey("somemod:zoom"), "mods' files come in M6");
+		assertEquals(4.0, ids.get("somemod:zoom").value().asNumber(), 1e-9, "a mod's file through its map");
 		assertEquals(key("key.keyboard.space"), ids.get("minecraft:key.jump").value());
 		assertEquals(Group.KEYS, ids.get("minecraft:key.jump").group());
 		assertEquals(Group.MODS, ids.get("recipeviewer:key.showRecipe").group(), "JEI's binding under its cross-mod id");
@@ -90,6 +90,7 @@ class OfflineSettingsTest {
 		assertEquals(text, Files.readString(game.resolve("options.txt")));
 		assertEquals(WRITTEN, Files.getLastModifiedTime(game.resolve("options.txt")).toInstant());
 		assertEquals(List.of("options.txt"), Files.list(game).filter(Files::isRegularFile).map(p -> p.getFileName().toString()).toList());
+		assertEquals("{ \"zoom\": 4 }", Files.readString(game.resolve("config/somemod.json")));
 	}
 
 	@Test void forgeAndNeoForgeModifierSuffix() throws IOException {
