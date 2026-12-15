@@ -370,6 +370,11 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 
 	@Override
 	public Component folderName(SettingTree.Node folder) {
+		return folderName(folder, modTitles);
+	}
+
+	/** A folder's name in the tree: Minecraft, its vanilla folders, Mods, a mod's map title ({@code modTitles}), a section. */
+	static Component folderName(SettingTree.Node folder, Map<String, String> modTitles) {
 		List<String> path = folder.path();
 		String seg = folder.name;
 		if (path.size() == 1) {
@@ -980,6 +985,11 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 			rebuildWidgets();
 		}).bounds(x, t + 136, 100, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.shared.favorite.tip"))).build());
 		fav.active = ok && has && (favoriteStored == null || !favoriteStored.equalsIgnoreCase(picked));
+		// first-profile import (M7; M8 adds the first-install offer): pick another instance, review, make a profile
+		Button fromInstance = addRenderableWidget(Button.builder(Component.translatable("cakeconfighub.import.button"),
+				b -> minecraft.setScreen(new ImportScreens.PickScreen(this)))
+				.bounds(x + 104, t + 136, 206, 20).tooltip(Tooltip.create(Component.translatable("cakeconfighub.import.button.tip"))).build());
+		fromInstance.active = ok;
 		// the profile's groups (joined only): a group switched off keeps its folders on the Settings tab greyed
 		if (s.enabled && profile != null) {
 			Group[] groups = Group.values();
@@ -1310,6 +1320,21 @@ public final class SharedSettingsScreen extends Screen implements SettingTreeLis
 	}
 
 	// ---- actions ----
+
+	/**
+	 * Back from the import review: the profile was made ({@code joined}: and is used here now); the page reads the
+	 * storage again and says what happened, on the Settings tab after a join, else on the Profiles tab with it picked.
+	 */
+	void afterImport(String profileName, Component text, boolean ok, boolean joined) {
+		tab = joined ? Tab.SETTINGS : Tab.PROFILES;
+		picked = joined ? null : profileName;
+		tree = null;
+		openedTop = false;
+		scroll = 0;
+		refresh();
+		say(text, ok ? 0x80FF80 : 0xFF8080);
+		minecraft.setScreen(this);
+	}
 
 	private void join(String name, boolean use) {
 		if (!use) {

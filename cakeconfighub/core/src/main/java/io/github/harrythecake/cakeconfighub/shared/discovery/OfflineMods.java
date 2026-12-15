@@ -97,6 +97,11 @@ public final class OfflineMods {
 
 	/** Run on the discovery worker. */
 	public static Scan scan(Path game) {
+		return scan(game, Progress.none());
+	}
+
+	/** With a progress line: one step per jar; cancelled = the scan stops (incomplete). */
+	public static Scan scan(Path game, Progress progress) {
 		OfflineMods s = new OfflineMods();
 		Path folder = game.resolve("mods");
 		if (!LauncherDiscovery.safeDirectory(game) || !GameDirectory.directory(folder)) {
@@ -118,10 +123,16 @@ public final class OfflineMods {
 			s.cut("mods folder: not fully listed");
 		}
 		files.sort(null);
+		progress.total(files.size());
 		for (Path jar : files) {
+			if (progress.cancelled()) {
+				s.cut("cancelled");
+				break;
+			}
 			if (s.top(jar)) {
 				jars++;
 			}
+			progress.step();
 		}
 		List<ConfigMaps.Source> maps = new ArrayList<>(s.jarMaps.values());
 		maps.addAll(s.configMaps(game));

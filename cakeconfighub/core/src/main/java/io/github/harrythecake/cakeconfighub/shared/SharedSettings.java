@@ -539,6 +539,31 @@ public final class SharedSettings {
 		return p.name;
 	}
 
+	/**
+	 * Makes a new profile from another game folder's settings (first-profile import, M7; {@link
+	 * io.github.harrythecake.cakeconfighub.shared.discovery.FirstImport}): the {@code chosen} ids of the preview under
+	 * {@code name}. It becomes this PC's favorite when there is none yet, so the join offer suggests it elsewhere. This
+	 * instance isn't changed: using the profile here is {@link #join}.
+	 */
+	public static synchronized io.github.harrythecake.cakeconfighub.shared.discovery.FirstImport.Made importInstance(
+			io.github.harrythecake.cakeconfighub.shared.discovery.FirstImport.Preview preview, java.util.Collection<String> chosen, String name)
+			throws ProfileException {
+		io.github.harrythecake.cakeconfighub.shared.discovery.FirstImport.Made made;
+		try {
+			made = io.github.harrythecake.cakeconfighub.shared.discovery.FirstImport.create(storage(), preview, chosen, name, Instant.now());
+		} catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
+			throw new ProfileException(Limits.errorText(e));
+		}
+		log(SharedText.tr("cakeconfighub.log.profile.fromInstance", made.name(), SafeText.clip(preview.source(), SafeText.SHOWN_CHARS), made.count()));
+		if (!made.left().isEmpty()) {
+			log(SharedText.tr("cakeconfighub.log.profile.fromInstanceLeft", made.left().size(), String.join(", ", made.left())));
+		}
+		if (device().favorite() == null) {
+			setFavoriteQuietly(made.name());
+		}
+		return made;
+	}
+
 	// ---- favorite profile and the join offer ----
 
 	/** The Cake folder's device file (device id, favorite profile). */

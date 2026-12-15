@@ -63,6 +63,14 @@ final class SettingTreeList extends ContainerObjectSelectionList<SettingTreeList
 		/** The grey note after a folder's name ("options.txt, 9 of 12 travel"). */
 		Component folderNote(SettingTree.Node folder, int travel, int total);
 
+		/**
+		 * The box texts' key prefix: {@code <prefix>check.<state>} for the tooltip, {@code <prefix>legend.travels|some|stays}
+		 * for narration. The pages: "travels with your profile"; the import review: "comes into the profile".
+		 */
+		default String checkTexts() {
+			return "cakeconfighub.ui.";
+		}
+
 		/** A folder or setting greyed out (its group is off in the profile). */
 		default boolean greyed(SettingTree.Node n) {
 			return false;
@@ -180,9 +188,10 @@ final class SettingTreeList extends ContainerObjectSelectionList<SettingTreeList
 		void lookCheck(SettingTree.Check c, Component name, boolean folder) {
 			String state = folder ? "folder." + c.name().toLowerCase(java.util.Locale.ROOT)
 					: c == SettingTree.Check.ALL ? "leaf.on" : "leaf.off";
-			Component tip = Component.translatable("cakeconfighub.ui.check." + state);
-			Component narration = Component.translatable(c == SettingTree.Check.ALL ? "cakeconfighub.ui.legend.travels"
-					: c == SettingTree.Check.SOME ? "cakeconfighub.ui.legend.some" : "cakeconfighub.ui.legend.stays").append(": ").append(name);
+			String texts = host.checkTexts();
+			Component tip = Component.translatable(texts + "check." + state);
+			Component narration = Component.translatable(texts + (c == SettingTree.Check.ALL ? "legend.travels"
+					: c == SettingTree.Check.SOME ? "legend.some" : "legend.stays")).append(": ").append(name);
 			check.look(c, c == SettingTree.Check.ALL ? Icon.TICK : c == SettingTree.Check.SOME ? Icon.DASH : null,
 					c == SettingTree.Check.ALL ? Tint.GREEN : Tint.NONE, narration, tip);
 		}

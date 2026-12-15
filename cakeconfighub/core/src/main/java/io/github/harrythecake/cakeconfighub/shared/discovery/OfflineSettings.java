@@ -64,11 +64,14 @@ public final class OfflineSettings {
 	 * {@code version:} (the game's data version, -1 = none), for the preview to say "from another Minecraft version".
 	 * {@code skippedKeys}: bindings left out (a key name this Minecraft doesn't know, a modifier it can't hold).
 	 * {@code mods}: the folder's mods (null = not looked at). {@code modsWithSettings}: mod ids whose maps gave a setting.
-	 * {@code amecsIgnored}: an Amecs file without Amecs installed (the game wouldn't use it either).
+	 * {@code amecsIgnored}: an Amecs file without Amecs installed (the game wouldn't use it either). {@code folders}:
+	 * where each setting sits in the settings tree ({@link io.github.harrythecake.cakeconfighub.shared.SettingTree};
+	 * key bindings without their category: the folder doesn't say it). {@code titles}: mod id → its map's title, for the
+	 * tree's mod folders.
 	 */
 	public record Read(Path game, Problem problem, List<LocalSettings.Local> settings, int dataVersion, Instant optionsTime,
 			Modifiers modifiers, List<Skipped> skippedKeys, OfflineMods.Scan mods, List<String> modsWithSettings,
-			boolean amecsIgnored, List<String> mapProblems) {
+			boolean amecsIgnored, List<String> mapProblems, Map<String, List<String>> folders, Map<String, String> titles) {
 		public long count(Group group) {
 			return settings.stream().filter(l -> l.group() == group).count();
 		}
@@ -78,7 +81,7 @@ public final class OfflineSettings {
 		}
 
 		static Read failed(Path game, Problem problem) {
-			return new Read(game, problem, List.of(), -1, null, Modifiers.NONE, List.of(), null, List.of(), false, List.of());
+			return new Read(game, problem, List.of(), -1, null, Modifiers.NONE, List.of(), null, List.of(), false, List.of(), Map.of(), Map.of());
 		}
 	}
 
@@ -87,15 +90,26 @@ public final class OfflineSettings {
 
 	/** With this game's maps and Minecraft version. */
 	public static Read read(Path game) {
-		return read(game, ConfigHub.loadMaps().maps(), Services.PLATFORM.modVersion("minecraft"));
+		return read(game, Progress.none());
+	}
+
+	/** With a progress line (and the player's Back: a cancelled read's result is incomplete, throw it away). */
+	public static Read read(Path game, Progress progress) {
+		return read(game, ConfigHub.loadMaps().maps(), Services.PLATFORM.modVersion("minecraft"), progress);
 	}
 
 	/** {@code maps}: this game's maps; {@code minecraft}: this game's Minecraft version (for the minecraft maps). */
 	static Read read(Path game, Map<String, ConfigMap> maps, String minecraft) {
+		return read(game, maps, minecraft, Progress.none());
+	}
+
+	static Read read(Path game, Map<String, ConfigMap> maps, String minecraft, Progress progress) {
 		if (!LauncherDiscovery.safeDirectory(game) || !GameDirectory.directory(game)) {
 			return Read.failed(game, Problem.NO_FOLDER);
 		}
-		OfflineMods.Scan scan = OfflineMods.scan(game);
+		progress.stage(Progress.Stage.MODS);
+		OfflineMods.Scan scan = OfflineMods.scan(game, progress);
+		progress.stage(Progress.Stage.SETTINGS);
 		List<String> problems = new ArrayList<>(scan.problems());
 		Map<String, ConfigMap> all = new LinkedHashMap<>(maps);
 		ConfigMaps.Loaded theirs = ConfigMaps.load(scan.maps());
@@ -151,12 +165,20 @@ public final class OfflineSettings {
 		}
 
 		List<LocalSettings.Local> out = new ArrayList<>();
+		Map<String, List<String>> folders = new HashMap<>();
 		MapSettings files = MapSettings.open(readable(game, specs, problems), game, null);
 		problems.addAll(files.problems);
 		Set<String> withSettings = new TreeSet<>();
+		Map<String, String> titles = new HashMap<>();
+		for (MapSettings.Spec sp : files.specs().values()) {
+			if (sp.modId() != null && sp.map() != null && sp.map().title != null) {
+				titles.putIfAbsent(sp.modId(), sp.map().title);
+			}
+		}
 		for (LocalSettings.Local l : files.list()) {
 			if (l.value() != null) {
 				out.add(l);
+				folders.put(l.id(), files.folders(l.id()));
 				String mod = files.specs().get(l.id()).modId();
 				if (!mod.equals("minecraft")) {
 					withSettings.add(mod);
@@ -181,14 +203,16 @@ public final class OfflineSettings {
 		OfflineKeys keys = new OfflineKeys(text, amecs);
 		if (problem == Problem.NONE || amecsIgnored) {
 			// without a modifier file Amecs would use, Shift+G would come in as G: no key binding then
-			for (LocalSettings.Local l : new KeySettings(keys, keyAliases, time, ledByMaps).list()) {
+			KeySettings bindings = new KeySettings(keys, keyAliases, time, ledByMaps);
+			for (LocalSettings.Local l : bindings.list()) {
 				if (l.value() != null) {
 					out.add(l);
+					folders.put(l.id(), bindings.folders(l.id()));
 				}
 			}
 		}
 		return new Read(game, problem, List.copyOf(out), dataVersion(text), time, keys.modifiers(), keys.skipped(), scan,
-				List.copyOf(withSettings), amecsIgnored, List.copyOf(problems));
+				List.copyOf(withSettings), amecsIgnored, List.copyOf(problems), Map.copyOf(folders), Map.copyOf(titles));
 	}
 
 	/**
