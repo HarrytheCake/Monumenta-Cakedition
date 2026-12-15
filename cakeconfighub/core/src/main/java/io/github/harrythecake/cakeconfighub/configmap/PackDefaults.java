@@ -126,7 +126,7 @@ public final class PackDefaults {
 						}
 					}
 				}
-			} catch (RuntimeException e) {
+			} catch (RuntimeException | StackOverflowError e) {
 				problems.add("pack-defaults-applied.json5 is unreadable (" + e.getMessage() + "); starting a new one");
 			}
 			return r;
@@ -156,7 +156,10 @@ public final class PackDefaults {
 		}
 	}
 
-	/** What one startup run did; {@link #lines} explain every option that wasn't simply already right. */
+	/**
+	 * What one startup run did; {@link #lines} explain every option that wasn't simply already right. Lines and problems
+	 * go to the log, so they never hold option values (only map ids, option keys and what happened).
+	 */
 	public static final class Report {
 		public int written;
 		public int kept;
@@ -224,7 +227,7 @@ public final class PackDefaults {
 				}
 				Object pack = option.typed(e.value);
 				if (pack == null || !option.allows(pack)) {
-					rep.problems.add(e.where + ": " + id + " / " + k.getKey() + ": the pack value " + e.value + " doesn't fit the option");
+					rep.problems.add(e.where + ": " + id + " / " + k.getKey() + ": the pack value doesn't fit the option");
 					continue;
 				}
 				boolean present = file.has(option);
@@ -241,7 +244,7 @@ public final class PackDefaults {
 						|| recorded == null && e.history.stream().map(option::typed).anyMatch(h -> h != null && ConfigDoc.same(current, h));
 				if (!untouched) {
 					rep.kept++;
-					rep.lines.add(id + " / " + k.getKey() + ": kept the player's " + current + " (pack: " + pack + ")");
+					rep.lines.add(id + " / " + k.getKey() + ": kept the player's value");
 					continue;
 				}
 				if (present && ConfigDoc.same(current, pack)) {
@@ -254,7 +257,7 @@ public final class PackDefaults {
 						continue;
 					}
 					rep.written++;
-					rep.lines.add(id + " / " + k.getKey() + ": " + (present ? current : "(missing)") + " -> " + pack);
+					rep.lines.add(id + " / " + k.getKey() + ": " + (present ? "set to the pack value" : "added (was missing)"));
 				}
 				staged.put(k.getKey(), pack);
 			}

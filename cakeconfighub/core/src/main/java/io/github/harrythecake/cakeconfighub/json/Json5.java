@@ -235,8 +235,12 @@ public final class Json5 {
 			if (digits == pos) {
 				throw error("bad hex number");
 			}
-			double v = Long.parseLong(text.substring(digits, pos), 16);
-			return negative ? -v : v;
+			try {
+				double v = Long.parseLong(text.substring(digits, pos), 16);
+				return negative ? -v : v;
+			} catch (NumberFormatException e) {
+				throw error("bad hex number");  // more digits than a long holds
+			}
 		}
 		while (pos < text.length()) {
 			char c = text.charAt(pos);

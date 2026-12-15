@@ -1,5 +1,7 @@
 package io.github.harrythecake.cakeconfighub.configmap;
 
+import io.github.harrythecake.cakeconfighub.json.Json5;
+import io.github.harrythecake.cakeconfighub.json.Json5Exception;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,6 +16,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ConfigDocTest {
 	private static List<String> p(String dotted) {
 		return ConfigDoc.path(dotted);
+	}
+
+	@Test
+	void malformedFilesAreProblemsNotCrashes() {
+		String deep = "[".repeat(200_000) + "]".repeat(200_000);
+		String deepObj = "{\"a\":".repeat(200_000) + "1" + "}".repeat(200_000);
+		assertThrows(ConfigDocException.class, () -> ConfigDoc.parse(Format.JSON, deep));
+		assertThrows(ConfigDocException.class, () -> ConfigDoc.parse(Format.JSON5, deepObj));
+		assertThrows(Json5Exception.class, () -> Json5.parse(deep, "deep.json5"));
+		assertThrows(Json5Exception.class, () -> Json5.parse(deepObj, "deep.json5"));
+		assertThrows(Json5Exception.class, () -> Json5.parse("{ a: 0xFFFFFFFFFFFFFFFFFF }", "hex.json5"));
+		assertThrows(ConfigDocException.class, () -> ConfigDoc.parse(Format.JSON5, "{ a: 0xFFFFFFFFFFFFFFFFFF }"));
+		String ok = "[".repeat(Json5.MAX_DEPTH) + "]".repeat(Json5.MAX_DEPTH);
+		ConfigDoc.parse(Format.JSON, ok);
+		Json5.parse(ok, "ok.json5");
 	}
 
 	// shaped like AsteorBar's / AppleSkin's JSON5: tabs, a comment above every key, nested objects, no trailing comma

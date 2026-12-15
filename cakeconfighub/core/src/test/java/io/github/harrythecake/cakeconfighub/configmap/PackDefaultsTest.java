@@ -87,6 +87,10 @@ class PackDefaultsTest {
 		assertEquals(Boolean.TRUE, rec.get("sodium", "performance.use_entity_culling"));
 		assertEquals(null, rec.get("sodium", "advanced.cpu_render_ahead_limit"));  // the player's: nothing recorded
 		assertTrue(rep.recordChanged);
+		// the log lines name map and option, never a value
+		assertEquals(2, rep.lines.size(), rep.lines.toString());
+		assertTrue(rep.lines.stream().noneMatch(l -> l.contains("FAST") || l.contains("DEFAULT") || l.contains("3") || l.contains("5")),
+				rep.lines.toString());
 
 		// the next start changes nothing
 		PackDefaults.Report again = apply(d, rec);
@@ -162,7 +166,8 @@ class PackDefaultsTest {
 		write("config/sodium-options.json", SODIUM);
 		rep = apply(d, new PackDefaults.Record());
 		assertEquals(1, rep.written);  // FAST; 42 is out of range, no.such isn't an option
-		assertTrue(rep.problems.stream().anyMatch(p -> p.contains("42")), rep.problems.toString());
+		assertTrue(rep.problems.stream().anyMatch(p -> p.contains("cpu_render_ahead_limit") && p.contains("doesn't fit") && !p.contains("42")),
+				rep.problems.toString());
 		assertTrue(rep.problems.stream().anyMatch(p -> p.contains("no.such")), rep.problems.toString());
 
 		// mod not installed, or a version the map wasn't written for: the file stays as it is

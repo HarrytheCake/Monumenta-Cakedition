@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -142,6 +143,66 @@ class ConfigMapTest {
 		assertFalse(bad.usable());
 		assertTrue(bad.problem.contains("leaves it alone"), bad.problem);
 		assertEquals("{ broken", Files.readString(file, StandardCharsets.UTF_8));
+	}
+
+	@Test
+	void onlyConfigFilesAndOptionsTxt(@TempDir Path game) throws Exception {
+		Files.createDirectories(game.resolve("config"));
+		Files.createDirectories(game.resolve("mods"));
+		Files.writeString(game.resolve("options.txt"), "guiScale:2\n", StandardCharsets.UTF_8);
+		Files.writeString(game.resolve("servers.json"), "{}", StandardCharsets.UTF_8);
+		Files.writeString(game.resolve("mods/x.json"), "{}", StandardCharsets.UTF_8);
+		Files.writeString(game.resolve("config/x.json"), "{}", StandardCharsets.UTF_8);
+		assertTrue(ConfigFile.open(read("{ mod: 'x', file: 'options.txt', type: 'options' }").map(), game).usable());
+		assertTrue(ConfigFile.open(read("{ mod: 'x', file: 'config/x.json', type: 'json' }").map(), game).usable());
+		for (String file : List.of("servers.json", "./servers.json", "mods/x.json", "config", "configx/x.json")) {
+			ConfigFile f = ConfigFile.open(read("{ mod: 'x', file: '" + file + "', type: 'json' }").map(), game);
+			assertFalse(f.usable(), file);
+			assertTrue(f.problem.contains("only edits"), f.problem);
+		}
+	}
+
+	@Test
+	void aFileChangedSinceItWasReadIsNotOverwritten(@TempDir Path game) throws Exception {
+		ConfigMap m = read(ZOOM).map();
+		Path file = game.resolve("config/zoomify.json");
+		Files.createDirectories(file.getParent());
+		Files.writeString(file, "\uFEFF{ \"initialZoom\": 4 }", StandardCharsets.UTF_8);
+		ConfigFile f = ConfigFile.open(m, game);
+		f.write(m.option("initialZoom"), 7L);
+		assertTrue(f.save(), f.problem);  // unchanged on disk (BOM included): written
+		assertEquals("\uFEFF{ \"initialZoom\": 7 }", Files.readString(file, StandardCharsets.UTF_8));
+		f.write(m.option("initialZoom"), 8L);
+		Files.writeString(file, "{ \"initialZoom\": 2 }", StandardCharsets.UTF_8);  // the mod saved meanwhile
+		assertFalse(f.save());
+		assertTrue(f.problem.contains("not overwritten"), f.problem);
+		assertEquals("{ \"initialZoom\": 2 }", Files.readString(file, StandardCharsets.UTF_8));
+		assertFalse(Files.exists(file.resolveSibling("zoomify.json.cakeconfighub-tmp")));
+		Files.delete(file);
+		assertFalse(f.save());
+		assertFalse(Files.exists(file));  // never re-created
+	}
+
+	@Test
+	void hugeFilesAreNotRead(@TempDir Path game) throws Exception {
+		ConfigMap m = read(ZOOM).map();
+		Path file = game.resolve("config/zoomify.json");
+		Files.createDirectories(file.getParent());
+		Files.writeString(file, "{ \"a\": \"" + "x".repeat((int) ConfigFile.MAX_BYTES) + "\" }", StandardCharsets.UTF_8);
+		ConfigFile f = ConfigFile.open(m, game);
+		assertFalse(f.usable());
+		assertTrue(f.problem.contains("MiB"), f.problem);
+	}
+
+	@Test
+	void aBrokenMapOnlyDropsItself() {
+		ConfigMaps.Loaded loaded = ConfigMaps.load(List.of(
+				new ConfigMaps.Source("deep", "deep.json5", "[".repeat(200_000)),
+				new ConfigMaps.Source("hex", "hex.json5", "{ mod: 'x', format: 0xFFFFFFFFFFFFFFFFFF }"),
+				new ConfigMaps.Source("zoomify", "zoomify.json5", ZOOM)));
+		assertEquals(List.of("zoomify"), List.copyOf(loaded.maps().keySet()));
+		assertTrue(loaded.problems().stream().anyMatch(p -> p.contains("deep.json5")), loaded.problems().toString());
+		assertTrue(loaded.problems().stream().anyMatch(p -> p.contains("hex.json5")), loaded.problems().toString());
 	}
 
 	@Test

@@ -20,6 +20,9 @@ import java.util.Map;
  * writes into it after that. A file that doesn't parse is left alone ({@link #problem}).
  */
 public final class ConfigFile {
+	/** Larger files (config, map or pack-defaults) aren't read: no mod's settings come near this. */
+	static final long MAX_BYTES = 8L << 20;
+
 	public final ConfigMap map;
 	public final Path path;
 	private ConfigDoc doc;
@@ -35,11 +38,18 @@ public final class ConfigFile {
 		this.path = path;
 	}
 
-	/** Opens the map's file under the game folder. */
+	/** Reads a UTF-8 text file of at most {@link #MAX_BYTES} ({@link io.github.harrythecake.cakeconfighub.shared.Limits#read}). */
+	static String readText(Path file) throws IOException {
+		return io.github.harrythecake.cakeconfighub.shared.Limits.read(file, MAX_BYTES);
+	}
+
+	/** Opens the map's file: only files under config/ and options.txt in the game folder. */
 	public static ConfigFile open(ConfigMap map, Path gameDir) {
-		ConfigFile f = new ConfigFile(map, gameDir.resolve(map.file).normalize());
-		if (!f.path.startsWith(gameDir.normalize())) {
-			f.problem = map.file + " is outside the game folder";
+		Path game = gameDir.toAbsolutePath().normalize();
+		ConfigFile f = new ConfigFile(map, game.resolve(map.file).normalize());
+		Path config = game.resolve("config");
+		if (!(f.path.startsWith(config) && !f.path.equals(config)) && !f.path.equals(game.resolve("options.txt"))) {
+			f.problem = map.file + " is not under config/ or options.txt; CakeConfighub only edits those";
 			return f;
 		}
 		if (!Files.isRegularFile(f.path)) {
@@ -48,7 +58,7 @@ public final class ConfigFile {
 			return f;
 		}
 		try {
-			String text = Files.readString(f.path, StandardCharsets.UTF_8);
+			String text = readText(f.path);
 			f.bom = text.startsWith("﻿");
 			f.original = f.bom ? text.substring(1) : text;
 			f.doc = ConfigDoc.parse(map.type, f.original);
@@ -56,7 +66,7 @@ public final class ConfigFile {
 			f.problem = "can't read " + map.file + ": " + e.getMessage();
 		} catch (ConfigDocException e) {
 			f.problem = map.file + " isn't valid " + map.type.id + " (" + e.getMessage() + "); CakeConfighub leaves it alone";
-		} catch (RuntimeException e) {
+		} catch (RuntimeException | StackOverflowError e) {
 			f.problem = "can't read " + map.file + ": " + e;
 		}
 		return f;
@@ -129,10 +139,22 @@ public final class ConfigFile {
 		return doc != null && !doc.text().equals(original);
 	}
 
-	/** Writes the file if anything changed; returns false (with {@link #problem}) if it couldn't be written. */
+	/**
+	 * Writes the file if anything changed; returns false (with {@link #problem}) if it couldn't be written, or if the
+	 * file on disk no longer holds what was read (something else wrote it meanwhile: never overwritten).
+	 */
 	public boolean save() {
 		if (!changed()) {
 			return true;
+		}
+		try {
+			if (!readText(path).equals((bom ? "\uFEFF" : "") + original)) {
+				problem = map.file + " was changed by something else since CakeConfighub read it; not overwritten (open it again)";
+				return false;
+			}
+		} catch (IOException e) {
+			problem = "can't check " + map.file + " before writing: " + e.getMessage();
+			return false;
 		}
 		Path tmp = path.resolveSibling(path.getFileName() + ".cakeconfighub-tmp");
 		try {

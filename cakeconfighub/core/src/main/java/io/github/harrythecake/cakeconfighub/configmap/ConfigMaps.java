@@ -4,7 +4,6 @@ import io.github.harrythecake.cakeconfighub.json.Json5;
 import io.github.harrythecake.cakeconfighub.json.Json5Exception;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -44,6 +43,8 @@ public final class ConfigMaps {
 				}
 			} catch (Json5Exception e) {
 				problems.add(e.getMessage());
+			} catch (RuntimeException | StackOverflowError e) {
+				problems.add(s.name + ": can't read this map: " + e);  // only this map is dropped
 			}
 		}
 		return new Loaded(maps, problems);
@@ -63,7 +64,7 @@ public final class ConfigMaps {
 				}
 				try {
 					out.add(new Source(name.substring(0, name.length() - ".json5".length()), label + "/" + name,
-							Files.readString(f, StandardCharsets.UTF_8)));
+							ConfigFile.readText(f)));
 				} catch (IOException e) {
 					problems.add(label + "/" + name + ": can't read it: " + e.getMessage());
 				}
