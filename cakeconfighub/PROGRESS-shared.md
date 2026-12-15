@@ -602,6 +602,16 @@ Other facts CakeCloud asked about: `API_VERSION` = 2 (read by reflection); `-Dca
 - Strings still English: `ProfileException` messages from `FolderStorage`/`Storages` (file and lock errors, shown after the translated "problem:"), the backup reason inside the "restored" line (`join SelfTest`).
 - CakeCloud gaps 5 (profile deletions/renames don't travel: needs tombstones) and 6a (no "profiles changed" event, so the Shared settings page shows synced values only after a tab change): recorded, not built (see the table above).
 
+## Fix after the author's real-instance test (found 2026-12-16; the author: fix once rounds A-C are done)
+
+1. **Welcome marks itself done for a missing profile.** An instance whose `shared.json5` names a profile that isn't in the current storage (copied instance, moved shared folder) counts as `instanceJoined`, so the welcome stays quiet and `shouldMarkDone` writes `welcome: "done"` to `device.json5` for good. Fix: joined-but-profile-missing = not joined (`Welcome.info` / `JoinOffer.instanceJoined` with the storage's names), never mark done then; test in `WelcomeTest`.
+2. **Profiles tab, 1.20.4, Round A screenshot (en_us, GUI scale 2, long profile name "Monumenta Cakedition 2.0.0Test(1)"):**
+   - the yellow favourite line beside "Make favorite" draws two texts over each other ("Favorite: ★ …" and another "… Monumenta Cakedition 2.0.0Te…"): one text, clipped or scrolled to the box;
+   - "This instance's name" field: the default name runs past the field's right edge;
+   - the profile button scrolls its label so "Pro" of "Profile:" is cut ("file: ★ Monumenta Cakedition 2"): check it's vanilla scrolling, else keep the label prefix;
+   - check the same rows in zh_cn/zh_tw and at GUI scale 3 after the fix (self-test screenshot with a long profile name).
+3. (Note, not a bug yet) the default instance name is the folder name `Monumenta Cakedition 2.0.0Test(1)`, not Prism's display name "…(dupe)" from `instance.cfg` `name=`: ask the author whether to prefer Prism's name.
+
 ## Author test checklist (S4-S5)
 
 **Plan for automating it (author, 2026-12-09: "option 2", not now; start only on the author's go):**
