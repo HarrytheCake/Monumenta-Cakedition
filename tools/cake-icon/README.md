@@ -3,7 +3,9 @@
 Every Cake series mod's icon (`<mod>/core/src/main/resources/assets/<modid>/icon.png`) uses one simple design
 (author, 2026-12-13). **Colour = category, symbol = mod.** All icons are in this style since 2026-12-13.
 
-![CakeConfighub](../../cakeconfighub/core/src/main/resources/assets/cakeconfighub/icon.png)
+![CakeUI](../../cakeui/core/src/main/resources/assets/cakeui/icon.png)
+
+[CakeConfighub](https://github.com/HarrytheCake/CakeConfighub) is maintained separately. Its gear uses `art/symbol.png` in that checkout and base colour `#2EAD77`. The batch generator only updates mods in this repo.
 
 ## The design
 
@@ -39,5 +41,5 @@ Yellow/lime is left out: white reads badly on it. The exact colours and symbols 
 3. Check the sheet at 32 px (Mod Menu's size): the symbol must still read.
 
 `render.py` draws one icon from a base colour and a symbol PNG; `template.svg` shows the same numbers for hand
-drawing (CakeConfighub's gear came from `cakeconfighub/art/icon.svg`). `render.py` and `template.svg` hold the same
+drawing (CakeConfighub's gear came from its own `art/icon.svg`). `render.py` and `template.svg` hold the same
 numbers: change both together, then rerun `symbols.py`.

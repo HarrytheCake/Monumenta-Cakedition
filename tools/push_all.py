@@ -71,9 +71,7 @@ TARGETS = [
     ("CakeMonu source", "cakemonu", "main", [
         ("cakemonu", "https://github.com/HarrytheCake/CakeMonu.git"),
         ("gitlab-cakemonu", f"{GITLAB}/CakeMonu.git")]),
-    ("CakeConfighub source", "cakeconfighub", "main", [
-        ("cakeconfighub", "https://github.com/HarrytheCake/CakeConfighub.git"),
-        ("gitlab-cakeconfighub", f"{GITLAB}/CakeConfighub.git")]),
+    # CakeConfighub accepts PRs directly on GitHub. Only the maps repo below is a subtree.
     # CakeCloud: off until its first mirror push (`cakecloud/main` doesn't exist yet, so --check stopped here
     # before the personal-data scan). Enable again for that first push.
     # ("CakeCloud source", "cakecloud", "main", [

@@ -15,7 +15,7 @@
 !/cakemap/
 !/cakecosmetic/
 !/cakemonu/
-!/cakeconfighub/
+# CakeConfighub is an independent checkout, not a subtree. Only its maps live here.
 !/cakedisplay/
 !/cakelua/
 !/cakecloud/

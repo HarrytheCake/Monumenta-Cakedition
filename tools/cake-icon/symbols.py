@@ -212,7 +212,6 @@ SET = [
     ("Monumenta / pack-specific", "CakeText Collector", f"caketext/collector/{A}/caketext_collector/icon.png", funnel, hx(24, .62, .36)),
     ("Library", "CakeUI", f"cakeui/{A}/cakeui/icon.png", layout, hx(134, .50, .42)),
     ("Library", "CakeLua", f"cakelua/{A}/cakelua/icon.png", moon, hx(144, .52, .40)),
-    ("Library", "CakeConfighub", f"cakeconfighub/{A}/cakeconfighub/icon.png", "cakeconfighub/art/symbol.png", "#2EAD77"),
     ("Library", "CakeCloud", None, cloud, hx(168, .62, .38)),  # no jar icon yet: its client lives in CakeConfighub
     ("General QoL", "CakeChat", f"cakechat/{A}/cakechat/icon.png", bubble, hx(196, .70, .46)),
     ("General QoL", "CakeWiki", f"cakewiki/{A}/cakewiki/icon.png", letter_w, hx(203, .66, .44)),
@@ -302,7 +301,7 @@ def main():
     g = group_icon(GROUP_BASE)
     for path in sorted(glob.glob(os.path.join(REPO, "**", "buildSrc", "cake-series", "icon.png"), recursive=True)):
         rel = os.path.relpath(path, REPO).replace(os.sep, "/")
-        if rel.startswith(("pack/", ".minecraft/")) or "/build/" in rel:
+        if rel.startswith(("pack/", ".minecraft/", "docs/", "CakeConfighub-standalone/", "cakeconfighub/")) or "/build/" in rel:
             continue
         g.save(path, optimize=True)
         print("wrote", rel)
